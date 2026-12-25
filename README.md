@@ -19,6 +19,9 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 
 ## Current implementation
 
+- Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
+- GitHub Actions now runs strict translation/career regression checks, compiles the mod and smoke-starts a dedicated Forge server before publishing the JAR.
+
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
 - Deterministic generated first and last names.
@@ -57,7 +60,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Hand-placed spawn-egg NPCs are the intended way to populate a world and remain persistent. Ambient passers-by are a separate temporary layer that server owners can explicitly enable for established city builds.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
 
-- **Contract career (0.21.0):** open the contract office with **P** (configurable in Controls). The board offers up to four persistent civilians; each has a dossier with the exact generated gender, build, hairstyle, outfit and personality. Accept one job, complete it, or abandon it from the board. The server validates offers/rewards and retains XP, credits and result records across death/reload. Temporary ambient pedestrians and police cannot be selected as targets.
+- **Contract career (0.22.0):** open the contract office with **P** (configurable in Controls). The board offers up to four persistent civilians with dossiers based on their actual generated appearance. Accept, complete or abandon one job at a time; XP, credits and records persist across death/reload. Witness NPCs keep per-player suspicion and recognition in NBT: rumours and distant gunfire raise suspicion without automatically revealing identity, while directly witnessed crimes identify the player. Suspicion decays over time, changes NPC reactions/dialogue and contributes to contract ratings.
 
 ## Visceral compatibility
 
