@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +29,8 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.sounds.SoundEvent;
@@ -65,6 +68,7 @@ public class HumanNpcEntity extends PathfinderMob {
     // Bounded acquaintance memory: civilians remember a small number of nearby residents.
     private final Map<UUID, SocialMemory> socialMemories = new LinkedHashMap<>();
     private long lastSocialApproachTick = Long.MIN_VALUE;
+    private long angryUntilGameTime = 0L;
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
@@ -91,6 +95,18 @@ public class HumanNpcEntity extends PathfinderMob {
             @Override
             public boolean canUse() {
                 return getPersonality().avoidsMonsters() && super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.05D, false) {
+            @Override
+            public boolean canUse() {
+                return level().getGameTime() < angryUntilGameTime
+                        && getTarget() instanceof Player && super.canUse();
+            }
+            @Override
+            public boolean canContinueToUse() {
+                return level().getGameTime() < angryUntilGameTime
+                        && getTarget() instanceof Player && super.canContinueToUse();
             }
         });
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
@@ -180,6 +196,57 @@ public class HumanNpcEntity extends PathfinderMob {
             }
         }
         return memory;
+    }
+
+    public void performTalk(Player player) {
+        mobInteract(player, InteractionHand.MAIN_HAND);
+    }
+
+    public void provoke(Player player) {
+        if (level().isClientSide || !isAlive()) return;
+        PlayerMemory memory = memoryFor(player.getUUID());
+        memory.trust = clamp(memory.trust - 30, -100, 100);
+        memory.fear = clamp(memory.fear + 20, 0, 100);
+        memory.encounters = Math.max(1, memory.encounters);
+        angryUntilGameTime = level().getGameTime() + 240L;
+        setTarget(player);
+        setLastHurtByPlayer(player);
+        player.sendSystemMessage(Component.translatable("interaction.huhumn.provoke", getNpcName()));
+        player.playSound(SoundEvents.VILLAGER_NO, 0.8F, 0.75F);
+    }
+
+    public void attemptRobbery(Player player) {
+        if (level().isClientSide || !isAlive()) return;
+        PlayerMemory memory = memoryFor(player.getUUID());
+        int intimidation = memory.fear + (isPlayerArmed(player) ? 25 : 0);
+        int resistance = switch (getPersonality()) {
+            case NERVOUS -> 10;
+            case FRIENDLY -> 25;
+            case LAZY -> 20;
+            case CALM -> 35;
+            case CURIOUS -> 30;
+            case BOLD -> 65;
+        };
+        boolean givesIn = intimidation + random.nextInt(41) >= resistance + 25;
+        memory.trust = clamp(memory.trust - 35, -100, 100);
+        memory.fear = clamp(memory.fear + (givesIn ? 18 : 30), 0, 100);
+        memory.encounters = Math.max(1, memory.encounters);
+
+        if (givesIn) {
+            int emeralds = 1 + random.nextInt(3);
+            ItemStack payment = new ItemStack(Items.EMERALD, emeralds);
+            if (!player.getInventory().add(payment)) {
+                player.drop(payment, false);
+            }
+            player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_success", getNpcName(), emeralds));
+            player.playSound(SoundEvents.VILLAGER_YES, 0.8F, 0.8F);
+            getNavigation().moveTo(player, 1.2D);
+            setTarget(null);
+        } else {
+            player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_fail", getNpcName()));
+            player.playSound(SoundEvents.VILLAGER_NO, 0.8F, 0.65F);
+            provoke(player);
+        }
     }
 
     @Override
