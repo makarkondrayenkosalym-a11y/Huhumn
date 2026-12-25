@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import ru.huhumn.entity.HumanNpcEntity;
+import ru.huhumn.entity.NpcAppearance;
 import ru.huhumn.entity.NpcPersonality;
 
 import java.util.ArrayList;
@@ -16,7 +17,8 @@ import java.util.UUID;
 
 /**
  * Server-authoritative player career and contract state.
- * All rewards and completion checks are performed here, never trusted from the client.
+ * Offers are built from persistent, hand-placed NPCs; temporary ambient pedestrians
+ * are deliberately excluded so an accepted contract cannot disappear with a crowd cleanup.
  */
 public final class CareerManager {
     private static final String ROOT_KEY = "HuhumnCareer";
@@ -26,21 +28,26 @@ public final class CareerManager {
     private static final String ACTIVE_NAME = "ActiveName";
     private static final double BOARD_RADIUS = 96.0D;
     private static final int MAX_OFFERS = 4;
+    private static final int MAX_NAME_LENGTH = 64;
 
     private CareerManager() {}
 
-    public record Offer(UUID id, String name, int personality, int distance, int reward) {}
+    public record Offer(UUID id, String name, int personality, int distance, int reward,
+                        boolean female, int bodyType, int hairStyle, int outfitVariant) {}
     public record Board(List<Offer> offers, UUID activeTarget, String activeName,
                         int experience, int credits, int completed, int ghost,
-                        int clean, int exposed, int failed) {}
+                        int clean, int exposed, int failed, int abandoned) {}
 
     public static Board createBoard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         CompoundTag data = getData(player);
+        UUID activeTarget = data.hasUUID(ACTIVE_TARGET) ? data.getUUID(ACTIVE_TARGET) : null;
+
         List<HumanNpcEntity> candidates = level.getEntitiesOfClass(
                 HumanNpcEntity.class,
                 player.getBoundingBox().inflate(BOARD_RADIUS),
-                npc -> npc.isAlive() && !npc.isPoliceOfficer()
+                npc -> isContractTarget(npc)
+                        && (activeTarget == null || !activeTarget.equals(npc.getUUID()))
                         && npc.distanceToSqr(player) <= BOARD_RADIUS * BOARD_RADIUS
         );
         candidates.sort(Comparator.comparingDouble(player::distanceToSqr));
@@ -48,19 +55,29 @@ public final class CareerManager {
         List<Offer> offers = new ArrayList<>();
         for (HumanNpcEntity npc : candidates) {
             if (offers.size() >= MAX_OFFERS) break;
-            int distance = Math.max(1, Math.round(player.distanceTo(npc)));
-            int variation = Math.floorMod(npc.getUUID().hashCode() ^ player.getUUID().hashCode(), 56);
-            int personalityBonus = npc.getPersonality() == NpcPersonality.BOLD ? 25 : 0;
-            int reward = 100 + Math.round(distance * 1.25F) + variation + personalityBonus;
-            offers.add(new Offer(npc.getUUID(), npc.getNpcName(),
-                    npc.getPersonality().ordinal(), distance, reward));
+            offers.add(createOffer(player, npc));
         }
 
-        UUID active = data.hasUUID(ACTIVE_TARGET) ? data.getUUID(ACTIVE_TARGET) : null;
-        return new Board(offers, active, data.getString(ACTIVE_NAME),
-                data.getInt("Experience"), data.getInt("Credits"),
-                data.getInt("Completed"), data.getInt("Ghost"),
-                data.getInt("Clean"), data.getInt("Exposed"), data.getInt("Failed"));
+        return new Board(List.copyOf(offers), activeTarget, safeName(data.getString(ACTIVE_NAME)),
+                nonNegative(data, "Experience"), nonNegative(data, "Credits"),
+                nonNegative(data, "Completed"), nonNegative(data, "Ghost"),
+                nonNegative(data, "Clean"), nonNegative(data, "Exposed"),
+                nonNegative(data, "Failed"), nonNegative(data, "Abandoned"));
+    }
+
+    private static boolean isContractTarget(HumanNpcEntity npc) {
+        return npc != null && npc.isAlive() && !npc.isPoliceOfficer() && !npc.isAmbientPopulation();
+    }
+
+    private static Offer createOffer(ServerPlayer player, HumanNpcEntity npc) {
+        int distance = Math.max(1, Math.round(player.distanceTo(npc)));
+        int variation = Math.floorMod(npc.getUUID().hashCode() ^ player.getUUID().hashCode(), 56);
+        int personalityBonus = npc.getPersonality() == NpcPersonality.BOLD ? 25 : 0;
+        int reward = 100 + Math.round(distance * 1.25F) + variation + personalityBonus;
+        NpcAppearance appearance = NpcAppearance.fromSeed(npc.getAppearanceSeed());
+        return new Offer(npc.getUUID(), safeName(npc.getNpcName()),
+                npc.getPersonality().ordinal(), distance, reward, npc.isFemale(),
+                appearance.bodyType().ordinal(), appearance.hairStyle(), appearance.outfitVariant());
     }
 
     public static boolean accept(ServerPlayer player, UUID targetId) {
@@ -70,34 +87,53 @@ public final class CareerManager {
             return false;
         }
 
-        if (!(player.serverLevel().getEntity(targetId) instanceof HumanNpcEntity target)
-                || !target.isAlive() || target.isPoliceOfficer()
+        // Accept only an offer that this player could currently see on the server-generated board.
+        Offer postedOffer = createBoard(player).offers().stream()
+                .filter(offer -> offer.id().equals(targetId))
+                .findFirst().orElse(null);
+        if (postedOffer == null
+                || !(player.serverLevel().getEntity(targetId) instanceof HumanNpcEntity target)
+                || !isContractTarget(target)
                 || player.distanceToSqr(target) > BOARD_RADIUS * BOARD_RADIUS) {
             player.sendSystemMessage(Component.translatable("career.huhumn.target_unavailable"));
             return false;
         }
 
-        int distance = Math.max(1, Math.round(player.distanceTo(target)));
-        int variation = Math.floorMod(target.getUUID().hashCode() ^ player.getUUID().hashCode(), 56);
-        int personalityBonus = target.getPersonality() == NpcPersonality.BOLD ? 25 : 0;
-        int reward = 100 + Math.round(distance * 1.25F) + variation + personalityBonus;
-
         data.putUUID(ACTIVE_TARGET, target.getUUID());
         data.putString(ACTIVE_DIMENSION, player.serverLevel().dimension().location().toString());
-        data.putInt(ACTIVE_REWARD, reward);
-        data.putString(ACTIVE_NAME, target.getNpcName());
+        data.putInt(ACTIVE_REWARD, postedOffer.reward());
+        data.putString(ACTIVE_NAME, safeName(target.getNpcName()));
         data.putLong("AcceptedAt", player.serverLevel().getGameTime());
-        player.sendSystemMessage(Component.translatable("career.huhumn.accepted", target.getNpcName(), reward));
+        player.sendSystemMessage(Component.translatable(
+                "career.huhumn.accepted", safeName(target.getNpcName()), postedOffer.reward()));
+        return true;
+    }
+
+    /** Abandons the active contract without pretending it was completed or failed. */
+    public static boolean cancel(ServerPlayer player) {
+        CompoundTag data = getData(player);
+        if (!data.hasUUID(ACTIVE_TARGET)) {
+            player.sendSystemMessage(Component.translatable("career.huhumn.no_active"));
+            return false;
+        }
+
+        increment(data, "Abandoned");
+        String targetName = safeName(data.getString(ACTIVE_NAME));
+        clearActive(data);
+        player.sendSystemMessage(Component.translatable("career.huhumn.abandoned", targetName));
         return true;
     }
 
     /**
      * Called from the normal NPC death event. The target's own death is never cancelled or replaced,
      * so other mods (including Visceral) retain their ordinary death/ragdoll lifecycle.
+     *
+     * Iterate all connected players, not only players in the target's dimension: the contractor
+     * may have travelled elsewhere while the target was killed.
      */
     public static void onTargetDeath(ServerLevel level, HumanNpcEntity deceased, Player attacker) {
         String dimension = level.dimension().location().toString();
-        for (ServerPlayer player : level.players()) {
+        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             CompoundTag data = getData(player);
             if (!data.hasUUID(ACTIVE_TARGET)
                     || !data.getUUID(ACTIVE_TARGET).equals(deceased.getUUID())
@@ -105,11 +141,11 @@ public final class CareerManager {
                 continue;
             }
 
+            String targetName = safeName(deceased.getNpcName());
             if (attacker == null || !attacker.getUUID().equals(player.getUUID())) {
-                data.putInt("Failed", data.getInt("Failed") + 1);
+                increment(data, "Failed");
                 clearActive(data);
-                player.sendSystemMessage(Component.translatable(
-                        "career.huhumn.failed", deceased.getNpcName()));
+                player.sendSystemMessage(Component.translatable("career.huhumn.failed", targetName));
                 continue;
             }
 
@@ -122,30 +158,30 @@ public final class CareerManager {
             );
             boolean identified = observers.stream().anyMatch(witness -> witness.hasLineOfSight(attacker));
             String grade;
-            int reward = data.getInt(ACTIVE_REWARD);
+            int reward = nonNegative(data, ACTIVE_REWARD);
             int xp;
             if (identified) {
                 grade = "exposed";
                 reward = Math.max(20, reward / 2);
                 xp = 15;
-                data.putInt("Exposed", data.getInt("Exposed") + 1);
+                increment(data, "Exposed");
             } else if (!observers.isEmpty()) {
                 grade = "clean";
                 xp = 30;
-                data.putInt("Clean", data.getInt("Clean") + 1);
+                increment(data, "Clean");
             } else {
                 grade = "ghost";
-                reward += 50;
+                reward = Math.min(100_000, reward + 50);
                 xp = 45;
-                data.putInt("Ghost", data.getInt("Ghost") + 1);
+                increment(data, "Ghost");
             }
 
-            data.putInt("Completed", data.getInt("Completed") + 1);
-            data.putInt("Credits", data.getInt("Credits") + reward);
-            data.putInt("Experience", data.getInt("Experience") + xp);
+            increment(data, "Completed");
+            add(data, "Credits", reward);
+            add(data, "Experience", xp);
             clearActive(data);
             player.sendSystemMessage(Component.translatable(
-                    "career.huhumn.completed." + grade, deceased.getNpcName(), reward, xp));
+                    "career.huhumn.completed." + grade, targetName, reward, xp));
         }
     }
 
@@ -163,6 +199,24 @@ public final class CareerManager {
             root.put(ROOT_KEY, new CompoundTag());
         }
         return root.getCompound(ROOT_KEY);
+    }
+
+    private static int nonNegative(CompoundTag data, String key) {
+        return Math.max(0, data.getInt(key));
+    }
+
+    private static void increment(CompoundTag data, String key) {
+        add(data, key, 1);
+    }
+
+    private static void add(CompoundTag data, String key, int amount) {
+        long next = (long) nonNegative(data, key) + Math.max(0, amount);
+        data.putInt(key, (int) Math.min(Integer.MAX_VALUE, next));
+    }
+
+    private static String safeName(String value) {
+        if (value == null || value.isBlank()) return "Unknown";
+        return value.length() <= MAX_NAME_LENGTH ? value : value.substring(0, MAX_NAME_LENGTH);
     }
 
     private static void clearActive(CompoundTag data) {
