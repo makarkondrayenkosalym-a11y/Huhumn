@@ -58,30 +58,23 @@ public final class HuhumnClientInput {
         if (npc == null || HuhumnClientEvents.TALK_KEY == null) return;
 
         GuiGraphics gui = event.getGuiGraphics();
+        // Keep the interaction hints quiet and out of the way: no panel, frame, nameplate or
+        // centre-screen prompt. They appear only while the crosshair is on a nearby civilian.
         int left = 10;
-        // Keep the interaction panel above the hotbar instead of covering the item slots.
-        int width = 196;
-        int height = 54;
-        int top = event.getWindow().getGuiScaledHeight() - height - 22 - 8;
-        gui.fill(left, top, left + width, top + height, 0xB0101218);
-        gui.fill(left, top, left + 2, top + height, 0xFFE0B36C);
-        String name = npc.getCustomName() == null
-                ? Component.translatable("entity.huhumn.human_npc").getString()
-                : npc.getCustomName().getString();
-        gui.drawString(minecraft.font, name, left + 8, top + 5, 0xFFFFD18A, false);
-        drawAction(gui, minecraft, left + 8, top + 18, HuhumnClientEvents.TALK_KEY,
+        int top = 10;
+        drawAction(gui, minecraft, left, top, HuhumnClientEvents.TALK_KEY,
                 Component.translatable("hud.huhumn.talk").getString());
-        drawAction(gui, minecraft, left + 8, top + 29, HuhumnClientEvents.PROVOKE_KEY,
+        drawAction(gui, minecraft, left, top + 12, HuhumnClientEvents.PROVOKE_KEY,
                 Component.translatable("hud.huhumn.provoke").getString());
-        drawAction(gui, minecraft, left + 8, top + 40, HuhumnClientEvents.ROB_KEY,
+        drawAction(gui, minecraft, left, top + 24, HuhumnClientEvents.ROB_KEY,
                 Component.translatable("hud.huhumn.rob").getString());
     }
 
     private static void drawAction(GuiGraphics gui, Minecraft minecraft, int x, int y,
                                    net.minecraft.client.KeyMapping key, String action) {
         Component keyLabel = key.getTranslatedKeyMessage();
-        gui.drawString(minecraft.font, keyLabel, x, y, 0xFFE8E8E8, false);
-        int actionX = x + Math.max(42, minecraft.font.width(keyLabel) + 9);
-        gui.drawString(minecraft.font, action, actionX, y, 0xFFBFC6D2, false);
+        gui.drawString(minecraft.font, keyLabel, x, y, 0xFFE7C98A, true);
+        int actionX = x + Math.max(42, minecraft.font.width(keyLabel) + 7);
+        gui.drawString(minecraft.font, action, actionX, y, 0xFFE8E8E8, true);
     }
 }
