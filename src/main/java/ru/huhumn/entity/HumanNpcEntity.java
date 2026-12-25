@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -40,6 +41,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import ru.huhumn.population.UrbanPopulationManager;
+import ru.huhumn.police.PoliceManager;
 
 import java.util.Comparator;
 import java.util.Iterator;
@@ -76,6 +78,8 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> KNOCKDOWN_TICKS =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> POLICE_OFFICER =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
 
@@ -89,6 +93,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private UUID followingPlayer;
     private long followUntilGameTime = Long.MIN_VALUE;
     private long deathShockUntilGameTime = Long.MIN_VALUE;
+    private long policePursuitUntilGameTime = Long.MIN_VALUE;
     private Vec3 deathShockPosition = Vec3.ZERO;
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
@@ -264,6 +269,15 @@ public class HumanNpcEntity extends PathfinderMob {
 
         // Stagger scans by entity UUID to avoid making every civilian query its surroundings on the same tick.
         long stagger = Math.floorMod(getUUID().getLeastSignificantBits(), SOCIAL_SCAN_INTERVAL);
+        if (isPoliceOfficer() && policePursuitUntilGameTime != Long.MIN_VALUE
+                && level().getGameTime() >= policePursuitUntilGameTime) {
+            if (getTarget() instanceof Player) setTarget(null);
+            getNavigation().stop();
+            setSprinting(false);
+            policePursuitUntilGameTime = Long.MIN_VALUE;
+            angryUntilGameTime = 0L;
+        }
+
         if (followingPlayer != null) {
             Player followTarget = findFollowingPlayer();
             if (level().getGameTime() >= followUntilGameTime || followTarget == null
@@ -371,7 +385,7 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     private void notifyNearbyWitnesses(Player player, String crimeType) {
-        if (level().isClientSide || player == null) return;
+        if (level().isClientSide || player == null || !(level() instanceof ServerLevel serverLevel)) return;
         java.util.List<HumanNpcEntity> witnesses = level().getEntitiesOfClass(
                 HumanNpcEntity.class,
                 getBoundingBox().inflate(12.0D),
@@ -409,6 +423,9 @@ public class HumanNpcEntity extends PathfinderMob {
                     && witness.spreadCrimeRumor(player, crimeType, this)) {
                 remainingRumorSlots--;
             }
+        }
+        if (!witnesses.isEmpty()) {
+            PoliceManager.reportCrime(serverLevel, player, position(), crimeType);
         }
     }
 
@@ -661,6 +678,33 @@ public class HumanNpcEntity extends PathfinderMob {
         return player != null && isAlive() && getTarget() == player && isRetaliating();
     }
 
+    public boolean isPoliceOfficer() {
+        return entityData.get(POLICE_OFFICER);
+    }
+
+    public void setPoliceOfficer(boolean policeOfficer) {
+        if (level().isClientSide) return;
+        entityData.set(POLICE_OFFICER, policeOfficer);
+        if (policeOfficer) {
+            setPersistenceRequired();
+            if (getAttribute(Attributes.MOVEMENT_SPEED) != null) {
+                getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.29D);
+            }
+            if (getAttribute(Attributes.ATTACK_DAMAGE) != null) {
+                getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
+            }
+        }
+    }
+
+    public void beginPolicePursuit(Player suspect) {
+        if (level().isClientSide || !isPoliceOfficer() || suspect == null || !suspect.isAlive()) return;
+        policePursuitUntilGameTime = level().getGameTime() + 1200L;
+        angryUntilGameTime = policePursuitUntilGameTime;
+        setTarget(suspect);
+        setLastHurtByPlayer(suspect);
+        setSprinting(false);
+    }
+
     public void performTalk(Player player) {
         mobInteract(player, InteractionHand.MAIN_HAND);
     }
@@ -785,6 +829,11 @@ public class HumanNpcEntity extends PathfinderMob {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (level().isClientSide) {
             return InteractionResult.SUCCESS;
+        }
+
+        if (isPoliceOfficer()) {
+            player.sendSystemMessage(Component.translatable("dialogue.huhumn.police_officer"));
+            return InteractionResult.CONSUME;
         }
 
         PlayerMemory memory = memoryFor(player.getUUID());
@@ -953,6 +1002,7 @@ public class HumanNpcEntity extends PathfinderMob {
         if (getPersonality().avoidsMonsters() && isPlayerArmed(player)) {
             return true;
         }
+        if (isPoliceOfficer()) return false;
         PlayerMemory memory = this.playerMemories.get(player.getUUID());
         return memory != null && memory.fear >= 55;
     }
@@ -1071,6 +1121,7 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(HIT_DIRECTION, 0.0F);
         this.entityData.define(HIT_STRENGTH, 0.25F);
         this.entityData.define(KNOCKDOWN_TICKS, 0);
+        this.entityData.define(POLICE_OFFICER, false);
     }
 
     private void generateIdentity() {
@@ -1321,6 +1372,7 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
         tag.putInt("KnockdownTicks", entityData.get(KNOCKDOWN_TICKS));
         tag.putBoolean("AmbientPopulation", ambientPopulation);
+        tag.putBoolean("PoliceOfficer", isPoliceOfficer());
         if (followingPlayer != null) {
             tag.putUUID("FollowingPlayer", followingPlayer);
             tag.putLong("FollowUntilGameTime", followUntilGameTime);
@@ -1372,6 +1424,7 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
         this.ambientPopulation = tag.getBoolean("AmbientPopulation");
+        this.entityData.set(POLICE_OFFICER, tag.getBoolean("PoliceOfficer"));
         int savedKnockdown = tag.contains("KnockdownTicks")
                 ? clamp(tag.getInt("KnockdownTicks"), 0, MAX_KNOCKDOWN_TICKS) : 0;
         this.entityData.set(KNOCKDOWN_TICKS, savedKnockdown);
@@ -1461,7 +1514,7 @@ public class HumanNpcEntity extends PathfinderMob {
             long now = level().getGameTime();
             if (now < nextSearchTick || (lastSocialApproachTick != Long.MIN_VALUE
                     && now - lastSocialApproachTick < 600L)
-                    || !isWithinDailyActivityWindow() || isRetaliating()
+                    || !isWithinDailyActivityWindow() || isPoliceOfficer() || isRetaliating()
                     || getTarget() != null || getNavigation().isInProgress()) {
                 return false;
             }
