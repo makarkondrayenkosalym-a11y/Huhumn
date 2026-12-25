@@ -33,6 +33,12 @@ REQUIRED_KEYS = {
     "dialogue.huhumn.fear_armed",
     "dialogue.huhumn.fear_memory",
     "dialogue.huhumn.distrust",
+    "dialogue.huhumn.murder_witness",
+    "dialogue.huhumn.grief",
+    "event.huhumn.death_grief",
+    "event.huhumn.death_accuse",
+    "event.huhumn.death_panic",
+    "event.huhumn.death_shock",
 }
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
