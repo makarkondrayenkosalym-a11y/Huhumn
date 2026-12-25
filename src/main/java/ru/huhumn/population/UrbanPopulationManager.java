@@ -52,7 +52,7 @@ public final class UrbanPopulationManager {
 
         ENABLED = builder
                 .comment("Automatically create temporary passers-by in built-up Overworld areas.")
-                .define("enabled", true);
+                .define("enabled", false);
         SPAWN_RADIUS = builder
                 .comment("Maximum horizontal distance from a player to a candidate spawn position.")
                 .defineInRange("spawn_radius", 40, 16, 96);
@@ -66,8 +66,8 @@ public final class UrbanPopulationManager {
                 .comment("Maximum candidate positions checked during one population check.")
                 .defineInRange("attempts_per_check", 3, 1, 8);
         MINIMUM_BUILT_BLOCKS = builder
-                .comment("Minimum number of nearby constructed blocks required to treat an area as urban.")
-                .defineInRange("minimum_built_blocks", 18, 1, 180);
+                .comment("Minimum number of nearby constructed blocks required to treat an area as urban. Higher values prevent a lone cabin from being treated as a town.")
+                .defineInRange("minimum_built_blocks", 48, 12, 180);
         DESPAWN_DISTANCE = builder
                 .comment("Ambient passers-by are removed after no player remains within this distance.")
                 .defineInRange("despawn_distance", 80, 32, 256);

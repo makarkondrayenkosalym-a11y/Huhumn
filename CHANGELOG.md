@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 — Controlled city population
+
+- Disabled automatic ambient NPC spawning by default. Fresh worlds no longer generate human crowds unless the server owner opts in through the common config.
+- Raised the default urban construction threshold from 18 to 48 blocks, reducing false positives around small cabins and isolated builds.
+- Clarified that spawn-egg placement is the primary way to populate a world; ambient passers-by are an optional city-server feature.
+- Updated the urban population documentation and README to explain the opt-in behaviour.
+
 ## 0.11.0 — Social life, conversations and group strolls
 
 - Reworked acquaintance behaviour: familiar civilians now approach, stop face-to-face and exchange short, localized conversations instead of silently standing together.

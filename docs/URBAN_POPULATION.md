@@ -4,7 +4,7 @@ Huhumn now has a lightweight population layer for city builds and other visibly 
 
 ## How it works
 
-The server periodically checks a few candidate positions around each active player in the Overworld. A candidate is accepted only when it is on sturdy, dry ground, has two clear blocks of headroom, enough light, and open sky. The surrounding 11×11 street-sized area must contain enough solid constructed blocks.
+The system is disabled by default. No NPCs are automatically created in a new world unless the server owner explicitly enables `urban_population.enabled` in `config/huhumn-common.toml`. When enabled, the server periodically checks a few candidate positions around each active player in the Overworld. A candidate is accepted only when it is on sturdy, dry ground, has two clear blocks of headroom, enough light, and open sky. The surrounding 11×11 street-sized area must contain at least 48 solid constructed blocks by default. This is intentionally stricter than the previous threshold: a small cabin or isolated outpost should not be enough to create a crowd.
 
 The construction check is deliberately generic: it works with vanilla and modded building materials and does not depend on a particular city-generation mod, structure name, bed, villager POI or profession. This is a built-area heuristic, not a city detector with knowledge of a specific city mod.
 
@@ -18,7 +18,7 @@ The construction check is deliberately generic: it works with vanilla and modded
 - Ambient passers-by are marked in entity NBT. They are removed once no player remains within the configured cleanup distance.
 - NPCs created with the spawn egg are not marked as ambient and keep their original persistent behaviour.
 
-These are passers-by, not assigned residents. They do not need beds, claim houses or receive a home. A later update can add preferred hangouts, work routes and group outings without forcing a one-NPC-per-bed simulation.
+These are passers-by, not assigned residents. They do not need beds, claim houses or receive a home. For a controlled roleplay world, leave this system disabled and place the people yourself with the spawn egg. A later update can add preferred hangouts, work routes and group outings without forcing a one-NPC-per-bed simulation.
 
 ## Configuration
 
@@ -26,15 +26,15 @@ After the first launch, edit `config/huhumn-common.toml`:
 
 | Setting | Default | Meaning |
 |---|---:|---|
-| `enabled` | `true` | Toggle ambient population |
+| `enabled` | `false` | Toggle ambient population (off by default) |
 | `spawn_radius` | `40` | Maximum spawn distance from a player |
 | `max_npcs_near_player` | `10` | Local cap, including spawn-egg NPCs |
 | `spawn_interval_ticks` | `100` | Check interval per player |
 | `attempts_per_check` | `3` | Candidate positions checked per interval |
-| `minimum_built_blocks` | `18` | Construction density required for an urban area |
+| `minimum_built_blocks` | `48` | Construction density required for an urban area |
 | `despawn_distance` | `80` | Distance beyond which ambient passers-by are cleaned up when no player is nearby |
 
-Set `enabled = false` to stop automatic population. Existing spawn-egg NPCs are unaffected.
+Set `enabled = true` only when you want temporary crowds in a player-built city. Keep it `false` for manually populated worlds. Existing spawn-egg NPCs are unaffected either way.
 
 ## Verification still required in Minecraft
 

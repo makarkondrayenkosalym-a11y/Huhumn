@@ -92,13 +92,6 @@ public class HumanNpcEntity extends PathfinderMob {
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
 
-    // Short-lived social activities are transient; the relationship memory itself persists.
-    private UUID socialWalkPartner;
-    private long socialWalkUntilGameTime = Long.MIN_VALUE;
-    private Vec3 socialWalkDestination = Vec3.ZERO;
-    private UUID socialConversationPartner;
-    private long socialConversationUntilGameTime = Long.MIN_VALUE;
-
     private static final long FOLLOW_DURATION_TICKS = 2400L;
     private static final double FOLLOW_MAX_DISTANCE_SQR = 4096.0D;
 
@@ -222,20 +215,18 @@ public class HumanNpcEntity extends PathfinderMob {
                 setSprinting(false);
             }
         });
-        // Social activities are lower priority than danger, combat, and player follow behaviour.
-        this.goalSelector.addGoal(6, new SocialConversationPartnerGoal());
-        this.goalSelector.addGoal(6, new SocialWalkGoal());
-        this.goalSelector.addGoal(7, new ApproachAcquaintanceGoal());
-        // Casual movement starts only inside each personality's established activity window.
-        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
+        // Civilian daily rhythm: personality-specific activity windows create different routines.
+        // At night civilians stop starting casual walks, but remain alert and can still flee danger.
+        this.goalSelector.addGoal(6, new ApproachAcquaintanceGoal());
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
                 return HumanNpcEntity.this.isWithinDailyActivityWindow() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
-        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(11, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
+        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -376,154 +367,6 @@ public class HumanNpcEntity extends PathfinderMob {
             }
         }
         return memory;
-    }
-
-    private boolean isAvailableForSocializing() {
-        long now = level().getGameTime();
-        return isAlive() && !isRemoved() && isWithinDailyActivityWindow()
-                && getTarget() == null && !isRetaliating() && !isKnockedDown()
-                && followingPlayer == null
-                && witnessSprintUntilGameTime <= now
-                && (socialConversationPartner == null || socialConversationUntilGameTime <= now)
-                && (socialWalkPartner == null || socialWalkUntilGameTime <= now);
-    }
-
-    private HumanNpcEntity findSocialPartner(UUID partnerId, double radius) {
-        if (partnerId == null) return null;
-        return level().getEntitiesOfClass(
-                        HumanNpcEntity.class,
-                        getBoundingBox().inflate(radius),
-                        candidate -> candidate != this && candidate.isAlive()
-                                && candidate.getUUID().equals(partnerId))
-                .stream().findFirst().orElse(null);
-    }
-
-    private int beginSocialConversation(HumanNpcEntity other) {
-        SocialMemory ownMemory = socialMemoryFor(other.getUUID());
-        SocialMemory otherMemory = other.socialMemoryFor(getUUID());
-        int rapport = (ownMemory.rapport + otherMemory.rapport) / 2;
-
-        int topic;
-        if (rapport <= -18 || (getPersonality() == NpcPersonality.BOLD
-                && other.getPersonality() == NpcPersonality.BOLD && random.nextFloat() < 0.12F)) {
-            topic = 5; // disagreement
-        } else if (rapport >= 22 && random.nextFloat() < 0.58F) {
-            topic = 4; // friendly exchange
-        } else {
-            topic = random.nextInt(4); // weather, city, news, or plans
-        }
-
-        long now = level().getGameTime();
-        socialConversationPartner = other.getUUID();
-        socialConversationUntilGameTime = now + 100L;
-        other.socialConversationPartner = getUUID();
-        other.socialConversationUntilGameTime = now + 100L;
-        lastSocialApproachTick = now;
-        other.lastSocialApproachTick = now;
-
-        broadcastSocialDialogueLine(this, other, topic, false);
-        return topic;
-    }
-
-    private void broadcastSocialDialogueLine(HumanNpcEntity speaker, HumanNpcEntity listener,
-                                             int topic, boolean reply) {
-        String subject = switch (topic) {
-            case 0 -> "weather";
-            case 1 -> "city";
-            case 2 -> "news";
-            case 3 -> "plans";
-            case 4 -> "friends";
-            default -> "argument";
-        };
-        Component line = Component.translatable(
-                "event.huhumn.social_" + subject + (reply ? "_reply" : ""),
-                speaker.getNpcName(), listener.getNpcName()
-        );
-        double radiusSquared = 24.0D * 24.0D;
-        for (Player nearbyPlayer : level().players()) {
-            if (nearbyPlayer.distanceToSqr(speaker) <= radiusSquared
-                    || nearbyPlayer.distanceToSqr(listener) <= radiusSquared) {
-                nearbyPlayer.sendSystemMessage(line);
-            }
-        }
-    }
-
-    private void completeSocialConversation(HumanNpcEntity other, int topic) {
-        if (other == null || !other.isAlive()) return;
-        long now = level().getGameTime();
-        SocialMemory ownMemory = socialMemoryFor(other.getUUID());
-        SocialMemory otherMemory = other.socialMemoryFor(getUUID());
-
-        int rapportChange = switch (topic) {
-            case 4 -> 6;
-            case 5 -> -9;
-            default -> 2;
-        };
-        ownMemory.rapport = clamp(ownMemory.rapport + rapportChange, -100, 100);
-        otherMemory.rapport = clamp(otherMemory.rapport + rapportChange, -100, 100);
-        ownMemory.familiarity = clamp(ownMemory.familiarity + 1, 0, 100);
-        otherMemory.familiarity = clamp(otherMemory.familiarity + 1, 0, 100);
-        ownMemory.lastConversationGameTime = now;
-        otherMemory.lastConversationGameTime = now;
-
-        socialConversationPartner = null;
-        socialConversationUntilGameTime = Long.MIN_VALUE;
-        other.socialConversationPartner = null;
-        other.socialConversationUntilGameTime = Long.MIN_VALUE;
-
-        // Friends are more likely to take a short stroll together; arguments never force melee combat.
-        float strollChance = topic == 4 ? 0.62F : topic == 5 ? 0.0F : 0.28F;
-        if (strollChance > 0.0F && random.nextFloat() < strollChance
-                && isWithinDailyActivityWindow() && other.isWithinDailyActivityWindow()) {
-            startSocialWalk(other);
-        }
-    }
-
-    private void startSocialWalk(HumanNpcEntity other) {
-        if (other == null || !other.isAlive() || getTarget() != null || other.getTarget() != null
-                || isRetaliating() || other.isRetaliating() || isKnockedDown() || other.isKnockedDown()) {
-            return;
-        }
-
-        long until = level().getGameTime() + 260L + random.nextInt(220);
-        Vec3 midpoint = position().add(other.position()).scale(0.5D);
-        double angle = random.nextDouble() * (Math.PI * 2.0D);
-        Vec3 direction = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
-        Vec3 side = new Vec3(-direction.z, 0.0D, direction.x);
-        Vec3 destination = midpoint.add(direction.scale(7.0D + random.nextDouble() * 4.0D));
-
-        socialWalkPartner = other.getUUID();
-        socialWalkUntilGameTime = until;
-        socialWalkDestination = destination.add(side.scale(-1.25D));
-        other.socialWalkPartner = getUUID();
-        other.socialWalkUntilGameTime = until;
-        other.socialWalkDestination = destination.add(side.scale(1.25D));
-
-        // Up to two additional familiar residents can join, for a group maximum of four.
-        java.util.List<HumanNpcEntity> extras = level().getEntitiesOfClass(
-                HumanNpcEntity.class,
-                getBoundingBox().inflate(9.0D),
-                candidate -> candidate != this && candidate != other
-                        && candidate.isAvailableForSocializing()
-                        && candidate.distanceToSqr(midpoint.x, midpoint.y, midpoint.z) <= 144.0D
-        );
-        extras.sort(Comparator.comparingDouble(candidate ->
-                candidate.distanceToSqr(midpoint.x, midpoint.y, midpoint.z)));
-        int joined = 0;
-        for (HumanNpcEntity candidate : extras) {
-            if (joined >= 2) break;
-            SocialMemory memory = socialMemories.get(candidate.getUUID());
-            SocialMemory reverseMemory = other.socialMemories.get(candidate.getUUID());
-            boolean knownByBoth = memory != null && reverseMemory != null
-                    && memory.familiarity >= 20 && reverseMemory.familiarity >= 15
-                    && memory.rapport > -25 && reverseMemory.rapport > -25;
-            if (!knownByBoth) continue;
-
-            candidate.socialWalkPartner = getUUID();
-            candidate.socialWalkUntilGameTime = until;
-            candidate.socialWalkDestination = destination.add(side.scale(joined * 2.8D));
-            joined++;
-        }
     }
 
     private void notifyNearbyWitnesses(Player player) {
@@ -1397,8 +1240,6 @@ public class HumanNpcEntity extends PathfinderMob {
             socialTag.putInt("Grief", entry.getValue().grief);
             socialTag.putLong("LastDeathWitnessedGameTime", entry.getValue().lastDeathWitnessedGameTime);
             socialTag.putString("LastDeathName", entry.getValue().lastDeathName);
-            socialTag.putInt("Rapport", entry.getValue().rapport);
-            socialTag.putLong("LastConversationGameTime", entry.getValue().lastConversationGameTime);
             social.add(socialTag);
         }
         tag.put("SocialMemories", social);
@@ -1471,9 +1312,6 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.lastDeathWitnessedGameTime = socialTag.contains("LastDeathWitnessedGameTime")
                         ? socialTag.getLong("LastDeathWitnessedGameTime") : -1L;
                 memory.lastDeathName = socialTag.getString("LastDeathName");
-                memory.rapport = clamp(socialTag.getInt("Rapport"), -100, 100);
-                memory.lastConversationGameTime = socialTag.contains("LastConversationGameTime")
-                        ? socialTag.getLong("LastConversationGameTime") : -1L;
                 this.socialMemories.put(socialTag.getUUID("Npc"), memory);
                 if (this.socialMemories.size() > MAX_SOCIAL_CONTACTS) {
                     Iterator<UUID> iterator = this.socialMemories.keySet().iterator();
@@ -1488,141 +1326,15 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     /**
-     * The higher-UUID member holds position and faces the speaker while the lower-UUID
-     * member's ApproachAcquaintanceGoal runs the conversation. Pair ownership prevents
-     * duplicate dialogue and competing movement goals.
-     */
-    private final class SocialConversationPartnerGoal extends Goal {
-        private HumanNpcEntity partner;
-
-        private SocialConversationPartnerGoal() {
-            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (socialConversationPartner == null || getUUID().compareTo(socialConversationPartner) < 0
-                    || socialConversationUntilGameTime <= level().getGameTime()
-                    || getTarget() != null || isRetaliating() || isKnockedDown()) {
-                return false;
-            }
-            partner = findSocialPartner(socialConversationPartner, 14.0D);
-            return partner != null && partner.socialConversationPartner != null
-                    && partner.socialConversationPartner.equals(getUUID())
-                    && partner.isAlive() && partner.getTarget() == null;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return partner != null && partner.isAlive()
-                    && socialConversationUntilGameTime > level().getGameTime()
-                    && socialConversationPartner != null
-                    && socialConversationPartner.equals(partner.getUUID())
-                    && partner.socialConversationPartner != null
-                    && partner.socialConversationPartner.equals(getUUID())
-                    && getTarget() == null && !isRetaliating()
-                    && !isKnockedDown() && distanceToSqr(partner) <= 100.0D;
-        }
-
-        @Override
-        public void start() {
-            getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            getNavigation().stop();
-            setSprinting(false);
-            if (partner != null) getLookControl().setLookAt(partner, 25.0F, 25.0F);
-        }
-
-        @Override
-        public void stop() {
-            getNavigation().stop();
-            if (socialConversationPartner != null) {
-                socialConversationPartner = null;
-                socialConversationUntilGameTime = Long.MIN_VALUE;
-            }
-            partner = null;
-        }
-    }
-
-    /**
-     * A social stroll is shared by two to four familiar residents. Each participant follows
-     * a nearby offset waypoint, so they move as a loose group instead of stacking into one block.
-     */
-    private final class SocialWalkGoal extends Goal {
-        private HumanNpcEntity partner;
-        private int repathDelay;
-
-        private SocialWalkGoal() {
-            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (socialWalkPartner == null || socialWalkUntilGameTime <= level().getGameTime()
-                    || getTarget() != null || isRetaliating() || isKnockedDown()
-                    || !isWithinDailyActivityWindow()) {
-                return false;
-            }
-            partner = findSocialPartner(socialWalkPartner, 32.0D);
-            return partner != null && partner.isAlive() && partner.getTarget() == null
-                    && !partner.isRetaliating() && !partner.isKnockedDown()
-                    && socialWalkDestination.distanceToSqr(position()) > 4.0D;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return partner != null && partner.isAlive()
-                    && socialWalkUntilGameTime > level().getGameTime()
-                    && getTarget() == null && !isRetaliating() && !isKnockedDown()
-                    && partner.getTarget() == null && !partner.isRetaliating()
-                    && distanceToSqr(partner) <= 576.0D
-                    && socialWalkDestination.distanceToSqr(position()) > 4.0D;
-        }
-
-        @Override
-        public void start() {
-            repathDelay = 0;
-        }
-
-        @Override
-        public void tick() {
-            if (partner == null) return;
-            getLookControl().setLookAt(partner, 20.0F, 20.0F);
-            if (repathDelay-- <= 0 || getNavigation().isDone()) {
-                getNavigation().moveTo(
-                        socialWalkDestination.x, socialWalkDestination.y, socialWalkDestination.z, 0.74D);
-                repathDelay = 35;
-            }
-        }
-
-        @Override
-        public void stop() {
-            getNavigation().stop();
-            socialWalkPartner = null;
-            socialWalkUntilGameTime = Long.MIN_VALUE;
-            socialWalkDestination = Vec3.ZERO;
-            partner = null;
-        }
-    }
-
-    /**
-     * The lower-UUID resident initiates one short, two-way conversation with a known neighbour.
-     * The exchange is visible to nearby players, while the actual relationship is stored in NBT.
+     * Occasionally approaches a remembered civilian during its active hours.
+     * This turns acquaintance memory into visible group behaviour without constant path recalculation.
      */
     private final class ApproachAcquaintanceGoal extends Goal {
         private HumanNpcEntity target;
         private long nextSearchTick;
-        private int conversationTicks;
-        private int replyDelay;
-        private int topic = -1;
-        private int repathDelay;
-        private boolean talking;
 
         private ApproachAcquaintanceGoal() {
-            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+            setFlags(java.util.EnumSet.of(Flag.MOVE));
         }
 
         @Override
@@ -1630,7 +1342,8 @@ public class HumanNpcEntity extends PathfinderMob {
             long now = level().getGameTime();
             if (now < nextSearchTick || (lastSocialApproachTick != Long.MIN_VALUE
                     && now - lastSocialApproachTick < 600L)
-                    || !isAvailableForSocializing() || getNavigation().isInProgress()) {
+                    || !isWithinDailyActivityWindow() || isRetaliating()
+                    || getTarget() != null || getNavigation().isInProgress()) {
                 return false;
             }
             nextSearchTick = now + 40L + random.nextInt(40);
@@ -1641,105 +1354,40 @@ public class HumanNpcEntity extends PathfinderMob {
                     getBoundingBox().inflate(10.0D),
                     other -> other != HumanNpcEntity.this && other.isAlive()
                             && other.getUUID().compareTo(getUUID()) > 0
-                            && other.isAvailableForSocializing()
             );
             for (HumanNpcEntity other : nearby) {
                 SocialMemory memory = socialMemories.get(other.getUUID());
-                if (memory == null || memory.familiarity < 20 || memory.rapport <= -70
-                        || (memory.lastConversationGameTime >= 0L
-                        && now - memory.lastConversationGameTime < 900L)) {
-                    continue;
-                }
+                if (memory == null || memory.familiarity < 25) continue;
                 double distance = distanceToSqr(other);
                 if (distance < 9.0D || distance > 100.0D || distance >= nearestDistance) continue;
                 candidate = other;
                 nearestDistance = distance;
             }
-            target = candidate;
-            return target != null;
+            this.target = candidate;
+            return this.target != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            if (target == null || !target.isAlive() || getTarget() != null || isRetaliating()
-                    || isKnockedDown() || witnessSprintUntilGameTime > level().getGameTime()
-                    || distanceToSqr(target) > 196.0D) {
-                return false;
-            }
-            if (talking) {
-                return socialConversationPartner != null
-                        && socialConversationPartner.equals(target.getUUID())
-                        && target.socialConversationPartner != null
-                        && target.socialConversationPartner.equals(getUUID())
-                        && socialConversationUntilGameTime > level().getGameTime();
-            }
-            return isWithinDailyActivityWindow()
-                    && (distanceToSqr(target) <= 6.25D || !getNavigation().isDone());
+            return target != null && target.isAlive() && isWithinDailyActivityWindow()
+                    && !isRetaliating() && getTarget() == null
+                    && witnessSprintUntilGameTime <= level().getGameTime()
+                    && distanceToSqr(target) > 6.25D && distanceToSqr(target) < 196.0D
+                    && !getNavigation().isDone();
         }
 
         @Override
         public void start() {
-            lastSocialApproachTick = level().getGameTime();
-            repathDelay = 0;
-        }
-
-        @Override
-        public void tick() {
-            if (target == null) return;
-            getLookControl().setLookAt(target, 25.0F, 25.0F);
-
-            if (!talking && distanceToSqr(target) > 6.25D) {
-                if (repathDelay-- <= 0 || getNavigation().isDone()) {
-                    getNavigation().moveTo(target, 0.72D);
-                    repathDelay = 18;
-                }
-                return;
+            if (target != null) {
+                lastSocialApproachTick = level().getGameTime();
+                getNavigation().moveTo(target, 0.72D);
             }
-
-            if (!talking) {
-                getNavigation().stop();
-                topic = beginSocialConversation(target);
-                conversationTicks = 65 + random.nextInt(36);
-                replyDelay = 24 + random.nextInt(12);
-                talking = true;
-            }
-
-            getNavigation().stop();
-            setSprinting(false);
-            getLookControl().setLookAt(target, 25.0F, 25.0F);
-            if (replyDelay > 0 && --replyDelay == 0) {
-                broadcastSocialDialogueLine(target, thisEntity(), topic, true);
-            }
-            if (--conversationTicks <= 0) {
-                HumanNpcEntity conversationPartner = target;
-                completeSocialConversation(conversationPartner, topic);
-                target = null;
-                talking = false;
-            }
-        }
-
-        private HumanNpcEntity thisEntity() {
-            return HumanNpcEntity.this;
         }
 
         @Override
         public void stop() {
             getNavigation().stop();
-            if (talking && target != null) {
-                if (target.socialConversationPartner != null
-                        && target.socialConversationPartner.equals(getUUID())) {
-                    target.socialConversationPartner = null;
-                    target.socialConversationUntilGameTime = Long.MIN_VALUE;
-                }
-                socialConversationPartner = null;
-                socialConversationUntilGameTime = Long.MIN_VALUE;
-            }
             target = null;
-            talking = false;
-            conversationTicks = 0;
-            replyDelay = 0;
-            topic = -1;
-            repathDelay = 0;
         }
     }
 
@@ -1894,8 +1542,6 @@ public class HumanNpcEntity extends PathfinderMob {
     private static final class SocialMemory {
         private int familiarity;
         private int encounters;
-        private int rapport;
-        private long lastConversationGameTime = -1L;
         private int grief;
         private long lastSeenGameTime = -1L;
         private long lastDeathWitnessedGameTime = -1L;

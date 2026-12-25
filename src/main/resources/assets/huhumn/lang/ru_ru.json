@@ -50,17 +50,5 @@
   "event.huhumn.death_grief": "%1$s: Нет! %2$s был мне дорог!",
   "event.huhumn.death_accuse": "%1$s: Ты убил %2$s! Кто-нибудь, остановите его!",
   "event.huhumn.death_panic": "%1$s: Помогите! Уводите всех отсюда!",
-  "event.huhumn.death_shock": "%1$s: Что ты наделал?! Кто-нибудь, помогите!",
-  "event.huhumn.social_weather": "%1$s: Погода сегодня совсем переменчивая.",
-  "event.huhumn.social_weather_reply": "%1$s: Да уж, зато на улице приятно. Может, позже ещё прогуляемся?",
-  "event.huhumn.social_city": "%1$s: В этой части города стало гораздо оживлённее.",
-  "event.huhumn.social_city_reply": "%1$s: Я тоже заметил, людей всё больше. Главное, чтобы здесь оставалось спокойно.",
-  "event.huhumn.social_news": "%1$s: Слышал последние новости? Говорят, неподалёку что-то произошло.",
-  "event.huhumn.social_news_reply": "%1$s: Надеюсь, ничего серьёзного. Лучше держаться внимательнее.",
-  "event.huhumn.social_plans": "%1$s: Есть планы на сегодня?",
-  "event.huhumn.social_plans_reply": "%1$s: Думаю немного пройтись и потом отдохнуть. Может, ещё увидимся по дороге.",
-  "event.huhumn.social_friends": "%1$s: Рад, что мы снова встретились. С тобой всегда есть о чём поговорить.",
-  "event.huhumn.social_friends_reply": "%1$s: Взаимно! Давай не пропадать. До скорой встречи!",
-  "event.huhumn.social_argument": "%1$s: Ты опять всё делаешь по-своему.",
-  "event.huhumn.social_argument_reply": "%1$s: А ты хоть раз попробуй меня выслушать. Ладно, сейчас спорить бесполезно."
+  "event.huhumn.death_shock": "%1$s: Что ты наделал?! Кто-нибудь, помогите!"
 }

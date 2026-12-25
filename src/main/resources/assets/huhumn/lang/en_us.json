@@ -50,17 +50,5 @@
   "event.huhumn.death_grief": "%1$s: No! %2$s meant a lot to me!",
   "event.huhumn.death_accuse": "%1$s: You killed %2$s! Somebody stop them!",
   "event.huhumn.death_panic": "%1$s: Help! Get everyone away from here!",
-  "event.huhumn.death_shock": "%1$s: What have you done?! Somebody help!",
-  "event.huhumn.social_weather": "%1$s: The weather keeps changing today.",
-  "event.huhumn.social_weather_reply": "%1$s: True, but it is nice to be outside. Maybe we should take another walk later?",
-  "event.huhumn.social_city": "%1$s: This part of town has become much busier.",
-  "event.huhumn.social_city_reply": "%1$s: I noticed too. There are more people around. I just hope things stay peaceful here.",
-  "event.huhumn.social_news": "%1$s: Heard the latest news? Something supposedly happened nearby.",
-  "event.huhumn.social_news_reply": "%1$s: I hope it was nothing serious. Better keep our eyes open.",
-  "event.huhumn.social_plans": "%1$s: Got any plans for today?",
-  "event.huhumn.social_plans_reply": "%1$s: I might take a walk and then get some rest. Maybe we will run into each other again.",
-  "event.huhumn.social_friends": "%1$s: I'm glad we met again. There's always something to talk about with you.",
-  "event.huhumn.social_friends_reply": "%1$s: Same here! Let's keep in touch. See you soon!",
-  "event.huhumn.social_argument": "%1$s: You always have to do things your own way.",
-  "event.huhumn.social_argument_reply": "%1$s: Maybe try listening to me for once. There's no point arguing right now."
+  "event.huhumn.death_shock": "%1$s: What have you done?! Somebody help!"
 }
