@@ -31,7 +31,7 @@ The memory is saved with the NPC in NBT. Relationship values change at most once
 
 ## Conversation behaviour
 
-Right-clicking an NPC with an empty hand or an ordinary item produces a short in-world chat reply from the NPC's generated name. Replies vary by personality, first meeting, trust, fear and whether the player is visibly holding a vanilla sword, axe, bow, crossbow or trident.
+Right-clicking an NPC produces a short in-world chat reply from the NPC's generated name. Replies vary by personality, first meeting, trust, fear and whether the player is visibly holding a vanilla sword, axe, bow, crossbow or trident. The 27 dialogue keys are localized in English (`en_us`) and Russian (`ru_ru`); the active Minecraft language selects the text.
 
 Attacking an NPC has a persistent consequence: if the damage is attributed to a player, that NPC loses trust and gains fear toward that player's UUID. A later conversation can therefore be cold or fearful even after the world is reloaded.
 
