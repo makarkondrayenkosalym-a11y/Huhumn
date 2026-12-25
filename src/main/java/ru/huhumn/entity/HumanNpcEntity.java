@@ -1099,8 +1099,12 @@ public class HumanNpcEntity extends PathfinderMob {
                 return false;
             }
             target = findFollowingPlayer();
-            return target != null && target.isAlive()
-                    && distanceToSqr(target) > 9.0D
+            if (target == null || !target.isAlive()) {
+                followingPlayer = null;
+                followUntilGameTime = Long.MIN_VALUE;
+                return false;
+            }
+            return distanceToSqr(target) > 9.0D
                     && distanceToSqr(target) <= FOLLOW_MAX_DISTANCE_SQR;
         }
 
@@ -1134,8 +1138,18 @@ public class HumanNpcEntity extends PathfinderMob {
 
         @Override
         public void stop() {
-            getNavigation().stop();
-            setSprinting(false);
+            // A witness may have replaced our route with an escape route. Do not erase it
+            // when the follow goal yields to the higher-priority witness reaction.
+            boolean witnessEscapeActive = witnessSprintUntilGameTime > level().getGameTime();
+            if (!witnessEscapeActive) {
+                getNavigation().stop();
+                setSprinting(false);
+            }
+            if (target == null || !target.isAlive() || target.isRemoved()
+                    || distanceToSqr(target) > FOLLOW_MAX_DISTANCE_SQR) {
+                followingPlayer = null;
+                followUntilGameTime = Long.MIN_VALUE;
+            }
             target = null;
             repathDelay = 0;
         }
