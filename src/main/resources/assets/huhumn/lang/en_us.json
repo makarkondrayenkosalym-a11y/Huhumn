@@ -44,5 +44,11 @@
   "interaction.huhumn.follow_started": "%s agrees to come along. They will accompany you for a short while.",
   "interaction.huhumn.follow_stopped": "%s stops and stays here.",
   "interaction.huhumn.follow_declined": "%s does not trust you enough to follow yet.",
-  "interaction.huhumn.follow_busy": "%s is already following another player."
+  "interaction.huhumn.follow_busy": "%s is already following another player.",
+  "dialogue.huhumn.murder_witness": "I saw you kill %s. Don't pretend nothing happened.",
+  "dialogue.huhumn.grief": "I'm still struggling with %s's death. We knew each other...",
+  "event.huhumn.death_grief": "%1$s: No! %2$s meant a lot to me!",
+  "event.huhumn.death_accuse": "%1$s: You killed %2$s! Somebody stop them!",
+  "event.huhumn.death_panic": "%1$s: Help! Get everyone away from here!",
+  "event.huhumn.death_shock": "%1$s: What have you done?! Somebody help!"
 }
