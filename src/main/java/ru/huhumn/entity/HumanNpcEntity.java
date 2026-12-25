@@ -1269,6 +1269,18 @@ public class HumanNpcEntity extends PathfinderMob {
                 return Component.translatable(rememberedCrimeDialogue);
             }
         }
+        int suspicion = getDecayedSuspicion(memory, now);
+        if (!memory.recognizedPlayer) {
+            if (suspicion >= 70) {
+                return Component.translatable("dialogue.huhumn.suspicion_alarmed");
+            }
+            if (suspicion >= 40) {
+                return Component.translatable("dialogue.huhumn.suspicion_suspicious");
+            }
+            if (suspicion >= 15) {
+                return Component.translatable("dialogue.huhumn.suspicion_watchful");
+            }
+        }
         if (memory.fear >= 65) {
             return Component.translatable(armed
                     ? "dialogue.huhumn.fear_armed"
