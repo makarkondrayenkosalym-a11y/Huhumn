@@ -31,6 +31,8 @@ public final class UrbanPopulationManager {
     public static final ForgeConfigSpec SPEC;
 
     private static final ForgeConfigSpec.BooleanValue ENABLED;
+    // Command changes apply immediately and are scoped to the current server session.
+    private static volatile Boolean commandOverride;
     private static final ForgeConfigSpec.IntValue SPAWN_RADIUS;
     private static final ForgeConfigSpec.IntValue MAX_LOCAL_POPULATION;
     private static final ForgeConfigSpec.IntValue SPAWN_INTERVAL_TICKS;
@@ -79,6 +81,19 @@ public final class UrbanPopulationManager {
     private UrbanPopulationManager() {
     }
 
+    public static boolean isEnabled() {
+        Boolean override = commandOverride;
+        return override != null ? override : ENABLED.get();
+    }
+
+    public static void setCommandOverride(boolean enabled) {
+        commandOverride = enabled;
+    }
+
+    public static void clearCommandOverride() {
+        commandOverride = null;
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -89,7 +104,7 @@ public final class UrbanPopulationManager {
         if (player.isRemoved() || !player.isAlive()
                 || !(player.level() instanceof ServerLevel level)
                 || !Level.OVERWORLD.equals(level.dimension())
-                || !ENABLED.get()) {
+                || !isEnabled()) {
             return;
         }
 
