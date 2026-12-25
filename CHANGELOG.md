@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.5 — Corner interaction hints and sprinting escapes
+
+- Replaced the large interaction HUD panel with three compact, shadowed key/action hints in the upper-left corner; no background panel or centre-screen prompt is drawn.
+- Increased civilian escape navigation speed and distance for panic, monster avoidance and armed/threatening-player avoidance.
+- NPCs visibly sprint while fleeing, with a forward-leaning run pose and opposing arm motion; witness flight also receives a short sprint burst.
+- Renamed interaction prompts to neutral contextual action wording in Russian and English.
+
 ## 0.8.4 — More consistent AI priorities and social memory decay
 
 - Prevent monster avoidance and armed-player avoidance goals from interrupting an NPC that is actively retaliating against a player.
