@@ -110,7 +110,7 @@ public final class PoliceManager {
         suspect.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0, false, false, true));
 
         Component notice = Component.translatable("event.huhumn.police_arrested",
-                suspect.getDisplayName(), arrestingOfficer.getNpcName());
+                suspect.getDisplayName(), arrestingOfficer.getDisplayName());
         for (Player nearby : level.players()) {
             if (nearby.distanceToSqr(suspect) <= 32.0D * 32.0D
                     && !nearby.getUUID().equals(suspect.getUUID())) {
