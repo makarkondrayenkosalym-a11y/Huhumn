@@ -44,7 +44,7 @@ Attacking an NPC has a persistent consequence: direct attacks and player-owned p
 
 ## Current boundaries
 
-This is a foundation for a larger civilian simulation, not yet a full social AI. NPCs do not yet recognize firearms or tools from other mods, report crimes, call for help, fight back, use cover, form friendships between themselves, run schedules, trade, or remember events involving other NPCs. Dialogue is currently a contextual chat response rather than a branching dialogue screen. These behaviours require separate systems and in-game multiplayer testing.
+This is a foundation for a larger civilian simulation, not yet a full social AI. NPCs do not yet recognize firearms or tools from other mods, report crimes, call for help, fight back, use cover, form actual friendships, converse with each other, coordinate group behaviour, run work schedules, trade, or remember crimes and deaths involving other NPCs. Dialogue is currently a contextual chat response rather than a branching dialogue screen. NPCs now keep a separate, bounded acquaintance list for up to eight other civilians. Nearby residents are sampled every five seconds with scans staggered by entity UUID; each scan considers up to three nearest residents and updates both sides of the acquaintance record. Familiarity grows gradually, while a new encounter is counted only after at least 30 seconds apart. These records are saved in entity NBT. This is a first social-memory layer, not yet friendship, conversation or coordinated group behaviour. These behaviours require separate systems and in-game multiplayer testing.
 
 ## Regression checklist
 
@@ -62,3 +62,15 @@ This is a foundation for a larger civilian simulation, not yet a full social AI.
 ## Daily rhythm
 
 Civilian wandering follows personality-specific activity windows. Curious civilians are active earliest and latest (500–13999); Bold civilians remain active later into the day (1000–14499); Friendly and Calm use moderate daytime windows; Nervous and Lazy have shorter windows. During their active window, civilians can wander and turn to look at nearby civilians. Outside it, casual walks stop, but threat reactions, panic and looking around remain available. This is a first schedule layer, not a full bed, work or home system; NPCs do not yet navigate to buildings or claim beds.
+
+
+## NPC-to-NPC acquaintance memory
+
+- Each civilian stores at most eight acquaintance records, keyed by the other NPC's persistent UUID.
+- Server-side scans are staggered by UUID and run once per 100 game ticks, rather than querying the area every tick.
+- Each scan considers at most the three nearest eligible civilians within ten blocks.
+- Both civilians update their records from the same encounter; UUID ordering prevents duplicate pair processing.
+- Familiarity is bounded from 0 to 100 and rises gradually while civilians remain near each other.
+- An encounter counter increases only after the pair has been apart for at least 600 game ticks.
+- Acquaintance records are saved and restored with the entity. Old saves without this tag remain compatible.
+- This is memory and recognition groundwork; it does not yet claim to implement friendship, dialogue between NPCs, or group AI.
