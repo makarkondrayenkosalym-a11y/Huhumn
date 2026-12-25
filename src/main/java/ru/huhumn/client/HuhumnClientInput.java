@@ -23,11 +23,12 @@ public final class HuhumnClientInput {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null) return;
+        // Drain queued key clicks even at the title screen or while no world is loaded.
+        // Otherwise a click made before joining a world could fire as soon as the player spawns.
         boolean talkPressed = HuhumnClientEvents.TALK_KEY != null && HuhumnClientEvents.TALK_KEY.consumeClick();
         boolean provokePressed = HuhumnClientEvents.PROVOKE_KEY != null && HuhumnClientEvents.PROVOKE_KEY.consumeClick();
         boolean robPressed = HuhumnClientEvents.ROB_KEY != null && HuhumnClientEvents.ROB_KEY.consumeClick();
-        if (minecraft.screen != null) return;
+        if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
         HumanNpcEntity npc = getLookedAtNpc(minecraft);
         if (npc == null) return;
 
