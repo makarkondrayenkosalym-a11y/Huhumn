@@ -59,5 +59,19 @@
   "event.huhumn.death_shock": "%1$s: Что ты наделал?! Кто-нибудь, помогите!",
   "event.huhumn.crime_callout": "%1$s: Эй! Прекрати! Все видят, что ты делаешь!",
   "event.huhumn.crime_panic": "%1$s: Помогите! На него напали! Держитесь подальше!",
-  "event.huhumn.crime_shock": "%1$s: Что здесь происходит?! Кто-нибудь, вмешайтесь!"
+  "event.huhumn.crime_shock": "%1$s: Что здесь происходит?! Кто-нибудь, вмешайтесь!",
+  "event.huhumn.police_dispatched": "Очевидцы вызвали полицию: %s. Патруль уже направляется сюда.",
+  "crime.huhumn.assault": "нападение",
+  "crime.huhumn.robbery": "ограбление",
+  "crime.huhumn.threat": "угроза",
+  "crime.huhumn.murder": "убийство",
+  "crime.huhumn.incident": "происшествие",
+  "command.huhumn.police_enabled": "Автоматический вызов полиции включён.",
+  "command.huhumn.police_disabled": "Автоматический вызов полиции выключен. Уже вызванные офицеры останутся.",
+  "command.huhumn.police_status": "Автовызов полиции: %s. Офицеров поблизости: %s.",
+  "command.huhumn.police_spawned": "Вызвано офицеров: %s.",
+  "command.huhumn.police_cleared": "Удалено офицеров поблизости: %s.",
+  "command.huhumn.enabled": "включён",
+  "command.huhumn.disabled": "выключен",
+  "dialogue.huhumn.police_officer": "Сейчас не время для разговоров. Я на службе."
 }
