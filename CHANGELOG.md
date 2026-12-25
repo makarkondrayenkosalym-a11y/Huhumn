@@ -13,3 +13,10 @@
 - Improved automated build documentation and regression checklists.
 
 The automated build confirms compilation and packaging. Client rendering, pathfinding, save/reload behaviour and multiplayer interactions still require in-game verification.
+
+
+## 0.3.0 — First daily routine
+
+- Civilians now use a daylight wandering window (world time 1000–11999).
+- After dusk, they stop initiating ordinary random strolls but remain alert and can still react to danger.
+- This lays the groundwork for later home, work, sleep and social schedules; those systems are not yet implemented.
