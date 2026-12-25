@@ -1,44 +1,59 @@
-# NPC Personalities
+# NPC personalities and social memory
 
-The current personality layer adds six deterministic archetypes to each generated NPC:
+Huhumn currently gives each civilian one of six persistent personality archetypes.
 
-| Personality | Everyday movement | Threat response |
-|---|---:|---|
-| Calm | Slow, steady | Holds position |
-| Friendly | Moderate | Avoids hostile monsters and visibly armed players |
-| Nervous | Brisk | Avoids hostile monsters and visibly armed players |
-| Bold | Brisk | Holds position |
-| Lazy | Slow | Holds position |
-| Curious | Moderate-brisk | Avoids hostile monsters and visibly armed players |
+| Personality | Pace | Threat response | Conversation style |
+|---|---:|---|---|
+| Calm | Slow, steady | Holds position unless hurt | Polite and restrained |
+| Friendly | Moderate | Avoids hostile monsters and visibly armed players | Warm and welcoming |
+| Nervous | Brisk | Avoids hostile monsters and visibly armed players | Cautious and hesitant |
+| Bold | Brisk | Holds position unless hurt | Direct and confident |
+| Lazy | Slow | Holds position unless hurt | Relaxed and unhurried |
+| Curious | Moderate-brisk | Avoids hostile monsters and visibly armed players | Asks questions and notices things |
 
-## Persistence and synchronization
+## Identity and persistence
 
-- Personality is selected once on the server when a new NPC is created.
-- The personality ID is stored in entity NBT under `Personality`.
-- The ID is synchronized through the entity data accessor so client-side displays can use it later.
-- Older NPC saves without the field keep the default Calm personality.
-- Unknown IDs are safely wrapped into the known enum range.
-- Each NPC receives a generated first and last name derived from its appearance seed and gender. The name therefore stays stable after a world reload.
+- Personality, gender, height and appearance seed are generated on the server.
+- Identity is synchronized to clients and stored in entity NBT.
+- Names are deterministically generated from the appearance seed and gender, so an NPC keeps the same name after reloads.
+- Personality-specific movement speed is applied on the server and restored from saved data.
+- Older NPC saves without a personality field safely use the Calm default.
 
-## Behaviour implemented
+## Player memory
 
-- Friendly, Nervous, and Curious NPCs use the built-in avoidance goal against hostile `Monster` entities.
-- Those same personalities try to avoid nearby players visibly holding a sword, axe, bow, crossbow, or trident.
+Each NPC keeps a small, persistent memory for up to 12 player UUIDs. Each record stores:
+
+- **Trust** from -100 to 100. Friendly, Curious and other personalities gain trust at different rates during peaceful conversations.
+- **Fear** from 0 to 100. Approaching while visibly armed raises fear; peaceful conversation slowly lowers it.
+- **Encounters**, a bounded counter used to distinguish first meetings from later conversations.
+
+The memory is saved with the NPC in NBT. When the limit is reached, the least recently interacted-with remembered player is evicted. This keeps memory size predictable even in long-running multiplayer worlds.
+
+## Conversation behaviour
+
+Right-clicking an NPC with an empty hand or an ordinary item produces a short in-world chat reply from the NPC's generated name. Replies vary by personality, first meeting, trust, fear and whether the player is visibly holding a vanilla sword, axe, bow, crossbow or trident.
+
+Attacking an NPC has a persistent consequence: if the damage is attributed to a player, that NPC loses trust and gains fear toward that player's UUID. A later conversation can therefore be cold or fearful even after the world is reloaded.
+
+## Threat response currently implemented
+
+- Friendly, Nervous and Curious NPCs use the built-in avoidance goal against hostile Monster entities.
+- Those same personalities try to avoid nearby players visibly holding a sword, axe, bow, crossbow or trident.
 - Every NPC has a panic goal that can make it flee after taking damage.
-- Personality-specific movement speed is applied on the server and restored from saved personality data.
+- Player-specific fear and distrust are stored separately from the NPC's general personality.
 
-## Current implementation boundary
+## Current boundaries
 
-This is an initial threat-response layer, not a complete crime or combat system. NPCs do not yet recognize firearms, call for help, remember attackers, fight back, use cover, or run on daily schedules. The armed-player cue checks held vanilla weapon types only. These behaviours still require in-game client/server regression testing.
+This is a foundation for a larger civilian simulation, not yet a full social AI. NPCs do not yet recognize firearms or tools from other mods, report crimes, call for help, fight back, use cover, form friendships between themselves, run schedules, trade, or remember events involving other NPCs. Dialogue is currently a contextual chat response rather than a branching dialogue screen. These behaviours require separate systems and in-game multiplayer testing.
 
-## Manual regression checklist
+## Regression checklist
 
-1. Spawn several NPCs and confirm their movement speeds are not identical.
-2. Spawn a hostile monster near a Nervous/Friendly/Curious NPC and observe whether it attempts to escape.
-3. Repeat with Calm/Bold/Lazy NPCs and confirm they do not use the monster-avoidance goal.
-4. Equip a sword, bow, or axe and approach a Friendly/Nervous/Curious NPC; confirm it attempts to create distance.
-5. Approach a Calm/Bold/Lazy NPC with the same weapon; confirm it does not use the armed-player avoidance goal.
-6. Hit an NPC and observe whether it panics and flees.
-7. Save and reload the world; each NPC should retain its name, appearance, personality, and movement speed.
-8. Join a dedicated server with a client; verify no client-only classes are loaded by entity logic.
-9. Test crowded areas to ensure avoidance does not cause persistent path recalculation or server tick spikes.
+1. Spawn different personalities and compare their movement speeds.
+2. Check hostile-monster avoidance for Friendly, Nervous and Curious, then compare Calm, Bold and Lazy.
+3. Approach with a sword, axe, bow, crossbow or trident and compare their reactions.
+4. Right-click repeatedly with no weapon and verify the NPC's greeting changes as trust increases.
+5. Approach with a weapon and verify a wary NPC requests that it be lowered.
+6. Attack an NPC, reload the world, and verify that the same player still receives a fearful or distrustful response.
+7. Interact with more than 12 different players in a test world and verify the memory remains bounded.
+8. Save and reload the world; verify name, appearance, personality and player memories persist.
+9. Test a dedicated server and a crowded area for missing client classes, pathfinding issues and tick spikes.
