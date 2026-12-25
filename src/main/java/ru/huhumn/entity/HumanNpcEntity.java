@@ -53,6 +53,8 @@ public class HumanNpcEntity extends PathfinderMob {
     private static final int MAX_REMEMBERED_PLAYERS = 12;
     private static final int MAX_SOCIAL_CONTACTS = 8;
     private static final long SOCIAL_SCAN_INTERVAL = 100L;
+    // Acquaintances naturally fade if two civilians have not met for seven in-game days.
+    private static final long SOCIAL_MEMORY_RETENTION_TICKS = 24000L * 7L;
     private static final long ROBBERY_COOLDOWN_TICKS = 600L;
     private static final double SOCIAL_SCAN_RADIUS = 10.0D;
 
@@ -109,13 +111,28 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.0D, 1.25D) {
             @Override
             public boolean canUse() {
-                return getPersonality().avoidsMonsters() && super.canUse();
+                return !isRetaliating() && getPersonality().avoidsMonsters() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !isRetaliating() && getPersonality().avoidsMonsters() && super.canContinueToUse();
             }
         });
         this.goalSelector.addGoal(3, new NpcCombatGoal());
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
                 1.0D, 1.35D,
-                entity -> entity instanceof Player target && shouldAvoidPlayer(target)));
+                entity -> entity instanceof Player target && shouldAvoidPlayer(target)) {
+            @Override
+            public boolean canUse() {
+                return !isRetaliating() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !isRetaliating() && super.canContinueToUse();
+            }
+        });
         // Civilian daily rhythm: personality-specific activity windows create different routines.
         // At night civilians stop starting casual walks, but remain alert and can still flee danger.
         this.goalSelector.addGoal(5, new ApproachAcquaintanceGoal());
@@ -140,8 +157,22 @@ public class HumanNpcEntity extends PathfinderMob {
         // Stagger scans by entity UUID to avoid making every civilian query its surroundings on the same tick.
         long stagger = Math.floorMod(getUUID().getLeastSignificantBits(), SOCIAL_SCAN_INTERVAL);
         if (Math.floorMod(level().getGameTime() + stagger, SOCIAL_SCAN_INTERVAL) == 0L) {
+            pruneSocialMemories();
             updateNearbyAcquaintances();
         }
+    }
+
+    /**
+     * Forget residents that have not been seen for a full in-game week.
+     * This keeps old UUIDs from occupying the small acquaintance list forever,
+     * while allowing frequently encountered friends to remain familiar.
+     */
+    private void pruneSocialMemories() {
+        long now = level().getGameTime();
+        socialMemories.entrySet().removeIf(entry -> {
+            long lastSeen = entry.getValue().lastSeenGameTime;
+            return lastSeen < 0L || now - lastSeen > SOCIAL_MEMORY_RETENTION_TICKS;
+        });
     }
 
     private void updateNearbyAcquaintances() {
@@ -850,7 +881,8 @@ public class HumanNpcEntity extends PathfinderMob {
             long now = level().getGameTime();
             if (now < nextSearchTick || (lastSocialApproachTick != Long.MIN_VALUE
                     && now - lastSocialApproachTick < 600L)
-                    || !isWithinDailyActivityWindow() || getNavigation().isInProgress()) {
+                    || !isWithinDailyActivityWindow() || isRetaliating()
+                    || getTarget() != null || getNavigation().isInProgress()) {
                 return false;
             }
             nextSearchTick = now + 40L + random.nextInt(40);
@@ -877,6 +909,7 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public boolean canContinueToUse() {
             return target != null && target.isAlive() && isWithinDailyActivityWindow()
+                    && !isRetaliating() && getTarget() == null
                     && distanceToSqr(target) > 6.25D && distanceToSqr(target) < 196.0D
                     && !getNavigation().isDone();
         }
