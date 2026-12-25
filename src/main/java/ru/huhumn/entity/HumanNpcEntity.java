@@ -52,6 +52,7 @@ import java.util.UUID;
 public class HumanNpcEntity extends PathfinderMob {
     private static final int MAX_REMEMBERED_PLAYERS = 12;
     private static final int MAX_SOCIAL_CONTACTS = 8;
+    private static final int MAX_LOCAL_BRAWL_RESPONDERS = 3;
     private static final long SOCIAL_SCAN_INTERVAL = 100L;
     // Acquaintances naturally fade if two civilians have not met for seven in-game days.
     private static final long SOCIAL_MEMORY_RETENTION_TICKS = 24000L * 7L;
@@ -339,8 +340,8 @@ public class HumanNpcEntity extends PathfinderMob {
         );
         witnesses.sort(Comparator.comparingDouble(this::distanceToSqr));
 
-        // The victim can have at most two additional bold civilians join the same local fight.
-        // Count existing responders too, so repeated crime events cannot grow an endless mob.
+        // Keep a small but noticeable group response. Count existing responders so repeated
+        // hits cannot recruit an unlimited crowd into the same local brawl.
         long now = level().getGameTime();
         int activeResponders = level().getEntitiesOfClass(
                 HumanNpcEntity.class,
@@ -348,27 +349,49 @@ public class HumanNpcEntity extends PathfinderMob {
                 other -> other != this && other.isAlive() && other.getTarget() == player
                         && other.angryUntilGameTime > now
         ).size();
-        int remainingResponseSlots = Math.max(0, 2 - activeResponders);
+        int remainingResponseSlots = Math.max(0, MAX_LOCAL_BRAWL_RESPONDERS - activeResponders);
 
         for (HumanNpcEntity witness : witnesses) {
             if (witness.getTarget() == player && witness.angryUntilGameTime > now) {
                 continue;
             }
-            boolean joinedFight = witness.rememberWitnessedCrime(player, remainingResponseSlots > 0);
+            boolean joinedFight = witness.rememberWitnessedCrime(player, this, remainingResponseSlots > 0);
             if (joinedFight) {
                 remainingResponseSlots--;
             }
         }
     }
 
-    private boolean rememberWitnessedCrime(Player player, boolean mayJoinFight) {
+    private boolean rememberWitnessedCrime(Player player, HumanNpcEntity victim, boolean mayJoinFight) {
         PlayerMemory memory = memoryFor(player.getUUID());
         memory.trust = clamp(memory.trust - 12, -100, 100);
         memory.fear = clamp(memory.fear + 22, 0, 100);
         memory.encounters = Math.max(1, memory.encounters);
 
+        SocialMemory victimMemory = victim == null ? null : socialMemories.get(victim.getUUID());
+        int familiarity = victimMemory == null ? 0 : victimMemory.familiarity;
+        float interventionChance = switch (getPersonality()) {
+            case BOLD -> 0.72F;
+            case CALM -> 0.26F;
+            case CURIOUS -> 0.20F;
+            case FRIENDLY -> 0.10F;
+            case LAZY -> 0.08F;
+            case NERVOUS -> 0.03F;
+        };
+        // Familiarity creates a believable reason to take a risk for another civilian.
+        interventionChance = Math.min(0.92F, interventionChance + familiarity * 0.010F);
+
+        if (mayJoinFight && random.nextFloat() < interventionChance) {
+            angryUntilGameTime = level().getGameTime() + 180L;
+            setTarget(player);
+            setLastHurtByPlayer(player);
+            setSprinting(false);
+            return true;
+        }
+
         if (getPersonality() == NpcPersonality.NERVOUS
-                || getPersonality() == NpcPersonality.FRIENDLY) {
+                || getPersonality() == NpcPersonality.FRIENDLY
+                || memory.fear >= 55) {
             Vec3 away = position().subtract(player.position());
             if (away.lengthSqr() < 1.0E-4D) {
                 away = new Vec3(random.nextBoolean() ? 1.0D : -1.0D, 0.0D,
@@ -378,13 +401,6 @@ public class HumanNpcEntity extends PathfinderMob {
             getNavigation().moveTo(destination.x, destination.y, destination.z, 1.55D);
             setSprinting(true);
             witnessSprintUntilGameTime = level().getGameTime() + 100L;
-        } else if (getPersonality() == NpcPersonality.BOLD
-                && mayJoinFight && random.nextFloat() < 0.65F) {
-            // A small number of bold witnesses intervene; everyone else remembers the threat.
-            angryUntilGameTime = level().getGameTime() + 100L;
-            setTarget(player);
-            setLastHurtByPlayer(player);
-            return true;
         }
         return false;
     }
@@ -414,8 +430,17 @@ public class HumanNpcEntity extends PathfinderMob {
             return false;
         }
 
-        if (attacker != null && getPersonality() == NpcPersonality.BOLD && mayJoinFight
-                && getTarget() != attacker && random.nextFloat() < (0.55F + Math.min(20, familiarity) * 0.01F)) {
+        float interventionChance = switch (getPersonality()) {
+            case BOLD -> 0.72F;
+            case CALM -> 0.26F;
+            case CURIOUS -> 0.20F;
+            case FRIENDLY -> 0.10F;
+            case LAZY -> 0.08F;
+            case NERVOUS -> 0.03F;
+        };
+        interventionChance = Math.min(0.92F, interventionChance + familiarity * 0.010F);
+        if (attacker != null && mayJoinFight && getTarget() != attacker
+                && random.nextFloat() < interventionChance) {
             angryUntilGameTime = now + 180L;
             setTarget(attacker);
             setLastHurtByPlayer(attacker);
