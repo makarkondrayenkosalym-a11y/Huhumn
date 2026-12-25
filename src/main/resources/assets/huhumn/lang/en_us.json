@@ -38,5 +38,11 @@
   "interaction.huhumn.provoke": "%s is furious and ready to fight back!",
   "interaction.huhumn.rob_success": "%s nervously hands over %s emerald(s).",
   "interaction.huhumn.rob_fail": "%s refuses to hand anything over and gets angry!",
-  "interaction.huhumn.rob_cooldown": "You need to wait %s seconds before trying that civilian again."
+  "interaction.huhumn.rob_cooldown": "You need to wait %s seconds before trying that civilian again.",
+  "key.huhumn.follow": "Ask civilian to follow",
+  "hud.huhumn.follow": "Ask to follow / dismiss",
+  "interaction.huhumn.follow_started": "%s agrees to come along. They will accompany you for a short while.",
+  "interaction.huhumn.follow_stopped": "%s stops and stays here.",
+  "interaction.huhumn.follow_declined": "%s does not trust you enough to follow yet.",
+  "interaction.huhumn.follow_busy": "%s is already following another player."
 }
