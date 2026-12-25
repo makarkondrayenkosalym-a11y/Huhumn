@@ -169,7 +169,8 @@ def main() -> int:
             "lastKnownBoard",
             "clearCachedBoard",
             "lastKnownBoard = board",
-        ), "Contract board client cache")
+            "cancelButton.active = receivedServerData && board.activeTarget() != null",
+        ), "Contract board client cache and cached controls")
         require(client_input, (
             "ClientPlayerNetworkEvent.LoggingOut",
             "ContractBoardScreen.clearCachedBoard()",
@@ -235,8 +236,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.25.1" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.25.1")
+        if "mod_version=0.25.2" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.25.2")
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 

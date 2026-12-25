@@ -48,7 +48,7 @@ public final class ContractBoardScreen extends Screen {
                 Component.translatable("gui.huhumn.contracts.cancel"),
                 button -> Huhumn.NETWORK.sendToServer(new ContractCancelPacket()))
                 .bounds(panelLeft + 12, buttonY, 104, 20).build());
-        cancelButton.active = false;
+        cancelButton.active = receivedServerData && board.activeTarget() != null;
 
         addRenderableWidget(Button.builder(
                 Component.translatable("gui.huhumn.contracts.refresh"),
