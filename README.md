@@ -20,7 +20,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Latest verified build: GitHub Actions run #329 (`51831823230`) passed translation validation (188 RU/EN keys), career regression validation, Java 17 compilation and dedicated Forge server startup (`Done (23.901s)`). Artifact `17866831300` contains Huhumn 0.23.0 (142,895-byte JAR, SHA-256 `94219cc077e62fa46a09491fbc4b0e9ab3b2faac785c8c5d27d4a6c4be09157c`). This confirms dedicated-server loading; client GUI launch, manual contract play and multiplayer still need in-game testing.
+- Latest verified build: [GitHub Actions run #332](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51833208781) passed localization validation (189 RU/EN keys), career regression validation (five unique network IDs; protocol 4), Java 17 `clean build`, and dedicated Forge server startup (`Done (23.979s)`). Artifact `17867251617` contains Huhumn 0.24.0 (`huhumn-0.24.0.jar`, 143,734 bytes; SHA-256 `0abb765c37ba8fbc5cd265651e2b15d54060f35a63a7d3f1d51e7541a63a5bb5`). Dedicated-server loading is verified; client GUI launch, manual gameplay, multiplayer and Visceral behaviour still require in-game testing.
 
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
