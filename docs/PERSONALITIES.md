@@ -57,3 +57,8 @@ This is a foundation for a larger civilian simulation, not yet a full social AI.
 7. Interact with more than 12 different players in a test world and verify the memory remains bounded.
 8. Save and reload the world; verify name, appearance, personality and player memories persist.
 9. Test a dedicated server and a crowded area for missing client classes, pathfinding issues and tick spikes.
+
+
+## Daily rhythm
+
+Civilian wandering is time-aware. The ordinary stroll goal is active during the daylight window (world time 1000–11999). After dusk, civilians stop starting new random strolls and remain available for looking around, reacting to threats and panic. This is a first schedule layer, not a full bed, work or home system; NPCs do not yet navigate to buildings or claim beds.
