@@ -57,7 +57,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Hand-placed spawn-egg NPCs are the intended way to populate a world and remain persistent. Ambient passers-by are a separate temporary layer that server owners can explicitly enable for established city builds.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
 
-- **Career prototype (0.20.0):** a server-backed contract board, opened with **L**, offers up to four nearby civilian targets. The selected target and player career stats persist in player data; completion is server-validated and graded by whether witnesses saw the player. This is the first playable career loop, not yet the complete stealth/mission-planning system.
+- **Contract career (0.21.0):** open the contract office with **P** (configurable in Controls). The board offers up to four persistent civilians; each has a dossier with the exact generated gender, build, hairstyle, outfit and personality. Accept one job, complete it, or abandon it from the board. The server validates offers/rewards and retains XP, credits and result records across death/reload. Temporary ambient pedestrians and police cannot be selected as targets.
 
 ## Visceral compatibility
 
