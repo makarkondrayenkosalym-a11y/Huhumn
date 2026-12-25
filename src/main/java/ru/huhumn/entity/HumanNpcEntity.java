@@ -45,6 +45,9 @@ import java.util.UUID;
  */
 public class HumanNpcEntity extends PathfinderMob {
     private static final int MAX_REMEMBERED_PLAYERS = 12;
+    private static final int MAX_SOCIAL_CONTACTS = 8;
+    private static final long SOCIAL_SCAN_INTERVAL = 100L;
+    private static final double SOCIAL_SCAN_RADIUS = 10.0D;
 
     private static final EntityDataAccessor<Float> HEIGHT_SCALE =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
@@ -57,6 +60,8 @@ public class HumanNpcEntity extends PathfinderMob {
 
     // Insertion order is deliberately used: the oldest remembered player is evicted first.
     private final Map<UUID, PlayerMemory> playerMemories = new LinkedHashMap<>();
+    // Bounded acquaintance memory: civilians remember a small number of nearby residents.
+    private final Map<UUID, SocialMemory> socialMemories = new LinkedHashMap<>();
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
@@ -99,6 +104,73 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide || !isAlive()) {
+            return;
+        }
+
+        // Stagger scans by entity UUID to avoid making every civilian query its surroundings on the same tick.
+        long stagger = Math.floorMod(getUUID().getLeastSignificantBits(), SOCIAL_SCAN_INTERVAL);
+        if (Math.floorMod(level().getGameTime() + stagger, SOCIAL_SCAN_INTERVAL) == 0L) {
+            updateNearbyAcquaintances();
+        }
+    }
+
+    private void updateNearbyAcquaintances() {
+        java.util.List<HumanNpcEntity> nearby = level().getEntitiesOfClass(
+                HumanNpcEntity.class,
+                getBoundingBox().inflate(SOCIAL_SCAN_RADIUS),
+                other -> other != this && other.isAlive() && getUUID().compareTo(other.getUUID()) < 0
+        );
+
+        int processed = 0;
+        for (HumanNpcEntity other : nearby) {
+            if (processed >= 3) {
+                break;
+            }
+            rememberAcquaintance(other);
+            other.rememberAcquaintance(this);
+            processed++;
+        }
+    }
+
+    private void rememberAcquaintance(HumanNpcEntity other) {
+        SocialMemory memory = socialMemoryFor(other.getUUID());
+        memory.familiarity = clamp(memory.familiarity + familiarityGain(other), 0, 100);
+        memory.lastSeenGameTime = level().getGameTime();
+        memory.encounters = Math.min(999, memory.encounters + 1);
+    }
+
+    private int familiarityGain(HumanNpcEntity other) {
+        if (getPersonality() == NpcPersonality.FRIENDLY || getPersonality() == NpcPersonality.CURIOUS
+                || other.getPersonality() == NpcPersonality.FRIENDLY
+                || other.getPersonality() == NpcPersonality.CURIOUS) {
+            return 2;
+        }
+        if (getPersonality() == NpcPersonality.NERVOUS || other.getPersonality() == NpcPersonality.NERVOUS) {
+            return 1;
+        }
+        return 1;
+    }
+
+    private SocialMemory socialMemoryFor(UUID npcId) {
+        SocialMemory memory = this.socialMemories.remove(npcId);
+        if (memory == null) {
+            memory = new SocialMemory();
+        }
+        this.socialMemories.put(npcId, memory);
+        while (this.socialMemories.size() > MAX_SOCIAL_CONTACTS) {
+            Iterator<UUID> iterator = this.socialMemories.keySet().iterator();
+            if (iterator.hasNext()) {
+                iterator.next();
+                iterator.remove();
+            }
+        }
+        return memory;
     }
 
     @Override
@@ -356,6 +428,17 @@ public class HumanNpcEntity extends PathfinderMob {
             memories.add(memoryTag);
         }
         tag.put("PlayerMemories", memories);
+
+        ListTag social = new ListTag();
+        for (Map.Entry<UUID, SocialMemory> entry : this.socialMemories.entrySet()) {
+            CompoundTag socialTag = new CompoundTag();
+            socialTag.putUUID("Npc", entry.getKey());
+            socialTag.putInt("Familiarity", entry.getValue().familiarity);
+            socialTag.putInt("Encounters", entry.getValue().encounters);
+            socialTag.putLong("LastSeenGameTime", entry.getValue().lastSeenGameTime);
+            social.add(socialTag);
+        }
+        tag.put("SocialMemories", social);
     }
 
     @Override
@@ -387,8 +470,33 @@ public class HumanNpcEntity extends PathfinderMob {
             }
         }
 
+        this.socialMemories.clear();
+        if (tag.contains("SocialMemories", Tag.TAG_LIST)) {
+            ListTag social = tag.getList("SocialMemories", Tag.TAG_COMPOUND);
+            for (int i = 0; i < social.size(); i++) {
+                CompoundTag socialTag = social.getCompound(i);
+                if (!socialTag.hasUUID("Npc")) continue;
+                SocialMemory memory = new SocialMemory();
+                memory.familiarity = clamp(socialTag.getInt("Familiarity"), 0, 100);
+                memory.encounters = clamp(socialTag.getInt("Encounters"), 0, 999);
+                memory.lastSeenGameTime = socialTag.getLong("LastSeenGameTime");
+                this.socialMemories.put(socialTag.getUUID("Npc"), memory);
+                if (this.socialMemories.size() > MAX_SOCIAL_CONTACTS) {
+                    Iterator<UUID> iterator = this.socialMemories.keySet().iterator();
+                    iterator.next();
+                    iterator.remove();
+                }
+            }
+        }
+
         this.applyPersonalityAttributes();
         this.refreshDimensions();
+    }
+
+    private static final class SocialMemory {
+        private int familiarity;
+        private int encounters;
+        private long lastSeenGameTime;
     }
 
     private static final class PlayerMemory {
