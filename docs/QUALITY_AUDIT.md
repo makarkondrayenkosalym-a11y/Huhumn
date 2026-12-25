@@ -6,7 +6,10 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
-### Fixed in the current 0.8.2 work
+### Fixed in the current 0.8.3 work
+- Client interaction key clicks are drained even when no world is loaded, so title-screen or disconnect-time presses cannot be replayed as Talk, Provoke or Rob actions after joining.
+
+### Fixed in the 0.8.2 work
 - Replaced the unbounded procedural skin texture cache with a 512-entry least-recently-used cache. Evicted dynamic textures are released through Minecraft's texture manager, preventing indefinite GPU texture retention as unique NPCs are encountered.
 
 ### Fixed in the 0.8.1 work
@@ -25,7 +28,7 @@ This document separates source-level review, automated build checks, and in-game
 ## Remaining work, prioritized
 
 ### P0 — Release confidence
-1. Keep a clean CI build for 0.8.2 and inspect the resulting JAR metadata/resources.
+1. Keep clean CI builds for 0.8.2 and 0.8.3 and inspect their resulting JAR metadata/resources.
 2. Run a client smoke test: spawn egg, name/skin/hair/clothing, face variants, HUD, all three keybind actions, melee telegraph and hit reaction.
 3. Run save/reload tests for identity, appearance, trust/fear, acquaintance memory, and robbery cooldown.
 4. Start a dedicated Forge server and connect a client; verify no dedicated-server classloading errors and that all actions remain server-authoritative.
