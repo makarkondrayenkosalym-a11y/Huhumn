@@ -56,6 +56,10 @@ import java.util.UUID;
  * and a small bounded memory of players it has met.
  */
 public class HumanNpcEntity extends PathfinderMob {
+    public enum SuspicionStage {
+        UNAWARE, WATCHFUL, SUSPICIOUS, ALARMED, IDENTIFIED
+    }
+
     private static final int MAX_REMEMBERED_PLAYERS = 12;
     private static final int MAX_SOCIAL_CONTACTS = 8;
     private static final int MAX_LOCAL_BRAWL_RESPONDERS = 3;
@@ -511,6 +515,7 @@ public class HumanNpcEntity extends PathfinderMob {
         memory.lastWitnessedCrimeGameTime = now;
         memory.lastWitnessedCrimeType = crimeType;
         memory.lastWitnessedCrimeWasRumor = true;
+        recordSuspicion(memory, 18, false, now);
         memory.trust = clamp(memory.trust - 8, -100, 100);
         memory.fear = clamp(memory.fear + 12, 0, 100);
         memory.encounters = Math.max(1, memory.encounters);
@@ -535,6 +540,7 @@ public class HumanNpcEntity extends PathfinderMob {
         memory.lastWitnessedCrimeGameTime = now;
         memory.lastWitnessedCrimeType = crimeType;
         memory.lastWitnessedCrimeWasRumor = false;
+        recordSuspicion(memory, 100, true, now);
         int trustLoss = switch (crimeType) {
             case "assault" -> 16;
             case "robbery" -> 14;
@@ -618,6 +624,7 @@ public class HumanNpcEntity extends PathfinderMob {
             criminalMemory.encounters = Math.max(1, criminalMemory.encounters);
             criminalMemory.lastMurderedNpcName = deceased.getNpcName();
             criminalMemory.lastMurderWitnessedGameTime = now;
+            recordSuspicion(criminalMemory, 100, true, now);
         }
 
         if (maySpeak) {
@@ -784,6 +791,11 @@ public class HumanNpcEntity extends PathfinderMob {
         }
         lastGunfireReactionGameTime = now;
 
+        if (shooter instanceof Player playerShooter) {
+            boolean visibleShooter = hasLineOfSight(shooter);
+            recordSuspiciousActivity(playerShooter, visibleShooter ? 28 : 10, visibleShooter);
+        }
+
         Vec3 away = position().subtract(shooter.position());
         away = new Vec3(away.x, 0.0D, away.z);
         if (away.lengthSqr() < 1.0E-4D) {
@@ -919,6 +931,7 @@ public class HumanNpcEntity extends PathfinderMob {
         memory.trust = clamp(memory.trust - 30, -100, 100);
         memory.fear = clamp(memory.fear + 20, 0, 100);
         memory.encounters = Math.max(1, memory.encounters);
+        recordSuspicion(memory, 85, true, level().getGameTime());
         angryUntilGameTime = level().getGameTime() + 240L;
         setTarget(player);
         setLastHurtByPlayer(player);
@@ -939,6 +952,7 @@ public class HumanNpcEntity extends PathfinderMob {
         }
         // Both successful and failed attempts start the cooldown to prevent key-spam and emerald farming.
         memory.lastRobberyTick = now;
+        recordSuspicion(memory, 90, true, now);
         int intimidation = memory.fear + (isPlayerArmed(player) ? 25 : 0);
         int resistance = switch (getPersonality()) {
             case NERVOUS -> 10;
@@ -1215,7 +1229,8 @@ public class HumanNpcEntity extends PathfinderMob {
         }
         if (isPoliceOfficer()) return false;
         PlayerMemory memory = this.playerMemories.get(player.getUUID());
-        return memory != null && memory.fear >= 55;
+        return memory != null && (memory.fear >= 55
+                || getDecayedSuspicion(memory, level().getGameTime()) >= 70);
     }
 
     private int trustGain() {
@@ -1295,6 +1310,76 @@ public class HumanNpcEntity extends PathfinderMob {
             }
         }
         return memory;
+    }
+
+    /**
+     * Adds awareness of a suspicious event to this NPC's persistent memory.
+     * Recognition is only set for direct, visible encounters; distant gunshots and rumours
+     * build suspicion but do not magically reveal the player's identity.
+     */
+    public void recordSuspiciousActivity(Player player, int amount, boolean clearlyIdentified) {
+        if (level().isClientSide || player == null || !player.isAlive()
+                || player.level() != level() || isPoliceOfficer()) return;
+        recordSuspicion(memoryFor(player.getUUID()), amount, clearlyIdentified, level().getGameTime());
+    }
+
+    private void recordSuspicion(PlayerMemory memory, int amount, boolean clearlyIdentified, long now) {
+        int current = getDecayedSuspicion(memory, now);
+        memory.suspicion = clamp(current + Math.max(0, amount), 0, 100);
+        memory.lastSuspicionEventTick = now;
+        memory.lastSuspicionUpdateTick = now;
+        if (clearlyIdentified) {
+            memory.recognizedPlayer = true;
+            memory.lastIdentifiedTick = now;
+            memory.suspicion = 100;
+        }
+    }
+
+    private int getDecayedSuspicion(PlayerMemory memory, long now) {
+        if (memory.lastSuspicionUpdateTick == Long.MIN_VALUE || now < memory.lastSuspicionUpdateTick) {
+            memory.lastSuspicionUpdateTick = now;
+            return memory.suspicion;
+        }
+        long elapsed = now - memory.lastSuspicionUpdateTick;
+        long decaySteps = elapsed / 60L;
+        if (decaySteps > 0L) {
+            memory.suspicion = Math.max(0, memory.suspicion - (int) Math.min(100L, decaySteps));
+            memory.lastSuspicionUpdateTick += decaySteps * 60L;
+        }
+        return memory.suspicion;
+    }
+
+    public int getSuspicionOf(Player player) {
+        if (player == null || player.level() != level()) return 0;
+        PlayerMemory memory = playerMemories.get(player.getUUID());
+        return memory == null ? 0 : getDecayedSuspicion(memory, level().getGameTime());
+    }
+
+    public SuspicionStage getSuspicionStage(Player player) {
+        PlayerMemory memory = player == null ? null : playerMemories.get(player.getUUID());
+        if (memory == null || player.level() != level()) return SuspicionStage.UNAWARE;
+        if (memory.recognizedPlayer) return SuspicionStage.IDENTIFIED;
+        int value = getDecayedSuspicion(memory, level().getGameTime());
+        if (value >= 70) return SuspicionStage.ALARMED;
+        if (value >= 40) return SuspicionStage.SUSPICIOUS;
+        if (value >= 15) return SuspicionStage.WATCHFUL;
+        return SuspicionStage.UNAWARE;
+    }
+
+    public boolean hasIdentifiedPlayerSince(Player player, long sinceGameTime) {
+        if (player == null || player.level() != level()) return false;
+        PlayerMemory memory = playerMemories.get(player.getUUID());
+        return memory != null && memory.recognizedPlayer
+                && memory.lastIdentifiedTick != Long.MIN_VALUE
+                && memory.lastIdentifiedTick >= sinceGameTime;
+    }
+
+    public boolean hasRecentSuspicionOf(Player player, long sinceGameTime, int minimumLevel) {
+        if (player == null || player.level() != level()) return false;
+        PlayerMemory memory = playerMemories.get(player.getUUID());
+        return memory != null
+                && memory.lastSuspicionEventTick >= sinceGameTime
+                && getDecayedSuspicion(memory, level().getGameTime()) >= clamp(minimumLevel, 0, 100);
     }
 
     public String getNpcName() {
@@ -1676,6 +1761,11 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putString("LastMurderedNpcName", entry.getValue().lastMurderedNpcName);
             memoryTag.putLong("LastMurderWitnessedGameTime",
                     entry.getValue().lastMurderWitnessedGameTime);
+            memoryTag.putInt("Suspicion", entry.getValue().suspicion);
+            memoryTag.putLong("LastSuspicionUpdateTick", entry.getValue().lastSuspicionUpdateTick);
+            memoryTag.putLong("LastSuspicionEventTick", entry.getValue().lastSuspicionEventTick);
+            memoryTag.putLong("LastIdentifiedTick", entry.getValue().lastIdentifiedTick);
+            memoryTag.putBoolean("RecognizedPlayer", entry.getValue().recognizedPlayer);
             memories.add(memoryTag);
         }
         tag.put("PlayerMemories", memories);
@@ -1752,6 +1842,15 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.lastMurderedNpcName = memoryTag.getString("LastMurderedNpcName");
                 memory.lastMurderWitnessedGameTime = memoryTag.contains("LastMurderWitnessedGameTime")
                         ? memoryTag.getLong("LastMurderWitnessedGameTime") : Long.MIN_VALUE;
+                memory.suspicion = memoryTag.contains("Suspicion")
+                        ? clamp(memoryTag.getInt("Suspicion"), 0, 100) : 0;
+                memory.lastSuspicionUpdateTick = memoryTag.contains("LastSuspicionUpdateTick")
+                        ? memoryTag.getLong("LastSuspicionUpdateTick") : Long.MIN_VALUE;
+                memory.lastSuspicionEventTick = memoryTag.contains("LastSuspicionEventTick")
+                        ? memoryTag.getLong("LastSuspicionEventTick") : Long.MIN_VALUE;
+                memory.lastIdentifiedTick = memoryTag.contains("LastIdentifiedTick")
+                        ? memoryTag.getLong("LastIdentifiedTick") : Long.MIN_VALUE;
+                memory.recognizedPlayer = memoryTag.getBoolean("RecognizedPlayer");
                 this.playerMemories.put(memoryTag.getUUID("Player"), memory);
                 if (this.playerMemories.size() > MAX_REMEMBERED_PLAYERS) {
                     Iterator<UUID> iterator = this.playerMemories.keySet().iterator();
@@ -2024,5 +2123,10 @@ public class HumanNpcEntity extends PathfinderMob {
         private boolean lastWitnessedCrimeWasRumor;
         private String lastMurderedNpcName = "";
         private long lastMurderWitnessedGameTime = Long.MIN_VALUE;
+        private int suspicion;
+        private long lastSuspicionUpdateTick = Long.MIN_VALUE;
+        private long lastSuspicionEventTick = Long.MIN_VALUE;
+        private long lastIdentifiedTick = Long.MIN_VALUE;
+        private boolean recognizedPlayer;
     }
 }
