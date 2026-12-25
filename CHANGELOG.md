@@ -9,6 +9,7 @@
 - Persisted social memory in entity NBT and capped it at 12 remembered players per NPC.
 - Limited relationship changes to one update per player every 100 game ticks.
 - NPCs are persistent world inhabitants and avoid players they have learned to fear; selected personalities also avoid visibly armed players.
+- Direct and projectile attacks are attributed to the player, where the projectile exposes its owner.
 - Improved automated build documentation and regression checklists.
 
 The automated build confirms compilation and packaging. Client rendering, pathfinding, save/reload behaviour and multiplayer interactions still require in-game verification.
