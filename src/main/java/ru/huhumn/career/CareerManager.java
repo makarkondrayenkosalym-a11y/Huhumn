@@ -6,6 +6,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.network.PacketDistributor;
+import ru.huhumn.Huhumn;
+import ru.huhumn.network.ContractBoardDataPacket;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
 import ru.huhumn.entity.NpcPersonality;
@@ -146,6 +149,7 @@ public final class CareerManager {
                 increment(data, "Failed");
                 clearActive(data);
                 player.sendSystemMessage(Component.translatable("career.huhumn.failed", targetName));
+                syncBoard(player);
                 continue;
             }
 
@@ -182,7 +186,13 @@ public final class CareerManager {
             clearActive(data);
             player.sendSystemMessage(Component.translatable(
                     "career.huhumn.completed." + grade, targetName, reward, xp));
+            syncBoard(player);
         }
+    }
+
+    private static void syncBoard(ServerPlayer player) {
+        Huhumn.NETWORK.send(PacketDistributor.PLAYER.with(() -> player),
+                new ContractBoardDataPacket(createBoard(player)));
     }
 
     /** Copies career progress to the replacement player after death/respawn. */
