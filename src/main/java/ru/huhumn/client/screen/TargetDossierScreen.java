@@ -64,13 +64,13 @@ public final class TargetDossierScreen extends Screen {
         y += 18;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.build",
                 Component.translatable("career.huhumn.body." + bodyKey(offer.bodyType())));
-        y += 22;
+        y += 18;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.hair",
                 Component.translatable("career.huhumn.hair." + hairKey(offer.hairStyle())));
-        y += 22;
+        y += 18;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.clothing",
                 Component.translatable("career.huhumn.outfit." + outfitKey(offer.outfitVariant())));
-        y += 22;
+        y += 18;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.temperament",
                 Component.translatable("career.huhumn.personality." + personalityKey(offer.personality())));
         y += 24;
@@ -82,7 +82,6 @@ public final class TargetDossierScreen extends Screen {
                 "career.huhumn.personality.description." + personalityKey(offer.personality())),
                 left + 22, y + 17, 0xFFBEC5CE, false);
 
-        
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
