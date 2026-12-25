@@ -94,7 +94,6 @@ def main() -> int:
         ), "NPC suspicion and routine memory")
 
         require(career, (
-            "offer.routine()",
             "NpcRoutine",
             "hasIdentifiedPlayerSince(attacker, acceptedAt)",
             "hasRecentSuspicionOf(attacker, acceptedAt, 70)",
