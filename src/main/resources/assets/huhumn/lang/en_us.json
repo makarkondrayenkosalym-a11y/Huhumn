@@ -50,5 +50,8 @@
   "event.huhumn.death_grief": "%1$s: No! %2$s meant a lot to me!",
   "event.huhumn.death_accuse": "%1$s: You killed %2$s! Somebody stop them!",
   "event.huhumn.death_panic": "%1$s: Help! Get everyone away from here!",
-  "event.huhumn.death_shock": "%1$s: What have you done?! Somebody help!"
+  "event.huhumn.death_shock": "%1$s: What have you done?! Somebody help!",
+  "event.huhumn.crime_callout": "%1$s: Hey! Stop that! Everyone can see what you're doing!",
+  "event.huhumn.crime_panic": "%1$s: Help! They're attacking someone! Stay back!",
+  "event.huhumn.crime_shock": "%1$s: What's going on here?! Somebody do something!"
 }
