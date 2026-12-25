@@ -25,5 +25,7 @@
   "dialogue.huhumn.repeat.nervous": "А... снова ты. Всё в порядке?",
   "dialogue.huhumn.repeat.bold": "Ну что, какие планы?",
   "dialogue.huhumn.repeat.lazy": "Привет. Сегодня что-нибудь интересное происходит?",
-  "dialogue.huhumn.repeat.curious": "Есть новости? Я люблю узнавать новое."
+  "dialogue.huhumn.repeat.curious": "Есть новости? Я люблю узнавать новое.",
+  "entity.huhumn.human_npc": "Житель",
+  "item.huhumn.human_npc_spawn_egg": "Яйцо призыва жителя"
 }
