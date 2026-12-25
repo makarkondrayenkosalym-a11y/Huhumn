@@ -49,3 +49,14 @@ The build validates translations and compiles/packages the mod. Runtime performa
 - The automated localization validator now checks the new interaction UI and response keys.
 
 The build can validate code and packaging, but the HUD layout, key conflicts, combat feel and server-side behaviour still require in-game testing.
+
+
+## 0.6.0 — Witness reactions
+
+- Added local witnesses for assaults, direct provocations and robberies.
+- Civilians within 12 blocks with line of sight remember the player as a threat.
+- Witnesses lose trust and gain fear; nervous and friendly personalities attempt to flee.
+- Witness reactions use the existing bounded, persistent player-memory data.
+- The witness query runs only when a crime event occurs, avoiding a continuous world scan.
+
+In-game checks still needed: confirm line-of-sight witness selection, group reactions, pathfinding around obstacles, and save/reload persistence.
