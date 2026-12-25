@@ -33,3 +33,6 @@ The automated build confirms compilation and packaging. Client rendering, pathfi
 - Existing player trust/fear memory, dialogue and personality-based schedules remain intact.
 
 The build validates translations and compiles/packages the mod. Runtime performance, social behaviour, and save/reload compatibility still require in-game testing with multiple civilians.
+
+- Added a low-frequency social approach goal: familiar civilians can walk toward remembered acquaintances during active hours.
+- Social approaches have cooldowns and deterministic pair ownership to prevent NPCs from repeatedly chasing one another.
