@@ -18,8 +18,6 @@ import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
-import java.util.Comparator;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -204,6 +202,37 @@ public class HumanNpcEntity extends PathfinderMob {
         return memory;
     }
 
+    private void notifyNearbyWitnesses(Player player) {
+        if (level().isClientSide || player == null) return;
+        java.util.List<HumanNpcEntity> witnesses = level().getEntitiesOfClass(
+                HumanNpcEntity.class,
+                getBoundingBox().inflate(12.0D),
+                witness -> witness != this && witness.isAlive()
+                        && witness.hasLineOfSight(player)
+                        && witness.distanceToSqr(player) <= 144.0D
+        );
+        for (HumanNpcEntity witness : witnesses) {
+            witness.rememberWitnessedCrime(player);
+        }
+    }
+
+    private void rememberWitnessedCrime(Player player) {
+        PlayerMemory memory = memoryFor(player.getUUID());
+        memory.trust = clamp(memory.trust - 12, -100, 100);
+        memory.fear = clamp(memory.fear + 22, 0, 100);
+        memory.encounters = Math.max(1, memory.encounters);
+        if (getPersonality() == NpcPersonality.NERVOUS
+                || getPersonality() == NpcPersonality.FRIENDLY) {
+            Vec3 away = position().subtract(player.position());
+            if (away.lengthSqr() < 1.0E-4D) {
+                away = new Vec3(random.nextBoolean() ? 1.0D : -1.0D, 0.0D,
+                        random.nextBoolean() ? 1.0D : -1.0D);
+            }
+            Vec3 destination = position().add(away.normalize().scale(9.0D));
+            getNavigation().moveTo(destination.x, destination.y, destination.z, 1.2D);
+        }
+    }
+
     public void performTalk(Player player) {
         mobInteract(player, InteractionHand.MAIN_HAND);
     }
@@ -219,6 +248,7 @@ public class HumanNpcEntity extends PathfinderMob {
         setLastHurtByPlayer(player);
         player.sendSystemMessage(Component.translatable("interaction.huhumn.provoke", getNpcName()));
         player.playSound(SoundEvents.VILLAGER_NO, 0.8F, 0.75F);
+        notifyNearbyWitnesses(player);
     }
 
     public void attemptRobbery(Player player) {
@@ -246,6 +276,7 @@ public class HumanNpcEntity extends PathfinderMob {
             }
             player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_success", getNpcName(), emeralds));
             player.playSound(SoundEvents.VILLAGER_YES, 0.8F, 0.8F);
+            notifyNearbyWitnesses(player);
             double dx = getX() - player.getX();
             double dz = getZ() - player.getZ();
             double length = Math.max(0.001D, Math.sqrt(dx * dx + dz * dz));
@@ -298,6 +329,7 @@ public class HumanNpcEntity extends PathfinderMob {
             memory.trust = clamp(memory.trust - impact, -100, 100);
             memory.fear = clamp(memory.fear + Math.max(20, (int) Math.ceil(amount * 7.0F)), 0, 100);
             memory.encounters = Math.max(1, memory.encounters);
+            notifyNearbyWitnesses(attacker);
         }
         return damaged;
     }
