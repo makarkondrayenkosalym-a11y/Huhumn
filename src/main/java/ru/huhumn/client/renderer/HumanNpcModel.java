@@ -1,6 +1,6 @@
 package ru.huhumn.client.renderer;
 
-import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import ru.huhumn.entity.HumanNpcEntity;
@@ -9,9 +9,9 @@ import ru.huhumn.entity.HumanNpcEntity;
  * Humanoid civilian model with a short, readable recoil pose when damage is received.
  * The pose is layered on top of vanilla walking and attack animations.
  */
-public class HumanNpcModel extends HumanoidModel<HumanNpcEntity> {
+public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
     public HumanNpcModel(ModelPart root) {
-        super(root);
+        super(root, false);
     }
 
     @Override
