@@ -34,6 +34,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -127,6 +128,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 other -> other != this && other.isAlive() && getUUID().compareTo(other.getUUID()) < 0
         );
 
+        nearby.sort(Comparator.comparingDouble(this::distanceToSqr));
         int processed = 0;
         for (HumanNpcEntity other : nearby) {
             if (processed >= 3) {
@@ -140,9 +142,13 @@ public class HumanNpcEntity extends PathfinderMob {
 
     private void rememberAcquaintance(HumanNpcEntity other) {
         SocialMemory memory = socialMemoryFor(other.getUUID());
+        long now = level().getGameTime();
+        // Count a new encounter only after a meaningful absence, not on every periodic scan.
+        if (memory.lastSeenGameTime < 0L || now - memory.lastSeenGameTime >= 600L) {
+            memory.encounters = Math.min(999, memory.encounters + 1);
+        }
         memory.familiarity = clamp(memory.familiarity + familiarityGain(other), 0, 100);
-        memory.lastSeenGameTime = level().getGameTime();
-        memory.encounters = Math.min(999, memory.encounters + 1);
+        memory.lastSeenGameTime = now;
     }
 
     private int familiarityGain(HumanNpcEntity other) {
@@ -479,7 +485,8 @@ public class HumanNpcEntity extends PathfinderMob {
                 SocialMemory memory = new SocialMemory();
                 memory.familiarity = clamp(socialTag.getInt("Familiarity"), 0, 100);
                 memory.encounters = clamp(socialTag.getInt("Encounters"), 0, 999);
-                memory.lastSeenGameTime = socialTag.getLong("LastSeenGameTime");
+                memory.lastSeenGameTime = socialTag.contains("LastSeenGameTime")
+                        ? socialTag.getLong("LastSeenGameTime") : -1L;
                 this.socialMemories.put(socialTag.getUUID("Npc"), memory);
                 if (this.socialMemories.size() > MAX_SOCIAL_CONTACTS) {
                     Iterator<UUID> iterator = this.socialMemories.keySet().iterator();
@@ -496,7 +503,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private static final class SocialMemory {
         private int familiarity;
         private int encounters;
-        private long lastSeenGameTime;
+        private long lastSeenGameTime = -1L;
     }
 
     private static final class PlayerMemory {
