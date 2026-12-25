@@ -167,5 +167,8 @@
   "career.huhumn.personality.description.nervous": "Startles easily and prefers to keep distance from danger.",
   "career.huhumn.personality.description.bold": "Stands their ground and is more willing to confront trouble.",
   "career.huhumn.personality.description.lazy": "Takes it easy and may react slowly to sudden events.",
-  "career.huhumn.personality.description.curious": "Pays attention to unusual activity and nearby people."
+  "career.huhumn.personality.description.curious": "Pays attention to unusual activity and nearby people.",
+  "dialogue.huhumn.suspicion_watchful": "I think I've seen you near something unusual before. I'll keep an eye on you.",
+  "dialogue.huhumn.suspicion_suspicious": "I don't like how you keep turning up near these incidents.",
+  "dialogue.huhumn.suspicion_alarmed": "Stay back. I've seen you near too many dangerous incidents."
 }
