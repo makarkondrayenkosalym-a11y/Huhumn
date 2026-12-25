@@ -80,9 +80,7 @@ public final class NpcSkinTexture {
             case 10 -> { rect(img,11,0,2,8,hair); rect(img,10,10,4,1,hair); }
             default -> { rect(img,8,10,8,2,hair); rect(img,0,9,3,7,hair); rect(img,21,9,3,7,hair); }
         }
-        px(img,10,12,rgba(42,48,55,255)); px(img,13,12,rgba(42,48,55,255));
-        px(img,11,13,rgba(shade(skin,.76F),255));
-        rect(img,11,15,2,1,new int[]{115,55,55});
+        drawFaceDetails(img, a.faceVariant(), skin, hair, entity.isFemale());
         if (!entity.isFemale()) {
             if (a.faceVariant()%5==1) rect(img,10,14,4,1,shade(hair,.72F));
             if (a.faceVariant()%5==2) { rect(img,9,14,6,2,shade(hair,.78F)); }
@@ -119,6 +117,70 @@ public final class NpcSkinTexture {
 
         DynamicTexture texture = new DynamicTexture(img);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
+    }
+
+    /**
+     * Draws a small deterministic facial expression on the front face UV.
+     * All marks stay within the 8x8 face area and preserve the skin tone.
+     */
+    private static void drawFaceDetails(NativeImage img, int variant, int[] skin, int[] hair, boolean female) {
+        int eye = rgba(42,48,55,255);
+        int brow = rgba(shade(hair,0.82F),255);
+        int mouth = rgba(115,55,55,255);
+        switch (Math.floorMod(variant, 10)) {
+            case 0 -> { // neutral
+                px(img,10,12,eye); px(img,13,12,eye);
+                rect(img,11,15,2,1,new int[]{115,55,55});
+            }
+            case 1 -> { // friendly, slightly raised brows
+                px(img,10,12,eye); px(img,13,12,eye);
+                px(img,10,11,brow); px(img,13,11,brow);
+                rect(img,11,15,2,1,new int[]{135,70,70});
+            }
+            case 2 -> { // tired, lowered eyelids
+                rect(img,9,12,2,1,brow); rect(img,13,12,2,1,brow);
+                px(img,10,13,eye); px(img,13,13,eye);
+                rect(img,11,15,2,1,mouth);
+            }
+            case 3 -> { // stern
+                px(img,10,12,eye); px(img,13,12,eye);
+                rect(img,9,11,2,1,brow); rect(img,13,11,2,1,brow);
+                rect(img,11,15,2,1,rgba(85,45,45,255));
+            }
+            case 4 -> { // worried
+                px(img,10,12,eye); px(img,13,12,eye);
+                px(img,9,11,brow); px(img,14,11,brow);
+                rect(img,11,15,2,1,rgba(100,50,50,255));
+            }
+            case 5 -> { // glasses
+                px(img,10,12,eye); px(img,13,12,eye);
+                rect(img,9,11,3,3,brow); rect(img,13,11,3,3,brow);
+                px(img,10,12,eye); px(img,13,12,eye);
+                rect(img,11,15,2,1,mouth);
+            }
+            case 6 -> { // smiling eyes
+                rect(img,9,12,2,1,brow); rect(img,13,12,2,1,brow);
+                rect(img,11,15,2,1,rgba(145,75,75,255));
+            }
+            case 7 -> { // freckles
+                px(img,10,12,eye); px(img,13,12,eye);
+                px(img,9,14,rgba(155,95,75,255)); px(img,14,14,rgba(155,95,75,255));
+                rect(img,11,15,2,1,mouth);
+            }
+            case 8 -> { // surprised
+                px(img,10,12,eye); px(img,13,12,eye);
+                px(img,10,11,brow); px(img,13,11,brow);
+                rect(img,11,14,2,2,rgba(95,45,45,255));
+            }
+            default -> { // calm, narrow eyes
+                rect(img,10,12,1,1,eye); rect(img,13,12,1,1,eye);
+                rect(img,11,15,2,1,mouth);
+            }
+        }
+        if (female && variant % 4 == 0) {
+            px(img,9,14,rgba(170,105,105,255));
+            px(img,14,14,rgba(170,105,105,255));
+        }
     }
 
     /**
