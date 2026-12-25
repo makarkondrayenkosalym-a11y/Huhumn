@@ -27,6 +27,7 @@ public final class HuhumnClientEvents {
     public static KeyMapping TALK_KEY;
     public static KeyMapping PROVOKE_KEY;
     public static KeyMapping ROB_KEY;
+    public static KeyMapping FOLLOW_KEY;
 
     private HuhumnClientEvents() {}
 
@@ -35,9 +36,11 @@ public final class HuhumnClientEvents {
         TALK_KEY = new KeyMapping("key.huhumn.talk", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.huhumn");
         PROVOKE_KEY = new KeyMapping("key.huhumn.provoke", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.huhumn");
         ROB_KEY = new KeyMapping("key.huhumn.rob", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.huhumn");
+        FOLLOW_KEY = new KeyMapping("key.huhumn.follow", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.huhumn");
         event.register(TALK_KEY);
         event.register(PROVOKE_KEY);
         event.register(ROB_KEY);
+        event.register(FOLLOW_KEY);
     }
 
     @SubscribeEvent
