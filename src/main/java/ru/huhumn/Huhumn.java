@@ -196,19 +196,21 @@ public class Huhumn {
         int remainingResponseSlots = Math.max(0, 3 - alreadyResponding);
         // Keep the death scene readable: no more than two NPCs shout during a single incident.
         int remainingSpeechSlots = 2;
+        boolean attackerIdentifiedByWitness = false;
 
         for (HumanNpcEntity witness : witnesses) {
             boolean maySpeak = remainingSpeechSlots > 0;
             // Seeing the victim is enough to grieve, but not to identify a killer who is hidden.
             Player identifiedAttacker = attacker != null && witness.hasLineOfSight(attacker)
                     ? attacker : null;
+            if (identifiedAttacker != null) attackerIdentifiedByWitness = true;
             boolean joined = witness.witnessNpcDeath(
                     deceased, identifiedAttacker,
                     identifiedAttacker != null && remainingResponseSlots > 0, maySpeak);
             if (joined) remainingResponseSlots--;
             if (maySpeak) remainingSpeechSlots--;
         }
-        if (attacker != null && !witnesses.isEmpty()) {
+        if (attacker != null && attackerIdentifiedByWitness) {
             PoliceManager.reportCrime(level, attacker, deceased.position(), "murder");
         }
     }
