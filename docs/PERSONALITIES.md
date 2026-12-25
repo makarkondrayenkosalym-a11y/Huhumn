@@ -27,7 +27,7 @@ Each NPC keeps a small, persistent memory for up to 12 player UUIDs. Each record
 - **Fear** from 0 to 100. Approaching while visibly armed raises fear; peaceful conversation slowly lowers it.
 - **Encounters**, a bounded counter used to distinguish first meetings from later conversations.
 
-The memory is saved with the NPC in NBT. When the limit is reached, the least recently interacted-with remembered player is evicted. This keeps memory size predictable even in long-running multiplayer worlds.
+The memory is saved with the NPC in NBT. Relationship values change at most once every 100 game ticks (five seconds) per player, preventing rapid right-click spam from farming trust. When the limit is reached, the least recently touched remembered player is evicted. This keeps memory size predictable even in long-running multiplayer worlds.
 
 ## Conversation behaviour
 
