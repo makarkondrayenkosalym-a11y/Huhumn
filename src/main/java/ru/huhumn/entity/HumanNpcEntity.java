@@ -116,7 +116,7 @@ public class HumanNpcEntity extends PathfinderMob {
         }
 
         String npcName = getNpcName();
-        player.sendSystemMessage(Component.literal(npcName + ": " + dialogueFor(memory, firstMeeting, armed)));
+        player.sendSystemMessage(Component.literal(npcName + ": ").append(dialogueFor(memory, firstMeeting, armed)));
         return InteractionResult.CONSUME;
     }
 
@@ -150,55 +150,26 @@ public class HumanNpcEntity extends PathfinderMob {
             case CALM -> 4;
             case LAZY -> 2;
         };
-    }
-
-    private String dialogueFor(PlayerMemory memory, boolean firstMeeting, boolean armed) {
+     private Component dialogueFor(PlayerMemory memory, boolean firstMeeting, boolean armed) {
         if (memory.fear >= 65) {
-            return armed
-                    ? "Убери оружие... Я не хочу снова пострадать."
-                    : "Я помню, что произошло. Мне пока трудно тебе доверять.";
+            return Component.translatable(armed
+                    ? "dialogue.huhumn.fear_armed"
+                    : "dialogue.huhumn.fear_memory");
         }
         if (memory.trust <= -35) {
-            return "После прошлого раза мне нечего тебе сказать.";
+            return Component.translatable("dialogue.huhumn.distrust");
         }
         if (armed) {
-            return switch (getPersonality()) {
-                case NERVOUS -> "Пожалуйста, не направляй это на меня.";
-                case FRIENDLY -> "Давай поговорим, когда ты уберёшь оружие.";
-                case CURIOUS -> "Это выглядит опасно. Зачем ты носишь это с собой?";
-                case BOLD -> "С оружием наперевес разговор не получится.";
-                case LAZY -> "Можно без этого? Мне и так спокойно не сидится.";
-                case CALM -> "Я предпочёл бы разговаривать без оружия.";
-            };
+            return Component.translatable("dialogue.huhumn.armed." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
         if (memory.trust >= 35) {
-            return switch (getPersonality()) {
-                case FRIENDLY -> "Рад снова тебя видеть! Как дела?";
-                case CURIOUS -> "О, ты вернулся. Что интересного произошло?";
-                case NERVOUS -> "Привет... С тобой я уже немного спокойнее.";
-                case BOLD -> "Снова встретились. Ну, что нового?";
-                case LAZY -> "А, опять ты. Присесть бы где-нибудь...";
-                case CALM -> "Приятно снова тебя видеть.";
-            };
+            return Component.translatable("dialogue.huhumn.trust." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
         if (firstMeeting) {
-            return switch (getPersonality()) {
-                case FRIENDLY -> "Привет! Рад познакомиться.";
-                case CURIOUS -> "О, незнакомец! Ты здесь недавно?";
-                case NERVOUS -> "Эм... привет. Ты что-то хотел?";
-                case BOLD -> "Здорово. Что привело тебя сюда?";
-                case LAZY -> "Привет... Только недолго, ладно?";
-                case CALM -> "Здравствуйте. Хорошего тебе дня.";
-            };
+            return Component.translatable("dialogue.huhumn.first." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
-        return switch (getPersonality()) {
-            case FRIENDLY -> "Привет! Чем могу помочь?";
-            case CURIOUS -> "Есть новости? Я люблю узнавать новое.";
-            case NERVOUS -> "А... снова ты. Всё в порядке?";
-            case BOLD -> "Ну что, какие планы?";
-            case LAZY -> "Привет. Сегодня что-нибудь интересное происходит?";
-            case CALM -> "Снова здравствуй.";
-        };
+        return Component.translatable("dialogue.huhumn.repeat." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+    }
     }
 
     private PlayerMemory memoryFor(UUID playerId) {
