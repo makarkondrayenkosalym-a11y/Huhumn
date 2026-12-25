@@ -167,5 +167,8 @@
   "career.huhumn.personality.description.nervous": "Легко пугается и предпочитает держаться подальше от опасности.",
   "career.huhumn.personality.description.bold": "Не любит отступать и чаще готов вступить в конфликт.",
   "career.huhumn.personality.description.lazy": "Не спешит и может медленно реагировать на внезапные события.",
-  "career.huhumn.personality.description.curious": "Следит за необычными событиями и обращает внимание на окружающих."
+  "career.huhumn.personality.description.curious": "Следит за необычными событиями и обращает внимание на окружающих.",
+  "dialogue.huhumn.suspicion_watchful": "Кажется, я уже видел тебя рядом с чем-то странным. Буду присматривать.",
+  "dialogue.huhumn.suspicion_suspicious": "Мне не нравится, что ты постоянно оказываешься рядом с такими происшествиями.",
+  "dialogue.huhumn.suspicion_alarmed": "Не подходи. Я уже слишком много раз замечал тебя возле опасных событий."
 }
