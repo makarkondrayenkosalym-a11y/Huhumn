@@ -61,4 +61,4 @@ This is a foundation for a larger civilian simulation, not yet a full social AI.
 
 ## Daily rhythm
 
-Civilian wandering is time-aware. The ordinary stroll goal is active during the daylight window (world time 1000–11999). After dusk, civilians stop starting new random strolls and remain available for looking around, reacting to threats and panic. This is a first schedule layer, not a full bed, work or home system; NPCs do not yet navigate to buildings or claim beds.
+Civilian wandering follows personality-specific activity windows. Curious civilians are active earliest and latest (500–13999); Bold civilians remain active later into the day (1000–14499); Friendly and Calm use moderate daytime windows; Nervous and Lazy have shorter windows. During their active window, civilians can wander and turn to look at nearby civilians. Outside it, casual walks stop, but threat reactions, panic and looking around remain available. This is a first schedule layer, not a full bed, work or home system; NPCs do not yet navigate to buildings or claim beds.
