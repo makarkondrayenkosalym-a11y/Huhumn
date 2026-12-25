@@ -42,7 +42,9 @@ public final class NpcSkinTexture {
     private NpcSkinTexture() {}
 
     public static synchronized ResourceLocation getTexture(HumanNpcEntity entity) {
-        String key = Integer.toUnsignedString(entity.getAppearanceSeed()) + (entity.isFemale() ? "_f" : "_m");
+        String key = Integer.toUnsignedString(entity.getAppearanceSeed())
+                + (entity.isFemale() ? "_f" : "_m")
+                + (entity.isPoliceOfficer() ? "_police" : "_civilian");
         ResourceLocation cached = CACHE.get(key);
         if (cached != null) {
             return cached;
@@ -65,8 +67,12 @@ public final class NpcSkinTexture {
         NpcAppearance a = NpcAppearance.fromSeed(seed);
         int[] skin = SKIN[Math.floorMod(a.skinVariant(), SKIN.length)];
         int[] hair = HAIR[Math.floorMod(a.hairStyle() + seed / 17, HAIR.length)];
-        int[] shirt = SHIRT[Math.floorMod(a.outfitVariant() + seed / 31, SHIRT.length)];
-        int[] pants = PANTS[Math.floorMod(a.faceVariant() + seed / 47, PANTS.length)];
+        int[] shirt = entity.isPoliceOfficer()
+                ? new int[]{38, 58, 91}
+                : SHIRT[Math.floorMod(a.outfitVariant() + seed / 31, SHIRT.length)];
+        int[] pants = entity.isPoliceOfficer()
+                ? new int[]{29, 37, 52}
+                : PANTS[Math.floorMod(a.faceVariant() + seed / 47, PANTS.length)];
         if (entity.isFemale() && a.outfitVariant() % 3 == 0) shirt = mix(shirt, new int[]{150,70,105}, 0.18F);
 
         NativeImage img = new NativeImage(64, 64, true);
@@ -134,9 +140,46 @@ public final class NpcSkinTexture {
         if (a.outfitVariant()%4==1) rect(img,20,29,8,1,shade(shirt,.68F));
         drawOutfitDetails(img, a.outfitVariant(), shirt, accent);
         drawOuterPlayerLayers(img, a, hair, shirt, pants);
+        if (entity.isPoliceOfficer()) {
+            drawPoliceUniform(img, shirt);
+        }
 
         DynamicTexture texture = new DynamicTexture(img);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
+    }
+
+    /** Adds restrained police identifiers while preserving the vanilla 64x64 player-skin layout. */
+    private static void drawPoliceUniform(NativeImage img, int[] uniform) {
+        int[] dark = new int[]{22, 34, 54};
+        int[] blue = new int[]{66, 104, 151};
+        int[] badge = new int[]{224, 190, 92};
+        int[] white = new int[]{205, 218, 230};
+
+        // Chest badge, radio and belt on the front torso UV.
+        rect(img, 21, 22, 2, 2, badge);
+        px(img, 22, 23, rgba(255, 232, 150, 255));
+        rect(img, 25, 22, 2, 2, dark);
+        px(img, 25, 22, rgba(blue, 255));
+        rect(img, 20, 29, 8, 1, dark);
+        rect(img, 20, 30, 8, 1, shade(dark, 1.28F));
+
+        // Small shoulder patches and sleeve piping.
+        rect(img, 44, 22, 2, 2, blue);
+        rect(img, 36, 54, 2, 2, blue);
+        rect(img, 44, 26, 4, 1, shade(uniform, 1.22F));
+        rect(img, 36, 58, 4, 1, shade(uniform, 1.22F));
+
+        // A simple dark-blue service cap on the outer head layer.
+        rect(img, 40, 0, 8, 2, dark);
+        rect(img, 40, 8, 8, 2, blue);
+        rect(img, 40, 10, 8, 1, dark);
+        rect(img, 43, 9, 2, 1, badge);
+        rect(img, 32, 8, 2, 5, dark);
+        rect(img, 54, 8, 2, 5, dark);
+
+        // A narrow reflective stripe gives the uniform a readable silhouette at a distance.
+        rect(img, 20, 37, 1, 8, white);
+        rect(img, 27, 37, 1, 8, white);
     }
 
     /**
