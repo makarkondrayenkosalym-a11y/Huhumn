@@ -298,6 +298,10 @@ public final class NpcSkinTexture {
         for(int py=Math.max(0,y);py<Math.min(64,y+h);py++)
             for(int px=Math.max(0,x);px<Math.min(64,x+w);px++) img.setPixelRGBA(px,py,c);
     }
+    private static void rect(NativeImage img,int x,int y,int w,int h,int color) {
+        for(int py=Math.max(0,y);py<Math.min(64,y+h);py++)
+            for(int px=Math.max(0,x);px<Math.min(64,x+w);px++) img.setPixelRGBA(px,py,color);
+    }
     private static void px(NativeImage img,int x,int y,int c){img.setPixelRGBA(x,y,c);}
     private static int[] shade(int[] c,float f){return new int[]{Math.min(255,(int)(c[0]*f)),Math.min(255,(int)(c[1]*f)),Math.min(255,(int)(c[2]*f))};}
     private static int[] mix(int[] a,int[] b,float t){return new int[]{(int)(a[0]*(1-t)+b[0]*t),(int)(a[1]*(1-t)+b[1]*t),(int)(a[2]*(1-t)+b[2]*t)};}
