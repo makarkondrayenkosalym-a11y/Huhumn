@@ -20,7 +20,10 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import ru.huhumn.population.UrbanPopulationManager;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -57,6 +60,7 @@ public class Huhumn {
                     new net.minecraft.world.item.Item.Properties()));
 
     public Huhumn() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, UrbanPopulationManager.SPEC);
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         NETWORK.messageBuilder(NpcActionPacket.class, 0, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(NpcActionPacket::encode)

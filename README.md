@@ -47,6 +47,8 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Right-click conversations with personality-based dialogue, localized in English and Russian.
 - Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC. NPCs flee from players they have learned to fear.
 - Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.
+- Configurable urban ambient population: passers-by appear in well-lit built-up areas, use a local population cap, do not require beds or assigned homes, and are cleaned up when players leave the area.
+- Hand-placed spawn-egg NPCs remain persistent; ambient passers-by are a separate temporary population layer.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
 
 ## Visceral compatibility

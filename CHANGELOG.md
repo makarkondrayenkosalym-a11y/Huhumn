@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 — Urban crowds and ambient population
+
+- Added common-config ambient NPC population for built-up, well-lit areas in the Overworld.
+- Population detection counts nearby constructed blocks rather than beds, so NPCs can populate streets, plazas and city builds without being assigned homes.
+- Added local NPC caps, staggered spawn checks, bounded candidate attempts, safe-ground/light checks and spacing from existing NPCs.
+- Ambient passers-by are marked in NBT and cleaned up after players leave; spawn-egg NPCs remain persistent and unaffected.
+- Added configuration for population enablement, spawn radius, local cap, scan interval, urban-density threshold and cleanup distance.
+
 ## 0.9.2 — Clear witness identification and body variety
 
 - Witnesses can grieve for a nearby civilian without falsely identifying an attacker they cannot see; criminal memory and retaliation require a clear view of the killer.

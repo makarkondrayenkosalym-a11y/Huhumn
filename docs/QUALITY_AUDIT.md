@@ -6,6 +6,12 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
+### Implemented in the current 0.10.0 work
+- Added a server-side ambient population manager for Overworld built-up areas. It checks players on staggered intervals, attempts only a few candidates per check, and never force-loads chunks.
+- Candidate spawn positions require a sturdy floor, two clear blocks, sufficient light, sky access, and no nearby resident; built-up detection uses nearby constructed blocks rather than beds.
+- A configurable local population cap prevents uncontrolled crowd growth. Ambient NPCs are marked in NBT and are removed after players leave the area; manually spawned NPCs retain their existing persistent behaviour.
+- The system has no bed ownership, home assignment or village-profession dependency.
+
 ### Implemented in the current 0.9.2 work
 - Death witnesses can react to the victim without automatically identifying an attacker hidden from their view; persistent killer memory and retaliation are recorded only when the witness has line of sight to the attacker.
 - Witnesses to assaults and robberies now need line of sight to both the player and the civilian being threatened.
@@ -89,7 +95,7 @@ This document separates source-level review, automated build checks, and in-game
 2. Improve robbery balance and feedback: distinguish intimidation outcomes without duplicating penalties; consider a configurable reward and cooldown.
 3. Validate AI goal arbitration in-game under simultaneous panic, monster avoidance, armed-player avoidance, witness flight, social approach, and retaliation; source guards now prevent the main avoidance/retaliation conflicts.
 4. Improve social memory cleanup for dead/unloaded acquaintances and prevent repetitive approach loops.
-5. Add configurable spawn rules or a controlled spawn system; current documented implementation is based on a universal spawn egg and should not imply natural village population.
+5. Add in-game population tuning and performance testing across different city-building palettes and multiplayer player densities.
 
 ### P2 — Visual polish
 1. Verify every generated skin UV face in-game, especially left/right limbs, head sides, hat overlay and hair layer.
@@ -99,13 +105,18 @@ This document separates source-level review, automated build checks, and in-game
 5. Add optional clothing palettes by biome/occupation once the base skin layout is verified.
 
 ### P3 — Larger gameplay systems
-1. Home/work/sleep schedules and daily destinations.
+1. City routines: preferred hangouts, workplace routes and time-of-day activity, without forced bed ownership.
 2. Named relationships, friendships, rivalries and family links with bounded persistent data.
 3. Expanded dialogue choices and consequences, with localization coverage.
 4. Crime escalation: witness reports, local alertness and cooldown-based memory decay.
 5. Optional configuration for civilian density, aggression, memory limits and interaction rewards.
 
 ## Manual test matrix
+
+| Population | Enter a lit city build with the default config | Passers-by appear over time; the local NPC cap is respected |
+| Population | Enter an empty natural forest or field | No ambient crowd appears |
+| Population | Disable urban_population.enabled | Automatic population stops; spawn-egg NPCs still work |
+| Population | Leave an area so no player is within despawn_distance | Ambient passers-by are cleaned up; hand-placed NPCs remain |
 
 | Area | Test | Expected result |
 |---|---|---|

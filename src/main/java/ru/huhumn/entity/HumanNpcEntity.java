@@ -39,6 +39,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
+import ru.huhumn.population.UrbanPopulationManager;
 
 import java.util.Comparator;
 import java.util.Iterator;
@@ -88,6 +89,8 @@ public class HumanNpcEntity extends PathfinderMob {
     private long followUntilGameTime = Long.MIN_VALUE;
     private long deathShockUntilGameTime = Long.MIN_VALUE;
     private Vec3 deathShockPosition = Vec3.ZERO;
+    // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
+    private boolean ambientPopulation;
 
     private static final long FOLLOW_DURATION_TICKS = 2400L;
     private static final double FOLLOW_MAX_DISTANCE_SQR = 4096.0D;
@@ -230,6 +233,14 @@ public class HumanNpcEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         if (level().isClientSide || !isAlive()) {
+            return;
+        }
+
+        // Ambient passers-by are temporary population, not permanent world entities. Keep them
+        // while any player is nearby and remove them when the area unloads from human activity.
+        if (ambientPopulation && tickCount % 100 == 0
+                && UrbanPopulationManager.shouldDespawnAmbient(this)) {
+            discard();
             return;
         }
 
@@ -971,6 +982,16 @@ public class HumanNpcEntity extends PathfinderMob {
         return this.entityData.get(APPEARANCE_SEED);
     }
 
+    public boolean isAmbientPopulation() {
+        return ambientPopulation;
+    }
+
+    public void setAmbientPopulation(boolean ambientPopulation) {
+        if (!level().isClientSide) {
+            this.ambientPopulation = ambientPopulation;
+        }
+    }
+
     /** Deterministically alternates classic Steve and slim Alex arm geometry. */
     public boolean isSlimArms() {
         return (getAppearanceSeed() & 1) != 0;
@@ -1187,6 +1208,7 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putInt("Gender", this.entityData.get(GENDER));
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
         tag.putInt("KnockdownTicks", entityData.get(KNOCKDOWN_TICKS));
+        tag.putBoolean("AmbientPopulation", ambientPopulation);
         if (followingPlayer != null) {
             tag.putUUID("FollowingPlayer", followingPlayer);
             tag.putLong("FollowUntilGameTime", followUntilGameTime);
@@ -1234,6 +1256,7 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
+        this.ambientPopulation = tag.getBoolean("AmbientPopulation");
         int savedKnockdown = tag.contains("KnockdownTicks")
                 ? clamp(tag.getInt("KnockdownTicks"), 0, MAX_KNOCKDOWN_TICKS) : 0;
         this.entityData.set(KNOCKDOWN_TICKS, savedKnockdown);
