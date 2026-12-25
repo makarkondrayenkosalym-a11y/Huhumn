@@ -1,10 +1,14 @@
 package ru.huhumn.entity;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
@@ -29,7 +33,18 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Persistent civilian NPC with deterministic identity, personality-driven movement
+ * and a small bounded memory of players it has met.
+ */
 public class HumanNpcEntity extends PathfinderMob {
+    private static final int MAX_REMEMBERED_PLAYERS = 12;
+
     private static final EntityDataAccessor<Float> HEIGHT_SCALE =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> APPEARANCE_SEED =
@@ -38,6 +53,9 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> PERSONALITY =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BYTE);
+
+    // Insertion order is deliberately used: the oldest remembered player is evicted first.
+    private final Map<UUID, PlayerMemory> playerMemories = new LinkedHashMap<>();
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
@@ -56,7 +74,7 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
-        // Damage triggers a short panic escape; selected personalities also avoid monsters and armed players.
+        // Any NPC can panic after being hurt; selected personalities also avoid monsters and armed players.
         this.goalSelector.addGoal(0, new PanicGoal(this, 1.25D));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.0D, 1.25D) {
             @Override
@@ -75,6 +93,129 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        PlayerMemory memory = memoryFor(player.getUUID());
+        boolean firstMeeting = memory.encounters == 0;
+        boolean armed = isPlayerArmed(player);
+
+        memory.encounters = Math.min(999, memory.encounters + 1);
+        if (armed) {
+            memory.fear = clamp(memory.fear + 10, 0, 100);
+            memory.trust = clamp(memory.trust - 2, -100, 100);
+        } else {
+            memory.trust = clamp(memory.trust + trustGain(), -100, 100);
+            memory.fear = Math.max(0, memory.fear - 5);
+        }
+
+        String npcName = getNpcName();
+        player.sendSystemMessage(Component.literal(npcName + ": " + dialogueFor(memory, firstMeeting, armed)));
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean damaged = super.hurt(source, amount);
+        if (damaged && !level().isClientSide && source.getEntity() instanceof Player attacker) {
+            PlayerMemory memory = memoryFor(attacker.getUUID());
+            int impact = Math.max(12, (int) Math.ceil(amount * 5.0F));
+            memory.trust = clamp(memory.trust - impact, -100, 100);
+            memory.fear = clamp(memory.fear + Math.max(20, (int) Math.ceil(amount * 7.0F)), 0, 100);
+            memory.encounters = Math.max(1, memory.encounters);
+        }
+        return damaged;
+    }
+
+    private int trustGain() {
+        return switch (getPersonality()) {
+            case FRIENDLY -> 7;
+            case CURIOUS -> 5;
+            case NERVOUS -> 3;
+            case BOLD -> 3;
+            case CALM -> 4;
+            case LAZY -> 2;
+        };
+    }
+
+    private String dialogueFor(PlayerMemory memory, boolean firstMeeting, boolean armed) {
+        if (memory.fear >= 65) {
+            return armed
+                    ? "Убери оружие... Я не хочу снова пострадать."
+                    : "Я помню, что произошло. Мне пока трудно тебе доверять.";
+        }
+        if (memory.trust <= -35) {
+            return "После прошлого раза мне нечего тебе сказать.";
+        }
+        if (armed) {
+            return switch (getPersonality()) {
+                case NERVOUS -> "Пожалуйста, не направляй это на меня.";
+                case FRIENDLY -> "Давай поговорим, когда ты уберёшь оружие.";
+                case CURIOUS -> "Это выглядит опасно. Зачем ты носишь это с собой?";
+                case BOLD -> "С оружием наперевес разговор не получится.";
+                case LAZY -> "Можно без этого? Мне и так спокойно не сидится.";
+                case CALM -> "Я предпочёл бы разговаривать без оружия.";
+            };
+        }
+        if (memory.trust >= 35) {
+            return switch (getPersonality()) {
+                case FRIENDLY -> "Рад снова тебя видеть! Как дела?";
+                case CURIOUS -> "О, ты вернулся. Что интересного произошло?";
+                case NERVOUS -> "Привет... С тобой я уже немного спокойнее.";
+                case BOLD -> "Снова встретились. Ну, что нового?";
+                case LAZY -> "А, опять ты. Присесть бы где-нибудь...";
+                case CALM -> "Приятно снова тебя видеть.";
+            };
+        }
+        if (firstMeeting) {
+            return switch (getPersonality()) {
+                case FRIENDLY -> "Привет! Рад познакомиться.";
+                case CURIOUS -> "О, незнакомец! Ты здесь недавно?";
+                case NERVOUS -> "Эм... привет. Ты что-то хотел?";
+                case BOLD -> "Здорово. Что привело тебя сюда?";
+                case LAZY -> "Привет... Только недолго, ладно?";
+                case CALM -> "Здравствуйте. Хорошего тебе дня.";
+            };
+        }
+        return switch (getPersonality()) {
+            case FRIENDLY -> "Привет! Чем могу помочь?";
+            case CURIOUS -> "Есть новости? Я люблю узнавать новое.";
+            case NERVOUS -> "А... снова ты. Всё в порядке?";
+            case BOLD -> "Ну что, какие планы?";
+            case LAZY -> "Привет. Сегодня что-нибудь интересное происходит?";
+            case CALM -> "Снова здравствуй.";
+        };
+    }
+
+    private PlayerMemory memoryFor(UUID playerId) {
+        PlayerMemory memory = this.playerMemories.remove(playerId);
+        if (memory == null) {
+            memory = new PlayerMemory();
+        }
+        this.playerMemories.put(playerId, memory);
+        while (this.playerMemories.size() > MAX_REMEMBERED_PLAYERS) {
+            Iterator<UUID> iterator = this.playerMemories.keySet().iterator();
+            if (iterator.hasNext()) {
+                iterator.next();
+                iterator.remove();
+            }
+        }
+        return memory;
+    }
+
+    private String getNpcName() {
+        return getCustomName() == null
+                ? NpcNameGenerator.generate(getAppearanceSeed(), isFemale())
+                : getCustomName().getString();
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     @Override
@@ -162,6 +303,17 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putInt("AppearanceSeed", getAppearanceSeed());
         tag.putInt("Gender", this.entityData.get(GENDER));
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
+
+        ListTag memories = new ListTag();
+        for (Map.Entry<UUID, PlayerMemory> entry : this.playerMemories.entrySet()) {
+            CompoundTag memoryTag = new CompoundTag();
+            memoryTag.putUUID("Player", entry.getKey());
+            memoryTag.putInt("Trust", entry.getValue().trust);
+            memoryTag.putInt("Fear", entry.getValue().fear);
+            memoryTag.putInt("Encounters", entry.getValue().encounters);
+            memories.add(memoryTag);
+        }
+        tag.put("PlayerMemories", memories);
     }
 
     @Override
@@ -171,7 +323,33 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
+
+        this.playerMemories.clear();
+        if (tag.contains("PlayerMemories", Tag.TAG_LIST)) {
+            ListTag memories = tag.getList("PlayerMemories", Tag.TAG_COMPOUND);
+            for (int i = 0; i < memories.size(); i++) {
+                CompoundTag memoryTag = memories.getCompound(i);
+                if (!memoryTag.hasUUID("Player")) continue;
+                PlayerMemory memory = new PlayerMemory();
+                memory.trust = clamp(memoryTag.getInt("Trust"), -100, 100);
+                memory.fear = clamp(memoryTag.getInt("Fear"), 0, 100);
+                memory.encounters = clamp(memoryTag.getInt("Encounters"), 0, 999);
+                this.playerMemories.put(memoryTag.getUUID("Player"), memory);
+                if (this.playerMemories.size() > MAX_REMEMBERED_PLAYERS) {
+                    Iterator<UUID> iterator = this.playerMemories.keySet().iterator();
+                    iterator.next();
+                    iterator.remove();
+                }
+            }
+        }
+
         this.applyPersonalityAttributes();
         this.refreshDimensions();
+    }
+
+    private static final class PlayerMemory {
+        private int trust;
+        private int fear;
+        private int encounters;
     }
 }
