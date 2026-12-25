@@ -6,7 +6,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 
 ## Target environment
 - Minecraft 1.20.1
-- Minecraft Forge 47.3.10+
+- Minecraft Forge 47.3.10 through 47.x
 - Java 17
 
 ## Design goals
@@ -20,7 +20,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Latest verified build: [GitHub Actions run #332](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51833208781) passed localization validation (189 RU/EN keys), career regression validation (five unique network IDs; protocol 4), Java 17 `clean build`, and dedicated Forge server startup (`Done (23.979s)`). Artifact `17867251617` contains Huhumn 0.24.0 (`huhumn-0.24.0.jar`, 143,734 bytes; SHA-256 `0abb765c37ba8fbc5cd265651e2b15d54060f35a63a7d3f1d51e7541a63a5bb5`). Dedicated-server loading is verified; client GUI launch, manual gameplay, multiplayer and Visceral behaviour still require in-game testing.
+- Latest verified build: [GitHub Actions run #341](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51835442314) passed localization validation (189 RU/EN keys), career/runtime regression validation (five unique network IDs; protocol 4), Java 17 `clean build`, and dedicated Forge server startup (`Done (30.978s)!`). Artifact `17868197117` contains Huhumn 0.25.4 (`huhumn-0.25.4.jar`, 145,582 bytes; SHA-256 `9d7bf424eb5dddc6180d8460031b55b109910934530da51e6314975c81114d2d`). Dedicated-server loading is verified; client GUI launch, manual gameplay, multiplayer and TaCZ/Visceral behaviour still require in-game testing.
 
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
@@ -32,7 +32,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Five subtle identity-based body-width presets (slim, average, full, athletic and muscular) now affect both the rendered model and entity dimensions without exaggerated proportions.
 - Ten deterministic facial-detail variants add varied expressions and details such as glasses and freckles.
 - Sixteen deterministic clothing motifs add recognizable shirts, jackets, hoodies, vests, coats, sweaters and service outfits.
-- Personality-specific movement speed and daily activity windows.
+- Personality-specific movement speed and daily activity windows. Police movement attributes are reapplied consistently after NBT reload, preserving the officer's boosted speed.
 - Civilians look toward nearby residents and maintain bounded, persistent acquaintance memories.
 - Personality-specific daily activity windows control when civilians initiate casual strolls; danger reactions remain active outside those windows.
 - Nearby civilians gradually build familiarity records with one another, saved per NPC and limited to eight acquaintances.
@@ -41,9 +41,10 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Hostile-monster avoidance for selected personalities, and avoidance of armed or previously threatening players.
 - Sprinting escape behaviour after damage, witnessed crime, or dangerous player/monster proximity; fleeing civilians run farther and use a visible forward-leaning sprint pose.
 - Compact contextual hints appear in the upper-left corner when aiming at a civilian within six blocks; they show the actual bound keys and action descriptions without a panel or centre-screen HUD. A fourth hint explains the follow/dismiss action.
-- Four configurable key mappings appear in Minecraft Controls; actions are sent to the server and validated for range and line of sight.
+- Four configurable key mappings appear in Minecraft Controls; actions are sent to the server and validated for range and line of sight. NPC action packets are rate-limited server-side; contract accept/cancel packets share a short player-persistent cooldown.
 - Provoke starts a short-lived melee retaliation; robbery can yield 1–3 emeralds if intimidation succeeds, otherwise the civilian becomes enraged. A successful victim runs away.
 - Nearby civilians with a clear view of an assault, robbery or provocation witness the crime, identify the offender by player UUID and remember the specific incident across save/reload. When the same player returns, they use a contextual accusation for up to three in-game days; assault, robbery and provocation apply different trust/fear penalties. A witness can quietly tell one nearby acquaintance who already knows them; the crime victim is never treated as a rumour listener. At most three other civilians receive hearsay per incident, rumours do not chain onward, and listeners use separate "I heard..." dialogue with smaller relationship penalties. Repeated incidents can push fear high enough to make witnesses avoid the offender. Up to three may join the fight based on personality and familiarity with the victim; nervous or frightened witnesses usually flee, while Bold, Calm and Curious civilians may fight back. Up to two witnesses also shout a localized warning or panic line per incident; each witness remembers the incident cooldown across save/reload so repeated hits do not spam chat.
+- Fatal damage is processed once: lethal hits skip the non-lethal assault path, leaving murder witness reactions, police dispatch and career completion to the death event without duplicate trust/fear penalties.
 - Fatal incidents now have a readable witness layer: up to two nearby civilians shout a localized reaction (mourning a familiar resident, accusing the killer, panicking or reacting in shock). Witnesses who identify a player as the killer persistently remember the victim's name, lose trust and gain fear; later conversations can directly refer to that murder for up to three in-game days. Up to three existing acquaintances can also hear a bounded second-hand account; it adds suspicion and fear without revealing the killer's identity, and listeners never relay the rumour further.
 - Acquaintances retain the deceased resident's name and a bounded grief value in NBT. When grief is strong enough, they can bring up that specific loss in later conversations; grief gradually fades over in-game days.
 - A dedicated server-side combat goal provides a readable wind-up, line-of-sight/range recheck at contact, personality-specific attack pacing and a recovery window; direct assaults can trigger limited counterattacks.
@@ -57,21 +58,24 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Right-click conversations with personality-based dialogue, localized in English and Russian.
 - Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC. NPCs flee from players they have learned to fear.
 - Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.
+- Runtime caches for police dispatch, contract-board refresh and gunfire shooter scans now have explicit LRU caps and are cleared at server shutdown. The procedural skin texture cache remains capped at 512 entries and releases evicted GPU textures.
+- The contract board retains its last server-confirmed snapshot while refresh requests are cooling down, clears that snapshot on client logout, and preserves the active-contract cancel control when reopening from cached data.
+- Knockdown and panic goals explicitly yield to each other: PanicGoal cannot continue while KnockdownGoal owns movement.
 - Optional police response: operators can enable or disable automatic dispatch with `/huhumn police on|off`. When enabled, a witnessed assault, robbery, threat or murder can call up to two uniformed officers; a per-suspect cooldown and a six-officer local cap prevent endless reinforcements. Officers pursue the identified player for up to 60 seconds. A suspect can surrender by putting both held items away, crouching and staying close to an officer for two seconds; a successful arrest briefly restrains the player but never deletes inventory or teleports them. Police officers retain their boosted attributes after save/reload. Operators can manually dispatch 1–6 officers with `/huhumn police dispatch [count]`, inspect status, or remove officers within 128 blocks with `/huhumn police clear`.
 - Optional urban ambient population: disabled by default, so no civilians appear automatically in a fresh world. If enabled in `huhumn-common.toml`, passers-by can appear only in well-lit areas with substantial nearby construction; a small cabin should not qualify as a town.
 - Hand-placed spawn-egg NPCs are the intended way to populate a world and remain persistent. Ambient passers-by are a separate temporary layer that server owners can explicitly enable for established city builds.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
 
-- **Contract career (0.24.0):** open the contract office with **P** (configurable in Controls). The board offers up to four persistent civilians with dossiers based on their actual generated appearance, now including each target's daily routine and usual activity hours. Accept, complete or abandon one job at a time; XP, credits and records persist across death/reload. Completing a contract in the target's usual active window earns +40 credits. Witness NPCs keep per-player suspicion and recognition in NBT: rumours and distant gunfire raise suspicion without automatically revealing identity, while directly witnessed crimes identify the player. Contract resolution also checks remembered witnesses up to 64 blocks away, so a witness who fled can still affect an Exposed rating; Clean remains tied to a nearby visible scene witness.
+- **Contract career (0.25.4):** open the contract office with **P** (configurable in Controls). The board offers up to four persistent civilians with dossiers based on their actual generated appearance, now including each target's daily routine and usual activity hours. Accept, complete or abandon one job at a time; XP, credits and records persist across death/reload. Completing a contract in the target's usual active window earns +40 credits. Witness NPCs keep per-player suspicion and recognition in NBT: rumours and distant gunfire raise suspicion without automatically revealing identity, while directly witnessed crimes identify the player. Contract resolution also checks remembered witnesses up to 64 blocks away, so a witness who fled can still affect an Exposed rating; Clean remains tied to a nearby visible scene witness.
 
 ## Visceral compatibility
 
 - Huhumn civilians are ordinary server-side living mobs rendered with Minecraft's standard player model and skin layout. Huhumn does not replace the death event or remove the entity early, allowing Visceral: Ragdoll & Gore to handle its normal mob death/ragdoll pipeline.
-- Huhumn does not require Visceral as a dependency. For Minecraft 1.20.1, use Forge 47.3.10 or newer for both mods. The integration is designed around Visceral's automatic modded-mob handling; actual ragdoll and dismemberment behaviour still needs an in-game check with both mods installed.
+- Huhumn does not require Visceral as a dependency. For Minecraft 1.20.1, use Forge 47.3.10 through 47.x for both mods. The integration is designed around Visceral's automatic modded-mob handling; actual ragdoll and dismemberment behaviour still needs an in-game check with both mods installed.
 
 ## Development and testing
 
-The automated workflow validates compilation and packaging. It does not replace client testing. Before calling a feature fully verified, test it in Minecraft 1.20.1 / Forge 47.3.10 or newer, including save/reload and dedicated-server scenarios. Test heavy-hit knockdowns, recovery, simultaneous melee, and confirm Visceral still handles actual deaths normally.
+The automated workflow validates compilation and packaging. It does not replace client testing. Before calling a feature fully verified, test it in Minecraft 1.20.1 / Forge 47.3.10 through 47.x, including save/reload and dedicated-server scenarios. Test heavy-hit knockdowns, recovery, simultaneous melee, and confirm Visceral still handles actual deaths normally.
 
 ## Asset and licensing policy
 
