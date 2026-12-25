@@ -76,6 +76,8 @@ public class HumanNpcEntity extends PathfinderMob {
     private long witnessSprintUntilGameTime = Long.MIN_VALUE;
     private UUID followingPlayer;
     private long followUntilGameTime = Long.MIN_VALUE;
+    private long deathShockUntilGameTime = Long.MIN_VALUE;
+    private Vec3 deathShockPosition = Vec3.ZERO;
 
     private static final long FOLLOW_DURATION_TICKS = 2400L;
     private static final double FOLLOW_MAX_DISTANCE_SQR = 4096.0D;
@@ -162,8 +164,11 @@ public class HumanNpcEntity extends PathfinderMob {
             }
         });
         this.goalSelector.addGoal(3, new NpcCombatGoal());
+        // A civilian briefly freezes and looks toward a familiar resident's death scene.
+        // This yields to all danger responses and combat, but interrupts casual movement.
+        this.goalSelector.addGoal(4, new DeathShockGoal());
         // A civilian may accompany a trusted player, but this goal yields to panic, threats and combat.
-        this.goalSelector.addGoal(4, new FollowPlayerGoal());
+        this.goalSelector.addGoal(5, new FollowPlayerGoal());
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
                 1.30D, 1.60D,
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)) {
@@ -197,16 +202,16 @@ public class HumanNpcEntity extends PathfinderMob {
         });
         // Civilian daily rhythm: personality-specific activity windows create different routines.
         // At night civilians stop starting casual walks, but remain alert and can still flee danger.
-        this.goalSelector.addGoal(5, new ApproachAcquaintanceGoal());
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
+        this.goalSelector.addGoal(6, new ApproachAcquaintanceGoal());
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
                 return HumanNpcEntity.this.isWithinDailyActivityWindow() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
-        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
+        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -252,7 +257,15 @@ public class HumanNpcEntity extends PathfinderMob {
     private void pruneSocialMemories() {
         long now = level().getGameTime();
         socialMemories.entrySet().removeIf(entry -> {
-            long lastSeen = entry.getValue().lastSeenGameTime;
+            SocialMemory memory = entry.getValue();
+            if (memory.grief > 0 && memory.lastDeathWitnessedGameTime >= 0L) {
+                long elapsedDays = (now - memory.lastDeathWitnessedGameTime) / 24000L;
+                if (elapsedDays > 0L) {
+                    memory.grief = clamp(memory.grief - (int) Math.min(100L, elapsedDays * 12L), 0, 100);
+                    memory.lastDeathWitnessedGameTime += elapsedDays * 24000L;
+                }
+            }
+            long lastSeen = memory.lastSeenGameTime;
             return lastSeen < 0L || now - lastSeen > SOCIAL_MEMORY_RETENTION_TICKS;
         });
     }
@@ -372,6 +385,57 @@ public class HumanNpcEntity extends PathfinderMob {
             setTarget(player);
             setLastHurtByPlayer(player);
             return true;
+        }
+        return false;
+    }
+
+    /**
+     * Records and reacts to a nearby civilian's death. Familiarity makes the loss matter more;
+     * the reaction itself is bounded and never overrides panic, avoidance or an active fight.
+     * @return true only when this witness newly joins the attacker's fight.
+     */
+    public boolean witnessNpcDeath(HumanNpcEntity deceased, Player attacker, boolean mayJoinFight) {
+        if (level().isClientSide || !isAlive() || deceased == null || deceased == this) return false;
+
+        long now = level().getGameTime();
+        SocialMemory acquaintance = socialMemories.get(deceased.getUUID());
+        int familiarity = acquaintance == null ? 0 : acquaintance.familiarity;
+        if (acquaintance != null) {
+            SocialMemory memory = socialMemoryFor(deceased.getUUID());
+            int griefGain = familiarity >= 60 ? 45 : familiarity >= 30 ? 30 : familiarity >= 10 ? 18 : 8;
+            memory.grief = clamp(memory.grief + griefGain, 0, 100);
+            memory.lastDeathWitnessedGameTime = now;
+            memory.lastSeenGameTime = now;
+        }
+
+        if (attacker != null && getPersonality() == NpcPersonality.BOLD && mayJoinFight
+                && getTarget() != attacker && random.nextFloat() < (0.55F + Math.min(20, familiarity) * 0.01F)) {
+            angryUntilGameTime = now + 180L;
+            setTarget(attacker);
+            setLastHurtByPlayer(attacker);
+            playSound(SoundEvents.VILLAGER_NO, 0.75F, 0.78F);
+            return true;
+        }
+
+        if (getPersonality() == NpcPersonality.NERVOUS || getPersonality() == NpcPersonality.FRIENDLY) {
+            Vec3 danger = attacker == null ? deceased.position() : attacker.position();
+            Vec3 away = position().subtract(danger);
+            if (away.lengthSqr() < 1.0E-4D) {
+                away = new Vec3(random.nextBoolean() ? 1.0D : -1.0D, 0.0D,
+                        random.nextBoolean() ? 1.0D : -1.0D);
+            }
+            Vec3 destination = position().add(away.normalize().scale(10.0D + random.nextInt(5)));
+            getNavigation().moveTo(destination.x, destination.y, destination.z, 1.5D);
+            witnessSprintUntilGameTime = now + 100L;
+            deathShockUntilGameTime = Long.MIN_VALUE;
+            setSprinting(true);
+        } else {
+            deathShockPosition = deceased.position();
+            long shockDuration = Math.min(120L, 45L + familiarity);
+            deathShockUntilGameTime = now + shockDuration;
+            getNavigation().stop();
+            setSprinting(false);
+            playSound(SoundEvents.VILLAGER_NO, 0.55F, 0.82F + random.nextFloat() * 0.18F);
         }
         return false;
     }
@@ -943,6 +1007,8 @@ public class HumanNpcEntity extends PathfinderMob {
             socialTag.putInt("Familiarity", entry.getValue().familiarity);
             socialTag.putInt("Encounters", entry.getValue().encounters);
             socialTag.putLong("LastSeenGameTime", entry.getValue().lastSeenGameTime);
+            socialTag.putInt("Grief", entry.getValue().grief);
+            socialTag.putLong("LastDeathWitnessedGameTime", entry.getValue().lastDeathWitnessedGameTime);
             social.add(socialTag);
         }
         tag.put("SocialMemories", social);
@@ -999,6 +1065,9 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.encounters = clamp(socialTag.getInt("Encounters"), 0, 999);
                 memory.lastSeenGameTime = socialTag.contains("LastSeenGameTime")
                         ? socialTag.getLong("LastSeenGameTime") : -1L;
+                memory.grief = clamp(socialTag.getInt("Grief"), 0, 100);
+                memory.lastDeathWitnessedGameTime = socialTag.contains("LastDeathWitnessedGameTime")
+                        ? socialTag.getLong("LastDeathWitnessedGameTime") : -1L;
                 this.socialMemories.put(socialTag.getUUID("Npc"), memory);
                 if (this.socialMemories.size() > MAX_SOCIAL_CONTACTS) {
                     Iterator<UUID> iterator = this.socialMemories.keySet().iterator();
@@ -1075,6 +1144,40 @@ public class HumanNpcEntity extends PathfinderMob {
         public void stop() {
             getNavigation().stop();
             target = null;
+        }
+    }
+
+    /**
+     * A short shock response: look toward the place where a familiar civilian fell and pause
+     * ordinary movement. Higher-priority threat and combat goals can interrupt it immediately.
+     */
+    private final class DeathShockGoal extends Goal {
+        private DeathShockGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return deathShockUntilGameTime > level().getGameTime()
+                    && !isRetaliating() && getTarget() == null
+                    && witnessSprintUntilGameTime <= level().getGameTime();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public void start() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            getNavigation().stop();
+            getLookControl().setLookAt(deathShockPosition.x, deathShockPosition.y + 1.0D,
+                    deathShockPosition.z, 20.0F, 30.0F);
         }
     }
 
@@ -1158,7 +1261,9 @@ public class HumanNpcEntity extends PathfinderMob {
     private static final class SocialMemory {
         private int familiarity;
         private int encounters;
+        private int grief;
         private long lastSeenGameTime = -1L;
+        private long lastDeathWitnessedGameTime = -1L;
     }
 
     private static final class PlayerMemory {
