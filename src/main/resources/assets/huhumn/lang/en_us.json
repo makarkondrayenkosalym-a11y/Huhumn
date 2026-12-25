@@ -25,5 +25,7 @@
   "dialogue.huhumn.repeat.nervous": "Oh... you again. Everything alright?",
   "dialogue.huhumn.repeat.bold": "So, what's the plan?",
   "dialogue.huhumn.repeat.lazy": "Hey. Anything interesting happening today?",
-  "dialogue.huhumn.repeat.curious": "Any news? I like hearing what's going on."
+  "dialogue.huhumn.repeat.curious": "Any news? I like hearing what's going on.",
+  "entity.huhumn.human_npc": "Civilian",
+  "item.huhumn.human_npc_spawn_egg": "Civilian Spawn Egg"
 }
