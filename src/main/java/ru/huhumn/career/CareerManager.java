@@ -160,11 +160,16 @@ public final class CareerManager {
                             && witness.distanceToSqr(deceased) <= 324.0D
                             && witness.hasLineOfSight(deceased)
             );
-            boolean identified = observers.stream().anyMatch(witness -> witness.hasLineOfSight(attacker));
+            long acceptedAt = data.contains("AcceptedAt")
+                    ? data.getLong("AcceptedAt") : Long.MIN_VALUE;
+            boolean identified = observers.stream().anyMatch(witness ->
+                    witness.hasIdentifiedPlayerSince(attacker, acceptedAt));
+            boolean alerted = observers.stream().anyMatch(witness ->
+                    witness.hasRecentSuspicionOf(attacker, acceptedAt, 70));
             String grade;
             int reward = nonNegative(data, ACTIVE_REWARD);
             int xp;
-            if (identified) {
+            if (identified || alerted) {
                 grade = "exposed";
                 reward = Math.max(20, reward / 2);
                 xp = 15;
