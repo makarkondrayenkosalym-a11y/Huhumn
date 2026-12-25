@@ -5,21 +5,19 @@ package ru.huhumn.entity;
  * IDs are stored in entity NBT and synchronized to clients through entity data.
  */
 public enum NpcPersonality {
-    CALM(0.205D, false, "Calm"),
-    FRIENDLY(0.235D, true, "Friendly"),
-    NERVOUS(0.255D, true, "Nervous"),
-    BOLD(0.265D, false, "Bold"),
-    LAZY(0.175D, false, "Lazy"),
-    CURIOUS(0.245D, true, "Curious");
+    CALM(0.205D, false),
+    FRIENDLY(0.235D, true),
+    NERVOUS(0.255D, true),
+    BOLD(0.265D, false),
+    LAZY(0.175D, false),
+    CURIOUS(0.245D, true);
 
     private final double movementSpeed;
     private final boolean avoidsMonsters;
-    private final String displayName;
 
-    NpcPersonality(double movementSpeed, boolean avoidsMonsters, String displayName) {
+    NpcPersonality(double movementSpeed, boolean avoidsMonsters) {
         this.movementSpeed = movementSpeed;
         this.avoidsMonsters = avoidsMonsters;
-        this.displayName = displayName;
     }
 
     public double movementSpeed() {
@@ -28,10 +26,6 @@ public enum NpcPersonality {
 
     public boolean avoidsMonsters() {
         return avoidsMonsters;
-    }
-
-    public String displayName() {
-        return displayName;
     }
 
     public static NpcPersonality byId(int id) {
