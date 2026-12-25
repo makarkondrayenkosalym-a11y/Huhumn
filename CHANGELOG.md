@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 — Cinematic knockdowns and recovery
+
+- Added a server-authoritative knockdown response to heavier damage. Strong impacts are likely to drop a civilian; sprinting attacks, airborne strikes and axes increase the chance.
+- Civilians enter the vanilla swimming/prone pose with a reduced hitbox for about 1.7–3 seconds, stop navigating and cannot attack while down.
+- The downed timer and pose state synchronize to clients and are saved in entity NBT, preventing a reload from cancelling a knockdown.
+- Civilians stand up after the recovery window and resume the existing AI/retaliation state; water restores the normal swimming pose instead of forcing a standing pose underwater.
+- Added a restrained breathing/settling motion and aligned vanilla outer skin layers to the final arm, leg and body animation transforms.
+- Knockdown does not replace the mob, invoke death early or interfere with the normal LivingDeathEvent used by Visceral for actual deaths.
+
 ## 0.8.9 — Vanilla player models and Visceral-ready compatibility
 
 - Replaced the generic humanoid render model with Minecraft's standard `PlayerModel`, including the vanilla hat, jacket, sleeve and trouser overlay geometry. NPCs now deterministically mix classic Steve-width and slim Alex-width arms.
