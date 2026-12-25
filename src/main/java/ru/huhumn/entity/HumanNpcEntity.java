@@ -150,12 +150,12 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(0, new PanicGoal(this, 1.50D) {
             @Override
             public boolean canUse() {
-                return !isRetaliating() && super.canUse();
+                return !isKnockedDown() && !isRetaliating() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return !isRetaliating() && super.canContinueToUse();
+                return !isKnockedDown() && !isRetaliating() && super.canContinueToUse();
             }
 
             @Override

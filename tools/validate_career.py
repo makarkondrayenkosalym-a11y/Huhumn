@@ -88,6 +88,8 @@ def main() -> int:
             'double movementSpeed = isPoliceOfficer()',
             '? POLICE_MOVEMENT_SPEED : getPersonality().movementSpeed();',
             'if (damaged && !level().isClientSide && attacker != null && !isDeadOrDying())',
+            '!isKnockedDown() && !isRetaliating() && super.canUse()',
+            '!isKnockedDown() && !isRetaliating() && super.canContinueToUse()',
             "spreadMurderRumor",
             "rememberRumoredMurder",
             "lastRumoredMurderNpcName",
@@ -236,8 +238,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.25.2" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.25.2")
+        if "mod_version=0.25.3" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.25.3")
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 
