@@ -23,6 +23,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Procedural 64x64 player-layout skins with cached client-side dynamic textures.
 - A separate 3D hair layer with several procedural hairstyle silhouettes.
 - Personality-specific movement speed.
+- A first daily rhythm: civilians stroll during daylight and settle into quieter nighttime behaviour while remaining alert to nearby danger.
 - Hostile-monster avoidance for selected personalities, and avoidance of armed or previously threatening players.
 - Panic movement after damage, with player attribution for direct and projectile attacks.
 - Right-click conversations with personality-based dialogue, localized in English and Russian.
