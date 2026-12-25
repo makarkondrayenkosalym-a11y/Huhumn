@@ -31,14 +31,14 @@ The memory is saved with the NPC in NBT. Relationship values change at most once
 
 ## Conversation behaviour
 
-Right-clicking an NPC produces a short in-world chat reply from the NPC's generated name. Replies vary by personality, first meeting, trust, fear and whether the player is visibly holding a vanilla sword, axe, bow, crossbow or trident. The 27 dialogue keys are localized in English (`en_us`) and Russian (`ru_ru`); the active Minecraft language selects the text.
+Spawned civilians are marked persistent so their identity and relationship records are not lost through ordinary distance-based despawning. Right-clicking an NPC produces a short in-world chat reply from the NPC's generated name. Replies vary by personality, first meeting, trust, fear and whether the player is visibly holding a vanilla sword, axe, bow, crossbow or trident. The 27 dialogue keys are localized in English (`en_us`) and Russian (`ru_ru`); the active Minecraft language selects the text.
 
 Attacking an NPC has a persistent consequence: if the damage is attributed to a player, that NPC loses trust and gains fear toward that player's UUID. A later conversation can therefore be cold or fearful even after the world is reloaded.
 
 ## Threat response currently implemented
 
 - Friendly, Nervous and Curious NPCs use the built-in avoidance goal against hostile Monster entities.
-- Those same personalities try to avoid nearby players visibly holding a sword, axe, bow, crossbow or trident.
+- Those same personalities try to avoid nearby players visibly holding a sword, axe, bow, crossbow or trident. Any personality can also avoid a player whose remembered fear value has reached 55.
 - Every NPC has a panic goal that can make it flee after taking damage.
 - Player-specific fear and distrust are stored separately from the NPC's general personality.
 
