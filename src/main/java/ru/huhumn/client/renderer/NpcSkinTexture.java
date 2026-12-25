@@ -133,9 +133,90 @@ public final class NpcSkinTexture {
         else rect(img,25,23,1,5,accent);
         if (a.outfitVariant()%4==1) rect(img,20,29,8,1,shade(shirt,.68F));
         drawOutfitDetails(img, a.outfitVariant(), shirt, accent);
+        drawOuterPlayerLayers(img, a, hair, shirt, pants);
 
         DynamicTexture texture = new DynamicTexture(img);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
+    }
+
+    /**
+     * Paints the second, outer layer of a standard 64x64 player skin.
+     * PlayerModel renders these pixels as the vanilla hat, jacket, sleeves and pants
+     * geometry; no separate custom hair or clothing meshes are needed.
+     */
+    private static void drawOuterPlayerLayers(NativeImage img, NpcAppearance appearance,
+                                               int[] hair, int[] shirt, int[] pants) {
+        int style = Math.floorMod(appearance.outfitVariant(), 16);
+        int[] hairShadow = shade(hair, 0.78F);
+        int[] shirtShadow = shade(shirt, 0.84F);
+        int[] shirtLight = shade(shirt, 1.16F);
+        int[] pantsShadow = shade(pants, 0.72F);
+
+        // Outer head / hat UV: a small hair cap and a restrained fringe.
+        rect(img, 40, 0, 8, 2, hairShadow);
+        rect(img, 40, 8, 8, 1, hair);
+        switch (Math.floorMod(appearance.hairStyle(), 12)) {
+            case 1, 5 -> rect(img, 40, 9, 4, 1, hair);
+            case 2 -> rect(img, 44, 9, 4, 1, hair);
+            case 3, 8, 9, 11 -> {
+                rect(img, 32, 8, 2, 8, hairShadow);
+                rect(img, 54, 8, 2, 8, hairShadow);
+                rect(img, 40, 9, 8, 1, hair);
+            }
+            case 6 -> rect(img, 40, 9, 8, 2, hair);
+            default -> { }
+        }
+        // A little back coverage makes long hair readable from behind as well.
+        if (appearance.hairStyle() == 3 || appearance.hairStyle() == 8
+                || appearance.hairStyle() == 9 || appearance.hairStyle() == 11) {
+            rect(img, 56, 8, 2, 8, hairShadow);
+        }
+
+        // Standard outer sleeves. Their slight shade difference creates the familiar
+        // raised jacket/sleeve edge without changing the player silhouette.
+        limb(img, 44, 36, shirtShadow);
+        limb(img, 52, 52, shirtShadow);
+
+        // Outer torso is kept sparse: only selected outfits use a visible jacket,
+        // vest or hoodie shell. The base layer remains readable underneath it.
+        switch (style) {
+            case 1, 4, 9, 10, 12 -> {
+                rect(img, 20, 36, 2, 12, shirtShadow);
+                rect(img, 26, 36, 2, 12, shirtShadow);
+                rect(img, 22, 36, 1, 12, shirtLight);
+                rect(img, 25, 36, 1, 12, shirtLight);
+                rect(img, 23, 36, 2, 12, shade(shirt, 0.62F));
+            }
+            case 2 -> {
+                rect(img, 18, 36, 2, 3, shirtShadow);
+                rect(img, 28, 36, 2, 3, shirtShadow);
+                rect(img, 20, 36, 8, 2, shirtShadow);
+                rect(img, 23, 38, 2, 8, shirtLight);
+            }
+            case 3, 14 -> {
+                rect(img, 20, 36, 2, 12, shirtShadow);
+                rect(img, 26, 36, 2, 12, shirtShadow);
+                rect(img, 21, 37, 1, 10, shirtLight);
+                rect(img, 26, 37, 1, 10, shirtLight);
+            }
+            case 5, 6, 8, 13 -> {
+                rect(img, 20, 36, 8, 1, shirtLight);
+                rect(img, 20, 46, 8, 1, shirtShadow);
+            }
+            case 7, 11, 15 -> {
+                rect(img, 20, 36, 1, 12, shirtShadow);
+                rect(img, 27, 36, 1, 12, shirtShadow);
+                rect(img, 21, 37, 6, 1, shirtLight);
+            }
+            default -> { }
+        }
+
+        // Outer trouser cuffs and shoe tops give the lower half the same layered
+        // finish as ordinary player skins. Keep the regions aligned to vanilla UVs.
+        rect(img, 4, 43, 4, 4, pantsShadow);
+        rect(img, 20, 59, 4, 4, pantsShadow);
+        rect(img, 4, 46, 4, 1, shade(pants, 0.52F));
+        rect(img, 20, 62, 4, 1, shade(pants, 0.52F));
     }
 
     /**
