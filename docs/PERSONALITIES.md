@@ -94,3 +94,10 @@ The client only sends the chosen action and target entity ID. The server verifie
 4. Provoke a civilian and verify it pursues and attacks briefly, then returns to normal behaviour.
 5. Attempt robbery with different personalities and armed/unarmed states; verify successful victims flee and failed attempts trigger retaliation.
 6. Test on a dedicated server and verify out-of-range or obstructed action packets are ignored.
+
+
+## Witnesses and local crime response
+
+A civilian who is within 12 blocks of an assault, provocation or robbery and has a clear line of sight to the player can witness the incident. Witnesses update their own persistent player memory: trust decreases and fear rises. Nervous and friendly personalities immediately try to create distance; other personalities remember the threat and can react differently in later encounters. Witness updates reuse the existing bounded player-memory save format, so they survive world save/reload without a second unbounded crime log.
+
+The witness scan is limited to nearby Huhumn civilians and is only triggered by a crime event, not every tick.
