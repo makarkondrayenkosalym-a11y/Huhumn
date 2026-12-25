@@ -3,8 +3,8 @@ package ru.huhumn;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -32,7 +32,7 @@ public class Huhumn {
                     .build("human_npc"));
 
     public static final RegistryObject<SpawnEggItem> HUMAN_NPC_SPAWN_EGG =
-            ITEMS.register("human_npc_spawn_egg", () -> new SpawnEggItem(
+            ITEMS.register("human_npc_spawn_egg", () -> new ForgeSpawnEggItem(
                     HUMAN_NPC, 0xB58A68, 0x4B3428,
                     new net.minecraft.world.item.Item.Properties()));
 
