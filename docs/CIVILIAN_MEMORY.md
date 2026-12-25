@@ -21,3 +21,8 @@ Records are keyed by player UUID and stored inside the NPC's entity NBT. The ins
 ## Why this is intentionally small
 
 The current memory is local to each NPC. It is not a world-wide crime database, does not expose player data to other entities, and does not yet model relationships between NPCs. This provides a compact persistence layer that later systems can extend without requiring an unbounded event log.
+
+
+## Robbery cooldown (0.7.2)
+
+Each NPC stores the last robbery attempt per remembered player. Both a failed intimidation attempt and a successful handover start a 600-game-tick (30-second) cooldown. The timestamp is saved in entity NBT; older worlds without this field load it as unset and remain compatible.

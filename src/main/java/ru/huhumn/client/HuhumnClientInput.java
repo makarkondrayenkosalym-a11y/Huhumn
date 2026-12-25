@@ -58,9 +58,10 @@ public final class HuhumnClientInput {
 
         GuiGraphics gui = event.getGuiGraphics();
         int left = 10;
-        int top = event.getWindow().getGuiScaledHeight() - 61;
-        int width = 176;
+        // Keep the interaction panel above the hotbar instead of covering the item slots.
+        int width = 196;
         int height = 54;
+        int top = event.getWindow().getGuiScaledHeight() - height - 22 - 8;
         gui.fill(left, top, left + width, top + height, 0xB0101218);
         gui.fill(left, top, left + 2, top + height, 0xFFE0B36C);
         String name = npc.getCustomName() == null
@@ -77,7 +78,9 @@ public final class HuhumnClientInput {
 
     private static void drawAction(GuiGraphics gui, Minecraft minecraft, int x, int y,
                                    net.minecraft.client.KeyMapping key, String action) {
-        gui.drawString(minecraft.font, key.getTranslatedKeyMessage(), x, y, 0xFFE8E8E8, false);
-        gui.drawString(minecraft.font, action, x + 34, y, 0xFFBFC6D2, false);
+        Component keyLabel = key.getTranslatedKeyMessage();
+        gui.drawString(minecraft.font, keyLabel, x, y, 0xFFE8E8E8, false);
+        int actionX = x + Math.max(42, minecraft.font.width(keyLabel) + 9);
+        gui.drawString(minecraft.font, action, actionX, y, 0xFFBFC6D2, false);
     }
 }

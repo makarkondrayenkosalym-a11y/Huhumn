@@ -53,6 +53,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private static final int MAX_REMEMBERED_PLAYERS = 12;
     private static final int MAX_SOCIAL_CONTACTS = 8;
     private static final long SOCIAL_SCAN_INTERVAL = 100L;
+    private static final long ROBBERY_COOLDOWN_TICKS = 600L;
     private static final double SOCIAL_SCAN_RADIUS = 10.0D;
 
     private static final EntityDataAccessor<Float> HEIGHT_SCALE =
@@ -285,6 +286,15 @@ public class HumanNpcEntity extends PathfinderMob {
     public void attemptRobbery(Player player) {
         if (level().isClientSide || !isAlive()) return;
         PlayerMemory memory = memoryFor(player.getUUID());
+        long now = level().getGameTime();
+        if (memory.lastRobberyTick != Long.MIN_VALUE
+                && now - memory.lastRobberyTick < ROBBERY_COOLDOWN_TICKS) {
+            long remainingSeconds = (ROBBERY_COOLDOWN_TICKS - (now - memory.lastRobberyTick) + 19L) / 20L;
+            player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_cooldown", remainingSeconds));
+            return;
+        }
+        // Both successful and failed attempts start the cooldown to prevent key-spam and emerald farming.
+        memory.lastRobberyTick = now;
         int intimidation = memory.fear + (isPlayerArmed(player) ? 25 : 0);
         int resistance = switch (getPersonality()) {
             case NERVOUS -> 10;
@@ -746,6 +756,7 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putInt("Fear", entry.getValue().fear);
             memoryTag.putInt("Encounters", entry.getValue().encounters);
             memoryTag.putLong("LastInteractionTick", entry.getValue().lastInteractionTick);
+            memoryTag.putLong("LastRobberyTick", entry.getValue().lastRobberyTick);
             memories.add(memoryTag);
         }
         tag.put("PlayerMemories", memories);
@@ -782,6 +793,8 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.encounters = clamp(memoryTag.getInt("Encounters"), 0, 999);
                 memory.lastInteractionTick = memoryTag.contains("LastInteractionTick")
                         ? memoryTag.getLong("LastInteractionTick") : Long.MIN_VALUE;
+                memory.lastRobberyTick = memoryTag.contains("LastRobberyTick")
+                        ? memoryTag.getLong("LastRobberyTick") : Long.MIN_VALUE;
                 this.playerMemories.put(memoryTag.getUUID("Player"), memory);
                 if (this.playerMemories.size() > MAX_REMEMBERED_PLAYERS) {
                     Iterator<UUID> iterator = this.playerMemories.keySet().iterator();
@@ -889,5 +902,6 @@ public class HumanNpcEntity extends PathfinderMob {
         private int fear;
         private int encounters;
         private long lastInteractionTick = Long.MIN_VALUE;
+        private long lastRobberyTick = Long.MIN_VALUE;
     }
 }

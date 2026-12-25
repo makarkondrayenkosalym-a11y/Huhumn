@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2 — Ready-to-play polish and audit fixes
+
+- Added the missing spawn egg item model and extended localization validation to check the model resource.
+- Moved the interaction HUD above the hotbar and made key/action spacing adapt to the actual bound key label.
+- Added a persistent 30-second per-player robbery cooldown per NPC to stop emerald farming by repeated key presses; both failed and successful attempts trigger it.
+- Fixed an escaped literal newline in the README feature list.
+
 ## 0.7.1 — Visible hit reaction
 
 - Added a dedicated humanoid civilian model that layers a short flinch pose (torso, head and both arms) over walking and attack animations while hurtTime is active.

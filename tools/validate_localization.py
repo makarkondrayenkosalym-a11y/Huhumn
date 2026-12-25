@@ -23,6 +23,7 @@ REQUIRED_KEYS = {
     "interaction.huhumn.provoke",
     "interaction.huhumn.rob_success",
     "interaction.huhumn.rob_fail",
+    "interaction.huhumn.rob_cooldown",
     "dialogue.huhumn.fear_armed",
     "dialogue.huhumn.fear_memory",
     "dialogue.huhumn.distrust",
@@ -70,6 +71,17 @@ def load_language(language: str) -> dict[str, str]:
 
 def main() -> int:
     try:
+        spawn_egg_model = ROOT / "src/main/resources/assets/huhumn/models/item/human_npc_spawn_egg.json"
+        if not spawn_egg_model.is_file():
+            raise ValueError("Missing spawn egg item model: " + str(spawn_egg_model.relative_to(ROOT)))
+        try:
+            with spawn_egg_model.open("r", encoding="utf-8") as file:
+                model = json.load(file)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"Invalid spawn egg model JSON: line {error.lineno}, column {error.colno}") from error
+        if model.get("parent") != "item/template_spawn_egg":
+            raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
+
         translations = {language: load_language(language) for language in LANGUAGES}
         reference = translations[LANGUAGES[0]]
         for language in LANGUAGES[1:]:
