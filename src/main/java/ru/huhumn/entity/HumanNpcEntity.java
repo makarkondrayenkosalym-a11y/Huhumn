@@ -605,7 +605,7 @@ public class HumanNpcEntity extends PathfinderMob {
             java.util.List<HumanNpcEntity> nearby = level().getEntitiesOfClass(
                     HumanNpcEntity.class,
                     getBoundingBox().inflate(10.0D),
-                    other -> other != this && other.isAlive()
+                    other -> other != HumanNpcEntity.this && other.isAlive()
                             && other.getUUID().compareTo(getUUID()) > 0
             );
             for (HumanNpcEntity other : nearby) {
