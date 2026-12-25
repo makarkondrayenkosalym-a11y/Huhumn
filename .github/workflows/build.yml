@@ -17,6 +17,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate translations
+        run: python3 tools/validate_localization.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
