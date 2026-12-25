@@ -6,6 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -87,6 +89,47 @@ public final class PoliceManager {
         };
     }
 
+    /**
+     * Completes a surrender without deleting inventory or teleporting the player.
+     * The short restraint is saved on the player, and all nearby officers stop pursuing.
+     */
+    public static boolean completeArrest(ServerLevel level, Player suspect,
+                                         HumanNpcEntity arrestingOfficer) {
+        if (suspect == null || !suspect.isAlive() || suspect.isSpectator()
+                || arrestingOfficer == null || !arrestingOfficer.isPoliceOfficer()) {
+            return false;
+        }
+
+        long now = level.getGameTime();
+        long arrestedUntil = suspect.getPersistentData().getLong("HuhumnArrestedUntil");
+        if (arrestedUntil > now) return false;
+
+        suspect.getPersistentData().putLong("HuhumnArrestedUntil", now + 120L);
+        suspect.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 6, false, false, true));
+        suspect.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0, false, false, true));
+        suspect.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0, false, false, true));
+
+        Component notice = Component.translatable("event.huhumn.police_arrested",
+                suspect.getDisplayName(), arrestingOfficer.getNpcName());
+        for (Player nearby : level.players()) {
+            if (nearby.distanceToSqr(suspect) <= 32.0D * 32.0D
+                    && !nearby.getUUID().equals(suspect.getUUID())) {
+                nearby.sendSystemMessage(notice);
+            }
+        }
+        suspect.sendSystemMessage(Component.translatable("event.huhumn.police_arrested_you"));
+
+        AABB responseArea = new AABB(
+                suspect.getX() - 48.0D, suspect.getY() - 24.0D, suspect.getZ() - 48.0D,
+                suspect.getX() + 48.0D, suspect.getY() + 24.0D, suspect.getZ() + 48.0D);
+        for (HumanNpcEntity officer : level.getEntitiesOfClass(
+                HumanNpcEntity.class, responseArea,
+                npc -> npc.isAlive() && npc.isPoliceOfficer())) {
+            officer.endPolicePursuit();
+        }
+        return true;
+    }
+
     /** Manual operator dispatch. A null suspect creates officers who patrol the area. */
     public static int dispatch(ServerLevel level, Vec3 origin, Player suspect,
                                int requested, int localCap) {
@@ -120,6 +163,9 @@ public final class PoliceManager {
             } else {
                 officer.discard();
             }
+        }
+        if (suspect != null && spawned > 0) {
+            suspect.sendSystemMessage(Component.translatable("event.huhumn.police_ordered_stop"));
         }
         return spawned;
     }

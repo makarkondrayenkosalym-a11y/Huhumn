@@ -73,5 +73,8 @@
   "command.huhumn.police_cleared": "Удалено офицеров поблизости: %s.",
   "command.huhumn.enabled": "включён",
   "command.huhumn.disabled": "выключен",
-  "dialogue.huhumn.police_officer": "Сейчас не время для разговоров. Я на службе."
+  "dialogue.huhumn.police_officer": "Сейчас не время для разговоров. Я на службе.",
+  "event.huhumn.police_ordered_stop": "Полиция тебя заметила! Убери оружие, подойди к офицеру и удерживай Shift 2 секунды, чтобы сдаться. Иначе он может напасть.",
+  "event.huhumn.police_arrested_you": "Ты сдался полиции. Тебя задержали на несколько секунд; вещи остались при тебе.",
+  "event.huhumn.police_arrested": "%s задержан офицером %s."
 }

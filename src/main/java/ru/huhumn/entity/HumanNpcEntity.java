@@ -94,6 +94,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private long followUntilGameTime = Long.MIN_VALUE;
     private long deathShockUntilGameTime = Long.MIN_VALUE;
     private long policePursuitUntilGameTime = Long.MIN_VALUE;
+    private int policeSurrenderTicks;
     private Vec3 deathShockPosition = Vec3.ZERO;
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
@@ -269,13 +270,28 @@ public class HumanNpcEntity extends PathfinderMob {
 
         // Stagger scans by entity UUID to avoid making every civilian query its surroundings on the same tick.
         long stagger = Math.floorMod(getUUID().getLeastSignificantBits(), SOCIAL_SCAN_INTERVAL);
-        if (isPoliceOfficer() && policePursuitUntilGameTime != Long.MIN_VALUE
-                && level().getGameTime() >= policePursuitUntilGameTime) {
-            if (getTarget() instanceof Player) setTarget(null);
-            getNavigation().stop();
-            setSprinting(false);
-            policePursuitUntilGameTime = Long.MIN_VALUE;
-            angryUntilGameTime = 0L;
+        if (isPoliceOfficer() && policePursuitUntilGameTime != Long.MIN_VALUE) {
+            if (level().getGameTime() >= policePursuitUntilGameTime
+                    || !(getTarget() instanceof Player suspect)
+                    || !suspect.isAlive() || suspect.isSpectator()) {
+                endPolicePursuit();
+            } else {
+                double distanceSqr = distanceToSqr(suspect);
+                boolean surrendering = distanceSqr <= 16.0D
+                        && hasLineOfSight(suspect)
+                        && suspect.isShiftKeyDown()
+                        && suspect.getMainHandItem().isEmpty()
+                        && suspect.getOffhandItem().isEmpty();
+                if (surrendering) {
+                    policeSurrenderTicks++;
+                    if (policeSurrenderTicks >= 40) {
+                        PoliceManager.completeArrest((ServerLevel) level(), suspect, this);
+                        policeSurrenderTicks = 0;
+                    }
+                } else {
+                    policeSurrenderTicks = 0;
+                }
+            }
         }
 
         if (followingPlayer != null) {
@@ -699,10 +715,22 @@ public class HumanNpcEntity extends PathfinderMob {
     public void beginPolicePursuit(Player suspect) {
         if (level().isClientSide || !isPoliceOfficer() || suspect == null || !suspect.isAlive()) return;
         policePursuitUntilGameTime = level().getGameTime() + 1200L;
+        policeSurrenderTicks = 0;
         angryUntilGameTime = policePursuitUntilGameTime;
         setTarget(suspect);
         setLastHurtByPlayer(suspect);
         setSprinting(false);
+    }
+
+    /** Stops a pursuit without changing the officer's civilian identity or equipment. */
+    public void endPolicePursuit() {
+        if (level().isClientSide || !isPoliceOfficer()) return;
+        if (getTarget() instanceof Player) setTarget(null);
+        getNavigation().stop();
+        setSprinting(false);
+        angryUntilGameTime = 0L;
+        policePursuitUntilGameTime = Long.MIN_VALUE;
+        policeSurrenderTicks = 0;
     }
 
     public void performTalk(Player player) {
@@ -1239,6 +1267,15 @@ public class HumanNpcEntity extends PathfinderMob {
             CombatStyle style = combatStyle();
             getLookControl().setLookAt(target, 30.0F, 30.0F);
 
+            // A visibly surrendering, unarmed suspect is not struck while the officer secures the arrest.
+            if (isPoliceOfficer() && target.isShiftKeyDown()
+                    && target.getMainHandItem().isEmpty() && target.getOffhandItem().isEmpty()
+                    && distanceToSqr(target) <= 16.0D && hasLineOfSight(target)) {
+                getNavigation().stop();
+                windupTicks = 0;
+                return;
+            }
+
             // Scale reach gently with the NPC and target hitboxes; do not hit through walls.
             double reach = 2.0D + getBbWidth() * 0.45D + target.getBbWidth() * 0.25D;
             double reachSqr = reach * reach;
@@ -1424,7 +1461,8 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
         this.ambientPopulation = tag.getBoolean("AmbientPopulation");
-        this.entityData.set(POLICE_OFFICER, tag.getBoolean("PoliceOfficer"));
+        // Reapply officer attributes as well as the synced role flag after world reload.
+        setPoliceOfficer(tag.getBoolean("PoliceOfficer"));
         int savedKnockdown = tag.contains("KnockdownTicks")
                 ? clamp(tag.getInt("KnockdownTicks"), 0, MAX_KNOCKDOWN_TICKS) : 0;
         this.entityData.set(KNOCKDOWN_TICKS, savedKnockdown);

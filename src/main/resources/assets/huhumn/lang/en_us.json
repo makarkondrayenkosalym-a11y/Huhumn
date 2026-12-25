@@ -73,5 +73,8 @@
   "command.huhumn.police_cleared": "Nearby officers removed: %s.",
   "command.huhumn.enabled": "enabled",
   "command.huhumn.disabled": "disabled",
-  "dialogue.huhumn.police_officer": "Can't talk right now. I'm on duty."
+  "dialogue.huhumn.police_officer": "Can't talk right now. I'm on duty.",
+  "event.huhumn.police_ordered_stop": "The police have identified you! Put away your weapons, stand close to an officer and hold Shift for 2 seconds to surrender. Otherwise, they may attack.",
+  "event.huhumn.police_arrested_you": "You surrendered to the police. You are detained briefly; your inventory is untouched.",
+  "event.huhumn.police_arrested": "%s was detained by officer %s."
 }

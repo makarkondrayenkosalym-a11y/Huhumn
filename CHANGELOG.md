@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.0 — Surrender and arrests
+
+- Police now issue a direct stop warning when they identify a suspect.
+- A player can surrender by putting away both held items, crouching and staying within four blocks and line of sight of an officer for two seconds.
+- Officers hold fire during a valid surrender; the arrest briefly restrains and marks the player, then releases them automatically without deleting inventory or teleporting them.
+- Nearby officers end the pursuit after a successful arrest; disconnected, dead or expired suspects no longer leave officers stuck in an active chase.
+- Fixed a reload issue where saved police officers kept their uniform but lost their boosted movement and attack attributes.
+
 ## 0.16.0 — Police dispatch and pursuit
 
 - Added an operator-controlled police system: `/huhumn police on|off|status` toggles automatic response for the current server session.
