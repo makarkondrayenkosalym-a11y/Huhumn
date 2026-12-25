@@ -74,3 +74,23 @@ Civilian wandering follows personality-specific activity windows. Curious civili
 - An encounter counter increases only after the pair has been apart for at least 600 game ticks.
 - Acquaintance records are saved and restored with the entity. Old saves without this tag remain compatible.
 - This memory now drives a restrained social approach behaviour: during their active hours, civilians with sufficient familiarity may occasionally walk toward a remembered resident, with a cooldown to avoid constant repathing. This creates small, emergent gatherings rather than permanent following. It is not yet friendship, NPC-to-NPC dialogue, or coordinated group AI.
+
+
+## Direct player interactions
+
+When the crosshair is on a civilian within six blocks, a compact HUD panel shows three actions and their current key bindings. The defaults are G (Talk), H (Provoke) and J (Rob); all three can be remapped in Options → Controls under the Huhumn category.
+
+- **Talk** uses the existing personality and relationship dialogue.
+- **Provoke** sharply damages trust, raises fear, and makes the civilian retaliate for a short period. Civilians have a small configured melee attack rather than being harmless dummies.
+- **Rob** checks the NPC's personality, existing fear and whether the player is visibly armed. A successful intimidation gives 1–3 emeralds and sends the NPC fleeing; refusal angers the NPC and can trigger retaliation.
+
+The client only sends the chosen action and target entity ID. The server verifies that the target is a living Huhumn civilian, is within six blocks, and is visible to the player before performing the action. This prevents a client from interacting with arbitrary distant entities.
+
+## Combat and HUD testing
+
+1. Aim at a civilian from different distances and verify the prompt appears only within six blocks.
+2. Change all three key bindings in Controls and verify the displayed hints update immediately.
+3. Press each key without looking at an NPC; verify no delayed action occurs when looking at one later.
+4. Provoke a civilian and verify it pursues and attacks briefly, then returns to normal behaviour.
+5. Attempt robbery with different personalities and armed/unarmed states; verify successful victims flee and failed attempts trigger retaliation.
+6. Test on a dedicated server and verify out-of-range or obstructed action packets are ignored.
