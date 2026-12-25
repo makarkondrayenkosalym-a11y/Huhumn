@@ -326,7 +326,12 @@ public class HumanNpcEntity extends PathfinderMob {
         } else {
             player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_fail", getNpcName()));
             player.playSound(SoundEvents.VILLAGER_NO, 0.8F, 0.65F);
-            provoke(player);
+            // The robbery already applied its relationship penalty above. Retaliate directly
+            // instead of calling provoke(), which would penalize trust/fear and notify witnesses twice.
+            angryUntilGameTime = now + 240L;
+            setTarget(player);
+            setLastHurtByPlayer(player);
+            notifyNearbyWitnesses(player);
         }
     }
 
