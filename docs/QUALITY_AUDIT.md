@@ -1,5 +1,58 @@
-# Huhumn quality audit and roadmap
+# Huhumn quality audit — 0.25.4
 
+**Target:** Minecraft 1.20.1, Forge 47.3.10–47.x, Java 17.
+
+This is a source-level audit backed by automated CI. It is not a proof that every gameplay edge case is bug-free. Dedicated-server startup does not replace a graphical client test.
+
+## Scope checked
+
+- Common entity logic: `HumanNpcEntity`, identity and NBT persistence, relationships, suspicion, crime witnesses, damage/injury/knockdown, police role and follow state.
+- Event lifecycle and server initialization: `Huhumn`, living-death handling, server-stop cleanup, entity registration and dedicated-server classloading boundaries.
+- AI arbitration: panic, monster/armed-player avoidance, gunfire flight, melee, death shock, follow, knockdown and daily social routines.
+- Server systems and packets: career manager, police dispatch, urban population, optional TaCZ bridge, NPC actions, board refresh, contract accept/cancel and board-data handling.
+- Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, contract board and target dossier UI.
+- Resources and packaging: RU/EN translation parity, spawn egg model, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
+
+## Issues found and fixed in 0.25.x
+
+1. **Police role after NBT reload.** Applying personality movement attributes on entity load overwrote the officer's boosted movement speed. Role-aware speed selection now preserves police movement speed after reload.
+2. **Fatal-hit double processing.** A fatal player hit could enter the non-lethal assault path and then the murder path in `LivingDeathEvent`. Fatal hits now skip the non-lethal witness/penalty branch; murder reactions and dispatch are handled once.
+3. **Runtime caches.** Police dispatch, board refresh and optional TaCZ shooter cooldown maps now have strict access-order LRU caps and are cleared when the server stops. The procedural skin cache is bounded at 512 textures and releases evicted textures.
+4. **Packet rate limits.** NPC action packets have a server-side six-tick cooldown. Contract acceptance/cancellation share a player-persistent five-tick limiter. The board refresh has its own cooldown.
+5. **Contract board refresh.** The client retains the last server-confirmed board while refresh is rate-limited, clears it on logout, and restores the active-contract cancel control when reopening from cached data.
+6. **AI arbitration.** PanicGoal cannot start or continue while KnockdownGoal owns movement, preventing two same-priority goals from competing during a fall.
+7. **Compatibility metadata.** The mod now declares only Minecraft 1.20.1 and Forge 47.3.10–47.x, matching the configured build/test target.
+
+## Automated verification
+
+- GitHub Actions run **#341** (`51835442314`) passed.
+- Localization validator: **189** matching RU/EN keys.
+- Career/runtime regression validator: five unique packet IDs, protocol 4, career/suspicion/routine invariants, cache caps, packet limits, client cache lifecycle and exact compatibility metadata.
+- Java 17 `gradle clean build`: passed.
+- Dedicated Forge server smoke-test: passed; server log reached `Done (30.978s)! For help, type "help"`.
+- Artifact ID `17868197117`; `huhumn-0.25.4.jar`, 145,582 bytes; SHA-256 `9d7bf424eb5dddc6180d8460031b55b109910934530da51e6314975c81114d2d`.
+
+## Remaining verification boundary
+
+Not yet manually verified in a graphical Minecraft client: player skin UV appearance, renderer behaviour, HUD, contract board and dossier at small resolutions, active contract accept/cancel flow, refresh cooldown behaviour, multiplayer gameplay, or actual TaCZ/Visceral runtime interaction. The dedicated-server smoke test proves that Forge can load the mod on a server; it does not prove those client/gameplay behaviours.
+
+## Next manual test checklist
+
+| Area | Test | Expected result |
+|---|---|---|
+| Appearance | Spawn 10–20 NPCs, save and reload | Stable identities, correct skins and no missing textures |
+| UI | Open board/dossier at normal and small GUI scale | Text fits; buttons remain reachable; no overlap |
+| Board cache | Refresh repeatedly during cooldown, close/reopen, then logout | Last confirmed data remains usable; cache clears after logout |
+| Contract | Accept, complete, cancel, die, reload | One active contract; rewards and records remain server-authoritative |
+| Police | Dispatch officers, save and reload | Officers retain uniform, role and boosted movement |
+| Fatality | Kill an NPC with nearby witnesses | One murder response per witness; no duplicate assault penalty/message |
+| AI | Knock down a panicking NPC | Knockdown owns movement until recovery; panic resumes only afterwards |
+| Network | Two players spam action/contract packets | Server remains authoritative; packet cooldowns limit repeated actions |
+| Compatibility | Dedicated server + client; optional TaCZ and Visceral | No client-class loading on server; mods coexist without replacing the normal death/ragdoll pipeline |
+
+---
+
+# Historical quality audit and roadmap
 Target: Minecraft 1.20.1, Forge 47.3.10+, Java 17.
 
 This document separates source-level review, automated build checks, and in-game verification. A successful CI build proves compilation and packaging only; it does not prove that rendering, AI, persistence, or multiplayer behaviour is correct in a running game.
@@ -137,4 +190,4 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Known verification boundary
 
-The current review is based on repository source and GitHub Actions logs. No live Minecraft client or dedicated-server session has been run as part of this audit. Visual quality, pathfinding feel, tick performance with large civilian groups, and multiplayer runtime compatibility remain unverified until the manual matrix is exercised.
+The current review is based on repository source and GitHub Actions logs. A dedicated-server smoke-test has passed in CI, but no live graphical Minecraft client session or manual multiplayer session has been run. Visual quality, pathfinding feel, low-resolution UI layout, large-group tick performance, and runtime TaCZ/Visceral interaction remain unverified until the manual matrix is exercised.
