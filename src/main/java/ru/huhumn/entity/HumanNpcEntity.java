@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -125,7 +126,8 @@ public class HumanNpcEntity extends PathfinderMob {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean damaged = super.hurt(source, amount);
-        if (damaged && !level().isClientSide && source.getEntity() instanceof Player attacker) {
+        Player attacker = getPlayerAttacker(source);
+        if (damaged && !level().isClientSide && attacker != null) {
             PlayerMemory memory = memoryFor(attacker.getUUID());
             int impact = Math.max(12, (int) Math.ceil(amount * 5.0F));
             memory.trust = clamp(memory.trust - impact, -100, 100);
@@ -133,6 +135,17 @@ public class HumanNpcEntity extends PathfinderMob {
             memory.encounters = Math.max(1, memory.encounters);
         }
         return damaged;
+    }
+
+    private static Player getPlayerAttacker(DamageSource source) {
+        if (source.getEntity() instanceof Player player) {
+            return player;
+        }
+        if (source.getEntity() instanceof Projectile projectile
+                && projectile.getOwner() instanceof Player player) {
+            return player;
+        }
+        return null;
     }
 
     private boolean shouldAvoidPlayer(Player player) {
