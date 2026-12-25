@@ -22,12 +22,13 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Deterministic generated first and last names.
 - Procedural 64x64 player-layout skins with a bounded 512-entry client-side dynamic texture cache.
 - A separate 3D hair layer with 12 deterministic procedural hairstyle silhouettes.
+- Ten deterministic facial-detail variants add varied expressions and details such as glasses and freckles.
 - Sixteen deterministic clothing motifs add recognizable shirts, jackets, hoodies, vests, coats, sweaters and service outfits.
 - Personality-specific movement speed and daily activity windows.
 - Civilians look toward nearby residents and maintain bounded, persistent acquaintance memories.
 - Personality-specific daily activity windows control when civilians initiate casual strolls; danger reactions remain active outside those windows.
 - Nearby civilians gradually build familiarity records with one another, saved per NPC and limited to eight acquaintances.
-- Familiar civilians may occasionally approach one another during daytime hours, creating small groups without constant following.
+- Familiar civilians may occasionally approach one another during daytime hours, creating small groups without constant following. Acquaintance memories fade after seven in-game days without a new meeting.
 - Hostile-monster avoidance for selected personalities, and avoidance of armed or previously threatening players.
 - Panic movement after damage, with player attribution for direct and projectile attacks.
 - Contextual GTA-style interaction HUD appears when aiming at a civilian within six blocks, showing the actual bound keys for Talk, Provoke and Rob.
