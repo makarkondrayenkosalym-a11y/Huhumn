@@ -39,6 +39,9 @@ REQUIRED_KEYS = {
     "event.huhumn.death_accuse",
     "event.huhumn.death_panic",
     "event.huhumn.death_shock",
+    "event.huhumn.crime_callout",
+    "event.huhumn.crime_panic",
+    "event.huhumn.crime_shock",
 }
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
