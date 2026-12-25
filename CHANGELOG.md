@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.23.0 — Individual routines and contract timing
+
+- Added six deterministic civilian activity profiles: early bird, day worker, late starter, night owl, wanderer and homebody. They are derived from existing appearance/personality identity, remain stable across reloads, and control the existing casual-walk/social-approach time windows without adding a new NBT field.
+- Target dossiers now show the same routine and usual Minecraft-clock hours used by the NPC AI. Completing an accepted contract while the target is inside its normal activity window grants a server-authoritative +40-credit timing bonus.
+- Contract grading now checks saved recognition/suspicion memories within 64 blocks, so a living witness who fled the scene is not silently discarded. The Clean grade still requires a nearby witness with line of sight; distant memories do not turn an unrelated scene into Clean.
+- Kept the existing network protocol (4), old-world compatibility and optional TaCZ/Visceral boundaries unchanged. Added RU/EN keys and static regression checks for all six time windows, the dossier and server reward logic.
+- Verified source commit: `6fb2aff0507682950e0ab1e1ac9705cf7913b8ff`. GitHub Actions run #329 (`51831823230`) passed all checks: 188 translation keys, career/suspicion validation, Java 17 `clean build`, and dedicated Forge server smoke-test. Server log: `Done (23.901s)! For help, type "help"`.
+- Artifact ID `17866831300`; JAR size 142,895 bytes; SHA-256 `94219cc077e62fa46a09491fbc4b0e9ab3b2faac785c8c5d27d4a6c4be09157c`.
+- Client graphical launch, actual in-game dossier/contract interactions, Visceral behavior in-game and multiplayer remain unverified and must not be described as tested.
+
 ## 0.22.0 — Persistent suspicion and launch verification
 
 - Added five NPC suspicion states: unaware, watchful, suspicious, alarmed and identified. Suspicion belongs to each NPC's memory of each player, is bounded to 0–100, and naturally decays by one point per three in-game seconds without a new event.

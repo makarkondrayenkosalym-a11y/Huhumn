@@ -15,15 +15,17 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Male and female NPC appearance presets with broad variation in face, hair, skin texture and clothing.
 - Personality-driven movement and first-pass reactions to danger.
 - Persistent, player-specific social memory and contextual conversations.
-- Expandable foundations for civilian routines, relationships, dialogue and crime response.
+- Six deterministic daily activity patterns derived from each civilian's existing identity, plus foundations for relationships, dialogue and crime response.
 
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Latest verified build: GitHub Actions run #323 passed translation validation, career regression validation, Java 17 compilation and dedicated Forge server startup (`Done (18.391s)`). This proves dedicated-server loading; client GUI launch and in-game contract/multiplayer interactions still require separate testing.
+- Latest verified build: GitHub Actions run #329 (`51831823230`) passed translation validation (188 RU/EN keys), career regression validation, Java 17 compilation and dedicated Forge server startup (`Done (23.901s)`). Artifact `17866831300` contains Huhumn 0.23.0 (142,895-byte JAR, SHA-256 `94219cc077e62fa46a09491fbc4b0e9ab3b2faac785c8c5d27d4a6c4be09157c`). This confirms dedicated-server loading; client GUI launch, manual contract play and multiplayer still need in-game testing.
 
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
+- Six deterministic daily schedules (early bird, day worker, late starter, night owl, wanderer and homebody) derived from existing appearance/personality data. They control the existing casual-walk and social-approach activity windows and need no save migration.
+- Target dossiers disclose the target's routine and usual Minecraft-clock hours. Completing the accepted contract during that active window grants a server-authoritative +40-credit timing bonus.
 - Deterministic generated first and last names.
 - Procedural 64x64 player skins with vanilla outer-layer UVs for hair, jackets, sleeves and trouser details, plus a bounded 512-entry client-side dynamic texture cache.
 - Vanilla `PlayerModel` geometry with standard head, hat, jacket, sleeve and trouser layers; NPCs use the same overall player silhouette rather than a separate custom humanoid mesh. A deterministic mix of classic Steve and slim Alex arm geometry gives civilians two authentic player silhouettes.
@@ -60,7 +62,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Hand-placed spawn-egg NPCs are the intended way to populate a world and remain persistent. Ambient passers-by are a separate temporary layer that server owners can explicitly enable for established city builds.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
 
-- **Contract career (0.22.0):** open the contract office with **P** (configurable in Controls). The board offers up to four persistent civilians with dossiers based on their actual generated appearance. Accept, complete or abandon one job at a time; XP, credits and records persist across death/reload. Witness NPCs keep per-player suspicion and recognition in NBT: rumours and distant gunfire raise suspicion without automatically revealing identity, while directly witnessed crimes identify the player. Suspicion decays over time, changes NPC reactions/dialogue and contributes to contract ratings.
+- **Contract career (0.23.0):** open the contract office with **P** (configurable in Controls). The board offers up to four persistent civilians with dossiers based on their actual generated appearance, now including each target's daily routine and usual activity hours. Accept, complete or abandon one job at a time; XP, credits and records persist across death/reload. Completing a contract in the target's usual active window earns +40 credits. Witness NPCs keep per-player suspicion and recognition in NBT: rumours and distant gunfire raise suspicion without automatically revealing identity, while directly witnessed crimes identify the player. Contract resolution also checks remembered witnesses up to 64 blocks away, so a witness who fled can still affect an Exposed rating; Clean remains tied to a nearby visible scene witness.
 
 ## Visceral compatibility
 
