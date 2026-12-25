@@ -36,7 +36,7 @@ public final class HuhumnClientEvents {
         PROVOKE_KEY = new KeyMapping("key.huhumn.provoke", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.huhumn");
         ROB_KEY = new KeyMapping("key.huhumn.rob", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.huhumn");
         FOLLOW_KEY = new KeyMapping("key.huhumn.follow", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.huhumn");
-        CAREER_KEY = new KeyMapping("key.huhumn.career", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.huhumn");
+        CAREER_KEY = new KeyMapping("key.huhumn.career", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, "key.categories.huhumn");
         event.register(TALK_KEY);
         event.register(PROVOKE_KEY);
         event.register(ROB_KEY);
