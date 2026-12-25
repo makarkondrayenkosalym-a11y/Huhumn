@@ -18,6 +18,7 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgumentType;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -28,6 +29,7 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import ru.huhumn.population.UrbanPopulationManager;
+import ru.huhumn.police.PoliceManager;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -102,12 +104,61 @@ public class Huhumn {
                                             + (enabled ? "включён" : "выключен")
                                             + ". Команда действует до остановки сервера."), false);
                             return 1;
+                        })))
+                .then(Commands.literal("police")
+                        .then(Commands.literal("on").executes(context -> {
+                            PoliceManager.setEnabled(true);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_enabled"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(context -> {
+                            PoliceManager.setEnabled(false);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_disabled"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(context -> {
+                            boolean enabled = PoliceManager.isEnabled();
+                            int nearby = PoliceManager.countNear(context.getSource().getLevel(),
+                                    context.getSource().getPosition(), 48.0D);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_status",
+                                            enabled ? Component.translatable("command.huhumn.enabled")
+                                                    : Component.translatable("command.huhumn.disabled"),
+                                            nearby), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("dispatch")
+                                .executes(context -> {
+                                    int spawned = PoliceManager.dispatch(context.getSource().getLevel(),
+                                            context.getSource().getPosition(), null, 2, 6);
+                                    context.getSource().sendSuccess(
+                                            () -> Component.translatable("command.huhumn.police_spawned", spawned), true);
+                                    return spawned;
+                                })
+                                .then(Commands.argument("count", IntegerArgumentType.integer(1, 6))
+                                        .executes(context -> {
+                                            int count = IntegerArgumentType.getInteger(context, "count");
+                                            int spawned = PoliceManager.dispatch(context.getSource().getLevel(),
+                                                    context.getSource().getPosition(), null, count, 6);
+                                            context.getSource().sendSuccess(
+                                                    () -> Component.translatable("command.huhumn.police_spawned", spawned), true);
+                                            return spawned;
+                                        })))
+                        .then(Commands.literal("clear").executes(context -> {
+                            int removed = PoliceManager.clearNear(context.getSource().getLevel(),
+                                    context.getSource().getPosition(), 128.0D);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_cleared", removed), true);
+                            return removed;
                         }))));
     }
 
     @SubscribeEvent
     public void onServerStopped(ServerStoppedEvent event) {
         UrbanPopulationManager.clearCommandOverride();
+        PoliceManager.clearOverride();
     }
 
     @SubscribeEvent
@@ -156,6 +207,9 @@ public class Huhumn {
                     identifiedAttacker != null && remainingResponseSlots > 0, maySpeak);
             if (joined) remainingResponseSlots--;
             if (maySpeak) remainingSpeechSlots--;
+        }
+        if (attacker != null && !witnesses.isEmpty()) {
+            PoliceManager.reportCrime(level, attacker, deceased.position(), "murder");
         }
     }
 
