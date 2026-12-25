@@ -497,11 +497,47 @@ public class HumanNpcEntity extends PathfinderMob {
         return false;
     }
 
-    private boolean rememberRumoredCrime(Player offender, String crimeType) {
-        if (level().isClientSide || offender == null || !isAlive()) return false;
+    /**
+     * Shares a murder account with one existing acquaintance. It is invoked only by a direct
+     * witness who identified the offender; the death event caps recipients at three.
+     */
+    public boolean spreadMurderRumor(HumanNpcEntity deceased, Player offender) {
+        if (level().isClientSide || deceased == null || offender == null || !isAlive()
+                || deceased.level() != level() || offender.level() != level()) {
+            return false;
+        }
+
+        java.util.List<HumanNpcEntity> listeners = level().getEntitiesOfClass(
+                HumanNpcEntity.class,
+                getBoundingBox().inflate(8.0D),
+                listener -> listener != this && listener != deceased && listener.isAlive()
+                        && !listener.isPoliceOfficer()
+                        && socialMemories.containsKey(listener.getUUID())
+                        && hasLineOfSight(listener)
+        );
+        listeners.sort(Comparator.comparingDouble(this::distanceToSqr));
+        String victimName = deceased.getNpcName();
+        for (HumanNpcEntity listener : listeners) {
+            if (listener.rememberRumoredMurder(offender, victimName)) return true;
+        }
+        return false;
+    }
+
+    private boolean canRememberRumoredCrime(Player offender) {
+        if (level().isClientSide || offender == null || !isAlive() || offender.level() != level()) {
+            return false;
+        }
         long now = level().getGameTime();
         PlayerMemory existing = playerMemories.get(offender.getUUID());
-        if (existing != null && existing.lastWitnessedCrimeGameTime != Long.MIN_VALUE
+        if (existing == null) return true;
+
+        // A recent first-hand murder account always outranks a later rumour about that player.
+        if (existing.lastMurderWitnessedGameTime != Long.MIN_VALUE
+                && now >= existing.lastMurderWitnessedGameTime
+                && now - existing.lastMurderWitnessedGameTime <= 72000L) {
+            return false;
+        }
+        if (existing.lastWitnessedCrimeGameTime != Long.MIN_VALUE
                 && now >= existing.lastWitnessedCrimeGameTime) {
             long age = now - existing.lastWitnessedCrimeGameTime;
             // Do not downgrade a recent first-hand memory into hearsay, or duplicate a fresh rumour.
@@ -510,7 +546,12 @@ public class HumanNpcEntity extends PathfinderMob {
                 return false;
             }
         }
+        return true;
+    }
 
+    private boolean rememberRumoredCrime(Player offender, String crimeType) {
+        if (!canRememberRumoredCrime(offender)) return false;
+        long now = level().getGameTime();
         PlayerMemory memory = memoryFor(offender.getUUID());
         memory.lastWitnessedCrimeGameTime = now;
         memory.lastWitnessedCrimeType = crimeType;
@@ -518,6 +559,24 @@ public class HumanNpcEntity extends PathfinderMob {
         recordSuspicion(memory, 18, false, now);
         memory.trust = clamp(memory.trust - 8, -100, 100);
         memory.fear = clamp(memory.fear + 12, 0, 100);
+        memory.encounters = Math.max(1, memory.encounters);
+        return true;
+    }
+
+    private boolean rememberRumoredMurder(Player offender, String victimName) {
+        if (!canRememberRumoredCrime(offender) || victimName == null || victimName.isBlank()) {
+            return false;
+        }
+        long now = level().getGameTime();
+        PlayerMemory memory = memoryFor(offender.getUUID());
+        memory.lastWitnessedCrimeGameTime = now;
+        memory.lastWitnessedCrimeType = "murder";
+        memory.lastWitnessedCrimeWasRumor = true;
+        memory.lastRumoredMurderNpcName = victimName.length() <= 64
+                ? victimName : victimName.substring(0, 64);
+        recordSuspicion(memory, 22, false, now);
+        memory.trust = clamp(memory.trust - 10, -100, 100);
+        memory.fear = clamp(memory.fear + 16, 0, 100);
         memory.encounters = Math.max(1, memory.encounters);
         return true;
     }
@@ -624,6 +683,7 @@ public class HumanNpcEntity extends PathfinderMob {
             criminalMemory.encounters = Math.max(1, criminalMemory.encounters);
             criminalMemory.lastMurderedNpcName = deceased.getNpcName();
             criminalMemory.lastMurderWitnessedGameTime = now;
+            criminalMemory.lastRumoredMurderNpcName = "";
             recordSuspicion(criminalMemory, 100, true, now);
         }
 
@@ -1230,9 +1290,15 @@ public class HumanNpcEntity extends PathfinderMob {
                 case "assault" -> dialoguePrefix + "assault";
                 case "robbery" -> dialoguePrefix + "robbery";
                 case "threat" -> dialoguePrefix + "threat";
+                case "murder" -> memory.lastWitnessedCrimeWasRumor
+                        ? "dialogue.huhumn.heard_murder" : "";
                 default -> "";
             };
             if (!rememberedCrimeDialogue.isBlank()) {
+                if ("murder".equals(memory.lastWitnessedCrimeType)) {
+                    return Component.translatable(rememberedCrimeDialogue,
+                            memory.lastRumoredMurderNpcName);
+                }
                 return Component.translatable(rememberedCrimeDialogue);
             }
         }
@@ -1748,6 +1814,8 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putString("LastMurderedNpcName", entry.getValue().lastMurderedNpcName);
             memoryTag.putLong("LastMurderWitnessedGameTime",
                     entry.getValue().lastMurderWitnessedGameTime);
+            memoryTag.putString("LastRumoredMurderNpcName",
+                    entry.getValue().lastRumoredMurderNpcName);
             memoryTag.putInt("Suspicion", entry.getValue().suspicion);
             memoryTag.putLong("LastSuspicionUpdateTick", entry.getValue().lastSuspicionUpdateTick);
             memoryTag.putLong("LastSuspicionEventTick", entry.getValue().lastSuspicionEventTick);
@@ -1829,6 +1897,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.lastMurderedNpcName = memoryTag.getString("LastMurderedNpcName");
                 memory.lastMurderWitnessedGameTime = memoryTag.contains("LastMurderWitnessedGameTime")
                         ? memoryTag.getLong("LastMurderWitnessedGameTime") : Long.MIN_VALUE;
+                memory.lastRumoredMurderNpcName = memoryTag.getString("LastRumoredMurderNpcName");
                 memory.suspicion = memoryTag.contains("Suspicion")
                         ? clamp(memoryTag.getInt("Suspicion"), 0, 100) : 0;
                 memory.lastSuspicionUpdateTick = memoryTag.contains("LastSuspicionUpdateTick")
@@ -2110,6 +2179,7 @@ public class HumanNpcEntity extends PathfinderMob {
         private boolean lastWitnessedCrimeWasRumor;
         private String lastMurderedNpcName = "";
         private long lastMurderWitnessedGameTime = Long.MIN_VALUE;
+        private String lastRumoredMurderNpcName = "";
         private int suspicion;
         private long lastSuspicionUpdateTick = Long.MIN_VALUE;
         private long lastSuspicionEventTick = Long.MIN_VALUE;

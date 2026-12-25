@@ -52,6 +52,7 @@
   "dialogue.huhumn.heard_assault": "I heard you attacked someone. I'd rather keep my distance.",
   "dialogue.huhumn.heard_robbery": "Word got around that you robbed someone. I don't trust you.",
   "dialogue.huhumn.heard_threat": "I heard you threatened someone. I'll be more careful around you.",
+  "dialogue.huhumn.heard_murder": "I heard you killed %s. I don't know the whole story, but I'll keep my distance.",
   "dialogue.huhumn.grief": "I'm still struggling with %s's death. We knew each other...",
   "event.huhumn.death_grief": "%1$s: No! %2$s meant a lot to me!",
   "event.huhumn.death_accuse": "%1$s: You killed %2$s! Somebody stop them!",

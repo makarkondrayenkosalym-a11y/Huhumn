@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0 — Bounded murder rumours
+
+- Direct eyewitnesses who actually identify a killer can quietly tell one nearby civilian they already know about the victim. The global incident cap is three recipients; the rumour path is not recursively invoked, so it cannot spread across the city.
+- Rumour recipients remember the named victim and use a separate localized “I heard...” conversation. Hearsay raises suspicion, fear and distrust slightly but never marks the offender as recognized or directly witnessed.
+- A recent first-hand murder memory cannot be overwritten by hearsay. Direct witnesses keep the stronger accusation, while rumours are stored in the same bounded per-player NBT memory and load safely in older worlds.
+- Kept the existing network protocol (4), optional TaCZ/Visceral boundaries, and normal LivingDeathEvent lifecycle unchanged. Added static regression checks and matching RU/EN translations.
+- Build and artifact status: pending verification for the source commit; client in-game, multiplayer, and Visceral interaction tests remain outstanding.
+
 ## 0.23.0 — Individual routines and contract timing
 
 - Added six deterministic civilian activity profiles: early bird, day worker, late starter, night owl, wanderer and homebody. They are derived from existing appearance/personality identity, remain stable across reloads, and control the existing casual-walk/social-approach time windows without adding a new NBT field.

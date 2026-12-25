@@ -75,6 +75,12 @@ def main() -> int:
         ), "Routine model")
 
         require(entity, (
+            "spreadMurderRumor",
+            "rememberRumoredMurder",
+            "lastRumoredMurderNpcName",
+            'memoryTag.putString("LastRumoredMurderNpcName"',
+            'memoryTag.getString("LastRumoredMurderNpcName")',
+            'case "murder"',
             "getRoutine()",
             "NpcRoutine.fromAppearance",
             "public boolean isWithinDailyActivityWindow()",
@@ -92,6 +98,19 @@ def main() -> int:
             'memoryTag.getInt("Suspicion")',
             'memoryTag.getLong("LastIdentifiedTick")',
         ), "NPC suspicion and routine memory")
+
+        require(main_class, (
+            "remainingMurderRumorSlots = 3",
+            "witness.spreadMurderRumor(deceased, identifiedAttacker)",
+            "remainingMurderRumorSlots--",
+        ), "Bounded direct-witness murder rumours")
+
+        require(ru, (
+            "dialogue.huhumn.heard_murder",
+        ), "Russian murder rumour localization")
+        require(en, (
+            "dialogue.huhumn.heard_murder",
+        ), "English murder rumour localization")
 
         require(career, (
             "NpcRoutine",
@@ -153,8 +172,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.23.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.23.0")
+        if "mod_version=0.24.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.24.0")
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 

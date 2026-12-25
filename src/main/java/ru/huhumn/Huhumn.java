@@ -229,6 +229,8 @@ public class Huhumn {
         int remainingResponseSlots = Math.max(0, 3 - alreadyResponding);
         // Keep the death scene readable: no more than two NPCs shout during a single incident.
         int remainingSpeechSlots = 2;
+        // A murder story can reach at most three existing acquaintances; hearsay never chains.
+        int remainingMurderRumorSlots = 3;
         boolean attackerIdentifiedByWitness = false;
 
         for (HumanNpcEntity witness : witnesses) {
@@ -242,6 +244,12 @@ public class Huhumn {
                     identifiedAttacker != null && remainingResponseSlots > 0, maySpeak);
             if (joined) remainingResponseSlots--;
             if (maySpeak) remainingSpeechSlots--;
+
+            // Only a witness who actually saw the offender may tell one known acquaintance.
+            if (identifiedAttacker != null && remainingMurderRumorSlots > 0
+                    && witness.spreadMurderRumor(deceased, identifiedAttacker)) {
+                remainingMurderRumorSlots--;
+            }
         }
         if (attacker != null && attackerIdentifiedByWitness) {
             PoliceManager.reportCrime(level, attacker, deceased.position(), "murder");
