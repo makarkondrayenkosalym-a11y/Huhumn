@@ -12,7 +12,7 @@ Each remembered player has three bounded values:
 - Fear: 0 to 100.
 - Encounters: 0 to 999.
 
-Peaceful unarmed conversations increase trust at a personality-dependent rate and reduce fear. A visible vanilla weapon makes the NPC more wary. Player-attributed damage sharply reduces trust and increases fear. Relationship values are updated at most once every 100 game ticks per player; dialogue remains responsive during this short cooldown.
+Peaceful unarmed conversations increase trust at a personality-dependent rate and reduce fear. A visible vanilla weapon makes the NPC more wary. Direct attacks and player-owned projectile attacks sharply reduce trust and increase fear for the responsible player. Relationship values are updated at most once every 100 game ticks per player; dialogue remains responsive during this short cooldown.
 
 ## Persistence and bounds
 
