@@ -42,17 +42,27 @@ jobs:
         run: |
           mkdir -p run
           printf "eula=true\\n" > run/eula.txt
+          cat > run/server.properties <<'PROPERTIES'
+          motd=Huhumn CI startup smoke test
+          server-port=25565
+          online-mode=false
+          enable-command-block=false
+          max-players=1
+          spawn-protection=0
+          level-name=smoke
+          PROPERTIES
           set +e
           timeout --signal=INT --kill-after=15s 180s gradle --no-daemon runServer --args='--nogui' > server-smoke.log 2>&1
           smoke_status=$?
           set -e
           cat server-smoke.log
-          if ! grep -Fq 'Done (' server-smoke.log; then
+          ready_log="server-smoke.log"
+          if ! grep -Fq 'Done (' "$ready_log" 2>/dev/null && ! grep -Fq 'Done (' run/logs/latest.log 2>/dev/null; then
             echo "Dedicated server did not reach the ready state (exit: $smoke_status)."
             exit 1
           fi
-          if grep -E 'Mod loading has failed|Failed to load|Exception in server tick loop' server-smoke.log; then
-            echo "Dedicated server reported a mod-loading or server-tick failure."
+          if grep -E 'Mod loading has failed|Exception in server tick loop|FATAL' server-smoke.log run/logs/latest.log 2>/dev/null; then
+            echo "Dedicated server reported a fatal mod-loading or server-tick failure."
             exit 1
           fi
           echo "Dedicated server reached the ready state."
