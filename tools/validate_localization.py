@@ -39,6 +39,18 @@ REQUIRED_KEYS = {
     "event.huhumn.death_accuse",
     "event.huhumn.death_panic",
     "event.huhumn.death_shock",
+    "event.huhumn.social_weather",
+    "event.huhumn.social_weather_reply",
+    "event.huhumn.social_city",
+    "event.huhumn.social_city_reply",
+    "event.huhumn.social_news",
+    "event.huhumn.social_news_reply",
+    "event.huhumn.social_plans",
+    "event.huhumn.social_plans_reply",
+    "event.huhumn.social_friends",
+    "event.huhumn.social_friends_reply",
+    "event.huhumn.social_argument",
+    "event.huhumn.social_argument_reply",
 }
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
