@@ -57,6 +57,16 @@ jobs:
           fi
           echo "Dedicated server reached the ready state."
 
+      - name: Upload startup diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Huhumn-startup-diagnostics-${{ github.sha }}
+          path: |
+            server-smoke.log
+            run/logs/latest.log
+          if-no-files-found: ignore
+
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
