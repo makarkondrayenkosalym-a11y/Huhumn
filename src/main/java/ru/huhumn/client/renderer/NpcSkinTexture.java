@@ -214,9 +214,9 @@ public final class NpcSkinTexture {
         // Outer trouser cuffs and shoe tops give the lower half the same layered
         // finish as ordinary player skins. Keep the regions aligned to vanilla UVs.
         rect(img, 4, 43, 4, 4, pantsShadow);
-        rect(img, 20, 59, 4, 4, pantsShadow);
+        rect(img, 4, 59, 4, 4, pantsShadow);
         rect(img, 4, 46, 4, 1, shade(pants, 0.52F));
-        rect(img, 20, 62, 4, 1, shade(pants, 0.52F));
+        rect(img, 4, 62, 4, 1, shade(pants, 0.52F));
     }
 
     /**
