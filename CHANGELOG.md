@@ -6,7 +6,7 @@
 - Rumour recipients remember the named victim and use a separate localized “I heard...” conversation. Hearsay raises suspicion, fear and distrust slightly but never marks the offender as recognized or directly witnessed.
 - A recent first-hand murder memory cannot be overwritten by hearsay. Direct witnesses keep the stronger accusation, while rumours are stored in the same bounded per-player NBT memory and load safely in older worlds.
 - Kept the existing network protocol (4), optional TaCZ/Visceral boundaries, and normal LivingDeathEvent lifecycle unchanged. Added static regression checks and matching RU/EN translations.
-- Build and artifact status: pending verification for the source commit; client in-game, multiplayer, and Visceral interaction tests remain outstanding.
+- Verified implementation commit: `4b90ebfc5ee40504d4e2889669a2f70592f16c9e`; localization-validator follow-up: `2c39f07d02b503f458651594e169a7f130557c5e`. GitHub Actions run #332 (`51833208781`) succeeded: 189 RU/EN keys, career/suspicion regression checks, Java 17 `clean build`, and dedicated Forge server smoke-test (`Done (23.979s)!`). Artifact `17867251617` contains `huhumn-0.24.0.jar` (143,734 bytes; SHA-256 `0abb765c37ba8fbc5cd265651e2b15d54060f35a63a7d3f1d51e7541a63a5bb5`). Client in-game, multiplayer, and Visceral interaction tests remain outstanding.
 
 ## 0.23.0 — Individual routines and contract timing
 
