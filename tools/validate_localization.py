@@ -40,6 +40,7 @@ REQUIRED_KEYS = {
     "dialogue.huhumn.heard_assault",
     "dialogue.huhumn.heard_robbery",
     "dialogue.huhumn.heard_threat",
+    "dialogue.huhumn.heard_murder",
     "dialogue.huhumn.grief",
     "event.huhumn.death_grief",
     "event.huhumn.death_accuse",
