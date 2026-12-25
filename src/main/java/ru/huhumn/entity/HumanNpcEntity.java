@@ -240,7 +240,10 @@ public class HumanNpcEntity extends PathfinderMob {
             }
             player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_success", getNpcName(), emeralds));
             player.playSound(SoundEvents.VILLAGER_YES, 0.8F, 0.8F);
-            getNavigation().moveTo(player, 1.2D);
+            double dx = getX() - player.getX();
+            double dz = getZ() - player.getZ();
+            double length = Math.max(0.001D, Math.sqrt(dx * dx + dz * dz));
+            getNavigation().moveTo(getX() + dx / length * 8.0D, getY(), getZ() + dz / length * 8.0D, 1.15D);
             setTarget(null);
         } else {
             player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_fail", getNpcName()));
