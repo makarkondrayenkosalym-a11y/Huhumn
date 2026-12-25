@@ -20,7 +20,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- GitHub Actions now runs strict translation/career regression checks, compiles the mod and smoke-starts a dedicated Forge server before publishing the JAR.
+- Latest verified build: GitHub Actions run #323 passed translation validation, career regression validation, Java 17 compilation and dedicated Forge server startup (`Done (18.391s)`). This proves dedicated-server loading; client GUI launch and in-game contract/multiplayer interactions still require separate testing.
 
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
