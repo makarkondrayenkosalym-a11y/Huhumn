@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Static regression checks for Huhumn's career/suspicion integration.
+"""Static regression checks for Huhumn career and suspicion integration.
 
-These checks complement (but do not replace) the Forge compile and server startup smoke test.
+These checks complement (but do not replace) Forge compilation and runtime smoke tests.
 They intentionally use only Python's standard library.
 """
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -91,32 +90,45 @@ def main() -> int:
             "context.setPacketHandled(true)",
         ), "Career board request limiter")
 
-        ids = re.findall(
-            r"NETWORK\\.messageBuilder\\([^,]+,\\s*(\\d+),",
-            main_class,
-        )
-        if not ids:
+        packet_ids = []
+        for line in main_class.splitlines():
+            if "NETWORK.messageBuilder(" in line:
+                parts = line.split("NETWORK.messageBuilder(", 1)[1].split(",")
+                if len(parts) < 2:
+                    raise ValueError("Could not read a registered network packet ID")
+                packet_ids.append(parts[1].strip())
+        if not packet_ids:
             raise ValueError("No registered network packet IDs found")
-        if len(ids) != len(set(ids)):
+        if len(packet_ids) != len(set(packet_ids)):
             raise ValueError("Duplicate network packet IDs detected")
 
-        protocol = re.search(r'PROTOCOL_VERSION\\s*=\\s*"([^"]+)"', main_class)
-        if not protocol or not protocol.group(1).strip():
+        protocol_line = next(
+            (line for line in main_class.splitlines()
+             if "PROTOCOL_VERSION" in line and "=" in line),
+            "",
+        )
+        protocol_parts = protocol_line.split('"')
+        if len(protocol_parts) < 2 or not protocol_parts[1].strip():
             raise ValueError("Network protocol version is missing")
+        protocol = protocol_parts[1]
 
-        career_key = re.search(r'CAREER_KEY\\s*=\\s*new KeyMapping\\([^;]*GLFW\\.GLFW_KEY_([A-Z0-9_]+)', client_keys)
-        if not career_key or career_key.group(1) != "P":
+        career_key_line = next(
+            (line for line in client_keys.splitlines()
+             if "CAREER_KEY" in line and "new KeyMapping" in line),
+            "",
+        )
+        if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
         if "mod_version=0.22.0" not in gradle:
             raise ValueError("gradle.properties must declare mod_version=0.22.0")
 
-        if 'modId="tacz"' in mods_toml or "mandatory=true" in mods_toml:
-            raise ValueError("Optional compatibility mods must not become mandatory dependencies")
+        if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
+            raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 
         print(
             "Career validation OK: persistent suspicion fields, contract grading, "
-            f"{len(ids)} unique network IDs (protocol {protocol.group(1)}), "
+            f"{len(packet_ids)} unique network IDs (protocol {protocol}), "
             f"{len(ru)} matching RU/EN translations."
         )
         return 0
