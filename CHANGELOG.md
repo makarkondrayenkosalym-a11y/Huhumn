@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.25.4 — Full NPC, runtime and career audit
+
+- Fixed police movement restoration: applying personality attributes after entity NBT load now preserves the officer's boosted movement speed instead of silently turning officers back into ordinary civilians.
+- Fixed lethal-hit double processing: fatal player damage no longer runs the non-lethal assault path before `LivingDeathEvent` records the murder. This prevents duplicate trust/fear loss, repeated reactions and duplicate local police reports.
+- Hardened server runtime memory: police dispatch, contract-board refresh and optional TaCZ shooter-scan caches now use strict LRU limits and are cleared when the server stops. The procedural skin cache is bounded at 512 textures and releases evicted entries from the texture manager.
+- Added server-side action throttles for NPC interaction packets and contract accept/cancel packets; the network protocol remains 4.
+- Fixed contract-board refresh UX: a server-confirmed board snapshot remains visible while refresh is rate-limited, is cleared on client logout, and restores the active-contract cancel control when reopening from cached data.
+- Tightened AI arbitration so PanicGoal cannot continue while KnockdownGoal owns movement.
+- Corrected Forge metadata to claim only Minecraft 1.20.1 and Forge 47.3.10–47.x, matching the actual build/test target instead of advertising unverified later Minecraft releases.
+- GitHub Actions run #341 (`51835442314`) passed all checks: 189 matching RU/EN keys, career/runtime regression validation (5 packet IDs, protocol 4), Java 17 `clean build`, and dedicated Forge server smoke-test (`Done (30.978s)!`). Artifact `17868197117` contains `huhumn-0.25.4.jar` (145,582 bytes; SHA-256 `9d7bf424eb5dddc6180d8460031b55b109910934530da51e6314975c81114d2d`).
+- The build verifies dedicated-server loading only. Client graphical launch, low-resolution UI, in-game contract flows, multiplayer, and runtime TaCZ/Visceral interaction still require manual Minecraft testing.
+
 ## 0.24.0 — Bounded murder rumours
 
 - Direct eyewitnesses who actually identify a killer can quietly tell one nearby civilian they already know about the victim. The global incident cap is three recipients; the rumour path is not recursively invoked, so it cannot spread across the city.
