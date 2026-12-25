@@ -27,5 +27,15 @@
   "dialogue.huhumn.repeat.lazy": "Hey. Anything interesting happening today?",
   "dialogue.huhumn.repeat.curious": "Any news? I like hearing what's going on.",
   "entity.huhumn.human_npc": "Civilian",
-  "item.huhumn.human_npc_spawn_egg": "Civilian Spawn Egg"
+  "item.huhumn.human_npc_spawn_egg": "Civilian Spawn Egg",
+  "key.categories.huhumn": "Huhumn — Civilian interactions",
+  "key.huhumn.talk": "Talk to civilian",
+  "key.huhumn.provoke": "Provoke civilian",
+  "key.huhumn.rob": "Rob civilian",
+  "hud.huhumn.talk": "Talk",
+  "hud.huhumn.provoke": "Provoke",
+  "hud.huhumn.rob": "Rob",
+  "interaction.huhumn.provoke": "%s is furious and ready to fight back!",
+  "interaction.huhumn.rob_success": "%s nervously hands over %s emerald(s).",
+  "interaction.huhumn.rob_fail": "%s refuses to hand anything over and gets angry!"
 }
