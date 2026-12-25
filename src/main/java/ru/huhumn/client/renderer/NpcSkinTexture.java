@@ -56,9 +56,11 @@ public final class NpcSkinTexture {
         // Head faces and hair, using the standard 64x64 player skin UV layout.
         rect(img,8,0,8,8,hair);
         rect(img,24,8,8,8,shade(hair,.78F));
-        rect(img,0,8,8,8,shade(skin,.92F));
+        // Front face stays skin; side and back UV faces are hair so the 3D cap never samples blank pixels.
+        rect(img,0,8,8,8,hair);
         rect(img,8,8,8,8,skin);
-        rect(img,16,8,8,8,shade(skin,.95F));
+        rect(img,16,8,8,8,hair);
+        rect(img,24,8,8,8,shade(hair,.82F));
         rect(img,8,0,8,2,shade(hair,.82F));
         rect(img,0,8,2,8,hair);
         rect(img,22,8,2,8,hair);
