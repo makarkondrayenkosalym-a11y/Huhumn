@@ -2,6 +2,9 @@ package ru.huhumn;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
@@ -13,6 +16,8 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -20,6 +25,9 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import ru.huhumn.entity.HumanNpcEntity;
+
+import java.util.Comparator;
+import java.util.List;
 
 @Mod(Huhumn.MOD_ID)
 public class Huhumn {
@@ -60,6 +68,44 @@ public class Huhumn {
         modBus.addListener(this::createAttributes);
         modBus.addListener(this::addCreativeTabItems);
         MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void onHumanNpcDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof HumanNpcEntity deceased)
+                || deceased.level().isClientSide
+                || !(deceased.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        Player attacker = null;
+        if (event.getSource().getEntity() instanceof Player player) {
+            attacker = player;
+        } else if (event.getSource().getEntity() instanceof Projectile projectile
+                && projectile.getOwner() instanceof Player player) {
+            attacker = player;
+        }
+
+        List<HumanNpcEntity> witnesses = level.getEntitiesOfClass(
+                HumanNpcEntity.class,
+                deceased.getBoundingBox().inflate(14.0D),
+                witness -> witness != deceased && witness.isAlive()
+                        && witness.distanceToSqr(deceased) <= 196.0D
+                        && witness.hasLineOfSight(deceased)
+        );
+        witnesses.sort(Comparator.comparingDouble((HumanNpcEntity witness) -> witness.distanceToSqr(deceased)));
+
+        int alreadyResponding = attacker == null ? 0 : level.getEntitiesOfClass(
+                HumanNpcEntity.class,
+                deceased.getBoundingBox().inflate(14.0D),
+                witness -> witness != deceased && witness.isAlive() && witness.getTarget() == attacker
+        ).size();
+        int remainingResponseSlots = Math.max(0, 2 - alreadyResponding);
+
+        for (HumanNpcEntity witness : witnesses) {
+            boolean joined = witness.witnessNpcDeath(deceased, attacker, remainingResponseSlots > 0);
+            if (joined) remainingResponseSlots--;
+        }
     }
 
     private void createAttributes(EntityAttributeCreationEvent event) {
