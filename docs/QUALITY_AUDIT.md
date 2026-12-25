@@ -11,6 +11,12 @@ This document separates source-level review, automated build checks, and in-game
 - Death scenes use the same three-responder cap.
 - Added synchronized hit direction and impact strength, which drive directional torso/head twist and stronger recoil on heavier hits.
 
+### Implemented in the current 0.8.9 work
+- Replaced the active civilian renderer/model with vanilla `PlayerModel`, including its standard overlay geometry for hat, jacket, sleeves and pants.
+- Removed the custom 3D hair layer from the active renderer; cosmetic variety is expressed in vanilla 64×64 skin UVs and outer layers.
+- Kept vanilla player width/proportions and narrowed height variation to a subtle range.
+- Raised the minimum Forge target to 47.3.10 for the 1.20.1 Visceral release. There is no hard Visceral dependency or custom death replacement; the actual integration still requires an in-game check with both mods.
+
 ### Implemented in the current 0.8.7 work
 - Added a server-side `LivingDeathEvent` handler for nearby civilian deaths. Only living Huhumn civilians with line of sight are considered.
 - Acquaintances retain a bounded grief value for the deceased NPC in their existing social-memory NBT; it naturally decays over in-game days and old saves default safely.
