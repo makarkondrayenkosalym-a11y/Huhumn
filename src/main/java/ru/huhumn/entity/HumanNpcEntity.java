@@ -1167,7 +1167,7 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        // Civilians use the exact vanilla player width; only a subtle height variation remains.
+        // Preserve the vanilla player proportions with only subtle identity-based width and height variation.
         return super.getDimensions(pose).scale(getBodyWidthScale(), getHeightScale());
     }
 
