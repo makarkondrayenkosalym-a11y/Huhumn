@@ -8,12 +8,17 @@ import net.minecraft.util.FastColor;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
 
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Creates deterministic vanilla-layout player skins from each NPC's saved identity. */
 public final class NpcSkinTexture {
-    private static final Map<String, ResourceLocation> CACHE = new ConcurrentHashMap<>();
+    // Keep only the most recently used NPC skins. Every identity has a unique seed, so an
+    // unbounded cache would retain GPU textures after civilians leave the loaded world.
+    private static final int MAX_CACHED_TEXTURES = 512;
+    private static final Map<String, ResourceLocation> CACHE =
+            new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
     private static final int[][] SKIN = {
         {238,190,150},{214,160,116},{185,125,83},{139,88,59},
         {245,211,178},{170,119,88},{112,75,58},{224,177,139},
@@ -36,9 +41,23 @@ public final class NpcSkinTexture {
 
     private NpcSkinTexture() {}
 
-    public static ResourceLocation getTexture(HumanNpcEntity entity) {
+    public static synchronized ResourceLocation getTexture(HumanNpcEntity entity) {
         String key = Integer.toUnsignedString(entity.getAppearanceSeed()) + (entity.isFemale() ? "_f" : "_m");
-        return CACHE.computeIfAbsent(key, ignored -> create(entity, key));
+        ResourceLocation cached = CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        ResourceLocation created = create(entity, key);
+        CACHE.put(key, created);
+        if (CACHE.size() > MAX_CACHED_TEXTURES) {
+            Iterator<Map.Entry<String, ResourceLocation>> iterator = CACHE.entrySet().iterator();
+            Map.Entry<String, ResourceLocation> eldest = iterator.next();
+            ResourceLocation evicted = eldest.getValue();
+            iterator.remove();
+            Minecraft.getInstance().getTextureManager().release(evicted);
+        }
+        return created;
     }
 
     private static ResourceLocation create(HumanNpcEntity entity, String key) {
