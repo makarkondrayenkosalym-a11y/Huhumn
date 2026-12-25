@@ -161,6 +161,25 @@ REQUIRED_KEYS = {
     "career.huhumn.personality.lazy",
     "career.huhumn.personality.curious",
 }
+
+REQUIRED_KEYS.update({
+    "gui.huhumn.dossier.routine",
+    "gui.huhumn.dossier.hours",
+    "gui.huhumn.dossier.routine_bonus",
+    "career.huhumn.routine.early_bird",
+    "career.huhumn.routine.day_worker",
+    "career.huhumn.routine.late_starter",
+    "career.huhumn.routine.night_owl",
+    "career.huhumn.routine.wanderer",
+    "career.huhumn.routine.homebound",
+    "career.huhumn.routine.hours.early_bird",
+    "career.huhumn.routine.hours.day_worker",
+    "career.huhumn.routine.hours.late_starter",
+    "career.huhumn.routine.hours.night_owl",
+    "career.huhumn.routine.hours.wanderer",
+    "career.huhumn.routine.hours.homebound",
+    "career.huhumn.routine_bonus",
+})
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
         f"dialogue.huhumn.{family}.{personality}"
