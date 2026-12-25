@@ -1,5 +1,7 @@
 # Huhumn
 
+> **Для продолжения разработки в другом чате:** сначала прочитай [AI_CONTINUATION.md](AI_CONTINUATION.md). В нём закреплены текущее состояние, правила работы только в `main`, архитектурные границы и следующие этапы.
+
 A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 
 ## Target environment
@@ -54,6 +56,8 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Optional urban ambient population: disabled by default, so no civilians appear automatically in a fresh world. If enabled in `huhumn-common.toml`, passers-by can appear only in well-lit areas with substantial nearby construction; a small cabin should not qualify as a town.
 - Hand-placed spawn-egg NPCs are the intended way to populate a world and remain persistent. Ambient passers-by are a separate temporary layer that server owners can explicitly enable for established city builds.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
+
+- **Career prototype (0.20.0):** a server-backed contract board, opened with **L**, offers up to four nearby civilian targets. The selected target and player career stats persist in player data; completion is server-validated and graded by whether witnesses saw the player. This is the first playable career loop, not yet the complete stealth/mission-planning system.
 
 ## Visceral compatibility
 
