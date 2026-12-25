@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.6 — Trust-based civilian follow behaviour
+
+- Added a fourth configurable interaction key (K by default) to ask a familiar civilian to accompany the player; pressing it again dismisses the civilian.
+- Follow requests require prior interaction, sufficient personality-based trust and low fear; civilians can decline or report that they are already following someone.
+- Added a two-minute escort window, persistent follow state, distance limits and a dedicated follow AI goal.
+- Following yields to combat, panic, armed-player avoidance and witness escape; the NPC runs to catch up when it falls behind.
+- Added Russian and English translations and localization checks for the new action.
+
 ## 0.8.5 — Corner interaction hints and sprinting escapes
 
 - Replaced the large interaction HUD panel with three compact, shadowed key/action hints in the upper-left corner; no background panel or centre-screen prompt is drawn.
