@@ -170,5 +170,21 @@
   "career.huhumn.personality.description.curious": "Pays attention to unusual activity and nearby people.",
   "dialogue.huhumn.suspicion_watchful": "I think I've seen you near something unusual before. I'll keep an eye on you.",
   "dialogue.huhumn.suspicion_suspicious": "I don't like how you keep turning up near these incidents.",
-  "dialogue.huhumn.suspicion_alarmed": "Stay back. I've seen you near too many dangerous incidents."
+  "dialogue.huhumn.suspicion_alarmed": "Stay back. I've seen you near too many dangerous incidents.",
+  "gui.huhumn.dossier.routine": "Daily routine",
+  "gui.huhumn.dossier.hours": "Usual active hours",
+  "gui.huhumn.dossier.routine_bonus": "TIME BONUS: +%s credits for finishing in this window",
+  "career.huhumn.routine.early_bird": "Early bird",
+  "career.huhumn.routine.day_worker": "Day worker",
+  "career.huhumn.routine.late_starter": "Late starter",
+  "career.huhumn.routine.night_owl": "Night owl",
+  "career.huhumn.routine.wanderer": "Wanderer",
+  "career.huhumn.routine.homebound": "Homebody",
+  "career.huhumn.routine.hours.early_bird": "06:00 — 13:30",
+  "career.huhumn.routine.hours.day_worker": "07:00 — 17:00",
+  "career.huhumn.routine.hours.late_starter": "09:30 — 20:00",
+  "career.huhumn.routine.hours.night_owl": "15:30 — 08:00",
+  "career.huhumn.routine.hours.wanderer": "06:30 — 21:00",
+  "career.huhumn.routine.hours.homebound": "08:00 — 15:00",
+  "career.huhumn.routine_bonus": "Timing bonus for completing a contract during the target's usual active hours: +%s credits."
 }

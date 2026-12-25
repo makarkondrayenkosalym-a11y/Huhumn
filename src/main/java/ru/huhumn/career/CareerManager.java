@@ -12,6 +12,7 @@ import ru.huhumn.network.ContractBoardDataPacket;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
 import ru.huhumn.entity.NpcPersonality;
+import ru.huhumn.entity.NpcRoutine;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +30,8 @@ public final class CareerManager {
     private static final String ACTIVE_DIMENSION = "ActiveDimension";
     private static final String ACTIVE_REWARD = "ActiveReward";
     private static final String ACTIVE_NAME = "ActiveName";
+    private static final String ACTIVE_ROUTINE = "ActiveRoutine";
+    public static final int ROUTINE_CONTRACT_BONUS = 40;
     private static final double BOARD_RADIUS = 96.0D;
     private static final int MAX_OFFERS = 4;
     private static final int MAX_NAME_LENGTH = 64;
@@ -36,7 +39,11 @@ public final class CareerManager {
     private CareerManager() {}
 
     public record Offer(UUID id, String name, int personality, int distance, int reward,
-                        boolean female, int bodyType, int hairStyle, int outfitVariant) {}
+                        boolean female, int bodyType, int hairStyle, int outfitVariant) {
+        public NpcRoutine routine() {
+            return NpcRoutine.fromAppearance(bodyType, hairStyle, outfitVariant, personality, female);
+        }
+    }
     public record Board(List<Offer> offers, UUID activeTarget, String activeName,
                         int experience, int credits, int completed, int ghost,
                         int clean, int exposed, int failed, int abandoned) {}
@@ -106,6 +113,7 @@ public final class CareerManager {
         data.putString(ACTIVE_DIMENSION, player.serverLevel().dimension().location().toString());
         data.putInt(ACTIVE_REWARD, postedOffer.reward());
         data.putString(ACTIVE_NAME, safeName(target.getNpcName()));
+        data.putInt(ACTIVE_ROUTINE, target.getRoutine().ordinal());
         data.putLong("AcceptedAt", player.serverLevel().getGameTime());
         player.sendSystemMessage(Component.translatable(
                 "career.huhumn.accepted", safeName(target.getNpcName()), postedOffer.reward()));
@@ -153,19 +161,26 @@ public final class CareerManager {
                 continue;
             }
 
-            List<HumanNpcEntity> observers = level.getEntitiesOfClass(
+            // A witness may have fled after recognizing the player; preserve that memory for grading.
+            List<HumanNpcEntity> memoryWitnesses = level.getEntitiesOfClass(
                     HumanNpcEntity.class,
-                    deceased.getBoundingBox().inflate(18.0D),
-                    witness -> witness != deceased && witness.isAlive()
-                            && witness.distanceToSqr(deceased) <= 324.0D
-                            && witness.hasLineOfSight(deceased)
+                    deceased.getBoundingBox().inflate(64.0D),
+                    witness -> witness != deceased && witness.isAlive() && !witness.isPoliceOfficer()
+                            && witness.distanceToSqr(deceased) <= 4096.0D
             );
+            List<HumanNpcEntity> sceneObservers = memoryWitnesses.stream()
+                    .filter(witness -> witness.distanceToSqr(deceased) <= 324.0D
+                            && witness.hasLineOfSight(deceased))
+                    .toList();
             long acceptedAt = data.contains("AcceptedAt")
                     ? data.getLong("AcceptedAt") : Long.MIN_VALUE;
-            boolean identified = observers.stream().anyMatch(witness ->
+            boolean identified = memoryWitnesses.stream().anyMatch(witness ->
                     witness.hasIdentifiedPlayerSince(attacker, acceptedAt));
-            boolean alerted = observers.stream().anyMatch(witness ->
+            boolean alerted = memoryWitnesses.stream().anyMatch(witness ->
                     witness.hasRecentSuspicionOf(attacker, acceptedAt, 70));
+            boolean routineBonusEarned = data.contains(ACTIVE_ROUTINE)
+                    && data.getInt(ACTIVE_ROUTINE) == deceased.getRoutine().ordinal()
+                    && deceased.isWithinDailyActivityWindow();
             String grade;
             int reward = nonNegative(data, ACTIVE_REWARD);
             int xp;
@@ -174,7 +189,7 @@ public final class CareerManager {
                 reward = Math.max(20, reward / 2);
                 xp = 15;
                 increment(data, "Exposed");
-            } else if (!observers.isEmpty()) {
+            } else if (!sceneObservers.isEmpty()) {
                 grade = "clean";
                 xp = 30;
                 increment(data, "Clean");
@@ -185,12 +200,20 @@ public final class CareerManager {
                 increment(data, "Ghost");
             }
 
+            if (routineBonusEarned) {
+                reward = Math.min(100_000, reward + ROUTINE_CONTRACT_BONUS);
+            }
+
             increment(data, "Completed");
             add(data, "Credits", reward);
             add(data, "Experience", xp);
             clearActive(data);
             player.sendSystemMessage(Component.translatable(
                     "career.huhumn.completed." + grade, targetName, reward, xp));
+            if (routineBonusEarned) {
+                player.sendSystemMessage(Component.translatable(
+                        "career.huhumn.routine_bonus", ROUTINE_CONTRACT_BONUS));
+            }
             syncBoard(player);
         }
     }
@@ -239,6 +262,7 @@ public final class CareerManager {
         data.remove(ACTIVE_DIMENSION);
         data.remove(ACTIVE_REWARD);
         data.remove(ACTIVE_NAME);
+        data.remove(ACTIVE_ROUTINE);
         data.remove("AcceptedAt");
     }
 }

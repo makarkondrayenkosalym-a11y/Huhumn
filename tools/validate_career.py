@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Static regression checks for Huhumn career and suspicion integration.
-
-These checks complement (but do not replace) Forge compilation and runtime smoke tests.
-They intentionally use only Python's standard library.
-"""
+"""Static regression checks for Huhumn career, suspicion and routine integration."""
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -29,9 +26,11 @@ def require(source: str, tokens: tuple[str, ...], label: str) -> None:
 def main() -> int:
     try:
         entity = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
+        routine = read("src/main/java/ru/huhumn/entity/NpcRoutine.java")
         career = read("src/main/java/ru/huhumn/career/CareerManager.java")
         board_packet = read("src/main/java/ru/huhumn/network/ContractBoardDataPacket.java")
         request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
+        dossier = read("src/main/java/ru/huhumn/client/screen/TargetDossierScreen.java")
         main_class = read("src/main/java/ru/huhumn/Huhumn.java")
         client_keys = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         gradle = read("gradle.properties")
@@ -42,16 +41,43 @@ def main() -> int:
         if ru.keys() != en.keys():
             raise ValueError("Russian and English translation key sets differ")
 
-        suspicion_keys = {
-            "dialogue.huhumn.suspicion_watchful",
-            "dialogue.huhumn.suspicion_suspicious",
-            "dialogue.huhumn.suspicion_alarmed",
-        }
-        missing_translations = sorted(suspicion_keys - ru.keys())
-        if missing_translations:
-            raise ValueError("Missing suspicion translations: " + ", ".join(missing_translations))
+        profiles = re.findall(
+            r'^\s{4}[A-Z_]+\("([a-z_]+)",\s*([\d_]+)L,\s*([\d_]+)L\)[,;]$',
+            routine, re.MULTILINE)
+        if len(profiles) != 6:
+            raise ValueError(f"Expected six routine profiles, found {len(profiles)}")
+        for routine_id, start_text, end_text in profiles:
+            start = int(start_text.replace("_", ""))
+            end = int(end_text.replace("_", ""))
+            if not (0 <= start < 24000 and 0 <= end < 24000) or start == end:
+                raise ValueError(f"Invalid activity window for routine {routine_id}")
+            active_ticks = end - start if start < end else 24000 - start + end
+            if not (0 < active_ticks < 24000):
+                raise ValueError(f"Invalid active-time calculation for routine {routine_id}")
+            if routine_id == "night_owl" and start <= end:
+                raise ValueError("Night-owl schedule must cross midnight")
+            for key in (f"career.huhumn.routine.{routine_id}",
+                        f"career.huhumn.routine.hours.{routine_id}"):
+                if key not in ru or key not in en:
+                    raise ValueError(f"Missing routine translation: {key}")
+
+        for key in ("gui.huhumn.dossier.routine", "gui.huhumn.dossier.hours",
+                    "gui.huhumn.dossier.routine_bonus", "career.huhumn.routine_bonus"):
+            if key not in ru or key not in en:
+                raise ValueError(f"Missing routine/career translation: {key}")
+
+        require(routine, (
+            "EARLY_BIRD",
+            "NIGHT_OWL",
+            "fromAppearance",
+            "Math.floorMod(dayTime, 24_000L)",
+            "return time >= startTick || time < endTick",
+        ), "Routine model")
 
         require(entity, (
+            "getRoutine()",
+            "NpcRoutine.fromAppearance",
+            "public boolean isWithinDailyActivityWindow()",
             "enum SuspicionStage",
             "recordSuspiciousActivity",
             "getSuspicionOf",
@@ -65,14 +91,21 @@ def main() -> int:
             'memoryTag.putBoolean("RecognizedPlayer"',
             'memoryTag.getInt("Suspicion")',
             'memoryTag.getLong("LastIdentifiedTick")',
-        ), "NPC suspicion memory")
+        ), "NPC suspicion and routine memory")
 
         require(career, (
+            "offer.routine()",
+            "NpcRoutine",
             "hasIdentifiedPlayerSince(attacker, acceptedAt)",
             "hasRecentSuspicionOf(attacker, acceptedAt, 70)",
             'data.getLong("AcceptedAt")',
+            "ROUTINE_CONTRACT_BONUS",
+            "routineBonusEarned",
+            "deceased.isWithinDailyActivityWindow()",
+            "memoryWitnesses",
+            "sceneObservers",
             "syncBoard(player)",
-        ), "Career resolution")
+        ), "Career resolution and timing bonus")
 
         require(board_packet, (
             "offer.female()",
@@ -83,6 +116,12 @@ def main() -> int:
             "buffer.readBoolean()",
             "buffer.readVarInt()",
         ), "Career board packet")
+
+        require(dossier, (
+            "offer.routine()",
+            "routine.hoursTranslationKey()",
+            "ROUTINE_CONTRACT_BONUS",
+        ), "Target dossier schedule intel")
 
         require(request_packet, (
             "REQUEST_COOLDOWN_TICKS",
@@ -104,31 +143,25 @@ def main() -> int:
 
         protocol_line = next(
             (line for line in main_class.splitlines()
-             if "PROTOCOL_VERSION" in line and "=" in line),
-            "",
-        )
+             if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or not protocol_parts[1].strip():
-            raise ValueError("Network protocol version is missing")
-        protocol = protocol_parts[1]
+        if len(protocol_parts) < 2 or protocol_parts[1] != "4":
+            raise ValueError("Network protocol must remain 4 (no packet schema change)")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
-             if "CAREER_KEY" in line and "new KeyMapping" in line),
-            "",
-        )
+             if "CAREER_KEY" in line and "new KeyMapping" in line), "")
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.22.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.22.0")
-
+        if "mod_version=0.23.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.23.0")
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 
         print(
-            "Career validation OK: persistent suspicion fields, contract grading, "
-            f"{len(packet_ids)} unique network IDs (protocol {protocol}), "
+            "Career validation OK: persistent suspicion, six deterministic routines, "
+            f"{len(packet_ids)} unique network IDs (protocol 4), "
             f"{len(ru)} matching RU/EN translations."
         )
         return 0

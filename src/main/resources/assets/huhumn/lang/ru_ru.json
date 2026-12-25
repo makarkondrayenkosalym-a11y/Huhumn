@@ -170,5 +170,21 @@
   "career.huhumn.personality.description.curious": "Следит за необычными событиями и обращает внимание на окружающих.",
   "dialogue.huhumn.suspicion_watchful": "Кажется, я уже видел тебя рядом с чем-то странным. Буду присматривать.",
   "dialogue.huhumn.suspicion_suspicious": "Мне не нравится, что ты постоянно оказываешься рядом с такими происшествиями.",
-  "dialogue.huhumn.suspicion_alarmed": "Не подходи. Я уже слишком много раз замечал тебя возле опасных событий."
+  "dialogue.huhumn.suspicion_alarmed": "Не подходи. Я уже слишком много раз замечал тебя возле опасных событий.",
+  "gui.huhumn.dossier.routine": "Распорядок",
+  "gui.huhumn.dossier.hours": "Обычные часы",
+  "gui.huhumn.dossier.routine_bonus": "ПРЕМИЯ: +%s кредитов за выполнение в это окно",
+  "career.huhumn.routine.early_bird": "Ранняя пташка",
+  "career.huhumn.routine.day_worker": "Дневной житель",
+  "career.huhumn.routine.late_starter": "Поздний старт",
+  "career.huhumn.routine.night_owl": "Ночная сова",
+  "career.huhumn.routine.wanderer": "Бродяга",
+  "career.huhumn.routine.homebound": "Домосед",
+  "career.huhumn.routine.hours.early_bird": "06:00 — 13:30",
+  "career.huhumn.routine.hours.day_worker": "07:00 — 17:00",
+  "career.huhumn.routine.hours.late_starter": "09:30 — 20:00",
+  "career.huhumn.routine.hours.night_owl": "15:30 — 08:00",
+  "career.huhumn.routine.hours.wanderer": "06:30 — 21:00",
+  "career.huhumn.routine.hours.homebound": "08:00 — 15:00",
+  "career.huhumn.routine_bonus": "Премия за выполнение контракта в обычные часы цели: +%s кредитов."
 }

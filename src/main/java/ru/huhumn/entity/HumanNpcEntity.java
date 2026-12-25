@@ -1182,41 +1182,8 @@ public class HumanNpcEntity extends PathfinderMob {
         return null;
     }
 
-    private boolean isWithinDailyActivityWindow() {
-        long time = this.level().getDayTime() % 24000L;
-        long start;
-        long end;
-        switch (getPersonality()) {
-            case LAZY -> {
-                start = 2500L;
-                end = 9500L;
-            }
-            case NERVOUS -> {
-                start = 2000L;
-                end = 8500L;
-            }
-            case CURIOUS -> {
-                start = 500L;
-                end = 14000L;
-            }
-            case BOLD -> {
-                start = 1000L;
-                end = 14500L;
-            }
-            case FRIENDLY -> {
-                start = 1000L;
-                end = 12500L;
-            }
-            case CALM -> {
-                start = 1500L;
-                end = 11500L;
-            }
-            default -> {
-                start = 1000L;
-                end = 12000L;
-            }
-        }
-        return time >= start && time < end;
+    public boolean isWithinDailyActivityWindow() {
+        return getRoutine().isActive(this.level().getDayTime());
     }
 
     private boolean shouldAvoidPlayer(Player player) {
@@ -1453,6 +1420,14 @@ public class HumanNpcEntity extends PathfinderMob {
 
     public int getAppearanceSeed() {
         return this.entityData.get(APPEARANCE_SEED);
+    }
+
+    /** Stable daily schedule derived from the NPC's saved look and personality. */
+    public NpcRoutine getRoutine() {
+        NpcAppearance appearance = NpcAppearance.fromSeed(getAppearanceSeed());
+        return NpcRoutine.fromAppearance(appearance.bodyType().ordinal(),
+                appearance.hairStyle(), appearance.outfitVariant(),
+                getPersonality().ordinal(), isFemale());
     }
 
     public boolean isAmbientPopulation() {

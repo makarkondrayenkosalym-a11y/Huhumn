@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import ru.huhumn.Huhumn;
 import ru.huhumn.career.CareerManager;
+import ru.huhumn.entity.NpcRoutine;
 import ru.huhumn.network.ContractAcceptPacket;
 
 public final class TargetDossierScreen extends Screen {
@@ -41,7 +42,7 @@ public final class TargetDossierScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         int panelWidth = Math.min(420, this.width - 24);
-        int panelHeight = Math.min(256, this.height - 12);
+        int panelHeight = Math.min(280, this.height - 12);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
 
@@ -61,26 +62,35 @@ public final class TargetDossierScreen extends Screen {
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.gender",
                 Component.translatable(offer.female()
                         ? "career.huhumn.gender.female" : "career.huhumn.gender.male"));
-        y += 18;
+        y += 16;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.build",
                 Component.translatable("career.huhumn.body." + bodyKey(offer.bodyType())));
-        y += 18;
+        y += 16;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.hair",
                 Component.translatable("career.huhumn.hair." + hairKey(offer.hairStyle())));
-        y += 18;
+        y += 16;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.clothing",
                 Component.translatable("career.huhumn.outfit." + outfitKey(offer.outfitVariant())));
-        y += 18;
+        y += 16;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.temperament",
                 Component.translatable("career.huhumn.personality." + personalityKey(offer.personality())));
-        y += 24;
+        y += 16;
+        NpcRoutine routine = offer.routine();
+        drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.routine",
+                Component.translatable(routine.translationKey()));
+        y += 16;
+        drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.hours",
+                Component.translatable(routine.hoursTranslationKey()));
+        y += 20;
 
-        graphics.fill(left + 12, y - 4, left + panelWidth - 12, y + 34, 0xFF242A32);
+        graphics.fill(left + 12, y - 4, left + panelWidth - 12, y + 52, 0xFF242A32);
         graphics.drawString(font, Component.translatable("gui.huhumn.dossier.behaviour"),
                 left + 22, y + 2, 0xFFD8C39C, false);
         graphics.drawString(font, Component.translatable(
                 "career.huhumn.personality.description." + personalityKey(offer.personality())),
                 left + 22, y + 17, 0xFFBEC5CE, false);
+        graphics.drawString(font, Component.translatable("gui.huhumn.dossier.routine_bonus",
+                CareerManager.ROUTINE_CONTRACT_BONUS), left + 22, y + 36, 0xFFD7C18F, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
