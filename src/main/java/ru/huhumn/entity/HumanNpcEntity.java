@@ -152,7 +152,9 @@ public class HumanNpcEntity extends PathfinderMob {
             case CALM -> 4;
             case LAZY -> 2;
         };
-     private Component dialogueFor(PlayerMemory memory, boolean firstMeeting, boolean armed) {
+    }
+
+    private Component dialogueFor(PlayerMemory memory, boolean firstMeeting, boolean armed) {
         if (memory.fear >= 65) {
             return Component.translatable(armed
                     ? "dialogue.huhumn.fear_armed"
@@ -171,7 +173,6 @@ public class HumanNpcEntity extends PathfinderMob {
             return Component.translatable("dialogue.huhumn.first." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
         return Component.translatable("dialogue.huhumn.repeat." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
-    }
     }
 
     private PlayerMemory memoryFor(UUID playerId) {
