@@ -6,7 +6,12 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
-### Fixed in the current 0.8.4 work
+### Fixed in the current 0.8.5 work
+- Replaced the framed interaction panel with three small text-only hints in the upper-left corner. No background, panel, nameplate or centre-screen prompt is drawn.
+- Added sprint flags, faster navigation multipliers and a visible run pose for panic/avoidance flight; witnesses also make a longer, faster escape.
+- Updated Russian and English action wording to use neutral contextual descriptions rather than the sample action labels.
+
+### Fixed in the 0.8.4 work
 - Tightened goal arbitration: monster-avoidance and armed-player-avoidance goals now stop while a civilian is actively retaliating; social-approach goals also yield while the NPC has a combat target.
 - Added seven-in-game-day acquaintance expiry, so stale NPC UUIDs no longer occupy the bounded contact list forever.
 
