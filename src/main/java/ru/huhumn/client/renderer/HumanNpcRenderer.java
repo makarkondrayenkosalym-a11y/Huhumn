@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import ru.huhumn.client.HuhumnClientEvents;
 import ru.huhumn.entity.HumanNpcEntity;
+import ru.huhumn.entity.NpcAppearance;
 
 public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, HumanoidModel<HumanNpcEntity>> {
     private static final ResourceLocation FALLBACK_SKIN =
@@ -23,7 +24,8 @@ public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, Humano
 
     @Override
     protected void scale(HumanNpcEntity entity, PoseStack poseStack, float partialTick) {
-        float scale = entity.getHeightScale();
-        poseStack.scale(scale, scale, scale);
+        float height = entity.getHeightScale();
+        float width = NpcAppearance.fromSeed(entity.getAppearanceSeed()).bodyType().widthScale();
+        poseStack.scale(width, height, width);
     }
 }
