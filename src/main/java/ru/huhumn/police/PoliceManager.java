@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import ru.huhumn.Huhumn;
 import ru.huhumn.entity.HumanNpcEntity;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -28,7 +28,9 @@ import java.util.UUID;
 public final class PoliceManager {
     private static final long DISPATCH_COOLDOWN_TICKS = 1200L;
     private static final int MAX_OFFICERS_NEAR_SCENE = 6;
-    private static final Map<UUID, Long> LAST_DISPATCH_BY_PLAYER = new HashMap<>();
+    private static final int MAX_TRACKED_SUSPECTS = 256;
+    private static final Map<UUID, Long> LAST_DISPATCH_BY_PLAYER =
+            new LinkedHashMap<>(32, 0.75F, true);
     private static volatile Boolean commandOverride;
 
     private PoliceManager() {
@@ -49,6 +51,15 @@ public final class PoliceManager {
         LAST_DISPATCH_BY_PLAYER.clear();
     }
 
+    private static void trimDispatchMap() {
+        while (LAST_DISPATCH_BY_PLAYER.size() > MAX_TRACKED_SUSPECTS) {
+            java.util.Iterator<UUID> iterator = LAST_DISPATCH_BY_PLAYER.keySet().iterator();
+            if (!iterator.hasNext()) return;
+            iterator.next();
+            iterator.remove();
+        }
+    }
+
     /**
      * Called only after a civilian has actually witnessed a crime. A per-player cooldown
      * prevents a crowd or repeated damage ticks from summoning an endless police force.
@@ -66,10 +77,7 @@ public final class PoliceManager {
         int spawned = dispatch(level, scene, suspect, 2, MAX_OFFICERS_NEAR_SCENE);
         if (spawned > 0) {
             LAST_DISPATCH_BY_PLAYER.put(suspect.getUUID(), now);
-            if (LAST_DISPATCH_BY_PLAYER.size() > 256) {
-                LAST_DISPATCH_BY_PLAYER.entrySet().removeIf(entry ->
-                        now < entry.getValue() || now - entry.getValue() > 24000L);
-            }
+            trimDispatchMap();
 
             Component crime = Component.translatable("crime.huhumn." + safeCrimeKey(crimeType));
             Component message = Component.translatable("event.huhumn.police_dispatched", crime);

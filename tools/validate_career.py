@@ -26,6 +26,10 @@ def require(source: str, tokens: tuple[str, ...], label: str) -> None:
 def main() -> int:
     try:
         entity = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
+        police = read("src/main/java/ru/huhumn/police/PoliceManager.java")
+        gunfire = read("src/main/java/ru/huhumn/combat/GunfireReactionManager.java")
+        request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
+        action_packet = read("src/main/java/ru/huhumn/network/NpcActionPacket.java")
         routine = read("src/main/java/ru/huhumn/entity/NpcRoutine.java")
         career = read("src/main/java/ru/huhumn/career/CareerManager.java")
         board_packet = read("src/main/java/ru/huhumn/network/ContractBoardDataPacket.java")
@@ -75,6 +79,9 @@ def main() -> int:
         ), "Routine model")
 
         require(entity, (
+            'private static final double POLICE_MOVEMENT_SPEED = 0.29D;',
+            'isPoliceOfficer() ? POLICE_MOVEMENT_SPEED : getPersonality().movementSpeed()',
+            'if (damaged && !level().isClientSide && attacker != null && !isDeadOrDying())',
             "spreadMurderRumor",
             "rememberRumoredMurder",
             "lastRumoredMurderNpcName",
@@ -100,6 +107,8 @@ def main() -> int:
         ), "NPC suspicion and routine memory")
 
         require(main_class, (
+            "ContractBoardRequestPacket.clearForServerStop()",
+            "GunfireReactionManager.clearForServerStop()",
             "remainingMurderRumorSlots = 3",
             "witness.spreadMurderRumor(deceased, identifiedAttacker)",
             "remainingMurderRumorSlots--",
@@ -111,6 +120,33 @@ def main() -> int:
         require(en, (
             "dialogue.huhumn.heard_murder",
         ), "English murder rumour localization")
+
+        require(police, (
+            "MAX_TRACKED_SUSPECTS = 256",
+            "trimDispatchMap",
+            "while (LAST_DISPATCH_BY_PLAYER.size() > MAX_TRACKED_SUSPECTS)",
+            "LAST_DISPATCH_BY_PLAYER.clear()",
+        ), "Bounded police cooldown cache")
+
+        require(request_packet, (
+            "MAX_TRACKED_PLAYERS = 512",
+            "trimRecentRequests",
+            "while (LAST_REQUEST_BY_PLAYER.size() > MAX_TRACKED_PLAYERS)",
+            "clearForServerStop",
+        ), "Bounded board request cache")
+
+        require(gunfire, (
+            "MAX_TRACKED_SHOOTERS = 512",
+            "trimRecentShooters",
+            "while (LAST_SCAN_BY_SHOOTER.size() > MAX_TRACKED_SHOOTERS)",
+            "clearForServerStop",
+        ), "Bounded gunfire shooter cache")
+
+        require(action_packet, (
+            "ACTION_COOLDOWN_TICKS = 6L",
+            "HuhumnLastNpcActionTick",
+            "now - lastAction < ACTION_COOLDOWN_TICKS",
+        ), "NPC action packet rate limiter")
 
         require(career, (
             "NpcRoutine",
@@ -172,8 +208,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.24.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.24.0")
+        if "mod_version=0.25.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.25.0")
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 

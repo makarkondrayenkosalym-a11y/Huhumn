@@ -32,6 +32,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import ru.huhumn.population.UrbanPopulationManager;
 import ru.huhumn.police.PoliceManager;
 import ru.huhumn.compat.TaCZCompat;
+import ru.huhumn.combat.GunfireReactionManager;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -192,6 +193,8 @@ public class Huhumn {
     public void onServerStopped(ServerStoppedEvent event) {
         UrbanPopulationManager.clearCommandOverride();
         PoliceManager.clearOverride();
+        ContractBoardRequestPacket.clearForServerStop();
+        GunfireReactionManager.clearForServerStop();
     }
 
     @SubscribeEvent

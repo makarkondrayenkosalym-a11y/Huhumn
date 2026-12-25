@@ -6,7 +6,8 @@ import net.minecraft.world.phys.AABB;
 import ru.huhumn.entity.HumanNpcEntity;
 
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,9 +19,24 @@ public final class GunfireReactionManager {
     private static final int MAX_REACTING_CIVILIANS = 24;
     private static final int MAX_SPEAKERS_PER_SHOT = 2;
     private static final long SHOOTER_SCAN_COOLDOWN_TICKS = 4L;
-    private static final Map<UUID, Long> LAST_SCAN_BY_SHOOTER = new HashMap<>();
+    private static final int MAX_TRACKED_SHOOTERS = 512;
+    private static final Map<UUID, Long> LAST_SCAN_BY_SHOOTER =
+            new LinkedHashMap<>(64, 0.75F, true);
 
     private GunfireReactionManager() {
+    }
+
+    public static void clearForServerStop() {
+        LAST_SCAN_BY_SHOOTER.clear();
+    }
+
+    private static void trimRecentShooters() {
+        while (LAST_SCAN_BY_SHOOTER.size() > MAX_TRACKED_SHOOTERS) {
+            Iterator<UUID> iterator = LAST_SCAN_BY_SHOOTER.keySet().iterator();
+            if (!iterator.hasNext()) return;
+            iterator.next();
+            iterator.remove();
+        }
     }
 
     public static void onSuccessfulShot(LivingEntity shooter) {
@@ -33,10 +49,7 @@ public final class GunfireReactionManager {
                 && now - lastScan < SHOOTER_SCAN_COOLDOWN_TICKS) return;
 
         LAST_SCAN_BY_SHOOTER.put(shooter.getUUID(), now);
-        if (LAST_SCAN_BY_SHOOTER.size() > 512) {
-            LAST_SCAN_BY_SHOOTER.entrySet().removeIf(entry ->
-                    now < entry.getValue() || now - entry.getValue() > 24000L);
-        }
+        trimRecentShooters();
 
         AABB searchArea = shooter.getBoundingBox().inflate(
                 MAX_HEARD_DISTANCE, 16.0D, MAX_HEARD_DISTANCE);

@@ -93,6 +93,7 @@ public class HumanNpcEntity extends PathfinderMob {
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
     private static final int MAX_INJURY_TICKS = 400;
+    private static final double POLICE_MOVEMENT_SPEED = 0.29D;
     private static final UUID INJURY_SPEED_MODIFIER_ID =
             UUID.fromString("d372df65-321f-4e31-b260-c1f76b96b62d");
 
@@ -798,14 +799,15 @@ public class HumanNpcEntity extends PathfinderMob {
         entityData.set(POLICE_OFFICER, policeOfficer);
         if (policeOfficer) {
             setPersistenceRequired();
-            if (getAttribute(Attributes.MOVEMENT_SPEED) != null) {
-                getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.29D);
-            }
-            if (getAttribute(Attributes.ATTACK_DAMAGE) != null) {
-                getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
-            }
-            updateInjuryMovementModifier();
         }
+        if (getAttribute(Attributes.MOVEMENT_SPEED) != null) {
+            getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                    policeOfficer ? POLICE_MOVEMENT_SPEED : getPersonality().movementSpeed());
+        }
+        if (policeOfficer && getAttribute(Attributes.ATTACK_DAMAGE) != null) {
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
+        }
+        updateInjuryMovementModifier();
     }
 
     public void beginPolicePursuit(Player suspect) {
@@ -1109,7 +1111,9 @@ public class HumanNpcEntity extends PathfinderMob {
             }
             entityData.set(HIT_STRENGTH, Mth.clamp(appliedDamage / 8.0F, 0.25F, 1.0F));
         }
-        if (damaged && !level().isClientSide && attacker != null) {
+        // Fatal hits are handled once by LivingDeathEvent. Processing them here as assaults
+        // would penalize the same witnesses twice and produce duplicate crime reactions.
+        if (damaged && !level().isClientSide && attacker != null && !isDeadOrDying()) {
             PlayerMemory memory = memoryFor(attacker.getUUID());
             int impact = Math.max(12, (int) Math.ceil(amount * 5.0F));
             memory.trust = clamp(memory.trust - impact, -100, 100);
@@ -1763,7 +1767,9 @@ public class HumanNpcEntity extends PathfinderMob {
 
     private void applyPersonalityAttributes() {
         if (getAttribute(Attributes.MOVEMENT_SPEED) != null) {
-            getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(getPersonality().movementSpeed());
+            double movementSpeed = isPoliceOfficer()
+                    ? POLICE_MOVEMENT_SPEED : getPersonality().movementSpeed();
+            getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(movementSpeed);
         }
         updateInjuryMovementModifier();
     }
