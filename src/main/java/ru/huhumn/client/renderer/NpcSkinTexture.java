@@ -1,0 +1,121 @@
+package ru.huhumn.client.renderer;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.ResourceLocation;
+import ru.huhumn.entity.HumanNpcEntity;
+import ru.huhumn.entity.NpcAppearance;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Creates deterministic vanilla-layout player skins from each NPC's saved identity. */
+public final class NpcSkinTexture {
+    private static final Map<String, ResourceLocation> CACHE = new ConcurrentHashMap<>();
+    private static final int[][] SKIN = {
+        {238,190,150},{214,160,116},{185,125,83},{139,88,59},
+        {245,211,178},{170,119,88},{112,75,58},{224,177,139},
+        {198,148,112},{155,103,75},{235,199,166},{124,84,64}
+    };
+    private static final int[][] HAIR = {
+        {35,25,20},{70,43,27},{20,18,17},{115,77,43},
+        {155,111,63},{185,145,91},{90,90,96},{130,42,35},
+        {35,50,78},{190,175,145},{45,65,48},{75,45,65}
+    };
+    private static final int[][] SHIRT = {
+        {48,83,125},{128,55,49},{67,105,73},{75,75,82},
+        {185,145,88},{115,83,58},{48,112,112},{135,85,125},
+        {210,205,190},{45,45,52},{95,115,145},{160,105,65}
+    };
+    private static final int[][] PANTS = {
+        {45,52,66},{72,76,80},{65,76,54},{95,67,48},
+        {35,42,54},{110,105,95},{55,68,82},{80,55,50}
+    };
+
+    private NpcSkinTexture() {}
+
+    public static ResourceLocation getTexture(HumanNpcEntity entity) {
+        String key = Integer.toUnsignedString(entity.getAppearanceSeed()) + (entity.isFemale() ? "_f" : "_m");
+        return CACHE.computeIfAbsent(key, ignored -> create(entity, key));
+    }
+
+    private static ResourceLocation create(HumanNpcEntity entity, String key) {
+        int seed = entity.getAppearanceSeed();
+        NpcAppearance a = NpcAppearance.fromSeed(seed);
+        int[] skin = SKIN[Math.floorMod(seed, SKIN.length)];
+        int[] hair = HAIR[Math.floorMod(a.hairStyle() + seed / 17, HAIR.length)];
+        int[] shirt = SHIRT[Math.floorMod(a.outfitVariant() + seed / 31, SHIRT.length)];
+        int[] pants = PANTS[Math.floorMod(a.faceVariant() + seed / 47, PANTS.length)];
+        if (entity.isFemale() && a.outfitVariant() % 3 == 0) shirt = mix(shirt, new int[]{150,70,105}, 0.18F);
+
+        NativeImage img = new NativeImage(64, 64, true);
+        img.fillRect(0, 0, 64, 64, rgba(0,0,0,0));
+
+        // Head faces and hair, using the standard 64x64 player skin UV layout.
+        rect(img,8,0,8,8,hair);
+        rect(img,24,8,8,8,shade(hair,.78F));
+        rect(img,0,8,8,8,shade(skin,.92F));
+        rect(img,8,8,8,8,skin);
+        rect(img,16,8,8,8,shade(skin,.95F));
+        rect(img,8,0,8,2,shade(hair,.82F));
+        rect(img,0,8,2,7,hair);
+        rect(img,22,8,2,7,hair);
+        switch (Math.floorMod(a.hairStyle(),4)) {
+            case 0 -> rect(img,8,6,8,2,hair);
+            case 1 -> rect(img,8,6,4,3,hair);
+            case 2 -> rect(img,12,6,4,3,hair);
+            default -> rect(img,9,5,6,3,hair);
+        }
+        px(img,10,11,rgba(42,48,55,255)); px(img,13,11,rgba(42,48,55,255));
+        px(img,11,12,rgba(shade(skin,.76F),255));
+        rect(img,11,14,2,1,new int[]{115,55,55});
+
+        // Torso: front, back and narrow sides.
+        rect(img,20,20,8,12,shirt); rect(img,32,20,8,12,shade(shirt,.78F));
+        rect(img,16,20,4,12,shade(shirt,.88F)); rect(img,28,20,4,12,shade(shirt,.94F));
+        // Right arm.
+        limb(img,44,20,shirt);
+        // Left arm (mirrored UV region in the lower half of a 64x64 skin).
+        limb(img,36,52,shirt);
+        // Legs.
+        limb(img,4,20,pants);
+        limb(img,20,52,pants);
+        // Top/bottom UV faces.
+        rect(img,20,16,8,4,shade(shirt,1.12F)); rect(img,28,16,8,4,shade(shirt,.78F));
+        rect(img,44,16,4,4,shade(shirt,1.10F)); rect(img,48,16,4,4,shade(shirt,.78F));
+        rect(img,36,48,4,4,shade(shirt,1.10F)); rect(img,40,48,4,4,shade(shirt,.78F));
+        rect(img,4,16,4,4,shade(pants,1.10F)); rect(img,8,16,4,4,shade(pants,.78F));
+        rect(img,20,48,4,4,shade(pants,1.10F)); rect(img,24,48,4,4,shade(pants,.78F));
+        // Exposed hands and dark shoe tips.
+        rect(img,44,29,4,3,skin); rect(img,36,61,4,3,skin);
+        rect(img,4,29,4,3,shade(pants,.48F)); rect(img,20,61,4,3,shade(pants,.48F));
+        // Small, seed-dependent clothing accents.
+        int[] accent = shade(shirt,1.32F);
+        if (a.outfitVariant()%2==0) rect(img,21,23,2,3,accent);
+        else rect(img,25,23,1,5,accent);
+        if (a.outfitVariant()%4==1) rect(img,20,29,8,1,shade(shirt,.68F));
+
+        DynamicTexture texture = new DynamicTexture(img);
+        return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
+    }
+
+    private static void limb(NativeImage img, int x, int y, int[] base) {
+        int w = 4;
+        rect(img,x,y,w,12,base);
+        rect(img,x+8,y,w,12,shade(base,.78F));
+        rect(img,x-w,y,w,12,shade(base,.88F));
+        rect(img,x+w,y,w,12,shade(base,.94F));
+    }
+
+    private static void rect(NativeImage img,int x,int y,int w,int h,int[] rgb) {
+        int c=rgba(rgb,255);
+        for(int py=Math.max(0,y);py<Math.min(64,y+h);py++)
+            for(int px=Math.max(0,x);px<Math.min(64,x+w);px++) img.setPixelRGBA(px,py,c);
+    }
+    private static void px(NativeImage img,int x,int y,int c){img.setPixelRGBA(x,y,c);}
+    private static int[] shade(int[] c,float f){return new int[]{Math.min(255,(int)(c[0]*f)),Math.min(255,(int)(c[1]*f)),Math.min(255,(int)(c[2]*f))};}
+    private static int[] mix(int[] a,int[] b,float t){return new int[]{(int)(a[0]*(1-t)+b[0]*t),(int)(a[1]*(1-t)+b[1]*t),(int)(a[2]*(1-t)+b[2]*t)};}
+    private static int rgba(int[] c,int a){return rgba(c[0],c[1],c[2],a);}
+    private static int rgba(int r,int g,int b,int a){return NativeImage.combine(r,g,b,a);}
+}
