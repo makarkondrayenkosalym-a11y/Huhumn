@@ -662,7 +662,7 @@ public class HumanNpcEntity extends PathfinderMob {
         boolean damaged = super.hurt(source, amount);
         Player attacker = getPlayerAttacker(source);
         if (damaged && !level().isClientSide) {
-            tryKnockDown(source, amount, attacker);
+            tryKnockDown(amount, attacker);
             if (source.getEntity() != null) {
                 double dx = source.getEntity().getX() - getX();
                 double dz = source.getEntity().getZ() - getZ();
@@ -700,7 +700,7 @@ public class HumanNpcEntity extends PathfinderMob {
      * not a fake death or replacement entity, so death/ragdoll mods still receive the normal
      * LivingDeathEvent and original entity when the civilian actually dies.
      */
-    private void tryKnockDown(DamageSource source, float amount, Player attacker) {
+    private void tryKnockDown(float amount, Player attacker) {
         if (isDeadOrDying() || isInWaterOrBubble() || !onGround()) return;
 
         float chance;
