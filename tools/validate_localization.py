@@ -48,6 +48,20 @@ REQUIRED_KEYS = {
     "event.huhumn.crime_callout",
     "event.huhumn.crime_panic",
     "event.huhumn.crime_shock",
+    "event.huhumn.police_dispatched",
+    "crime.huhumn.assault",
+    "crime.huhumn.robbery",
+    "crime.huhumn.threat",
+    "crime.huhumn.murder",
+    "crime.huhumn.incident",
+    "command.huhumn.police_enabled",
+    "command.huhumn.police_disabled",
+    "command.huhumn.police_status",
+    "command.huhumn.police_spawned",
+    "command.huhumn.police_cleared",
+    "command.huhumn.enabled",
+    "command.huhumn.disabled",
+    "dialogue.huhumn.police_officer",
 }
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
