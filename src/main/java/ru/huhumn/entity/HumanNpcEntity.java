@@ -60,6 +60,8 @@ public class HumanNpcEntity extends PathfinderMob {
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
         if (!level.isClientSide) {
+            // Civilians are persistent world inhabitants; they should not vanish when players travel away.
+            setPersistenceRequired();
             generateIdentity();
             applyPersonalityAttributes();
         }
