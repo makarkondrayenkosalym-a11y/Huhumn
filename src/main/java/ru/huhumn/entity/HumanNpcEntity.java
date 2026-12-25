@@ -16,6 +16,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
+import java.util.EnumSet;
+import java.util.Comparator;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -463,6 +467,51 @@ public class HumanNpcEntity extends PathfinderMob {
     public NpcPersonality getPersonality() {
         int id = Byte.toUnsignedInt(this.entityData.get(PERSONALITY));
         return NpcPersonality.byId(id);
+    }
+
+
+    private static final class AvoidArmedPlayerGoal extends Goal {
+        private final HumanNpcEntity npc;
+        private Player threat;
+
+        private AvoidArmedPlayerGoal(HumanNpcEntity npc) {
+            this.npc = npc;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!npc.getPersonality().avoidsMonsters()) return false;
+            threat = npc.level().getEntitiesOfClass(Player.class, npc.getBoundingBox().inflate(10.0D),
+                            HumanNpcEntity::isPlayerArmed)
+                    .stream()
+                    .min(Comparator.comparingDouble(npc::distanceToSqr))
+                    .orElse(null);
+            return threat != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return threat != null && threat.isAlive() && isPlayerArmed(threat)
+                    && npc.distanceToSqr(threat) < 144.0D
+                    && npc.getPersonality().avoidsMonsters();
+        }
+
+        @Override
+        public void tick() {
+            if (threat == null) return;
+            Vec3 away = npc.position().subtract(threat.position());
+            if (away.lengthSqr() < 1.0E-4D) away = new Vec3(1.0D, 0.0D, 0.0D);
+            away = away.normalize();
+            Vec3 destination = npc.position().add(away.scale(8.0D));
+            npc.getNavigation().moveTo(destination.x, destination.y, destination.z, 1.25D);
+        }
+
+        @Override
+        public void stop() {
+            threat = null;
+            npc.getNavigation().stop();
+        }
     }
 
     private static boolean isPlayerArmed(Player player) {
