@@ -2,7 +2,7 @@
 
 ## Interaction
 
-Right-clicking a civilian on the server produces a short chat line attributed to its generated name. The line is selected from the NPC's personality and its relationship state with the interacting player. Client-side interaction returns immediately so the client does not display a second server-only dialogue.
+Right-clicking a civilian on the server produces a short chat line attributed to its generated name. The line is selected from the NPC's personality and its relationship state with the interacting player. Dialogue is stored as translation keys with English and Russian language files. Client-side interaction returns immediately so the client does not display a second server-only dialogue.
 
 ## Relationship data
 
