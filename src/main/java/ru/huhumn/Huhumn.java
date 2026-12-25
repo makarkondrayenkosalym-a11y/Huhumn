@@ -48,7 +48,7 @@ import java.util.List;
 @Mod(Huhumn.MOD_ID)
 public class Huhumn {
     public static final String MOD_ID = "huhumn";
-    private static final String PROTOCOL_VERSION = "3";
+    private static final String PROTOCOL_VERSION = "4";
     public static final SimpleChannel NETWORK = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MOD_ID, "main"),
             () -> PROTOCOL_VERSION,
@@ -94,6 +94,11 @@ public class Huhumn {
                 .encoder(ContractAcceptPacket::encode)
                 .decoder(ContractAcceptPacket::decode)
                 .consumerMainThread(ContractAcceptPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ru.huhumn.network.ContractCancelPacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ru.huhumn.network.ContractCancelPacket::encode)
+                .decoder(ru.huhumn.network.ContractCancelPacket::decode)
+                .consumerMainThread(ru.huhumn.network.ContractCancelPacket::handle)
                 .add();
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
