@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.9 — Vanilla player models and Visceral-ready compatibility
+
+- Replaced the generic humanoid render model with Minecraft's standard `PlayerModel`, including the vanilla hat, jacket, sleeve and trouser overlay geometry.
+- Removed the separate custom 3D hair mesh from the active renderer; hair and clothing variation now live in the standard 64×64 player skin layers.
+- Kept the standard player silhouette and arm/leg proportions instead of stretching the body width; NPC height variation is now subtle.
+- Raised the minimum build/runtime Forge target to 47.3.10 to match Visceral: Ragdoll & Gore for Minecraft 1.20.1. Huhumn does not add a hard dependency on Visceral and leaves death handling to the normal living-entity lifecycle.
+- Existing appearance seeds still generate deterministic skins, so already-spawned NPCs keep their identity after world reloads.
+
 ## 0.8.8 — Crowd brawls and directional hit reactions
 
 - Expanded local crowd intervention from two to three additional civilians, while keeping a hard cap so a single incident cannot recruit an endless mob.
