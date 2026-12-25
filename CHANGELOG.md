@@ -21,3 +21,15 @@ The automated build confirms compilation and packaging. Client rendering, pathfi
 - Civilians look toward nearby residents, adding a basic social-awareness cue.
 - Casual walks stop outside each NPC's activity window; panic and threat responses remain active.
 - This lays the groundwork for later home, work, sleep and relationship schedules; those systems are not yet implemented.
+
+
+## 0.4.0 — NPC acquaintance memory
+
+- Added bounded NPC-to-NPC acquaintance records, keyed by persistent entity UUID.
+- Civilians periodically notice up to three nearest residents within ten blocks.
+- Server scans are staggered by entity UUID and run every 100 game ticks to reduce synchronized work.
+- Both sides remember familiarity and encounter count; an encounter is counted again only after at least 30 seconds apart.
+- Acquaintance memory is saved in NBT, capped at eight records per civilian, and safely defaults for older saves.
+- Existing player trust/fear memory, dialogue and personality-based schedules remain intact.
+
+The build validates translations and compiles/packages the mod. Runtime performance, social behaviour, and save/reload compatibility still require in-game testing with multiple civilians.
