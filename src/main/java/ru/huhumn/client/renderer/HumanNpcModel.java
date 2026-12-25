@@ -19,6 +19,26 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
                           float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 
+        if (entity.isKnockedDown()) {
+            // Keep the familiar vanilla swimming/prone silhouette, but stop the swimming arm cycle.
+            // A tiny breathing motion avoids a completely frozen mannequin while the entity recovers.
+            float settle = Mth.sin(ageInTicks * 0.16F) * 0.025F;
+            this.body.xRot = Mth.HALF_PI;
+            this.body.zRot = 0.0F;
+            this.head.xRot = -0.10F + settle;
+            this.head.yRot = Mth.sin(ageInTicks * 0.09F) * 0.025F;
+            this.rightArm.xRot = -1.02F;
+            this.leftArm.xRot = -0.92F;
+            this.rightArm.yRot = 0.18F;
+            this.leftArm.yRot = -0.18F;
+            this.rightArm.zRot = -0.12F;
+            this.leftArm.zRot = 0.12F;
+            this.rightLeg.xRot = -0.08F;
+            this.leftLeg.xRot = -0.08F;
+            syncOuterLayers();
+            return;
+        }
+
         if (entity.isSprinting()) {
             // A slight forward lean and opposing arm pump make fleeing read as a sprint,
             // not an ordinary walk with a faster navigation multiplier.
@@ -31,10 +51,7 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             this.leftArm.zRot -= 0.07F;
         }
 
-        if (entity.hurtTime <= 0) {
-            return;
-        }
-
+        if (entity.hurtTime > 0) {
         // hurtTime counts down from ten ticks. A smooth half-wave creates a quick flinch
         // without replacing the current walk cycle or the NPC's normal attack swing.
         float progress = 1.0F - Math.max(0.0F, Math.min(1.0F, entity.hurtTime / 10.0F));
@@ -54,5 +71,17 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
         this.leftArm.xRot -= (0.20F + 0.16F * impact) * recoil;
         this.rightArm.zRot += (0.06F + side * 0.10F) * recoil;
         this.leftArm.zRot -= (0.06F - side * 0.10F) * recoil;
+        }
+        syncOuterLayers();
+    }
+
+    /** Keep vanilla outer skin layers aligned with the final animated body parts. */
+    private void syncOuterLayers() {
+        this.hat.copyFrom(this.head);
+        this.jacket.copyFrom(this.body);
+        this.rightSleeve.copyFrom(this.rightArm);
+        this.leftSleeve.copyFrom(this.leftArm);
+        this.rightPants.copyFrom(this.rightLeg);
+        this.leftPants.copyFrom(this.leftLeg);
     }
 }
