@@ -831,6 +831,11 @@ public class HumanNpcEntity extends PathfinderMob {
         return this.entityData.get(APPEARANCE_SEED);
     }
 
+    /** Deterministically alternates classic Steve and slim Alex arm geometry. */
+    public boolean isSlimArms() {
+        return (getAppearanceSeed() & 1) != 0;
+    }
+
     public boolean isFemale() {
         return this.entityData.get(GENDER) == 1;
     }
