@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Validate Huhumn translation files and the complete dynamic NPC dialogue matrix."""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LANG_DIR = ROOT / "src/main/resources/assets/huhumn/lang"
+LANGUAGES = ("en_us", "ru_ru")
+PERSONALITIES = ("calm", "friendly", "nervous", "bold", "lazy", "curious")
+
+REQUIRED_KEYS = {
+    "entity.huhumn.human_npc",
+    "item.huhumn.human_npc_spawn_egg",
+    "dialogue.huhumn.fear_armed",
+    "dialogue.huhumn.fear_memory",
+    "dialogue.huhumn.distrust",
+}
+for family in ("armed", "trust", "first", "repeat"):
+    REQUIRED_KEYS.update(
+        f"dialogue.huhumn.{family}.{personality}"
+        for personality in PERSONALITIES
+    )
+
+
+def load_language(language: str) -> dict[str, str]:
+    path = LANG_DIR / f"{language}.json"
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        raise ValueError(f"Missing language file: {path.relative_to(ROOT)}")
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"Invalid JSON in {path.relative_to(ROOT)}: "
+            f"line {error.lineno}, column {error.colno}: {error.msg}"
+        ) from error
+
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name} must contain a JSON object")
+
+    invalid = [key for key, value in data.items()
+               if not isinstance(key, str) or not isinstance(value, str) or not value.strip()]
+    if invalid:
+        raise ValueError(f"{path.name} has empty or non-string entries: {invalid}")
+
+    missing = sorted(REQUIRED_KEYS - data.keys())
+    extra = sorted(data.keys() - REQUIRED_KEYS)
+    if missing or extra:
+        details = []
+        if missing:
+            details.append(f"missing: {', '.join(missing)}")
+        if extra:
+            details.append(f"unexpected: {', '.join(extra)}")
+        raise ValueError(f"{path.name}: " + "; ".join(details))
+
+    return data
+
+
+def main() -> int:
+    try:
+        translations = {language: load_language(language) for language in LANGUAGES}
+        reference = translations[LANGUAGES[0]]
+        for language in LANGUAGES[1:]:
+            keys = translations[language]
+            if keys.keys() != reference.keys():
+                raise ValueError(f"{language} translation keys do not match {LANGUAGES[0]}")
+
+        print(
+            f"Localization OK: {len(REQUIRED_KEYS)} keys in "
+            f"{', '.join(LANGUAGES)}."
+        )
+        return 0
+    except ValueError as error:
+        print(f"Localization validation failed: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
