@@ -10,6 +10,8 @@
 - Rate-limited contract-board refresh requests to prevent packet/UI spam.
 - Added `tools/validate_career.py` to check suspicion NBT fields, career grading, packet IDs/protocol, required translations and key configuration.
 - Extended GitHub Actions with a dedicated Forge server startup smoke test (EULA accepted in the temporary CI run directory). A JAR is published only after the server reaches its ready state.
+- Verified final source commit `83c29af4dda92272b74e9cc7e67a89bbbac20840` with GitHub Actions run #323 (`51826955998`): translation validation, career regression validation, Java 17 build and dedicated Forge server startup all passed. Server log reached `Done (18.391s)`. Artifact `17865245349`, JAR SHA-256 `44e1e70adaa7967b1275f5fff153df0adc0af218993ca41380c27f9bd5c97706`.
+- Client GUI startup and manual in-game contract/multiplayer tests remain outstanding; server smoke success does not claim those tests.
 
 ## 0.21.0 — Target dossiers and contract polish
 
