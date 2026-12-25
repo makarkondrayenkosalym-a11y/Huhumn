@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.4 — More consistent AI priorities and social memory decay
+
+- Prevent monster avoidance and armed-player avoidance goals from interrupting an NPC that is actively retaliating against a player.
+- Stop social-approach behaviour from starting or continuing while an NPC has a combat target or is retaliating.
+- Forget an acquaintance after seven in-game days without another meeting; the existing eight-contact cap remains in place.
+
 ## 0.8.3 — Prevent queued menu key actions
 
 - Consume Talk, Provoke and Rob key clicks before checking whether a world is loaded.
