@@ -92,7 +92,16 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return super.getDimensions(pose).scale(getHeightScale());
+        float widthScale = NpcAppearance.fromSeed(getAppearanceSeed()).bodyType().widthScale();
+        return super.getDimensions(pose).scale(widthScale, getHeightScale());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (HEIGHT_SCALE.equals(key) || APPEARANCE_SEED.equals(key)) {
+            this.refreshDimensions();
+        }
     }
 
     @Override
