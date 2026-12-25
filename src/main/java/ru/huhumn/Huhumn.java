@@ -30,6 +30,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import ru.huhumn.population.UrbanPopulationManager;
 import ru.huhumn.police.PoliceManager;
+import ru.huhumn.compat.TaCZCompat;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -78,6 +79,7 @@ public class Huhumn {
         modBus.addListener(this::createAttributes);
         modBus.addListener(this::addCreativeTabItems);
         MinecraftForge.EVENT_BUS.register(this);
+        TaCZCompat.register();
     }
 
     @SubscribeEvent

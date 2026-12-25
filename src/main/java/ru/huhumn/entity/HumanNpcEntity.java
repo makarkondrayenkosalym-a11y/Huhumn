@@ -38,6 +38,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import ru.huhumn.population.UrbanPopulationManager;
@@ -95,6 +96,12 @@ public class HumanNpcEntity extends PathfinderMob {
     private long deathShockUntilGameTime = Long.MIN_VALUE;
     private long policePursuitUntilGameTime = Long.MIN_VALUE;
     private int policeSurrenderTicks;
+    private long lastGunfireReactionGameTime = Long.MIN_VALUE;
+    private long gunfireFleeUntilGameTime = Long.MIN_VALUE;
+    private Vec3 gunfireEscapePosition = Vec3.ZERO;
+    private Vec3 gunfireLookAtPosition = Vec3.ZERO;
+    private double gunfireEscapeSpeed = 1.0D;
+    private boolean gunfireSprint;
     private Vec3 deathShockPosition = Vec3.ZERO;
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
@@ -185,6 +192,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 setSprinting(false);
             }
         });
+        this.goalSelector.addGoal(2, new GunfireFleeGoal());
         this.goalSelector.addGoal(3, new NpcCombatGoal());
         // A civilian briefly freezes and looks toward a familiar resident's death scene.
         // This yields to all danger responses and combat, but interrupts casual movement.
@@ -733,6 +741,103 @@ public class HumanNpcEntity extends PathfinderMob {
         policeSurrenderTicks = 0;
     }
 
+    /**
+     * Reacts to a successful TaCZ shot heard nearby. This is separate from damage:
+     * even a missed shot can make a crowd panic, while bullets and deaths remain owned
+     * by TaCZ, Minecraft and Visceral.
+     *
+     * @return true only when this NPC sent a visible reaction line to nearby players.
+     */
+    public boolean reactToGunfire(LivingEntity shooter, boolean maySpeak) {
+        if (level().isClientSide || !isAlive() || shooter == null || shooter == this
+                || shooter.level() != level() || isPoliceOfficer() || isRetaliating()
+                || entityData.get(KNOCKDOWN_TICKS) > 0) {
+            return false;
+        }
+
+        long now = level().getGameTime();
+        if (lastGunfireReactionGameTime != Long.MIN_VALUE
+                && now >= lastGunfireReactionGameTime
+                && now - lastGunfireReactionGameTime < 80L) {
+            return false;
+        }
+        lastGunfireReactionGameTime = now;
+
+        Vec3 away = position().subtract(shooter.position());
+        away = new Vec3(away.x, 0.0D, away.z);
+        if (away.lengthSqr() < 1.0E-4D) {
+            away = new Vec3(random.nextBoolean() ? 1.0D : -1.0D, 0.0D,
+                    random.nextBoolean() ? 1.0D : -1.0D);
+        }
+        away = away.normalize();
+        Vec3 side = new Vec3(-away.z, 0.0D, away.x)
+                .scale((random.nextDouble() - 0.5D) * 5.0D);
+
+        String reactionKey;
+        double escapeDistance;
+        switch (getPersonality()) {
+            case NERVOUS -> {
+                escapeDistance = 18.0D;
+                gunfireEscapeSpeed = 1.72D;
+                gunfireSprint = true;
+                reactionKey = "event.huhumn.gunfire_panic";
+            }
+            case FRIENDLY -> {
+                escapeDistance = 15.0D;
+                gunfireEscapeSpeed = 1.58D;
+                gunfireSprint = true;
+                reactionKey = "event.huhumn.gunfire_panic";
+            }
+            case CALM -> {
+                escapeDistance = 11.0D;
+                gunfireEscapeSpeed = 1.30D;
+                gunfireSprint = false;
+                reactionKey = "event.huhumn.gunfire_warning";
+            }
+            case BOLD -> {
+                escapeDistance = 5.5D;
+                gunfireEscapeSpeed = 1.05D;
+                gunfireSprint = false;
+                reactionKey = "event.huhumn.gunfire_warning";
+            }
+            case LAZY -> {
+                escapeDistance = 7.0D;
+                gunfireEscapeSpeed = 0.98D;
+                gunfireSprint = false;
+                reactionKey = "event.huhumn.gunfire_shock";
+            }
+            case CURIOUS -> {
+                escapeDistance = 8.5D;
+                gunfireEscapeSpeed = 1.14D;
+                gunfireSprint = false;
+                reactionKey = "event.huhumn.gunfire_shock";
+            }
+            default -> {
+                escapeDistance = 10.0D;
+                gunfireEscapeSpeed = 1.15D;
+                gunfireSprint = false;
+                reactionKey = "event.huhumn.gunfire_shock";
+            }
+        }
+
+        gunfireEscapePosition = position().add(away.scale(escapeDistance)).add(side);
+        gunfireLookAtPosition = shooter.position().add(0.0D, shooter.getBbHeight() * 0.65D, 0.0D);
+        gunfireFleeUntilGameTime = now + 120L;
+        if (gunfireSprint) setSprinting(true);
+        getNavigation().stop();
+
+        if (!maySpeak) return false;
+        Component line = Component.translatable(reactionKey, getNpcName());
+        boolean delivered = false;
+        for (Player nearby : level().players()) {
+            if (nearby.distanceToSqr(this) <= 24.0D * 24.0D) {
+                nearby.sendSystemMessage(line);
+                delivered = true;
+            }
+        }
+        return delivered;
+    }
+
     public void performTalk(Player player) {
         mobInteract(player, InteractionHand.MAIN_HAND);
     }
@@ -1225,6 +1330,64 @@ public class HumanNpcEntity extends PathfinderMob {
      * approach -> telegraph -> validate range/line of sight -> strike -> recover.
      * The normal LivingEntity hurt animation handles hit reactions on the humanoid model.
      */
+    /**
+     * Temporary movement goal for a crowd reacting to nearby gunfire. The timer is short and
+     * local; it never creates a target or starts a fight merely because a shot was heard.
+     */
+    private final class GunfireFleeGoal extends Goal {
+        private int repathDelay;
+
+        private GunfireFleeGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return gunfireFleeUntilGameTime > level().getGameTime()
+                    && isAlive() && !isPoliceOfficer() && !isRetaliating()
+                    && entityData.get(KNOCKDOWN_TICKS) <= 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return gunfireFleeUntilGameTime > level().getGameTime()
+                    && isAlive() && !isPoliceOfficer() && !isRetaliating()
+                    && entityData.get(KNOCKDOWN_TICKS) <= 0;
+        }
+
+        @Override
+        public void start() {
+            repathDelay = 0;
+            if (gunfireSprint) setSprinting(true);
+        }
+
+        @Override
+        public void tick() {
+            getLookControl().setLookAt(gunfireLookAtPosition.x,
+                    gunfireLookAtPosition.y, gunfireLookAtPosition.z, 30.0F, 30.0F);
+            if (repathDelay-- <= 0 || !getNavigation().isInProgress()) {
+                getNavigation().moveTo(gunfireEscapePosition.x, gunfireEscapePosition.y,
+                        gunfireEscapePosition.z, gunfireEscapeSpeed);
+                repathDelay = 10;
+            }
+        }
+
+        @Override
+        public void stop() {
+            if (isRetaliating()) {
+                gunfireFleeUntilGameTime = Long.MIN_VALUE;
+            }
+            if (!isRetaliating()
+                    && level().getGameTime() >= witnessSprintUntilGameTime
+                    && level().getGameTime() >= gunfireFleeUntilGameTime) {
+                setSprinting(false);
+            }
+            if (level().getGameTime() >= gunfireFleeUntilGameTime) {
+                gunfireFleeUntilGameTime = Long.MIN_VALUE;
+            }
+        }
+    }
+
     private final class NpcCombatGoal extends Goal {
         private Player target;
         private int windupTicks;
