@@ -1058,6 +1058,7 @@ public class HumanNpcEntity extends PathfinderMob {
         public boolean canContinueToUse() {
             return target != null && target.isAlive() && isWithinDailyActivityWindow()
                     && !isRetaliating() && getTarget() == null
+                    && witnessSprintUntilGameTime <= level().getGameTime()
                     && distanceToSqr(target) > 6.25D && distanceToSqr(target) < 196.0D
                     && !getNavigation().isDone();
         }
@@ -1092,7 +1093,8 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public boolean canUse() {
             if (followingPlayer == null || level().getGameTime() >= followUntilGameTime
-                    || isRetaliating() || getTarget() != null) {
+                    || isRetaliating() || getTarget() != null
+                    || witnessSprintUntilGameTime > level().getGameTime()) {
                 target = null;
                 return false;
             }
