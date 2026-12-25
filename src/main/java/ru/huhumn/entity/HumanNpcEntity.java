@@ -21,7 +21,6 @@ import java.util.EnumSet;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
@@ -93,26 +92,26 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
-        // Any NPC can panic after being hurt; selected personalities also avoid monsters and armed players.
-        this.goalSelector.addGoal(0, new PanicGoal(this, 1.25D));
+        // Civilians normally panic when hurt. A deliberate counterattack interrupts panic instead of
+        // making the NPC run away and attack at the same time.
+        this.goalSelector.addGoal(0, new PanicGoal(this, 1.25D) {
+            @Override
+            public boolean canUse() {
+                return !isRetaliating() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !isRetaliating() && super.canContinueToUse();
+            }
+        });
         this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.0D, 1.25D) {
             @Override
             public boolean canUse() {
                 return getPersonality().avoidsMonsters() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.05D, false) {
-            @Override
-            public boolean canUse() {
-                return level().getGameTime() < angryUntilGameTime
-                        && getTarget() instanceof Player && super.canUse();
-            }
-            @Override
-            public boolean canContinueToUse() {
-                return level().getGameTime() < angryUntilGameTime
-                        && getTarget() instanceof Player && super.canContinueToUse();
-            }
-        });
+        this.goalSelector.addGoal(3, new NpcCombatGoal());
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
                 1.0D, 1.35D,
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)));
@@ -211,16 +210,36 @@ public class HumanNpcEntity extends PathfinderMob {
                         && witness.hasLineOfSight(player)
                         && witness.distanceToSqr(player) <= 144.0D
         );
+        witnesses.sort(Comparator.comparingDouble(this::distanceToSqr));
+
+        // The victim can have at most two additional bold civilians join the same local fight.
+        // Count existing responders too, so repeated crime events cannot grow an endless mob.
+        long now = level().getGameTime();
+        int activeResponders = level().getEntitiesOfClass(
+                HumanNpcEntity.class,
+                getBoundingBox().inflate(12.0D),
+                other -> other != this && other.isAlive() && other.getTarget() == player
+                        && other.angryUntilGameTime > now
+        ).size();
+        int remainingResponseSlots = Math.max(0, 2 - activeResponders);
+
         for (HumanNpcEntity witness : witnesses) {
-            witness.rememberWitnessedCrime(player);
+            if (witness.getTarget() == player && witness.angryUntilGameTime > now) {
+                continue;
+            }
+            boolean joinedFight = witness.rememberWitnessedCrime(player, remainingResponseSlots > 0);
+            if (joinedFight) {
+                remainingResponseSlots--;
+            }
         }
     }
 
-    private void rememberWitnessedCrime(Player player) {
+    private boolean rememberWitnessedCrime(Player player, boolean mayJoinFight) {
         PlayerMemory memory = memoryFor(player.getUUID());
         memory.trust = clamp(memory.trust - 12, -100, 100);
         memory.fear = clamp(memory.fear + 22, 0, 100);
         memory.encounters = Math.max(1, memory.encounters);
+
         if (getPersonality() == NpcPersonality.NERVOUS
                 || getPersonality() == NpcPersonality.FRIENDLY) {
             Vec3 away = position().subtract(player.position());
@@ -230,12 +249,19 @@ public class HumanNpcEntity extends PathfinderMob {
             }
             Vec3 destination = position().add(away.normalize().scale(9.0D));
             getNavigation().moveTo(destination.x, destination.y, destination.z, 1.2D);
-        } else if (getPersonality() == NpcPersonality.BOLD && random.nextFloat() < 0.65F) {
-            // Bold witnesses sometimes step in rather than watching an assault passively.
+        } else if (getPersonality() == NpcPersonality.BOLD
+                && mayJoinFight && random.nextFloat() < 0.65F) {
+            // A small number of bold witnesses intervene; everyone else remembers the threat.
             angryUntilGameTime = level().getGameTime() + 100L;
             setTarget(player);
             setLastHurtByPlayer(player);
+            return true;
         }
+        return false;
+    }
+
+    private boolean isRetaliating() {
+        return level().getGameTime() < angryUntilGameTime && getTarget() instanceof Player;
     }
 
     public void performTalk(Player player) {
@@ -334,6 +360,19 @@ public class HumanNpcEntity extends PathfinderMob {
             memory.trust = clamp(memory.trust - impact, -100, 100);
             memory.fear = clamp(memory.fear + Math.max(20, (int) Math.ceil(amount * 7.0F)), 0, 100);
             memory.encounters = Math.max(1, memory.encounters);
+
+            // Bold civilians sometimes fight back when directly assaulted; most still flee or panic.
+            float counterattackChance = switch (getPersonality()) {
+                case BOLD -> 0.75F;
+                case CALM -> 0.18F;
+                case CURIOUS -> 0.12F;
+                default -> 0.0F;
+            };
+            if (counterattackChance > 0.0F && random.nextFloat() < counterattackChance) {
+                angryUntilGameTime = level().getGameTime() + 160L;
+                setTarget(attacker);
+                setLastHurtByPlayer(attacker);
+            }
             notifyNearbyWitnesses(attacker);
         }
         return damaged;
@@ -506,6 +545,117 @@ public class HumanNpcEntity extends PathfinderMob {
         return NpcPersonality.byId(id);
     }
 
+
+    private CombatStyle combatStyle() {
+        return switch (getPersonality()) {
+            case BOLD -> new CombatStyle(1.16D, 3, 18, 0.92F);
+            case NERVOUS -> new CombatStyle(1.02D, 2, 25, 1.08F);
+            case FRIENDLY -> new CombatStyle(0.96D, 4, 28, 1.00F);
+            case LAZY -> new CombatStyle(0.90D, 5, 32, 0.84F);
+            case CURIOUS -> new CombatStyle(1.05D, 3, 23, 1.12F);
+            case CALM -> new CombatStyle(1.00D, 4, 24, 0.96F);
+        };
+    }
+
+    private record CombatStyle(double movementSpeed, int windupTicks,
+                               int cooldownTicks, float soundPitch) { }
+
+    /**
+     * A readable, server-authoritative melee loop:
+     * approach -> telegraph -> validate range/line of sight -> strike -> recover.
+     * The normal LivingEntity hurt animation handles hit reactions on the humanoid model.
+     */
+    private final class NpcCombatGoal extends Goal {
+        private Player target;
+        private int windupTicks;
+        private int cooldownTicks;
+        private int repathDelay;
+
+        private NpcCombatGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!isRetaliating() || !(HumanNpcEntity.this.getTarget() instanceof Player player)
+                    || !player.isAlive() || player.isSpectator()) {
+                target = null;
+                return false;
+            }
+            target = player;
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return target != null && target.isAlive() && !target.isSpectator()
+                    && HumanNpcEntity.this.getTarget() == target
+                    && level().getGameTime() < angryUntilGameTime;
+        }
+
+        @Override
+        public void start() {
+            windupTicks = 0;
+            cooldownTicks = 2 + random.nextInt(3);
+            repathDelay = 0;
+        }
+
+        @Override
+        public void tick() {
+            if (!canContinueToUse()) return;
+
+            CombatStyle style = combatStyle();
+            getLookControl().setLookAt(target, 30.0F, 30.0F);
+
+            // Scale reach gently with the NPC and target hitboxes; do not hit through walls.
+            double reach = 2.0D + getBbWidth() * 0.45D + target.getBbWidth() * 0.25D;
+            double reachSqr = reach * reach;
+            boolean canStrike = distanceToSqr(target) <= reachSqr && hasLineOfSight(target);
+
+            if (!canStrike) {
+                windupTicks = 0;
+                if (repathDelay-- <= 0 || !getNavigation().isInProgress()) {
+                    getNavigation().moveTo(target, style.movementSpeed());
+                    repathDelay = 8;
+                }
+                return;
+            }
+
+            getNavigation().stop();
+            if (windupTicks > 0) {
+                windupTicks--;
+                if (windupTicks == 0) {
+                    // Recheck at contact time: moving behind cover or out of range cancels the hit.
+                    if (canContinueToUse() && hasLineOfSight(target)
+                            && distanceToSqr(target) <= reachSqr) {
+                        doHurtTarget(target);
+                    }
+                    cooldownTicks = style.cooldownTicks() + random.nextInt(5);
+                }
+                return;
+            }
+
+            if (cooldownTicks > 0) {
+                cooldownTicks--;
+                return;
+            }
+
+            // Start the visible arm swing before damage is applied, giving the player a reaction window.
+            swing(InteractionHand.MAIN_HAND);
+            playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.55F,
+                    style.soundPitch() + random.nextFloat() * 0.10F);
+            windupTicks = Math.max(2, style.windupTicks() + random.nextInt(3) - 1);
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+            target = null;
+            windupTicks = 0;
+            cooldownTicks = 0;
+            repathDelay = 0;
+        }
+    }
 
     private static final class AvoidArmedPlayerGoal extends Goal {
         private final HumanNpcEntity npc;

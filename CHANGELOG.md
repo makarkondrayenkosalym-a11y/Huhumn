@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0 — Combat behaviour and bounded group response
+
+- Replaced the generic melee goal with a server-authoritative civilian combat loop: approach, visible wind-up, contact-time range/line-of-sight validation, strike and recovery.
+- Added personality-specific combat pacing and pursuit speed so Bold, Calm, Nervous, Friendly, Lazy and Curious civilians do not all attack identically.
+- Added a short attack telegraph with an arm swing and sound cue; hits still use Minecraft's native humanoid hurt animation and knockback handling.
+- Direct assaults can provoke a counterattack from Bold civilians and, less often, Calm or Curious civilians; other personalities retain their panic/flight tendency.
+- Prevented the panic goal from overriding an NPC's active retaliation, removing the conflicting run-away-and-attack behaviour.
+- Capped local witness intervention at two additional Bold responders per incident area, counting already-engaged responders and processing the nearest witnesses first.
+- Revalidated distance and line of sight at the actual strike moment so a player can avoid a delayed hit by stepping away or breaking sight.
+- Kept trust/fear memories bounded and persistent; no unbounded crime log or per-tick world scan was added.
+
+Build status and in-game verification are tracked separately. A successful automated build confirms compilation and packaging, not animation feel, pathfinding quality or dedicated-server runtime behaviour.
+
+# Changelog
+
 ## 0.2.0 — Civilian memory and dialogue
 
 - Added six personality-specific conversation styles.

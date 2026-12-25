@@ -44,7 +44,7 @@ Attacking an NPC has a persistent consequence: direct attacks and player-owned p
 
 ## Current boundaries
 
-This is a foundation for a larger civilian simulation, not yet a full social AI. NPCs do not yet recognize firearms or tools from other mods, report crimes, call for help, fight back, use cover, form deep friendships, converse with each other, coordinate complex group behaviour, run work schedules, trade, or remember crimes and deaths involving other NPCs. Dialogue is currently a contextual chat response rather than a branching dialogue screen. NPCs now keep a separate, bounded acquaintance list for up to eight other civilians. Nearby residents are sampled every five seconds with scans staggered by entity UUID; each scan considers up to three nearest residents and updates both sides of the acquaintance record. Familiarity grows gradually, while a new encounter is counted only after at least 30 seconds apart. These records are saved in entity NBT. This is a first social-memory layer, not yet friendship, conversation or coordinated group behaviour. These behaviours require separate systems and in-game multiplayer testing.
+This is a foundation for a larger civilian simulation, not yet a full social AI. NPCs do not yet recognize firearms or tools from other mods, report crimes to guards, call for formal backup, use cover, form deep friendships, converse with each other, coordinate complex tactical group behaviour, run work schedules, trade, or remember crimes and deaths involving other NPCs. Dialogue is currently a contextual chat response rather than a branching dialogue screen. NPCs now keep a separate, bounded acquaintance list for up to eight other civilians. Nearby residents are sampled every five seconds with scans staggered by entity UUID; each scan considers up to three nearest residents and updates both sides of the acquaintance record. Familiarity grows gradually, while a new encounter is counted only after at least 30 seconds apart. These records are saved in entity NBT. This is a first social-memory layer, not yet friendship, conversation or coordinated group behaviour. These behaviours require separate systems and in-game multiplayer testing.
 
 ## Regression checklist
 
@@ -101,3 +101,32 @@ The client only sends the chosen action and target entity ID. The server verifie
 A civilian who is within 12 blocks of an assault, provocation or robbery and has a clear line of sight to the player can witness the incident. Witnesses update their own persistent player memory: trust decreases and fear rises. Nervous and friendly personalities immediately try to create distance; other personalities remember the threat and can react differently in later encounters. Witness updates reuse the existing bounded player-memory save format, so they survive world save/reload without a second unbounded crime log.
 
 The witness scan is limited to nearby Huhumn civilians and is only triggered by a crime event, not every tick.
+
+
+## Combat behaviour (0.7.0)
+
+Combat is handled on the server by a dedicated goal with four readable phases:
+
+1. **Approach:** the civilian pursues its current aggressor and periodically refreshes its path instead of rebuilding it every tick.
+2. **Wind-up:** when close enough and with a clear line of sight, the NPC stops, looks at the target, plays a short arm-swing telegraph and a light attack cue.
+3. **Contact:** after the wind-up, reach and line of sight are checked again. Moving out of range or behind a block cancels the hit.
+4. **Recovery:** the NPC waits for a personality-specific cooldown before starting another attack.
+
+Personality changes pursuit speed, wind-up length, attack recovery and cue pitch. Bold civilians are the quickest and most persistent; Lazy civilians are slower and leave a larger gap between attacks. Damage is still applied through Minecraft's normal mob attack path, so armor, shields, difficulty and the target's normal hurt handling remain in effect. The humanoid renderer uses the game's native hurt animation instead of an artificial upward hop.
+
+Panic no longer fights with an active retaliation state. Civilians without a counterattack decision keep the panic/escape response; Bold civilians are most likely to retaliate after a direct assault, while Calm and Curious civilians may do so occasionally.
+
+### Local group response
+
+Witnesses are processed nearest-first. Nervous and Friendly civilians flee; other personalities remember the player's threat. A local incident can recruit at most two additional Bold responders, and already-engaged civilians count toward that limit. Repeated provoke/robbery events therefore cannot recruit an unlimited crowd into the same fight. The cap is local to the victim's 12-block incident area.
+
+### Combat regression checklist
+
+1. Provoke one NPC and check that it approaches, gives a visible warning swing, then strikes; verify a recovery pause before the next swing.
+2. Compare Bold and Lazy civilians: Bold should close distance and attack sooner, while Lazy should pursue more slowly and recover longer.
+3. Step out of melee range during the wind-up; the delayed hit must be cancelled.
+4. Break line of sight behind a solid block during the wind-up; the delayed hit must be cancelled.
+5. Hit a Bold NPC directly; it may counterattack. Hit Nervous/Friendly civilians and verify they still tend to flee.
+6. Provoke a civilian while several witnesses are nearby; Nervous/Friendly witnesses should flee and no more than two additional Bold witnesses should join.
+7. Trigger repeated provocations in the same group; the number of active Bold responders must remain capped.
+8. Test on a dedicated server and in a crowded area; verify no client-only class loading, combat desynchronization or noticeable tick spikes.
