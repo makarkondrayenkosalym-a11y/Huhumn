@@ -72,6 +72,10 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> HIT_STRENGTH =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> KNOCKDOWN_TICKS =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
+
+    private static final int MAX_KNOCKDOWN_TICKS = 70;
 
     // Insertion order is deliberately used: the oldest remembered player is evicted first.
     private final Map<UUID, PlayerMemory> playerMemories = new LinkedHashMap<>();
@@ -109,6 +113,8 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
+        // A knockdown temporarily owns movement before panic, avoidance or combat can resume.
+        this.goalSelector.addGoal(0, new KnockdownGoal());
         // Civilians normally panic when hurt. A deliberate counterattack interrupts panic instead of
         // making the NPC run away and attack at the same time.
         this.goalSelector.addGoal(0, new PanicGoal(this, 1.50D) {
@@ -224,6 +230,23 @@ public class HumanNpcEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         if (level().isClientSide || !isAlive()) {
+            return;
+        }
+
+        // A prone civilian cannot move, sprint or keep running its social scans. Knockdown time is
+        // synchronized so clients render the same recovery window without predicting it locally.
+        int downedTicks = entityData.get(KNOCKDOWN_TICKS);
+        if (downedTicks > 0) {
+            int remaining = downedTicks - 1;
+            entityData.set(KNOCKDOWN_TICKS, remaining);
+            getNavigation().stop();
+            setSprinting(false);
+            if (remaining <= 0) {
+                setPose(isInWaterOrBubble() ? Pose.SWIMMING : Pose.STANDING);
+                playSound(SoundEvents.VILLAGER_HURT, 0.65F, 1.15F);
+            } else if (getPose() != Pose.SWIMMING) {
+                setPose(Pose.SWIMMING);
+            }
             return;
         }
 
@@ -639,6 +662,7 @@ public class HumanNpcEntity extends PathfinderMob {
         boolean damaged = super.hurt(source, amount);
         Player attacker = getPlayerAttacker(source);
         if (damaged && !level().isClientSide) {
+            tryKnockDown(source, amount, attacker);
             if (source.getEntity() != null) {
                 double dx = source.getEntity().getX() - getX();
                 double dz = source.getEntity().getZ() - getZ();
@@ -669,6 +693,54 @@ public class HumanNpcEntity extends PathfinderMob {
             notifyNearbyWitnesses(attacker);
         }
         return damaged;
+    }
+
+    /**
+     * Heavy hits can briefly put a civilian on the ground. This is a living-entity pose/state,
+     * not a fake death or replacement entity, so death/ragdoll mods still receive the normal
+     * LivingDeathEvent and original entity when the civilian actually dies.
+     */
+    private void tryKnockDown(DamageSource source, float amount, Player attacker) {
+        if (isDeadOrDying() || isInWaterOrBubble() || !onGround()) return;
+
+        float chance;
+        if (amount >= 8.0F) {
+            chance = 0.88F;
+        } else if (amount >= 6.0F) {
+            chance = 0.60F;
+        } else if (amount >= 4.0F) {
+            chance = 0.30F;
+        } else if (amount >= 3.0F) {
+            chance = 0.12F;
+        } else {
+            return;
+        }
+
+        if (attacker != null) {
+            if (attacker.isSprinting()) chance += 0.12F;
+            if (attacker.fallDistance > 0.0F && !attacker.onGround()) chance += 0.12F;
+            if (attacker.getMainHandItem().getItem() instanceof AxeItem) chance += 0.08F;
+        }
+
+        // Once down, another heavy hit can extend the recovery window slightly, never indefinitely.
+        if (random.nextFloat() < Math.min(0.98F, chance)) {
+            int duration = 34 + random.nextInt(25);
+            int current = entityData.get(KNOCKDOWN_TICKS);
+            entityData.set(KNOCKDOWN_TICKS, Math.min(MAX_KNOCKDOWN_TICKS, Math.max(current, duration)));
+            setPose(Pose.SWIMMING);
+            getNavigation().stop();
+            setSprinting(false);
+            playSound(SoundEvents.PLAYER_HURT, 0.75F, 0.62F + random.nextFloat() * 0.16F);
+        }
+    }
+
+    public boolean isKnockedDown() {
+        return entityData.get(KNOCKDOWN_TICKS) > 0;
+    }
+
+    /** Remaining get-up time, synchronized to the client for a stable prone pose. */
+    public int getKnockdownTicks() {
+        return entityData.get(KNOCKDOWN_TICKS);
     }
 
     private static Player getPlayerAttacker(DamageSource source) {
@@ -813,6 +885,7 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(PERSONALITY, (byte) NpcPersonality.CALM.ordinal());
         this.entityData.define(HIT_DIRECTION, 0.0F);
         this.entityData.define(HIT_STRENGTH, 0.25F);
+        this.entityData.define(KNOCKDOWN_TICKS, 0);
     }
 
     private void generateIdentity() {
@@ -1046,6 +1119,7 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putInt("AppearanceSeed", getAppearanceSeed());
         tag.putInt("Gender", this.entityData.get(GENDER));
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
+        tag.putInt("KnockdownTicks", entityData.get(KNOCKDOWN_TICKS));
         if (followingPlayer != null) {
             tag.putUUID("FollowingPlayer", followingPlayer);
             tag.putLong("FollowUntilGameTime", followUntilGameTime);
@@ -1085,6 +1159,10 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
+        int savedKnockdown = tag.contains("KnockdownTicks")
+                ? clamp(tag.getInt("KnockdownTicks"), 0, MAX_KNOCKDOWN_TICKS) : 0;
+        this.entityData.set(KNOCKDOWN_TICKS, savedKnockdown);
+        if (savedKnockdown > 0) setPose(Pose.SWIMMING);
         if (tag.hasUUID("FollowingPlayer")) {
             followingPlayer = tag.getUUID("FollowingPlayer");
             followUntilGameTime = tag.contains("FollowUntilGameTime")
@@ -1208,6 +1286,43 @@ public class HumanNpcEntity extends PathfinderMob {
         public void stop() {
             getNavigation().stop();
             target = null;
+        }
+    }
+
+    /**
+     * Holds movement and combat while the civilian is visibly down. The vanilla swimming pose
+     * supplies the low player-like silhouette and reduced hitbox until recovery.
+     */
+    private final class KnockdownGoal extends Goal {
+        private KnockdownGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return isKnockedDown();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return isKnockedDown();
+        }
+
+        @Override
+        public void start() {
+            getNavigation().stop();
+            setSprinting(false);
+        }
+
+        @Override
+        public void tick() {
+            getNavigation().stop();
+            setSprinting(false);
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
         }
     }
 
