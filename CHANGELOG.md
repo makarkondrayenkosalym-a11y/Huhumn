@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3 — Prevent queued menu key actions
+
+- Consume Talk, Provoke and Rob key clicks before checking whether a world is loaded.
+- Prevent a key press made at the title screen or while disconnected from being replayed unexpectedly after joining a world.
+
 ## 0.8.2 — Bounded client texture cache
 
 - Replaced the unbounded NPC skin texture map with a 512-entry least-recently-used cache.
