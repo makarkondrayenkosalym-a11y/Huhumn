@@ -78,12 +78,14 @@ public class Huhumn {
             return;
         }
 
-        Player attacker = null;
+        final Player attacker;
         if (event.getSource().getEntity() instanceof Player player) {
             attacker = player;
         } else if (event.getSource().getEntity() instanceof Projectile projectile
                 && projectile.getOwner() instanceof Player player) {
             attacker = player;
+        } else {
+            attacker = null;
         }
 
         List<HumanNpcEntity> witnesses = level.getEntitiesOfClass(
