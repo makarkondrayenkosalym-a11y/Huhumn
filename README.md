@@ -10,25 +10,30 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Design goals
 - One universal NPC spawn egg; each spawned NPC receives a persistent, independently generated identity and appearance.
 - Player-like Minecraft models with configurable height and body proportions.
-- Male and female NPC appearance presets with broad variation in face, hair, skin texture, and clothing.
-- Curated, locally cached skin assets with a safe fallback; runtime appearance must not depend on a live skin website.
-- Expandable systems for personality, civilian routines, dialogue, and reactions to threats.
+- Male and female NPC appearance presets with broad variation in face, hair, skin texture and clothing.
+- Personality-driven movement and first-pass reactions to danger.
+- Persistent, player-specific social memory and contextual conversations.
+- Expandable foundations for civilian routines, relationships, dialogue and crime response.
 
-## Development approach
-The project is being built in tested stages. The first milestone is a clean Forge project scaffold and a stable NPC entity foundation. Later milestones add appearance generation, rendering, animation, and civilian AI.
+## Current implementation
+
+- Forge entity registration, attributes and a single universal spawn egg.
+- Server-generated identity seed, gender, height and one of six personality archetypes.
+- Deterministic generated first and last names.
+- Procedural 64x64 player-layout skins with cached client-side dynamic textures.
+- A separate 3D hair layer with several procedural hairstyle silhouettes.
+- Personality-specific movement speed.
+- Hostile-monster avoidance for selected personalities, and avoidance of armed or previously threatening players.
+- Panic movement after damage.
+- Right-click conversations with personality-based dialogue.
+- Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC.
+- Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.
+- A Java 17 GitHub Actions build that produces a distributable mod JAR.
+
+## Development and testing
+
+The automated workflow validates compilation and packaging. It does not replace client testing. Before calling a feature fully verified, test it in Minecraft 1.20.1 / Forge 47.2.0, including save/reload and dedicated-server scenarios.
 
 ## Asset and licensing policy
+
 Only use skin textures whose source and usage terms can be checked. Keep attribution and license/source notes with imported assets. Do not scrape arbitrary skin sites or assume that a publicly viewable skin is automatically licensed for redistribution.
-
-
-## Current implementation status
-
-Initial project scaffold is in place:
-- Forge 1.20.1 / Forge 47.2.0 / Java 17 Gradle configuration.
-- Registered human NPC entity and one universal spawn egg.
-- Per-entity persistent random identity seed, gender flag, and height scale.
-- Basic wandering, player-looking, and idle-looking goals.
-- Initial humanoid renderer using a vanilla fallback texture.
-- GitHub Actions build workflow.
-
-The first milestone is not considered complete until the automated build succeeds and the NPC can be spawned and visually verified in a client.
