@@ -41,27 +41,27 @@ public final class TargetDossierScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         int panelWidth = Math.min(420, this.width - 24);
-        int panelHeight = Math.min(300, this.height - 22);
+        int panelHeight = Math.min(256, this.height - 12);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
 
         graphics.fill(left, top, left + panelWidth, top + panelHeight, PANEL);
         graphics.fill(left, top, left + panelWidth, top + 2, 0xFFB08A55);
-        graphics.drawCenteredString(font, title, this.width / 2, top + 13, 0xFFF0E4D0);
+        graphics.drawCenteredString(font, title, this.width / 2, top + 8, 0xFFF0E4D0);
         graphics.drawCenteredString(font, Component.translatable("gui.huhumn.dossier.subtitle"),
-                this.width / 2, top + 31, 0xFFAEB5BE);
+                this.width / 2, top + 24, 0xFFAEB5BE);
 
-        int cardTop = top + 48;
-        graphics.fill(left + 12, cardTop, left + panelWidth - 12, cardTop + 40, INSET);
-        graphics.drawString(font, offer.name(), left + 24, cardTop + 8, 0xFFF3F0EA, false);
+        int cardTop = top + 38;
+        graphics.fill(left + 12, cardTop, left + panelWidth - 12, cardTop + 34, INSET);
+        graphics.drawString(font, offer.name(), left + 24, cardTop + 6, 0xFFF3F0EA, false);
         graphics.drawString(font, Component.translatable(
-                "gui.huhumn.dossier.distance", offer.distance()), left + 24, cardTop + 23, 0xFFC9B58F, false);
+                "gui.huhumn.dossier.distance", offer.distance()), left + 24, cardTop + 20, 0xFFC9B58F, false);
 
-        int y = cardTop + 54;
+        int y = cardTop + 43;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.gender",
                 Component.translatable(offer.female()
                         ? "career.huhumn.gender.female" : "career.huhumn.gender.male"));
-        y += 22;
+        y += 18;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.build",
                 Component.translatable("career.huhumn.body." + bodyKey(offer.bodyType())));
         y += 22;
@@ -73,17 +73,16 @@ public final class TargetDossierScreen extends Screen {
         y += 22;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.temperament",
                 Component.translatable("career.huhumn.personality." + personalityKey(offer.personality())));
-        y += 30;
+        y += 24;
 
-        graphics.fill(left + 12, y - 6, left + panelWidth - 12, y + 34, 0xFF242A32);
+        graphics.fill(left + 12, y - 4, left + panelWidth - 12, y + 34, 0xFF242A32);
         graphics.drawString(font, Component.translatable("gui.huhumn.dossier.behaviour"),
                 left + 22, y + 2, 0xFFD8C39C, false);
         graphics.drawString(font, Component.translatable(
                 "career.huhumn.personality.description." + personalityKey(offer.personality())),
                 left + 22, y + 17, 0xFFBEC5CE, false);
 
-        graphics.drawCenteredString(font, Component.translatable(
-                "gui.huhumn.dossier.note"), this.width / 2, top + panelHeight - 22, 0xFF929AA5);
+        
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
