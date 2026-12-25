@@ -73,7 +73,9 @@ public final class NpcSkinTexture {
         int[] pants = entity.isPoliceOfficer()
                 ? new int[]{29, 37, 52}
                 : PANTS[Math.floorMod(a.faceVariant() + seed / 47, PANTS.length)];
-        if (entity.isFemale() && a.outfitVariant() % 3 == 0) shirt = mix(shirt, new int[]{150,70,105}, 0.18F);
+        if (!entity.isPoliceOfficer() && entity.isFemale() && a.outfitVariant() % 3 == 0) {
+            shirt = mix(shirt, new int[]{150,70,105}, 0.18F);
+        }
 
         NativeImage img = new NativeImage(64, 64, true);
         img.fillRect(0, 0, 64, 64, rgba(0,0,0,0));
@@ -155,19 +157,26 @@ public final class NpcSkinTexture {
         int[] badge = new int[]{224, 190, 92};
         int[] white = new int[]{205, 218, 230};
 
-        // Chest badge, radio and belt on the front torso UV.
+        // Chest badge, radio and belt on the base layer and the visible outer jacket UV.
         rect(img, 21, 22, 2, 2, badge);
         px(img, 22, 23, rgba(255, 232, 150, 255));
         rect(img, 25, 22, 2, 2, dark);
         px(img, 25, 22, rgba(blue, 255));
         rect(img, 20, 29, 8, 1, dark);
         rect(img, 20, 30, 8, 1, shade(dark, 1.28F));
+        rect(img, 21, 38, 2, 2, badge);
+        px(img, 22, 39, rgba(255, 232, 150, 255));
+        rect(img, 25, 38, 2, 2, dark);
+        px(img, 25, 38, rgba(blue, 255));
+        rect(img, 20, 46, 8, 1, dark);
 
         // Small shoulder patches and sleeve piping.
         rect(img, 44, 22, 2, 2, blue);
         rect(img, 36, 54, 2, 2, blue);
         rect(img, 44, 26, 4, 1, shade(uniform, 1.22F));
         rect(img, 36, 58, 4, 1, shade(uniform, 1.22F));
+        rect(img, 44, 38, 2, 2, blue);
+        rect(img, 52, 54, 2, 2, blue);
 
         // A simple dark-blue service cap on the outer head layer.
         rect(img, 40, 0, 8, 2, dark);
