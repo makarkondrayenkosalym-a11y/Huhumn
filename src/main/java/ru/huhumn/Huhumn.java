@@ -3,6 +3,11 @@ package ru.huhumn;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+import ru.huhumn.network.NpcActionPacket;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -19,6 +24,12 @@ import ru.huhumn.entity.HumanNpcEntity;
 @Mod(Huhumn.MOD_ID)
 public class Huhumn {
     public static final String MOD_ID = "huhumn";
+    private static final String PROTOCOL_VERSION = "1";
+    public static final SimpleChannel NETWORK = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(MOD_ID, "main"),
+            () -> PROTOCOL_VERSION,
+            PROTOCOL_VERSION::equals,
+            PROTOCOL_VERSION::equals);
 
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
@@ -39,6 +50,11 @@ public class Huhumn {
 
     public Huhumn() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        NETWORK.messageBuilder(NpcActionPacket.class, 0, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(NpcActionPacket::encode)
+                .decoder(NpcActionPacket::decode)
+                .consumerMainThread(NpcActionPacket::handle)
+                .add();
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::createAttributes);
