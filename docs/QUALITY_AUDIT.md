@@ -12,7 +12,7 @@ This document separates source-level review, automated build checks, and in-game
 - Added synchronized hit direction and impact strength, which drive directional torso/head twist and stronger recoil on heavier hits.
 
 ### Implemented in the current 0.8.9 work
-- Replaced the active civilian renderer/model with vanilla `PlayerModel`, including its standard overlay geometry for hat, jacket, sleeves and pants.
+- Replaced the active civilian renderer/model with vanilla `PlayerModel`, including its standard overlay geometry for hat, jacket, sleeves and pants. A deterministic mix selects classic Steve or slim Alex arm geometry for each NPC.
 - Removed the custom 3D hair layer from the active renderer; cosmetic variety is expressed in vanilla 64×64 skin UVs and outer layers.
 - Kept vanilla player width/proportions and narrowed height variation to a subtle range.
 - Raised the minimum Forge target to 47.3.10 for the 1.20.1 Visceral release. There is no hard Visceral dependency or custom death replacement; the actual integration still requires an in-game check with both mods.
