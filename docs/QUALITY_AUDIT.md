@@ -6,6 +6,12 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
+### Implemented in the current 0.9.0 work
+- Heavy damage can start a 34–58 tick knockdown; sprinting, airborne and axe strikes raise the chance. The state is synchronized and persisted in NBT.
+- A top-priority goal suppresses movement, jumping and combat while down. The entity remains the same living mob and recovers into its previous AI state after the timer expires.
+- The model uses a restrained prone pose based on the vanilla swimming pose; outer skin overlays are copied after custom animation so sleeves, jacket, hat and pants stay aligned.
+- No custom death event or early entity removal was introduced; Visceral compatibility still needs in-game validation with both mods installed.
+
 ### Implemented in the current 0.8.8 work
 - Expanded cinematic crowd response to up to three additional local responders. Intervention odds vary by personality and increase when the witness knows the victim; frightened civilians continue to prefer escape.
 - Death scenes use the same three-responder cap.
@@ -97,6 +103,8 @@ This document separates source-level review, automated build checks, and in-game
 | Interaction | Talk / Provoke / Rob | Exactly one action and one corresponding response |
 | Robbery | Repeat within 30 seconds, then reload | Cooldown blocks repeat and survives reload |
 | Combat | Provoke and move behind cover | Wind-up is readable; strike cancels if line of sight/range is lost |
+| Combat | Land heavy, sprinting and axe hits | Knockdown chance scales with impact; NPC lies prone, cannot fight, then gets up |
+| Combat | Save/reload while NPC is down | Remaining recovery time is retained and NPC returns to normal AI after recovery |
 | Witnesses | Commit crime near a group | Nearby witnesses react; no unlimited group aggro |
 | AI | Combine armed player, damage and panic | NPC chooses one coherent movement/combat action |
 | Persistence | Save with full memory maps | Memory stays bounded and loads without errors |
