@@ -9,6 +9,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -27,11 +29,14 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> GENDER =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> PERSONALITY =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BYTE);
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
         if (!level.isClientSide) {
             generateIdentity();
+            applyPersonalityAttributes();
         }
     }
 
@@ -44,6 +49,13 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
+        // Nervous and friendly NPCs try to escape hostile creatures; bold, calm and lazy NPCs hold their ground.
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.0D, 1.25D) {
+            @Override
+            public boolean canUse() {
+                return getPersonality().avoidsMonsters() && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -70,12 +82,14 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(HEIGHT_SCALE, 1.0F);
         this.entityData.define(APPEARANCE_SEED, 0);
         this.entityData.define(GENDER, 0);
+        this.entityData.define(PERSONALITY, (byte) NpcPersonality.CALM.ordinal());
     }
 
     private void generateIdentity() {
         this.entityData.set(HEIGHT_SCALE, 0.88F + this.random.nextFloat() * 0.27F);
         this.entityData.set(APPEARANCE_SEED, this.random.nextInt());
         this.entityData.set(GENDER, this.random.nextInt(2));
+        this.entityData.set(PERSONALITY, (byte) this.random.nextInt(NpcPersonality.values().length));
     }
 
     public float getHeightScale() {
@@ -88,6 +102,17 @@ public class HumanNpcEntity extends PathfinderMob {
 
     public boolean isFemale() {
         return this.entityData.get(GENDER) == 1;
+    }
+
+    public NpcPersonality getPersonality() {
+        int id = Byte.toUnsignedInt(this.entityData.get(PERSONALITY));
+        return NpcPersonality.byId(id);
+    }
+
+    private void applyPersonalityAttributes() {
+        if (getAttribute(Attributes.MOVEMENT_SPEED) != null) {
+            getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(getPersonality().movementSpeed());
+        }
     }
 
     @Override
@@ -110,6 +135,7 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putFloat("HeightScale", getHeightScale());
         tag.putInt("AppearanceSeed", getAppearanceSeed());
         tag.putInt("Gender", this.entityData.get(GENDER));
+        tag.putByte("Personality", this.entityData.get(PERSONALITY));
     }
 
     @Override
@@ -118,6 +144,8 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("HeightScale")) this.entityData.set(HEIGHT_SCALE, tag.getFloat("HeightScale"));
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
+        if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
+        this.applyPersonalityAttributes();
         this.refreshDimensions();
     }
 }
