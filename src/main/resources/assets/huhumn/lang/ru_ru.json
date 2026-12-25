@@ -38,5 +38,11 @@
   "interaction.huhumn.provoke": "%s приходит в ярость и готов дать отпор!",
   "interaction.huhumn.rob_success": "%s испуганно отдаёт тебе %s изумруд(а).",
   "interaction.huhumn.rob_fail": "%s отказывается отдавать вещи и злится!",
-  "interaction.huhumn.rob_cooldown": "Подожди ещё %s сек., прежде чем снова пытаться ограбить этого жителя."
+  "interaction.huhumn.rob_cooldown": "Подожди ещё %s сек., прежде чем снова пытаться ограбить этого жителя.",
+  "key.huhumn.follow": "Позвать жителя за собой",
+  "hud.huhumn.follow": "Позвать за собой / отпустить",
+  "interaction.huhumn.follow_started": "%s соглашается идти за тобой. Он будет сопровождать тебя недолго.",
+  "interaction.huhumn.follow_stopped": "%s останавливается и остаётся здесь.",
+  "interaction.huhumn.follow_declined": "%s пока не доверяет тебе настолько, чтобы идти следом.",
+  "interaction.huhumn.follow_busy": "%s уже следует за другим игроком."
 }
