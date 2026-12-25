@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -79,10 +80,17 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> KNOCKDOWN_TICKS =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> INJURY_TICKS =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> INJURY_SEVERITY =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> POLICE_OFFICER =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
+    private static final int MAX_INJURY_TICKS = 400;
+    private static final UUID INJURY_SPEED_MODIFIER_ID =
+            UUID.fromString("d372df65-321f-4e31-b260-c1f76b96b62d");
 
     // Insertion order is deliberately used: the oldest remembered player is evicted first.
     private final Map<UUID, PlayerMemory> playerMemories = new LinkedHashMap<>();
@@ -257,6 +265,18 @@ public class HumanNpcEntity extends PathfinderMob {
                 && UrbanPopulationManager.shouldDespawnAmbient(this)) {
             discard();
             return;
+        }
+
+        // Injury recovery continues even while the civilian is down, so standing up never clears
+        // the limp early. The timer is server-authoritative and its state is synchronized below.
+        int injuryTicks = entityData.get(INJURY_TICKS);
+        if (injuryTicks > 0) {
+            int remainingInjuryTicks = injuryTicks - 1;
+            entityData.set(INJURY_TICKS, remainingInjuryTicks);
+            if (remainingInjuryTicks <= 0) {
+                entityData.set(INJURY_SEVERITY, 0.0F);
+                updateInjuryMovementModifier();
+            }
         }
 
         // A prone civilian cannot move, sprint or keep running its social scans. Knockdown time is
@@ -717,6 +737,7 @@ public class HumanNpcEntity extends PathfinderMob {
             if (getAttribute(Attributes.ATTACK_DAMAGE) != null) {
                 getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
             }
+            updateInjuryMovementModifier();
         }
     }
 
@@ -995,17 +1016,24 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        float healthBeforeImpact = getHealth();
         boolean damaged = super.hurt(source, amount);
         Player attacker = getPlayerAttacker(source);
         if (damaged && !level().isClientSide) {
-            tryKnockDown(amount, attacker);
+            // Use health actually lost after vanilla armour/resistance processing. Raw incoming
+            // damage would make protected NPCs limp or fall as if they took the full hit.
+            float appliedDamage = Math.max(0.0F, healthBeforeImpact - getHealth());
+            if (appliedDamage >= 1.0F && !isDeadOrDying()) {
+                applyImpactInjury(appliedDamage);
+                tryKnockDown(appliedDamage, attacker);
+            }
             if (source.getEntity() != null) {
                 double dx = source.getEntity().getX() - getX();
                 double dz = source.getEntity().getZ() - getZ();
                 float incomingYaw = (float) (Math.atan2(dz, dx) * (180.0D / Math.PI));
                 entityData.set(HIT_DIRECTION, Mth.wrapDegrees(incomingYaw - getYRot()));
             }
-            entityData.set(HIT_STRENGTH, Mth.clamp(amount / 8.0F, 0.25F, 1.0F));
+            entityData.set(HIT_STRENGTH, Mth.clamp(appliedDamage / 8.0F, 0.25F, 1.0F));
         }
         if (damaged && !level().isClientSide && attacker != null) {
             PlayerMemory memory = memoryFor(attacker.getUUID());
@@ -1029,6 +1057,56 @@ public class HumanNpcEntity extends PathfinderMob {
             notifyNearbyWitnesses(attacker, "assault");
         }
         return damaged;
+    }
+
+    /**
+     * Applies a bounded aftermath state after a real, non-lethal impact. It does not change
+     * health or replace the entity: it only affects movement and the visible recovery animation.
+     */
+    private void applyImpactInjury(float appliedDamage) {
+        float severity = Mth.clamp(appliedDamage / 8.0F, 0.22F, 1.0F);
+        if (isKnockedDown()) severity = Math.max(severity, 0.72F);
+
+        int duration = 100 + Mth.floor(severity * 130.0F) + random.nextInt(21);
+        int currentTicks = entityData.get(INJURY_TICKS);
+        int refreshedTicks = Math.max(currentTicks, duration);
+        if (currentTicks > 0) refreshedTicks += 20;
+
+        entityData.set(INJURY_TICKS, Math.min(MAX_INJURY_TICKS, refreshedTicks));
+        entityData.set(INJURY_SEVERITY,
+                Math.max(entityData.get(INJURY_SEVERITY), severity));
+        updateInjuryMovementModifier();
+    }
+
+    /**
+     * A transient attribute modifier avoids overwriting personality, police or other-mod base
+     * movement values. It is reapplied from the bounded NBT state after a world reload.
+     */
+    private void updateInjuryMovementModifier() {
+        if (level().isClientSide) return;
+        var movementSpeed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movementSpeed == null) return;
+
+        movementSpeed.removeModifier(INJURY_SPEED_MODIFIER_ID);
+        int remainingTicks = entityData.get(INJURY_TICKS);
+        float severity = entityData.get(INJURY_SEVERITY);
+        if (remainingTicks > 0 && severity > 0.0F) {
+            double penalty = Mth.clamp(0.12D + severity * 0.14D, 0.12D, 0.26D);
+            movementSpeed.addTransientModifier(new AttributeModifier(
+                    INJURY_SPEED_MODIFIER_ID, "Huhumn injury recovery",
+                    -penalty, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
+
+    public boolean isInjured() {
+        return entityData.get(INJURY_TICKS) > 0;
+    }
+
+    /** Visual limp strength fades during the final 2.5 seconds of recovery. */
+    public float getInjuryBlend() {
+        if (!isInjured()) return 0.0F;
+        float fade = Mth.clamp(entityData.get(INJURY_TICKS) / 50.0F, 0.0F, 1.0F);
+        return Mth.clamp(entityData.get(INJURY_SEVERITY) * fade, 0.0F, 1.0F);
     }
 
     /**
@@ -1254,6 +1332,8 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(HIT_DIRECTION, 0.0F);
         this.entityData.define(HIT_STRENGTH, 0.25F);
         this.entityData.define(KNOCKDOWN_TICKS, 0);
+        this.entityData.define(INJURY_TICKS, 0);
+        this.entityData.define(INJURY_SEVERITY, 0.0F);
         this.entityData.define(POLICE_OFFICER, false);
     }
 
@@ -1547,6 +1627,7 @@ public class HumanNpcEntity extends PathfinderMob {
         if (getAttribute(Attributes.MOVEMENT_SPEED) != null) {
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(getPersonality().movementSpeed());
         }
+        updateInjuryMovementModifier();
     }
 
     @Override
@@ -1571,6 +1652,8 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putInt("Gender", this.entityData.get(GENDER));
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
         tag.putInt("KnockdownTicks", entityData.get(KNOCKDOWN_TICKS));
+        tag.putInt("InjuryTicks", entityData.get(INJURY_TICKS));
+        tag.putFloat("InjurySeverity", entityData.get(INJURY_SEVERITY));
         tag.putBoolean("AmbientPopulation", ambientPopulation);
         tag.putBoolean("PoliceOfficer", isPoliceOfficer());
         if (followingPlayer != null) {
@@ -1630,6 +1713,14 @@ public class HumanNpcEntity extends PathfinderMob {
                 ? clamp(tag.getInt("KnockdownTicks"), 0, MAX_KNOCKDOWN_TICKS) : 0;
         this.entityData.set(KNOCKDOWN_TICKS, savedKnockdown);
         if (savedKnockdown > 0) setPose(Pose.SWIMMING);
+        int savedInjuryTicks = tag.contains("InjuryTicks")
+                ? clamp(tag.getInt("InjuryTicks"), 0, MAX_INJURY_TICKS) : 0;
+        float savedInjurySeverity = tag.contains("InjurySeverity")
+                ? tag.getFloat("InjurySeverity") : 0.0F;
+        if (!Float.isFinite(savedInjurySeverity)) savedInjurySeverity = 0.0F;
+        this.entityData.set(INJURY_TICKS, savedInjuryTicks);
+        this.entityData.set(INJURY_SEVERITY,
+                savedInjuryTicks > 0 ? Mth.clamp(savedInjurySeverity, 0.0F, 1.0F) : 0.0F);
         if (tag.hasUUID("FollowingPlayer")) {
             followingPlayer = tag.getUUID("FollowingPlayer");
             followUntilGameTime = tag.contains("FollowUntilGameTime")
@@ -1695,6 +1786,7 @@ public class HumanNpcEntity extends PathfinderMob {
         }
 
         this.applyPersonalityAttributes();
+        this.updateInjuryMovementModifier();
         this.refreshDimensions();
     }
 

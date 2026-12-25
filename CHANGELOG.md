@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0 — Lasting injuries and limp recovery
+
+- Added a persistent, synchronized post-impact injury state for non-lethal hits; severity and recovery time are based on health actually lost after vanilla armour and resistance processing.
+- Injured civilians temporarily move 12–26% slower and show a subtle, impact-side-biased limp that fades as they recover, rather than returning to a perfectly normal gait immediately after standing up.
+- Repeated impacts refresh the bounded recovery window without allowing its timer to grow indefinitely; injury state is saved in entity NBT and restored safely in old and new worlds.
+- Applied the slowdown as a transient attribute modifier so civilian personality speeds, police movement values and other base attributes are not overwritten. The modifier is reconstructed after save/reload.
+- Kept the normal living-entity death lifecycle unchanged; Huhumn still does not replace Visceral's corpse, ragdoll or dismemberment handling.
+
 ## 0.18.0 — TaCZ gunfire awareness
 
 - Added optional runtime integration with TaCZ's successful server-side shot event; Huhumn has no hard TaCZ dependency and still loads normally without it.

@@ -39,6 +39,28 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             return;
         }
 
+        float injury = entity.getInjuryBlend();
+        if (injury > 0.01F) {
+            float side = Mth.sin(entity.getHitDirection() * ((float) Math.PI / 180.0F));
+            boolean favorRight = Math.abs(side) < 0.15F
+                    ? (entity.getAppearanceSeed() & 1) == 0 : side > 0.0F;
+            float unevenStep = (0.075F + Mth.sin(ageInTicks * 0.48F) * 0.045F) * injury;
+
+            // Keep the limp restrained: one side takes a shorter stride while the torso and
+            // opposite arm make a small compensating movement. Normal animation remains visible.
+            this.body.xRot += 0.025F * injury;
+            this.body.zRot += (favorRight ? 1.0F : -1.0F) * 0.025F * injury;
+            if (favorRight) {
+                this.rightLeg.xRot += unevenStep;
+                this.leftLeg.xRot -= unevenStep * 0.22F;
+                this.leftArm.xRot -= 0.035F * injury;
+            } else {
+                this.leftLeg.xRot += unevenStep;
+                this.rightLeg.xRot -= unevenStep * 0.22F;
+                this.rightArm.xRot -= 0.035F * injury;
+            }
+        }
+
         if (entity.isSprinting()) {
             // A slight forward lean and opposing arm pump make fleeing read as a sprint,
             // not an ordinary walk with a faster navigation multiplier.
