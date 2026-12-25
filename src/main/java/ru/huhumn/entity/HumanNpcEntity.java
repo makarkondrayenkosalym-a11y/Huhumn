@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
@@ -15,6 +16,11 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.sounds.SoundEvent;
@@ -56,6 +62,9 @@ public class HumanNpcEntity extends PathfinderMob {
                 return getPersonality().avoidsMonsters() && super.canUse();
             }
         });
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class,
+                player -> getPersonality().avoidsMonsters() && isPlayerArmed(player),
+                10.0F, 1.0D, 1.35D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -90,6 +99,7 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.set(APPEARANCE_SEED, this.random.nextInt());
         this.entityData.set(GENDER, this.random.nextInt(2));
         this.entityData.set(PERSONALITY, (byte) this.random.nextInt(NpcPersonality.values().length));
+        setCustomName(Component.literal(NpcNameGenerator.generate(getAppearanceSeed(), isFemale())));
     }
 
     public float getHeightScale() {
@@ -107,6 +117,15 @@ public class HumanNpcEntity extends PathfinderMob {
     public NpcPersonality getPersonality() {
         int id = Byte.toUnsignedInt(this.entityData.get(PERSONALITY));
         return NpcPersonality.byId(id);
+    }
+
+    private static boolean isPlayerArmed(Player player) {
+        return isWeapon(player.getMainHandItem().getItem()) || isWeapon(player.getOffhandItem().getItem());
+    }
+
+    private static boolean isWeapon(net.minecraft.world.item.Item item) {
+        return item instanceof SwordItem || item instanceof AxeItem || item instanceof BowItem
+                || item instanceof CrossbowItem || item instanceof TridentItem;
     }
 
     private void applyPersonalityAttributes() {
