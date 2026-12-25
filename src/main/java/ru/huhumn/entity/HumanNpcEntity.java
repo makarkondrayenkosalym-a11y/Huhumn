@@ -518,7 +518,8 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public boolean canUse() {
             long now = level().getGameTime();
-            if (now < nextSearchTick || now - lastSocialApproachTick < 600L
+            if (now < nextSearchTick || (lastSocialApproachTick != Long.MIN_VALUE
+                    && now - lastSocialApproachTick < 600L)
                     || !isWithinDailyActivityWindow() || getNavigation().isInProgress()) {
                 return false;
             }
