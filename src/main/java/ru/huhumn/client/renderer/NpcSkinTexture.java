@@ -115,9 +115,112 @@ public final class NpcSkinTexture {
         if (a.outfitVariant()%2==0) rect(img,21,23,2,3,accent);
         else rect(img,25,23,1,5,accent);
         if (a.outfitVariant()%4==1) rect(img,20,29,8,1,shade(shirt,.68F));
+        drawOutfitDetails(img, a.outfitVariant(), shirt, accent);
 
         DynamicTexture texture = new DynamicTexture(img);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
+    }
+
+    /**
+     * Adds small, high-contrast clothing motifs to the front torso UV.
+     * Every motif stays inside the 8x12 torso face, so it cannot bleed onto
+     * the head, arms or neighbouring skin faces.
+     */
+    private static void drawOutfitDetails(NativeImage img, int style, int[] base, int[] accent) {
+        int[] dark = shade(base, 0.58F);
+        int[] light = shade(base, 1.38F);
+        switch (Math.floorMod(style, 16)) {
+            case 0 -> { // casual shirt with a narrow placket
+                rect(img,23,20,2,7,light);
+                for (int y=22; y<=26; y+=2) px(img,24,y,rgba(dark,255));
+            }
+            case 1 -> { // zip jacket
+                rect(img,23,20,2,12,dark);
+                rect(img,24,20,1,12,light);
+                rect(img,21,22,2,3,accent);
+                rect(img,25,22,2,3,accent);
+            }
+            case 2 -> { // hoodie and drawstrings
+                rect(img,22,20,4,2,dark);
+                rect(img,23,22,1,4,light);
+                rect(img,24,22,1,4,light);
+                rect(img,22,28,4,3,dark);
+            }
+            case 3 -> { // simple work vest
+                rect(img,20,20,2,12,dark);
+                rect(img,26,20,2,12,dark);
+                rect(img,21,25,2,2,light);
+                rect(img,25,25,2,2,light);
+            }
+            case 4 -> { // coat with lapels
+                rect(img,20,20,2,4,light);
+                rect(img,26,20,2,4,light);
+                rect(img,23,22,2,10,dark);
+                px(img,24,25,rgba(light,255));
+                px(img,24,28,rgba(light,255));
+            }
+            case 5 -> { // striped sweater
+                for (int y=22; y<=30; y+=4) rect(img,20,y,8,1,light);
+            }
+            case 6 -> { // polo shirt
+                rect(img,22,20,4,2,light);
+                rect(img,23,22,2,3,dark);
+                px(img,24,24,rgba(light,255));
+            }
+            case 7 -> { // overshirt with chest pocket
+                rect(img,20,20,1,12,dark);
+                rect(img,27,20,1,12,dark);
+                rect(img,21,24,2,3,light);
+                rect(img,25,24,2,3,light);
+                px(img,22,24,rgba(dark,255));
+                px(img,26,24,rgba(dark,255));
+            }
+            case 8 -> { // light blouse with collar
+                rect(img,22,20,2,2,light);
+                rect(img,24,20,2,2,light);
+                rect(img,23,22,2,10,accent);
+            }
+            case 9 -> { // dark formal jacket and tie
+                rect(img,20,20,2,12,dark);
+                rect(img,26,20,2,12,dark);
+                rect(img,23,20,2,2,light);
+                rect(img,23,22,2,7,accent);
+                px(img,23,29,rgba(accent,255));
+            }
+            case 10 -> { // utility jacket
+                rect(img,20,22,2,3,light);
+                rect(img,26,22,2,3,light);
+                rect(img,20,27,2,3,light);
+                rect(img,26,27,2,3,light);
+                rect(img,23,20,2,12,dark);
+            }
+            case 11 -> { // scarf
+                rect(img,21,20,6,2,accent);
+                rect(img,25,21,2,5,accent);
+                rect(img,23,22,2,10,dark);
+            }
+            case 12 -> { // cardigan
+                rect(img,20,20,2,12,dark);
+                rect(img,26,20,2,12,dark);
+                rect(img,23,20,2,12,light);
+                for (int y=23; y<=29; y+=3) px(img,24,y,rgba(dark,255));
+            }
+            case 13 -> { // sports top
+                rect(img,20,20,8,2,dark);
+                rect(img,20,29,8,2,dark);
+                rect(img,23,23,2,4,light);
+            }
+            case 14 -> { // apron / service uniform
+                rect(img,22,21,4,11,light);
+                rect(img,23,24,2,3,accent);
+                rect(img,20,20,2,2,dark);
+                rect(img,26,20,2,2,dark);
+            }
+            default -> { // simple graphic tee
+                rect(img,22,23,4,4,accent);
+                rect(img,23,24,2,2,light);
+            }
+        }
     }
 
     private static void limb(NativeImage img, int x, int y, int[] base) {
