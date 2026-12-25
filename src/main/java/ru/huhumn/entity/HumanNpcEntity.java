@@ -393,6 +393,7 @@ public class HumanNpcEntity extends PathfinderMob {
         ).size();
         int remainingResponseSlots = Math.max(0, MAX_LOCAL_BRAWL_RESPONDERS - activeResponders);
         int remainingSpeechSlots = 2;
+        int remainingRumorSlots = 3;
 
         for (HumanNpcEntity witness : witnesses) {
             if (witness.getTarget() == player && witness.angryUntilGameTime > now) {
@@ -404,7 +405,55 @@ public class HumanNpcEntity extends PathfinderMob {
                     player, this, remainingResponseSlots > 0, maySpeak, crimeType);
             if (maySpeak) remainingSpeechSlots--;
             if (joinedFight) remainingResponseSlots--;
+            if (newIncident && remainingRumorSlots > 0
+                    && witness.spreadCrimeRumor(player, crimeType)) {
+                remainingRumorSlots--;
+            }
         }
+    }
+
+    /**
+     * Shares a first-hand account with at most one nearby acquaintance.
+     * The caller caps total listeners per incident; recipients never relay rumours further.
+     */
+    private boolean spreadCrimeRumor(Player offender, String crimeType) {
+        if (level().isClientSide || offender == null || !isAlive()) return false;
+        java.util.List<HumanNpcEntity> listeners = level().getEntitiesOfClass(
+                HumanNpcEntity.class,
+                getBoundingBox().inflate(8.0D),
+                listener -> listener != this && listener.isAlive()
+                        && socialMemories.containsKey(listener.getUUID())
+                        && hasLineOfSight(listener)
+        );
+        listeners.sort(Comparator.comparingDouble(this::distanceToSqr));
+        for (HumanNpcEntity listener : listeners) {
+            if (listener.rememberRumoredCrime(offender, crimeType)) return true;
+        }
+        return false;
+    }
+
+    private boolean rememberRumoredCrime(Player offender, String crimeType) {
+        if (level().isClientSide || offender == null || !isAlive()) return false;
+        long now = level().getGameTime();
+        PlayerMemory existing = playerMemories.get(offender.getUUID());
+        if (existing != null && existing.lastWitnessedCrimeGameTime != Long.MIN_VALUE
+                && now >= existing.lastWitnessedCrimeGameTime) {
+            long age = now - existing.lastWitnessedCrimeGameTime;
+            // Do not downgrade a recent first-hand memory into hearsay, or duplicate a fresh rumour.
+            if ((!existing.lastWitnessedCrimeWasRumor && age <= 72000L)
+                    || age < WITNESS_CRIME_MEMORY_COOLDOWN_TICKS) {
+                return false;
+            }
+        }
+
+        PlayerMemory memory = memoryFor(offender.getUUID());
+        memory.lastWitnessedCrimeGameTime = now;
+        memory.lastWitnessedCrimeType = crimeType;
+        memory.lastWitnessedCrimeWasRumor = true;
+        memory.trust = clamp(memory.trust - 8, -100, 100);
+        memory.fear = clamp(memory.fear + 12, 0, 100);
+        memory.encounters = Math.max(1, memory.encounters);
+        return true;
     }
 
     private boolean canRecordWitnessedCrime(Player player) {
@@ -424,6 +473,7 @@ public class HumanNpcEntity extends PathfinderMob {
         }
         memory.lastWitnessedCrimeGameTime = now;
         memory.lastWitnessedCrimeType = crimeType;
+        memory.lastWitnessedCrimeWasRumor = false;
         int trustLoss = switch (crimeType) {
             case "assault" -> 16;
             case "robbery" -> 14;
@@ -931,10 +981,12 @@ public class HumanNpcEntity extends PathfinderMob {
                 && now >= memory.lastWitnessedCrimeGameTime
                 && now - memory.lastWitnessedCrimeGameTime <= 72000L
                 && !memory.lastWitnessedCrimeType.isBlank()) {
+            String dialoguePrefix = memory.lastWitnessedCrimeWasRumor
+                    ? "dialogue.huhumn.heard_" : "dialogue.huhumn.witnessed_";
             String rememberedCrimeDialogue = switch (memory.lastWitnessedCrimeType) {
-                case "assault" -> "dialogue.huhumn.witnessed_assault";
-                case "robbery" -> "dialogue.huhumn.witnessed_robbery";
-                case "threat" -> "dialogue.huhumn.witnessed_threat";
+                case "assault" -> dialoguePrefix + "assault";
+                case "robbery" -> dialoguePrefix + "robbery";
+                case "threat" -> dialoguePrefix + "threat";
                 default -> "";
             };
             if (!rememberedCrimeDialogue.isBlank()) {
@@ -1285,6 +1337,7 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putLong("LastRobberyTick", entry.getValue().lastRobberyTick);
             memoryTag.putLong("LastWitnessedCrimeGameTime", entry.getValue().lastWitnessedCrimeGameTime);
             memoryTag.putString("LastWitnessedCrimeType", entry.getValue().lastWitnessedCrimeType);
+            memoryTag.putBoolean("LastWitnessedCrimeWasRumor", entry.getValue().lastWitnessedCrimeWasRumor);
             memoryTag.putString("LastMurderedNpcName", entry.getValue().lastMurderedNpcName);
             memoryTag.putLong("LastMurderWitnessedGameTime",
                     entry.getValue().lastMurderWitnessedGameTime);
@@ -1350,6 +1403,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.lastWitnessedCrimeGameTime = memoryTag.contains("LastWitnessedCrimeGameTime")
                         ? memoryTag.getLong("LastWitnessedCrimeGameTime") : Long.MIN_VALUE;
                 memory.lastWitnessedCrimeType = memoryTag.getString("LastWitnessedCrimeType");
+                memory.lastWitnessedCrimeWasRumor = memoryTag.getBoolean("LastWitnessedCrimeWasRumor");
                 memory.lastMurderedNpcName = memoryTag.getString("LastMurderedNpcName");
                 memory.lastMurderWitnessedGameTime = memoryTag.contains("LastMurderWitnessedGameTime")
                         ? memoryTag.getLong("LastMurderWitnessedGameTime") : Long.MIN_VALUE;
@@ -1621,6 +1675,7 @@ public class HumanNpcEntity extends PathfinderMob {
         private long lastRobberyTick = Long.MIN_VALUE;
         private long lastWitnessedCrimeGameTime = Long.MIN_VALUE;
         private String lastWitnessedCrimeType = "";
+        private boolean lastWitnessedCrimeWasRumor;
         private String lastMurderedNpcName = "";
         private long lastMurderWitnessedGameTime = Long.MIN_VALUE;
     }
