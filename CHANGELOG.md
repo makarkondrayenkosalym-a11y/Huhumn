@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.7 — Death witnesses and civilian grief
+
+- Added a server-side death-witness event: nearby civilians with line of sight react when another civilian is killed.
+- Familiarity changes the emotional impact. NPCs who knew the deceased build a bounded, persistent grief value tied to that acquaintance; grief fades gradually over subsequent in-game days.
+- Nervous and Friendly witnesses flee the scene at a sprint; other personalities pause and look toward the death location, while Bold civilians may confront the attacker.
+- Kept local intervention capped at two additional responders and ensured a fatal hit does not cancel a witness who had already started fighting.
+- Added a dedicated AI priority for the brief shock response so panic, avoidance and active combat always take precedence.
+
 ## 0.8.6 — Trust-based civilian follow behaviour
 
 - Added a fourth configurable interaction key (K by default) to ask a familiar civilian to accompany the player; pressing it again dismisses the civilian.
