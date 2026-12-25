@@ -29,6 +29,9 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Familiar civilians may occasionally approach one another during daytime hours, creating small groups without constant following.
 - Hostile-monster avoidance for selected personalities, and avoidance of armed or previously threatening players.
 - Panic movement after damage, with player attribution for direct and projectile attacks.
+- Contextual GTA-style interaction HUD appears when aiming at a civilian within six blocks, showing the actual bound keys for Talk, Provoke and Rob.
+- Three configurable key mappings appear in Minecraft Controls; actions are sent to the server and validated for range and line of sight.
+- Provoke starts a short-lived melee retaliation; robbery can yield 1–3 emeralds if intimidation succeeds, otherwise the civilian becomes enraged. A successful victim runs away.
 - Right-click conversations with personality-based dialogue, localized in English and Russian.
 - Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC. NPCs flee from players they have learned to fear.
 - Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.
