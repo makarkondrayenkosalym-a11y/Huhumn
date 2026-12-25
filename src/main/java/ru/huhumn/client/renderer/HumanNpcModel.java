@@ -2,6 +2,7 @@ package ru.huhumn.client.renderer;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 import ru.huhumn.entity.HumanNpcEntity;
 
 /**
@@ -17,6 +18,18 @@ public class HumanNpcModel extends HumanoidModel<HumanNpcEntity> {
     public void setupAnim(HumanNpcEntity entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+
+        if (entity.isSprinting()) {
+            // A slight forward lean and opposing arm pump make fleeing read as a sprint,
+            // not an ordinary walk with a faster navigation multiplier.
+            float runCycle = Mth.sin(ageInTicks * 0.95F) * 0.18F;
+            this.body.xRot += 0.13F;
+            this.head.xRot -= 0.06F;
+            this.rightArm.xRot += runCycle;
+            this.leftArm.xRot -= runCycle;
+            this.rightArm.zRot += 0.07F;
+            this.leftArm.zRot -= 0.07F;
+        }
 
         if (entity.hurtTime <= 0) {
             return;
