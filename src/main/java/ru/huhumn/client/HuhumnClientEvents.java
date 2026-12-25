@@ -11,11 +11,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ru.huhumn.Huhumn;
 import ru.huhumn.client.renderer.HumanNpcRenderer;
+import ru.huhumn.client.renderer.NpcHairLayer;
 
 @Mod.EventBusSubscriber(modid = Huhumn.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class HuhumnClientEvents {
     public static final ModelLayerLocation HUMAN_NPC_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "human_npc"), "main");
+    public static final ModelLayerLocation NPC_HAIR_LAYER =
+            new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_hair"), "main");
 
     private HuhumnClientEvents() {}
 
@@ -23,6 +26,7 @@ public final class HuhumnClientEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(HUMAN_NPC_LAYER,
                 () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64));
+        event.registerLayerDefinition(NPC_HAIR_LAYER, NpcHairLayer::createLayer);
     }
 
     @SubscribeEvent
