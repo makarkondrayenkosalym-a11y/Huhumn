@@ -1297,7 +1297,7 @@ public class HumanNpcEntity extends PathfinderMob {
         return memory;
     }
 
-    private String getNpcName() {
+    public String getNpcName() {
         return getCustomName() == null
                 ? NpcNameGenerator.generate(getAppearanceSeed(), isFemale())
                 : getCustomName().getString();
