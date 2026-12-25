@@ -347,6 +347,10 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     private boolean shouldAvoidPlayer(Player player) {
+        // A direct provocation overrides civilian avoidance for the short retaliation window.
+        if (level().getGameTime() < angryUntilGameTime && getTarget() == player) {
+            return false;
+        }
         if (getPersonality().avoidsMonsters() && isPlayerArmed(player)) {
             return true;
         }
