@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0 — Police dispatch and pursuit
+
+- Added an operator-controlled police system: `/huhumn police on|off|status` toggles automatic response for the current server session.
+- Witnessed assaults, robberies, threats and murders can dispatch up to two uniformed officers who pursue the identified player for up to 60 seconds.
+- Added per-suspect dispatch cooldowns and a six-officer local cap to prevent repeated hits or large crowds from generating unlimited police.
+- Added manual `/huhumn police dispatch [count]` (1–6) and `/huhumn police clear` commands for city building and scenario setup.
+- Police use the existing player-like NPC model with a separate navy uniform skin, badge, shoulder patches and service cap; their role persists through save/reload.
+
 ## 0.15.0 — Local crime rumours
 
 - First-hand witnesses can share a short account with one nearby civilian they already know, using a clear line of sight and a small eight-block radius.
