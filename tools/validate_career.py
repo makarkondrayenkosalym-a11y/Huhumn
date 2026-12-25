@@ -80,7 +80,8 @@ def main() -> int:
 
         require(entity, (
             'private static final double POLICE_MOVEMENT_SPEED = 0.29D;',
-            'isPoliceOfficer() ? POLICE_MOVEMENT_SPEED : getPersonality().movementSpeed()',
+            'double movementSpeed = isPoliceOfficer()',
+            '? POLICE_MOVEMENT_SPEED : getPersonality().movementSpeed();',
             'if (damaged && !level().isClientSide && attacker != null && !isDeadOrDying())',
             "spreadMurderRumor",
             "rememberRumoredMurder",
