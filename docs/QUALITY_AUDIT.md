@@ -1,10 +1,15 @@
 # Huhumn quality audit and roadmap
 
-Target: Minecraft 1.20.1, Forge 47.2.0, Java 17.
+Target: Minecraft 1.20.1, Forge 47.3.10+, Java 17.
 
 This document separates source-level review, automated build checks, and in-game verification. A successful CI build proves compilation and packaging only; it does not prove that rendering, AI, persistence, or multiplayer behaviour is correct in a running game.
 
 ## Audit findings
+
+### Implemented in the current 0.9.1 work
+- Fatality witnesses can speak one of four localized lines: grief for a familiar resident, accusation, panic or shock. The death event caps chat speakers at two per incident.
+- Every witness who sees a player-caused death remembers the specific victim by name, sharply reduces trust and raises fear. That memory is bounded by the existing 12-player map, saved in NBT and mentioned during later conversations for up to three in-game days.
+- Acquaintances persist the deceased NPC's name alongside their grief; sufficiently strong grief can be mentioned during later dialogue and fades with the existing decay.
 
 ### Implemented in the current 0.9.0 work
 - Heavy damage can start a 34–58 tick knockdown; sprinting, airborne and axe strikes raise the chance. The state is synchronized and persisted in NBT.
@@ -105,6 +110,8 @@ This document separates source-level review, automated build checks, and in-game
 | Combat | Provoke and move behind cover | Wind-up is readable; strike cancels if line of sight/range is lost |
 | Combat | Land heavy, sprinting and axe hits | Knockdown chance scales with impact; NPC lies prone, cannot fight, then gets up |
 | Combat | Save/reload while NPC is down | Remaining recovery time is retained and NPC returns to normal AI after recovery |
+| Witnesses | Kill a familiar civilian near a group | Up to two nearby witnesses speak; familiar NPCs grieve, bold/familiar witnesses accuse and nervous/friendly witnesses flee |
+| Witness memory | Speak to a witness after a player-caused death, then reload | They mention the victim by name; trust/fear and the remembered name survive reload |
 | Witnesses | Commit crime near a group | Nearby witnesses react; no unlimited group aggro |
 | AI | Combine armed player, damage and panic | NPC chooses one coherent movement/combat action |
 | Persistence | Save with full memory maps | Memory stays bounded and loads without errors |
