@@ -408,6 +408,12 @@ public class HumanNpcEntity extends PathfinderMob {
             memory.lastSeenGameTime = now;
         }
 
+        // A civilian already confronting this attacker was counted by the local response cap.
+        // Do not stop its active combat navigation when the death event follows the damage event.
+        if (attacker != null && getTarget() == attacker && isRetaliating()) {
+            return false;
+        }
+
         if (attacker != null && getPersonality() == NpcPersonality.BOLD && mayJoinFight
                 && getTarget() != attacker && random.nextFloat() < (0.55F + Math.min(20, familiarity) * 0.01F)) {
             angryUntilGameTime = now + 180L;
