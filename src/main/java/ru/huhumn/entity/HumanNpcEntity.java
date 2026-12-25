@@ -438,7 +438,8 @@ public class HumanNpcEntity extends PathfinderMob {
      * the reaction itself is bounded and never overrides panic, avoidance or an active fight.
      * @return true only when this witness newly joins the attacker's fight.
      */
-    public boolean witnessNpcDeath(HumanNpcEntity deceased, Player attacker, boolean mayJoinFight) {
+    public boolean witnessNpcDeath(HumanNpcEntity deceased, Player attacker,
+                                   boolean mayJoinFight, boolean maySpeak) {
         if (level().isClientSide || !isAlive() || deceased == null || deceased == this) return false;
 
         long now = level().getGameTime();
@@ -449,7 +450,23 @@ public class HumanNpcEntity extends PathfinderMob {
             int griefGain = familiarity >= 60 ? 45 : familiarity >= 30 ? 30 : familiarity >= 10 ? 18 : 8;
             memory.grief = clamp(memory.grief + griefGain, 0, 100);
             memory.lastDeathWitnessedGameTime = now;
+            memory.lastDeathName = deceased.getNpcName();
             memory.lastSeenGameTime = now;
+        }
+
+        // Every witness remembers the specific killing, not just a generic fear of the player.
+        // This is bounded by the existing per-NPC player-memory cap and persists across reloads.
+        if (attacker != null) {
+            PlayerMemory criminalMemory = memoryFor(attacker.getUUID());
+            criminalMemory.trust = clamp(criminalMemory.trust - 55, -100, 100);
+            criminalMemory.fear = clamp(criminalMemory.fear + 65, 0, 100);
+            criminalMemory.encounters = Math.max(1, criminalMemory.encounters);
+            criminalMemory.lastMurderedNpcName = deceased.getNpcName();
+            criminalMemory.lastMurderWitnessedGameTime = now;
+        }
+
+        if (maySpeak) {
+            broadcastDeathReaction(deceased, attacker, familiarity);
         }
 
         // A civilian already confronting this attacker was counted by the local response cap.
@@ -472,7 +489,7 @@ public class HumanNpcEntity extends PathfinderMob {
             angryUntilGameTime = now + 180L;
             setTarget(attacker);
             setLastHurtByPlayer(attacker);
-            playSound(SoundEvents.VILLAGER_NO, 0.75F, 0.78F);
+            playSound(SoundEvents.VILLAGER_NO, 0.9F, 0.72F + random.nextFloat() * 0.12F);
             return true;
         }
 
@@ -488,15 +505,43 @@ public class HumanNpcEntity extends PathfinderMob {
             witnessSprintUntilGameTime = now + 100L;
             deathShockUntilGameTime = Long.MIN_VALUE;
             setSprinting(true);
+            playSound(SoundEvents.VILLAGER_HURT, 0.85F, 0.72F + random.nextFloat() * 0.18F);
         } else {
             deathShockPosition = deceased.position();
             long shockDuration = Math.min(120L, 45L + familiarity);
             deathShockUntilGameTime = now + shockDuration;
             getNavigation().stop();
             setSprinting(false);
-            playSound(SoundEvents.VILLAGER_NO, 0.55F, 0.82F + random.nextFloat() * 0.18F);
+            playSound(familiarity >= 20 ? SoundEvents.VILLAGER_HURT : SoundEvents.VILLAGER_NO,
+                    0.7F, 0.78F + random.nextFloat() * 0.18F);
         }
         return false;
+    }
+
+    private void broadcastDeathReaction(HumanNpcEntity deceased, Player attacker, int familiarity) {
+        NpcPersonality personality = getPersonality();
+        Component reaction;
+        if (attacker != null && (personality == NpcPersonality.BOLD || familiarity >= 45)) {
+            reaction = Component.translatable("event.huhumn.death_accuse",
+                    getNpcName(), deceased.getNpcName());
+        } else if (familiarity >= 20) {
+            reaction = Component.translatable("event.huhumn.death_grief",
+                    getNpcName(), deceased.getNpcName());
+        } else if (personality == NpcPersonality.NERVOUS
+                || personality == NpcPersonality.FRIENDLY) {
+            reaction = Component.translatable("event.huhumn.death_panic", getNpcName());
+        } else {
+            reaction = Component.translatable("event.huhumn.death_shock",
+                    getNpcName(), deceased.getNpcName());
+        }
+
+        // Deliver a single, localized line to nearby players; the event handler caps this at
+        // two speakers per fatality so a large crowd does not flood the chat.
+        for (Player nearbyPlayer : level().players()) {
+            if (nearbyPlayer.distanceToSqr(this) <= 24.0D * 24.0D) {
+                nearbyPlayer.sendSystemMessage(reaction);
+            }
+        }
     }
 
     private boolean isRetaliating() {
@@ -815,6 +860,14 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     private Component dialogueFor(PlayerMemory memory, boolean firstMeeting, boolean armed) {
+        long now = level().getGameTime();
+        if (!memory.lastMurderedNpcName.isBlank()
+                && memory.lastMurderWitnessedGameTime != Long.MIN_VALUE
+                && now >= memory.lastMurderWitnessedGameTime
+                && now - memory.lastMurderWitnessedGameTime <= 72000L) {
+            return Component.translatable("dialogue.huhumn.murder_witness",
+                    memory.lastMurderedNpcName);
+        }
         if (memory.fear >= 65) {
             return Component.translatable(armed
                     ? "dialogue.huhumn.fear_armed"
@@ -822,6 +875,13 @@ public class HumanNpcEntity extends PathfinderMob {
         }
         if (memory.trust <= -35) {
             return Component.translatable("dialogue.huhumn.distrust");
+        }
+        SocialMemory rememberedLoss = socialMemories.values().stream()
+                .filter(loss -> loss.grief >= 25 && !loss.lastDeathName.isBlank())
+                .max(Comparator.comparingInt(loss -> loss.grief))
+                .orElse(null);
+        if (rememberedLoss != null) {
+            return Component.translatable("dialogue.huhumn.grief", rememberedLoss.lastDeathName);
         }
         if (armed) {
             return Component.translatable("dialogue.huhumn.armed." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
@@ -1134,6 +1194,9 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putInt("Encounters", entry.getValue().encounters);
             memoryTag.putLong("LastInteractionTick", entry.getValue().lastInteractionTick);
             memoryTag.putLong("LastRobberyTick", entry.getValue().lastRobberyTick);
+            memoryTag.putString("LastMurderedNpcName", entry.getValue().lastMurderedNpcName);
+            memoryTag.putLong("LastMurderWitnessedGameTime",
+                    entry.getValue().lastMurderWitnessedGameTime);
             memories.add(memoryTag);
         }
         tag.put("PlayerMemories", memories);
@@ -1147,6 +1210,7 @@ public class HumanNpcEntity extends PathfinderMob {
             socialTag.putLong("LastSeenGameTime", entry.getValue().lastSeenGameTime);
             socialTag.putInt("Grief", entry.getValue().grief);
             socialTag.putLong("LastDeathWitnessedGameTime", entry.getValue().lastDeathWitnessedGameTime);
+            socialTag.putString("LastDeathName", entry.getValue().lastDeathName);
             social.add(socialTag);
         }
         tag.put("SocialMemories", social);
@@ -1187,6 +1251,9 @@ public class HumanNpcEntity extends PathfinderMob {
                         ? memoryTag.getLong("LastInteractionTick") : Long.MIN_VALUE;
                 memory.lastRobberyTick = memoryTag.contains("LastRobberyTick")
                         ? memoryTag.getLong("LastRobberyTick") : Long.MIN_VALUE;
+                memory.lastMurderedNpcName = memoryTag.getString("LastMurderedNpcName");
+                memory.lastMurderWitnessedGameTime = memoryTag.contains("LastMurderWitnessedGameTime")
+                        ? memoryTag.getLong("LastMurderWitnessedGameTime") : Long.MIN_VALUE;
                 this.playerMemories.put(memoryTag.getUUID("Player"), memory);
                 if (this.playerMemories.size() > MAX_REMEMBERED_PLAYERS) {
                     Iterator<UUID> iterator = this.playerMemories.keySet().iterator();
@@ -1210,6 +1277,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.grief = clamp(socialTag.getInt("Grief"), 0, 100);
                 memory.lastDeathWitnessedGameTime = socialTag.contains("LastDeathWitnessedGameTime")
                         ? socialTag.getLong("LastDeathWitnessedGameTime") : -1L;
+                memory.lastDeathName = socialTag.getString("LastDeathName");
                 this.socialMemories.put(socialTag.getUUID("Npc"), memory);
                 if (this.socialMemories.size() > MAX_SOCIAL_CONTACTS) {
                     Iterator<UUID> iterator = this.socialMemories.keySet().iterator();
@@ -1443,6 +1511,7 @@ public class HumanNpcEntity extends PathfinderMob {
         private int grief;
         private long lastSeenGameTime = -1L;
         private long lastDeathWitnessedGameTime = -1L;
+        private String lastDeathName = "";
     }
 
     private static final class PlayerMemory {
@@ -1451,5 +1520,7 @@ public class HumanNpcEntity extends PathfinderMob {
         private int encounters;
         private long lastInteractionTick = Long.MIN_VALUE;
         private long lastRobberyTick = Long.MIN_VALUE;
+        private String lastMurderedNpcName = "";
+        private long lastMurderWitnessedGameTime = Long.MIN_VALUE;
     }
 }
