@@ -17,8 +17,8 @@ public final class ContractBoardScreen extends Screen {
     private static final int PANEL_COLOR = 0xE91A1D23;
     private static final int CARD_COLOR = 0xFF282D35;
     private static final int BUTTON_COLOR = 0xFF66533A;
-    private static final int ROW_HEIGHT = 32;
-    private static final int ROW_STEP = 36;
+    private static final int ROW_HEIGHT = 28;
+    private static final int ROW_STEP = 31;
 
     private CareerManager.Board board = new CareerManager.Board(
             List.of(), null, "", 0, 0, 0, 0, 0, 0, 0, 0);
@@ -88,7 +88,10 @@ public final class ContractBoardScreen extends Screen {
 
         String stats = Component.translatable("gui.huhumn.contracts.stats",
                 board.experience(), board.credits(), board.completed()).getString();
-        graphics.drawString(font, stats, left + 14, top + 40, 0xFFD4C19D, false);
+        graphics.drawString(font, stats, left + 14, top + 39, 0xFFD4C19D, false);
+        String records = Component.translatable("gui.huhumn.contracts.records",
+                board.ghost(), board.clean(), board.exposed(), board.failed(), board.abandoned()).getString();
+        graphics.drawString(font, records, left + 14, top + 51, 0xFFAAAEB5, false);
 
         if (!receivedServerData) {
             graphics.drawCenteredString(font,
@@ -107,10 +110,6 @@ public final class ContractBoardScreen extends Screen {
             renderOffers(graphics, mouseX, mouseY, left, right, top);
         }
 
-        String records = Component.translatable("gui.huhumn.contracts.records",
-                board.ghost(), board.clean(), board.exposed(),
-                board.failed(), board.abandoned()).getString();
-        graphics.drawString(font, records, left + 14, top + panelHeight - 20, 0xFFAAAEB5);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -129,7 +128,7 @@ public final class ContractBoardScreen extends Screen {
 
     private void renderOffers(GuiGraphics graphics, int mouseX, int mouseY,
                               int left, int right, int top) {
-        int rowTop = top + 55;
+        int rowTop = top + 66;
         for (int i = 0; i < board.offers().size(); i++) {
             CareerManager.Offer offer = board.offers().get(i);
             int y = rowTop + i * ROW_STEP;
@@ -137,7 +136,7 @@ public final class ContractBoardScreen extends Screen {
 
             graphics.fill(left + 12, y, right - 12, y + ROW_HEIGHT, CARD_COLOR);
             graphics.fill(left + 12, y, left + 14, y + ROW_HEIGHT, 0xFF8C704B);
-            graphics.drawString(font, offer.name(), left + 22, y + 4, 0xFFF3F0EA, false);
+            graphics.drawString(font, offer.name(), left + 22, y + 2, 0xFFF3F0EA, false);
 
             Component gender = Component.translatable(offer.female()
                     ? "career.huhumn.gender.female" : "career.huhumn.gender.male");
@@ -146,26 +145,26 @@ public final class ContractBoardScreen extends Screen {
                     "career.huhumn.personality." + personalityKey(offer.personality()));
             String details = Component.translatable("gui.huhumn.contracts.profile",
                     gender, body, personality, offer.distance()).getString();
-            graphics.drawString(font, details, left + 22, y + 18, 0xFFAEB5BE, false);
+            graphics.drawString(font, details, left + 22, y + 15, 0xFFAEB5BE, false);
 
-            int dossierX = right - 202;
-            int acceptX = right - 104;
-            boolean dossierHovered = mouseX >= dossierX && mouseX <= dossierX + 90
-                    && mouseY >= y + 6 && mouseY <= y + 26;
-            boolean acceptHovered = mouseX >= acceptX && mouseX <= acceptX + 92
+            int dossierX = right - 194;
+            int acceptX = right - 100;
+            boolean dossierHovered = mouseX >= dossierX && mouseX <= dossierX + 88
+                    && mouseY >= y + 5 && mouseY <= y + 23;
+            boolean acceptHovered = mouseX >= acceptX && mouseX <= acceptX + 90
                     && mouseY >= y + 6 && mouseY <= y + 26;
 
-            graphics.fill(dossierX, y + 6, dossierX + 90, y + 26,
+            graphics.fill(dossierX, y + 5, dossierX + 88, y + 23,
                     dossierHovered ? 0xFF4A5360 : 0xFF38414C);
             graphics.drawCenteredString(font,
                     Component.translatable("gui.huhumn.contracts.dossier"),
-                    dossierX + 45, y + 12, 0xFFE2E5E9);
+                    dossierX + 44, y + 10, 0xFFE2E5E9);
 
-            graphics.fill(acceptX, y + 6, acceptX + 92, y + 26,
+            graphics.fill(acceptX, y + 5, acceptX + 90, y + 23,
                     acceptHovered ? 0xFF8A714D : BUTTON_COLOR);
             graphics.drawCenteredString(font, Component.translatable(
                     "gui.huhumn.contracts.accept", offer.reward()),
-                    acceptX + 46, y + 12, 0xFFFFE6BD);
+                    acceptX + 45, y + 10, 0xFFFFE6BD);
         }
     }
 
@@ -178,15 +177,15 @@ public final class ContractBoardScreen extends Screen {
         int left = (this.width - panelWidth) / 2;
         int right = left + panelWidth;
         int top = (this.height - Math.min(360, this.height - 12)) / 2;
-        int rowTop = top + 55;
+        int rowTop = top + 66;
 
         for (int i = 0; i < board.offers().size(); i++) {
             CareerManager.Offer offer = board.offers().get(i);
             int y = rowTop + i * ROW_STEP;
             if (y + ROW_HEIGHT > top + Math.min(210, this.height - 42)) break;
 
-            int dossierX = right - 202;
-            int acceptX = right - 104;
+            int dossierX = right - 194;
+            int acceptX = right - 100;
             if (mouseY < y || mouseY > y + ROW_HEIGHT) continue;
 
             if (mouseX >= dossierX && mouseX <= dossierX + 90) {
