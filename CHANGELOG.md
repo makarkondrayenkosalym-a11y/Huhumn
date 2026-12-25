@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0 — Contract career foundation
+
+- Added a persistent server-side career profile with experience, credits, completed contracts, result grades and failures.
+- Added a contract board opened with **L**. The server proposes up to four living civilian NPCs in the current area and supplies their name, personality, distance and reward.
+- Added one active contract at a time; the server validates that the selected NPC is alive, is not a police officer and remains within the contract area before accepting it.
+- Added server-side completion checks on the normal NPC death event. Results distinguish Ghost (no visible witnesses), Clean (witnesses saw the incident but not the player) and Exposed (at least one witness could identify the player).
+- Rewards and career progress are written to the player's persistent data; the client cannot award itself credits or claim a contract completion.
+- This is the initial vertical slice. Advanced target routines, full suspicion/alert simulation, authored story missions, equipment planning and extended dossier details remain future work.
+
 ## 0.19.0 — Lasting injuries and limp recovery
 
 - Added a persistent, synchronized post-impact injury state for non-lethal hits; severity and recovery time are based on health actually lost after vanilla armour and resistance processing.
