@@ -526,13 +526,17 @@ public class HumanNpcEntity extends PathfinderMob {
             nextSearchTick = now + 40L + random.nextInt(40);
             HumanNpcEntity candidate = null;
             double nearestDistance = Double.MAX_VALUE;
-            for (Map.Entry<UUID, SocialMemory> entry : socialMemories.entrySet()) {
-                if (entry.getValue().familiarity < 25) continue;
-                net.minecraft.world.entity.Entity found = level().getEntity(entry.getKey());
-                if (!(found instanceof HumanNpcEntity other) || !other.isAlive()) continue;
+            java.util.List<HumanNpcEntity> nearby = level().getEntitiesOfClass(
+                    HumanNpcEntity.class,
+                    getBoundingBox().inflate(10.0D),
+                    other -> other != this && other.isAlive()
+                            && other.getUUID().compareTo(getUUID()) > 0
+            );
+            for (HumanNpcEntity other : nearby) {
+                SocialMemory memory = socialMemories.get(other.getUUID());
+                if (memory == null || memory.familiarity < 25) continue;
                 double distance = distanceToSqr(other);
                 if (distance < 9.0D || distance > 100.0D || distance >= nearestDistance) continue;
-                if (other.getUUID().compareTo(getUUID()) < 0) continue;
                 candidate = other;
                 nearestDistance = distance;
             }
