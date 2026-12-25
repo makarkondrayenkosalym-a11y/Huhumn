@@ -230,6 +230,11 @@ public class HumanNpcEntity extends PathfinderMob {
             }
             Vec3 destination = position().add(away.normalize().scale(9.0D));
             getNavigation().moveTo(destination.x, destination.y, destination.z, 1.2D);
+        } else if (getPersonality() == NpcPersonality.BOLD && random.nextFloat() < 0.65F) {
+            // Bold witnesses sometimes step in rather than watching an assault passively.
+            angryUntilGameTime = level().getGameTime() + 100L;
+            setTarget(player);
+            setLastHurtByPlayer(player);
         }
     }
 
