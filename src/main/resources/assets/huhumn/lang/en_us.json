@@ -59,5 +59,19 @@
   "event.huhumn.death_shock": "%1$s: What have you done?! Somebody help!",
   "event.huhumn.crime_callout": "%1$s: Hey! Stop that! Everyone can see what you're doing!",
   "event.huhumn.crime_panic": "%1$s: Help! They're attacking someone! Stay back!",
-  "event.huhumn.crime_shock": "%1$s: What's going on here?! Somebody do something!"
+  "event.huhumn.crime_shock": "%1$s: What's going on here?! Somebody do something!",
+  "event.huhumn.police_dispatched": "Witnesses called the police for %s. A patrol is on its way.",
+  "crime.huhumn.assault": "an assault",
+  "crime.huhumn.robbery": "a robbery",
+  "crime.huhumn.threat": "a threat",
+  "crime.huhumn.murder": "a murder",
+  "crime.huhumn.incident": "an incident",
+  "command.huhumn.police_enabled": "Automatic police dispatch enabled.",
+  "command.huhumn.police_disabled": "Automatic police dispatch disabled. Officers already called will remain.",
+  "command.huhumn.police_status": "Automatic police dispatch: %s. Nearby officers: %s.",
+  "command.huhumn.police_spawned": "Officers dispatched: %s.",
+  "command.huhumn.police_cleared": "Nearby officers removed: %s.",
+  "command.huhumn.enabled": "enabled",
+  "command.huhumn.disabled": "disabled",
+  "dialogue.huhumn.police_officer": "Can't talk right now. I'm on duty."
 }
