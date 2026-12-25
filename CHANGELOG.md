@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.8 — Crowd brawls and directional hit reactions
+
+- Expanded local crowd intervention from two to three additional civilians, while keeping a hard cap so a single incident cannot recruit an endless mob.
+- Made witness intervention personality-driven: Bold civilians are most likely to fight, Calm and Curious civilians may join, and even Friendly or Nervous civilians can defend a familiar neighbour.
+- Familiarity with the victim increases the chance that a witness steps in; frightened civilians still prefer to flee.
+- Added synchronized hit direction and impact strength so the recoil pose twists away from side hits and scales with the force of the blow.
+- Applied the same capped group-response rule to fatal incidents, so nearby witnesses can join the fight without unbounded escalation.
+
 ## 0.8.7 — Death witnesses and civilian grief
 
 - Added a server-side death-witness event: nearby civilians with line of sight react when another civilian is killed.
