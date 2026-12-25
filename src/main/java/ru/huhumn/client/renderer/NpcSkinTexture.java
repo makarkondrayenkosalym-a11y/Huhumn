@@ -62,15 +62,30 @@ public final class NpcSkinTexture {
         rect(img,8,0,8,2,shade(hair,.82F));
         rect(img,0,8,2,7,hair);
         rect(img,22,8,2,7,hair);
-        switch (Math.floorMod(a.hairStyle(),4)) {
-            case 0 -> rect(img,8,6,8,2,hair);
-            case 1 -> rect(img,8,6,4,3,hair);
-            case 2 -> rect(img,12,6,4,3,hair);
-            default -> rect(img,9,5,6,3,hair);
+        switch (Math.floorMod(a.hairStyle(),12)) {
+            case 0 -> rect(img,8,6,8,2,hair);                         // neat short cut
+            case 1 -> rect(img,8,5,4,3,hair);                         // left fringe
+            case 2 -> rect(img,12,5,4,3,hair);                        // right fringe
+            case 3 -> { rect(img,8,6,8,2,hair); rect(img,0,10,3,6,hair); rect(img,21,10,3,6,hair); }
+            case 4 -> rect(img,8,0,8,3,shade(hair,.72F));             // close crop
+            case 5 -> rect(img,10,5,4,3,hair);                        // centre fringe
+            case 6 -> rect(img,8,5,8,3,hair);                         // heavy fringe
+            case 7 -> { rect(img,8,6,3,2,hair); rect(img,13,5,3,3,hair); }
+            case 8 -> { rect(img,0,8,4,8,hair); rect(img,20,8,4,8,hair); }
+            case 9 -> { rect(img,8,7,8,1,hair); rect(img,0,9,3,7,hair); rect(img,21,9,3,7,hair); }
+            case 10 -> { rect(img,11,0,2,8,hair); rect(img,10,5,4,3,hair); }
+            default -> { rect(img,8,4,8,4,hair); rect(img,0,9,3,7,hair); rect(img,21,9,3,7,hair); }
         }
         px(img,10,11,rgba(42,48,55,255)); px(img,13,11,rgba(42,48,55,255));
         px(img,11,12,rgba(shade(skin,.76F),255));
         rect(img,11,14,2,1,new int[]{115,55,55});
+        if (!entity.isFemale()) {
+            if (a.faceVariant()%5==1) rect(img,10,13,4,1,shade(hair,.72F));
+            if (a.faceVariant()%5==2) { rect(img,9,14,6,2,shade(hair,.78F)); }
+            if (a.faceVariant()%5==3) { px(img,9,14,rgba(shade(hair,.72F),255)); px(img,14,14,rgba(shade(hair,.72F),255)); }
+        } else if (a.faceVariant()%4==0) {
+            px(img,9,13,rgba(155,85,75,255)); px(img,14,13,rgba(155,85,75,255));
+        }
 
         // Torso: front, back and narrow sides.
         rect(img,20,20,8,12,shirt); rect(img,32,20,8,12,shade(shirt,.78F));
