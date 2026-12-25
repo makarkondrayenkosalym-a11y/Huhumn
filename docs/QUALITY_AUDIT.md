@@ -6,7 +6,10 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
-### Fixed in the current 0.8.1 work
+### Fixed in the current 0.8.2 work
+- Replaced the unbounded procedural skin texture cache with a 512-entry least-recently-used cache. Evicted dynamic textures are released through Minecraft's texture manager, preventing indefinite GPU texture retention as unique NPCs are encountered.
+
+### Fixed in the 0.8.1 work
 - Fixed the RGBA drawing overload used by the new procedural facial details. The first 0.8.1 CI attempt exposed 18 Java type errors; the follow-up change adds an integer-colour rectangle helper.
 - Fixed failed robbery handling: it no longer calls the general Provoke action after already applying robbery penalties. This avoids applying trust/fear changes twice, sending a second message, and notifying witnesses twice.
 - Facial expressions and clothing motifs remain deterministic from the existing appearance seed; no external assets or dependencies were added.
@@ -22,7 +25,7 @@ This document separates source-level review, automated build checks, and in-game
 ## Remaining work, prioritized
 
 ### P0 — Release confidence
-1. Get a clean CI build after the 0.8.1 fixes and inspect the resulting JAR metadata/resources.
+1. Keep a clean CI build for 0.8.2 and inspect the resulting JAR metadata/resources.
 2. Run a client smoke test: spawn egg, name/skin/hair/clothing, face variants, HUD, all three keybind actions, melee telegraph and hit reaction.
 3. Run save/reload tests for identity, appearance, trust/fear, acquaintance memory, and robbery cooldown.
 4. Start a dedicated Forge server and connect a client; verify no dedicated-server classloading errors and that all actions remain server-authoritative.
