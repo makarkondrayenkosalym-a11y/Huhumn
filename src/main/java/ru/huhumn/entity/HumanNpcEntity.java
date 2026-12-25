@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -55,16 +56,22 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
-        // Nervous and friendly NPCs try to escape hostile creatures; bold, calm and lazy NPCs hold their ground.
+        // Damage triggers a short panic escape; selected personalities also avoid monsters and armed players.
+        this.goalSelector.addGoal(0, new PanicGoal(this, 1.25D));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.0D, 1.25D) {
             @Override
             public boolean canUse() {
                 return getPersonality().avoidsMonsters() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class,
-                player -> getPersonality().avoidsMonsters() && isPlayerArmed(player),
-                10.0F, 1.0D, 1.35D));
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F, 1.0D, 1.35D) {
+            @Override
+            public boolean canUse() {
+                Player nearby = level().getNearestPlayer(HumanNpcEntity.this, 10.0D);
+                return getPersonality().avoidsMonsters() && nearby != null
+                        && isPlayerArmed(nearby) && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
