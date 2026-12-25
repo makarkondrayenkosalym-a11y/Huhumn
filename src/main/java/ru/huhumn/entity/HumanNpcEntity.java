@@ -406,7 +406,7 @@ public class HumanNpcEntity extends PathfinderMob {
             if (maySpeak) remainingSpeechSlots--;
             if (joinedFight) remainingResponseSlots--;
             if (newIncident && remainingRumorSlots > 0
-                    && witness.spreadCrimeRumor(player, crimeType)) {
+                    && witness.spreadCrimeRumor(player, crimeType, this)) {
                 remainingRumorSlots--;
             }
         }
@@ -416,12 +416,12 @@ public class HumanNpcEntity extends PathfinderMob {
      * Shares a first-hand account with at most one nearby acquaintance.
      * The caller caps total listeners per incident; recipients never relay rumours further.
      */
-    private boolean spreadCrimeRumor(Player offender, String crimeType) {
+    private boolean spreadCrimeRumor(Player offender, String crimeType, HumanNpcEntity crimeVictim) {
         if (level().isClientSide || offender == null || !isAlive()) return false;
         java.util.List<HumanNpcEntity> listeners = level().getEntitiesOfClass(
                 HumanNpcEntity.class,
                 getBoundingBox().inflate(8.0D),
-                listener -> listener != this && listener.isAlive()
+                listener -> listener != this && listener != crimeVictim && listener.isAlive()
                         && socialMemories.containsKey(listener.getUUID())
                         && hasLineOfSight(listener)
         );
