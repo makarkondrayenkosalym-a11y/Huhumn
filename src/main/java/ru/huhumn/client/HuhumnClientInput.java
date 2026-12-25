@@ -1,6 +1,6 @@
 package ru.huhumn.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -23,19 +23,17 @@ public final class HuhumnClientInput {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
+        if (minecraft.player == null || minecraft.level == null) return;
+        boolean talkPressed = HuhumnClientEvents.TALK_KEY != null && HuhumnClientEvents.TALK_KEY.consumeClick();
+        boolean provokePressed = HuhumnClientEvents.PROVOKE_KEY != null && HuhumnClientEvents.PROVOKE_KEY.consumeClick();
+        boolean robPressed = HuhumnClientEvents.ROB_KEY != null && HuhumnClientEvents.ROB_KEY.consumeClick();
+        if (minecraft.screen != null) return;
         HumanNpcEntity npc = getLookedAtNpc(minecraft);
         if (npc == null) return;
 
-        if (HuhumnClientEvents.TALK_KEY != null && HuhumnClientEvents.TALK_KEY.consumeClick()) {
-            send(npc, NpcActionPacket.Action.TALK);
-        }
-        if (HuhumnClientEvents.PROVOKE_KEY != null && HuhumnClientEvents.PROVOKE_KEY.consumeClick()) {
-            send(npc, NpcActionPacket.Action.PROVOKE);
-        }
-        if (HuhumnClientEvents.ROB_KEY != null && HuhumnClientEvents.ROB_KEY.consumeClick()) {
-            send(npc, NpcActionPacket.Action.ROB);
-        }
+        if (talkPressed) send(npc, NpcActionPacket.Action.TALK);
+        if (provokePressed) send(npc, NpcActionPacket.Action.PROVOKE);
+        if (robPressed) send(npc, NpcActionPacket.Action.ROB);
     }
 
     private static void send(HumanNpcEntity npc, NpcActionPacket.Action action) {
@@ -52,6 +50,7 @@ public final class HuhumnClientInput {
 
     @SubscribeEvent
     public static void onHudRender(RenderGuiOverlayEvent.Post event) {
+        if (!event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id())) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
         HumanNpcEntity npc = getLookedAtNpc(minecraft);
