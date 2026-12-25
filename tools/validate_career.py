@@ -79,7 +79,7 @@ def main() -> int:
             "offer.bodyType()",
             "offer.hairStyle()",
             "offer.outfitVariant()",
-            "offer.abandoned()",
+            "board.abandoned()",
             "buffer.readBoolean()",
             "buffer.readVarInt()",
         ), "Career board packet")
