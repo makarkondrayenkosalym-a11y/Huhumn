@@ -35,6 +35,11 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import ru.huhumn.entity.HumanNpcEntity;
+import ru.huhumn.career.CareerManager;
+import ru.huhumn.network.ContractBoardRequestPacket;
+import ru.huhumn.network.ContractBoardDataPacket;
+import ru.huhumn.network.ContractAcceptPacket;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.util.Comparator;
 import java.util.List;
@@ -73,6 +78,21 @@ public class Huhumn {
                 .encoder(NpcActionPacket::encode)
                 .decoder(NpcActionPacket::decode)
                 .consumerMainThread(NpcActionPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ContractBoardRequestPacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ContractBoardRequestPacket::encode)
+                .decoder(ContractBoardRequestPacket::decode)
+                .consumerMainThread(ContractBoardRequestPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ContractBoardDataPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ContractBoardDataPacket::encode)
+                .decoder(ContractBoardDataPacket::decode)
+                .consumerMainThread(ContractBoardDataPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ContractAcceptPacket.class, 3, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ContractAcceptPacket::encode)
+                .decoder(ContractAcceptPacket::decode)
+                .consumerMainThread(ContractAcceptPacket::handle)
                 .add();
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
@@ -215,6 +235,7 @@ public class Huhumn {
         if (attacker != null && attackerIdentifiedByWitness) {
             PoliceManager.reportCrime(level, attacker, deceased.position(), "murder");
         }
+        CareerManager.onTargetDeath(level, deceased, attacker);
     }
 
     private void createAttributes(EntityAttributeCreationEvent event) {
