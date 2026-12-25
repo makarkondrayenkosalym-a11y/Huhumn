@@ -39,11 +39,20 @@ public class HumanNpcModel extends HumanoidModel<HumanNpcEntity> {
         // without replacing the current walk cycle or the NPC's normal attack swing.
         float progress = 1.0F - Math.max(0.0F, Math.min(1.0F, entity.hurtTime / 10.0F));
         float recoil = (float) Math.sin(progress * Math.PI);
-        this.body.xRot -= 0.10F * recoil;
+        float impact = entity.getHitStrength();
+        float direction = entity.getHitDirection() * ((float) Math.PI / 180.0F);
+        float side = Mth.sin(direction);
+        float frontBack = Mth.cos(direction);
+
+        // A hit from the side twists the torso away from the blow instead of using
+        // the same generic recoil pose for every direction.
+        this.body.xRot -= (0.08F + 0.08F * impact) * recoil * Math.max(0.0F, frontBack);
+        this.body.zRot += side * 0.16F * impact * recoil;
         this.head.xRot += 0.06F * recoil;
-        this.rightArm.xRot -= 0.28F * recoil;
-        this.leftArm.xRot -= 0.28F * recoil;
-        this.rightArm.zRot += 0.08F * recoil;
-        this.leftArm.zRot -= 0.08F * recoil;
+        this.head.yRot -= side * 0.10F * recoil;
+        this.rightArm.xRot -= (0.20F + 0.16F * impact) * recoil;
+        this.leftArm.xRot -= (0.20F + 0.16F * impact) * recoil;
+        this.rightArm.zRot += (0.06F + side * 0.10F) * recoil;
+        this.leftArm.zRot -= (0.06F - side * 0.10F) * recoil;
     }
 }
