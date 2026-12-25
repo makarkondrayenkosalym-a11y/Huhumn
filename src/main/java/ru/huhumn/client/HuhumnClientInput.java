@@ -14,6 +14,7 @@ import net.minecraftforge.fml.common.Mod;
 import ru.huhumn.Huhumn;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.network.NpcActionPacket;
+import ru.huhumn.client.screen.ContractBoardScreen;
 
 @Mod.EventBusSubscriber(modid = Huhumn.MOD_ID, value = Dist.CLIENT)
 public final class HuhumnClientInput {
@@ -29,7 +30,12 @@ public final class HuhumnClientInput {
         boolean provokePressed = HuhumnClientEvents.PROVOKE_KEY != null && HuhumnClientEvents.PROVOKE_KEY.consumeClick();
         boolean robPressed = HuhumnClientEvents.ROB_KEY != null && HuhumnClientEvents.ROB_KEY.consumeClick();
         boolean followPressed = HuhumnClientEvents.FOLLOW_KEY != null && HuhumnClientEvents.FOLLOW_KEY.consumeClick();
+        boolean careerPressed = HuhumnClientEvents.CAREER_KEY != null && HuhumnClientEvents.CAREER_KEY.consumeClick();
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
+        if (careerPressed) {
+            minecraft.setScreen(new ContractBoardScreen());
+            return;
+        }
         HumanNpcEntity npc = getLookedAtNpc(minecraft);
         if (npc == null) return;
 
