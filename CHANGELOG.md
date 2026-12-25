@@ -3,7 +3,7 @@
 ## 0.15.0 — Local crime rumours
 
 - First-hand witnesses can share a short account with one nearby civilian they already know, using a clear line of sight and a small eight-block radius.
-- Rumours are bounded to three additional listeners per incident and never chain from hearsay recipients, preventing city-wide instant knowledge or unbounded propagation.
+- Rumours are bounded to three additional bystanders per incident, explicitly exclude the victim, and never chain from hearsay recipients, preventing city-wide instant knowledge or unbounded propagation.
 - Listeners retain the crime type and offender identity across save/reload, use distinct "I heard..." dialogue and receive smaller trust/fear penalties than eyewitnesses.
 - A recent first-hand memory is never downgraded to hearsay; older saves default safely to direct-memory behaviour.
 
