@@ -480,6 +480,10 @@ public class HumanNpcEntity extends PathfinderMob {
         return level().getGameTime() < angryUntilGameTime && getTarget() instanceof Player;
     }
 
+    public boolean isActivelyFighting(Player player) {
+        return player != null && isAlive() && getTarget() == player && isRetaliating();
+    }
+
     public void performTalk(Player player) {
         mobInteract(player, InteractionHand.MAIN_HAND);
     }
