@@ -30,6 +30,11 @@ def main() -> int:
         gunfire = read("src/main/java/ru/huhumn/combat/GunfireReactionManager.java")
         request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
         action_packet = read("src/main/java/ru/huhumn/network/NpcActionPacket.java")
+        contract_limiter = read("src/main/java/ru/huhumn/network/ContractActionRateLimiter.java")
+        board_screen = read("src/main/java/ru/huhumn/client/screen/ContractBoardScreen.java")
+        client_input = read("src/main/java/ru/huhumn/client/HuhumnClientInput.java")
+        accept_packet = read("src/main/java/ru/huhumn/network/ContractAcceptPacket.java")
+        cancel_packet = read("src/main/java/ru/huhumn/network/ContractCancelPacket.java")
         routine = read("src/main/java/ru/huhumn/entity/NpcRoutine.java")
         career = read("src/main/java/ru/huhumn/career/CareerManager.java")
         board_packet = read("src/main/java/ru/huhumn/network/ContractBoardDataPacket.java")
@@ -149,6 +154,27 @@ def main() -> int:
             "now - lastAction < ACTION_COOLDOWN_TICKS",
         ), "NPC action packet rate limiter")
 
+        require(contract_limiter, (
+            "HuhumnLastContractActionPacketTick",
+            "ACTION_COOLDOWN_TICKS = 5L",
+            "now - lastAction < ACTION_COOLDOWN_TICKS",
+        ), "Contract action packet rate limiter")
+        require(accept_packet, (
+            "ContractActionRateLimiter.allow(player)",
+        ), "Contract acceptance rate limit")
+        require(cancel_packet, (
+            "ContractActionRateLimiter.allow(player)",
+        ), "Contract cancellation rate limit")
+        require(board_screen, (
+            "lastKnownBoard",
+            "clearCachedBoard",
+            "lastKnownBoard = board",
+        ), "Contract board client cache")
+        require(client_input, (
+            "ClientPlayerNetworkEvent.LoggingOut",
+            "ContractBoardScreen.clearCachedBoard()",
+        ), "Contract board cache session cleanup")
+
         require(career, (
             "NpcRoutine",
             "hasIdentifiedPlayerSince(attacker, acceptedAt)",
@@ -209,8 +235,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.25.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.25.0")
+        if "mod_version=0.25.1" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.25.1")
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 

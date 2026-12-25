@@ -20,6 +20,7 @@ public final class ContractBoardScreen extends Screen {
     private static final int ROW_HEIGHT = 28;
     private static final int ROW_STEP = 31;
 
+    private static CareerManager.Board lastKnownBoard;
     private CareerManager.Board board = new CareerManager.Board(
             List.of(), null, "", 0, 0, 0, 0, 0, 0, 0, 0);
     private boolean receivedServerData;
@@ -27,6 +28,14 @@ public final class ContractBoardScreen extends Screen {
 
     public ContractBoardScreen() {
         super(Component.translatable("gui.huhumn.contracts.title"));
+        if (lastKnownBoard != null) {
+            board = lastKnownBoard;
+            receivedServerData = true;
+        }
+    }
+
+    public static void clearCachedBoard() {
+        lastKnownBoard = null;
     }
 
     @Override
@@ -54,12 +63,17 @@ public final class ContractBoardScreen extends Screen {
 
     private void requestBoard() {
         if (Minecraft.getInstance().player != null) {
-            receivedServerData = false;
+            // Keep the last confirmed board visible while the server refresh is rate-limited.
+            if (!receivedServerData && lastKnownBoard != null) {
+                board = lastKnownBoard;
+                receivedServerData = true;
+            }
             Huhumn.NETWORK.sendToServer(new ContractBoardRequestPacket());
         }
     }
 
     public static void receive(CareerManager.Board board) {
+        lastKnownBoard = board;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen instanceof ContractBoardScreen screen) {
             screen.board = board;

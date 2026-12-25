@@ -6,6 +6,7 @@ import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 import ru.huhumn.Huhumn;
 import ru.huhumn.career.CareerManager;
+import ru.huhumn.network.ContractActionRateLimiter;
 
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -29,7 +30,8 @@ public final class ContractAcceptPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();
-            if (player == null || player.isSpectator()) return;
+            if (player == null || player.isSpectator()
+                    || !ContractActionRateLimiter.allow(player)) return;
             CareerManager.accept(player, packet.targetId);
             Huhumn.NETWORK.send(PacketDistributor.PLAYER.with(() -> player),
                     new ContractBoardDataPacket(CareerManager.createBoard(player)));
