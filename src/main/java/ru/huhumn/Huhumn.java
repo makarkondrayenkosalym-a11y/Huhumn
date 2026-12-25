@@ -100,7 +100,7 @@ public class Huhumn {
         int alreadyResponding = attacker == null ? 0 : level.getEntitiesOfClass(
                 HumanNpcEntity.class,
                 deceased.getBoundingBox().inflate(14.0D),
-                witness -> witness != deceased && witness.isAlive() && witness.getTarget() == attacker
+                witness -> witness != deceased && witness.isActivelyFighting(attacker)
         ).size();
         int remainingResponseSlots = Math.max(0, 3 - alreadyResponding);
 
