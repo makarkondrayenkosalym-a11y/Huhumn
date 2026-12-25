@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0 — Persistent offender recognition
+
+- Witnesses now remember what they saw (assault, robbery or provocation), not just a generic fear of the player.
+- On a later conversation, the same player receives a crime-specific accusation for up to three in-game days; this memory survives world saves and reloads.
+- Different incidents apply different trust and fear penalties. Repeated witnessed crimes can make civilians fearful enough to avoid the offender.
+- Existing NBT remains backward compatible: older player memories load with no recorded crime type.
+
 ## 0.13.0 — Witnessed crime reactions
 
 - Added localized witness callouts when civilians clearly see an assault, robbery or provocation; nervous and friendly people panic, bold and calm people call out the aggressor, while curious and laid-back people react with shock.
