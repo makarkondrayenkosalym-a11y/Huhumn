@@ -6,7 +6,11 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
-### Fixed in the current 0.8.3 work
+### Fixed in the current 0.8.4 work
+- Tightened goal arbitration: monster-avoidance and armed-player-avoidance goals now stop while a civilian is actively retaliating; social-approach goals also yield while the NPC has a combat target.
+- Added seven-in-game-day acquaintance expiry, so stale NPC UUIDs no longer occupy the bounded contact list forever.
+
+### Fixed in the 0.8.3 work
 - Client interaction key clicks are drained even when no world is loaded, so title-screen or disconnect-time presses cannot be replayed as Talk, Provoke or Rob actions after joining.
 
 ### Fixed in the 0.8.2 work
@@ -37,7 +41,7 @@ This document separates source-level review, automated build checks, and in-game
 ### P1 — Behaviour and correctness
 1. Add automated tests for bounded NBT memory loading, old-save compatibility, cooldown math, and personality selection.
 2. Improve robbery balance and feedback: distinguish intimidation outcomes without duplicating penalties; consider a configurable reward and cooldown.
-3. Review AI goal arbitration under simultaneous panic, armed-player avoidance, witness flight, social approach, and retaliation.
+3. Validate AI goal arbitration in-game under simultaneous panic, monster avoidance, armed-player avoidance, witness flight, social approach, and retaliation; source guards now prevent the main avoidance/retaliation conflicts.
 4. Improve social memory cleanup for dead/unloaded acquaintances and prevent repetitive approach loops.
 5. Add configurable spawn rules or a controlled spawn system; current documented implementation is based on a universal spawn egg and should not imply natural village population.
 
