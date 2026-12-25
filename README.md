@@ -48,6 +48,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Right-click conversations with personality-based dialogue, localized in English and Russian.
 - Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC. NPCs flee from players they have learned to fear.
 - Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.
+- Optional police response: operators can enable or disable automatic dispatch with `/huhumn police on|off`. When enabled, a witnessed assault, robbery, threat or murder can call up to two uniformed officers; a per-suspect cooldown and a six-officer local cap prevent endless reinforcements. Officers pursue the identified player for up to 60 seconds. Operators can manually dispatch 1–6 officers with `/huhumn police dispatch [count]`, inspect status, or remove officers within 128 blocks with `/huhumn police clear`.
 - Optional urban ambient population: disabled by default, so no civilians appear automatically in a fresh world. If enabled in `huhumn-common.toml`, passers-by can appear only in well-lit areas with substantial nearby construction; a small cabin should not qualify as a town.
 - Hand-placed spawn-egg NPCs are the intended way to populate a world and remain persistent. Ambient passers-by are a separate temporary layer that server owners can explicitly enable for established city builds.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
