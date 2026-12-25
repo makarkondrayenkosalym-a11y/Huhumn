@@ -21,7 +21,8 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
 - Deterministic generated first and last names.
 - Procedural 64x64 player-layout skins with cached client-side dynamic textures.
-- A separate 3D hair layer with several procedural hairstyle silhouettes.
+- A separate 3D hair layer with 12 deterministic procedural hairstyle silhouettes.
+- Sixteen deterministic clothing motifs add recognizable shirts, jackets, hoodies, vests, coats, sweaters and service outfits.
 - Personality-specific movement speed and daily activity windows.
 - Civilians look toward nearby residents and maintain bounded, persistent acquaintance memories.
 - Personality-specific daily activity windows control when civilians initiate casual strolls; danger reactions remain active outside those windows.
