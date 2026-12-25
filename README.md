@@ -20,8 +20,8 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
 - Deterministic generated first and last names.
-- Procedural 64x64 player-layout skins with a bounded 512-entry client-side dynamic texture cache.
-- A separate 3D hair layer with 12 deterministic procedural hairstyle silhouettes.
+- Procedural 64x64 player skins with vanilla outer-layer UVs for hair, jackets, sleeves and trouser details, plus a bounded 512-entry client-side dynamic texture cache.
+- Vanilla `PlayerModel` geometry with standard head, hat, jacket, sleeve and trouser layers; NPCs use the same overall player silhouette rather than a separate custom humanoid mesh.
 - Ten deterministic facial-detail variants add varied expressions and details such as glasses and freckles.
 - Sixteen deterministic clothing motifs add recognizable shirts, jackets, hoodies, vests, coats, sweaters and service outfits.
 - Personality-specific movement speed and daily activity windows.
@@ -45,6 +45,11 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC. NPCs flee from players they have learned to fear.
 - Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.
 - A Java 17 GitHub Actions build that produces a distributable mod JAR.
+
+## Visceral compatibility
+
+- Huhumn civilians are ordinary server-side living mobs rendered with Minecraft's standard player model and skin layout. Huhumn does not replace the death event or remove the entity early, allowing Visceral: Ragdoll & Gore to handle its normal mob death/ragdoll pipeline.
+- Huhumn does not require Visceral as a dependency. For Minecraft 1.20.1, use Forge 47.3.10 or newer for both mods. The integration is designed around Visceral's automatic modded-mob handling; actual ragdoll and dismemberment behaviour still needs an in-game check with both mods installed.
 
 ## Development and testing
 
