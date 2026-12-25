@@ -27,5 +27,15 @@
   "dialogue.huhumn.repeat.lazy": "Привет. Сегодня что-нибудь интересное происходит?",
   "dialogue.huhumn.repeat.curious": "Есть новости? Я люблю узнавать новое.",
   "entity.huhumn.human_npc": "Житель",
-  "item.huhumn.human_npc_spawn_egg": "Яйцо призыва жителя"
+  "item.huhumn.human_npc_spawn_egg": "Яйцо призыва жителя",
+  "key.categories.huhumn": "Huhumn — взаимодействие с жителями",
+  "key.huhumn.talk": "Поговорить с жителем",
+  "key.huhumn.provoke": "Разозлить жителя",
+  "key.huhumn.rob": "Ограбить жителя",
+  "hud.huhumn.talk": "Поговорить",
+  "hud.huhumn.provoke": "Разозлить",
+  "hud.huhumn.rob": "Ограбить",
+  "interaction.huhumn.provoke": "%s приходит в ярость и готов дать отпор!",
+  "interaction.huhumn.rob_success": "%s испуганно отдаёт тебе %s изумруд(а).",
+  "interaction.huhumn.rob_fail": "%s отказывается отдавать вещи и злится!"
 }
