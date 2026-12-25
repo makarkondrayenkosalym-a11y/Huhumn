@@ -10,8 +10,8 @@ import ru.huhumn.entity.HumanNpcEntity;
  * The pose is layered on top of vanilla walking and attack animations.
  */
 public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
-    public HumanNpcModel(ModelPart root) {
-        super(root, false);
+    public HumanNpcModel(ModelPart root, boolean slimArms) {
+        super(root, slimArms);
     }
 
     @Override
