@@ -6,7 +6,13 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
-### Fixed in the current 0.8.5 work
+### Implemented in the current 0.8.6 work
+- Added a fourth, server-validated follow action. A civilian can accompany a player for up to two minutes after prior interaction and a personality-specific trust threshold; high fear prevents acceptance.
+- Repeated follow input dismisses the civilian. A busy or distrustful NPC gives localized feedback.
+- Follow state is saved in NBT with an expiry tick and distance limit. The follow goal yields to retaliation, active threats and witness escape.
+- The action appears in the compact corner hints and in Minecraft Controls; the packet protocol was bumped to prevent mismatched-client enum decoding.
+
+### Fixed in the 0.8.5 work
 - Replaced the framed interaction panel with three small text-only hints in the upper-left corner. No background, panel, nameplate or centre-screen prompt is drawn.
 - Added sprint flags, faster navigation multipliers and a visible run pose for panic/avoidance flight; witnesses also make a longer, faster escape.
 - Updated Russian and English action wording to use neutral contextual descriptions rather than the sample action labels.
