@@ -6,6 +6,12 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
+### Implemented in the current 0.8.7 work
+- Added a server-side `LivingDeathEvent` handler for nearby civilian deaths. Only living Huhumn civilians with line of sight are considered.
+- Acquaintances retain a bounded grief value for the deceased NPC in their existing social-memory NBT; it naturally decays over in-game days and old saves default safely.
+- Nervous and Friendly witnesses sprint away; other personalities briefly stop and look toward the death location; Bold civilians can join the attacker's fight.
+- Death reactions use a separate AI priority and retain the local two-responder cap. A fatal hit does not interrupt an already-running witness combat response.
+
 ### Implemented in the current 0.8.6 work
 - Added a fourth, server-validated follow action. A civilian can accompany a player for up to two minutes after prior interaction and a personality-specific trust threshold; high fear prevents acceptance.
 - Repeated follow input dismisses the civilian. A busy or distrustful NPC gives localized feedback.
