@@ -6,6 +6,11 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
+### Implemented in the current 0.8.8 work
+- Expanded cinematic crowd response to up to three additional local responders. Intervention odds vary by personality and increase when the witness knows the victim; frightened civilians continue to prefer escape.
+- Death scenes use the same three-responder cap.
+- Added synchronized hit direction and impact strength, which drive directional torso/head twist and stronger recoil on heavier hits.
+
 ### Implemented in the current 0.8.7 work
 - Added a server-side `LivingDeathEvent` handler for nearby civilian deaths. Only living Huhumn civilians with line of sight are considered.
 - Acquaintances retain a bounded grief value for the deceased NPC in their existing social-memory NBT; it naturally decays over in-game days and old saves default safely.
@@ -42,7 +47,7 @@ This document separates source-level review, automated build checks, and in-game
 - Network actions are sent only to the server and validate sender, spectator state, target entity type, alive state, six-block distance, and line of sight.
 - Player and acquaintance memories are bounded and serialized in entity NBT.
 - Robbery cooldown is per NPC/player memory and serialized; old saves default the new field safely.
-- Witness scans occur only on crime events, not every tick; intervention is capped to two additional Bold responders.
+- Witness scans occur only on crime events, not every tick; local intervention is capped to three additional responders and varies by personality/familiarity.
 - Social scans are staggered and limited to a small number of nearby acquaintances.
 - Client rendering and key mappings are registered on the client event bus; common mod initialization does not directly reference client renderer classes.
 
