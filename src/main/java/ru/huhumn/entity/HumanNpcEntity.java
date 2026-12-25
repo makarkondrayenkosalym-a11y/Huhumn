@@ -82,14 +82,9 @@ public class HumanNpcEntity extends PathfinderMob {
                 return getPersonality().avoidsMonsters() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F, 1.0D, 1.35D) {
-            @Override
-            public boolean canUse() {
-                Player nearby = level().getNearestPlayer(HumanNpcEntity.this, 10.0D);
-                return getPersonality().avoidsMonsters() && nearby != null
-                        && isPlayerArmed(nearby) && super.canUse();
-            }
-        });
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
+                1.0D, 1.35D,
+                entity -> entity instanceof Player target && shouldAvoidPlayer(target)));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -104,14 +99,20 @@ public class HumanNpcEntity extends PathfinderMob {
         PlayerMemory memory = memoryFor(player.getUUID());
         boolean firstMeeting = memory.encounters == 0;
         boolean armed = isPlayerArmed(player);
+        long now = level().getGameTime();
 
-        memory.encounters = Math.min(999, memory.encounters + 1);
-        if (armed) {
-            memory.fear = clamp(memory.fear + 10, 0, 100);
-            memory.trust = clamp(memory.trust - 2, -100, 100);
-        } else {
-            memory.trust = clamp(memory.trust + trustGain(), -100, 100);
-            memory.fear = Math.max(0, memory.fear - 5);
+        // Relationship changes are throttled to one update every five seconds per player.
+        // Dialogue itself remains responsive, but repeated clicks cannot instantly farm trust.
+        if (memory.lastInteractionTick == Long.MIN_VALUE || now - memory.lastInteractionTick >= 100L) {
+            memory.encounters = Math.min(999, memory.encounters + 1);
+            if (armed) {
+                memory.fear = clamp(memory.fear + 10, 0, 100);
+                memory.trust = clamp(memory.trust - 2, -100, 100);
+            } else {
+                memory.trust = clamp(memory.trust + trustGain(), -100, 100);
+                memory.fear = Math.max(0, memory.fear - 5);
+            }
+            memory.lastInteractionTick = now;
         }
 
         String npcName = getNpcName();
@@ -130,6 +131,14 @@ public class HumanNpcEntity extends PathfinderMob {
             memory.encounters = Math.max(1, memory.encounters);
         }
         return damaged;
+    }
+
+    private boolean shouldAvoidPlayer(Player player) {
+        if (getPersonality().avoidsMonsters() && isPlayerArmed(player)) {
+            return true;
+        }
+        PlayerMemory memory = this.playerMemories.get(player.getUUID());
+        return memory != null && memory.fear >= 55;
     }
 
     private int trustGain() {
@@ -311,6 +320,7 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putInt("Trust", entry.getValue().trust);
             memoryTag.putInt("Fear", entry.getValue().fear);
             memoryTag.putInt("Encounters", entry.getValue().encounters);
+            memoryTag.putLong("LastInteractionTick", entry.getValue().lastInteractionTick);
             memories.add(memoryTag);
         }
         tag.put("PlayerMemories", memories);
@@ -334,6 +344,8 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.trust = clamp(memoryTag.getInt("Trust"), -100, 100);
                 memory.fear = clamp(memoryTag.getInt("Fear"), 0, 100);
                 memory.encounters = clamp(memoryTag.getInt("Encounters"), 0, 999);
+                memory.lastInteractionTick = memoryTag.contains("LastInteractionTick")
+                        ? memoryTag.getLong("LastInteractionTick") : Long.MIN_VALUE;
                 this.playerMemories.put(memoryTag.getUUID("Player"), memory);
                 if (this.playerMemories.size() > MAX_REMEMBERED_PLAYERS) {
                     Iterator<UUID> iterator = this.playerMemories.keySet().iterator();
@@ -351,5 +363,6 @@ public class HumanNpcEntity extends PathfinderMob {
         private int trust;
         private int fear;
         private int encounters;
+        private long lastInteractionTick = Long.MIN_VALUE;
     }
 }
