@@ -88,17 +88,17 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
                 1.0D, 1.35D,
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)));
-        // Civilian daily rhythm: wander during daylight, settle down after dusk.
-        // The entity remains alert at night (look-around and danger reactions still run).
+        // Civilian daily rhythm: personality-specific activity windows create different routines.
+        // At night civilians stop starting casual walks, but remain alert and can still flee danger.
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
-                long time = HumanNpcEntity.this.level().getDayTime() % 24000L;
-                return time >= 1000L && time < 12000L && super.canUse();
+                return HumanNpcEntity.this.isWithinDailyActivityWindow() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -154,6 +154,43 @@ public class HumanNpcEntity extends PathfinderMob {
             return player;
         }
         return null;
+    }
+
+    private boolean isWithinDailyActivityWindow() {
+        long time = this.level().getDayTime() % 24000L;
+        long start;
+        long end;
+        switch (getPersonality()) {
+            case LAZY -> {
+                start = 2500L;
+                end = 9500L;
+            }
+            case NERVOUS -> {
+                start = 2000L;
+                end = 8500L;
+            }
+            case CURIOUS -> {
+                start = 500L;
+                end = 14000L;
+            }
+            case BOLD -> {
+                start = 1000L;
+                end = 14500L;
+            }
+            case FRIENDLY -> {
+                start = 1000L;
+                end = 12500L;
+            }
+            case CALM -> {
+                start = 1500L;
+                end = 11500L;
+            }
+            default -> {
+                start = 1000L;
+                end = 12000L;
+            }
+        }
+        return time >= start && time < end;
     }
 
     private boolean shouldAvoidPlayer(Player player) {
