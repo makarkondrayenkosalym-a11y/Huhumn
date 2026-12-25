@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 
 public final class NpcActionPacket {
     public enum Action {
-        TALK, PROVOKE, ROB
+        TALK, PROVOKE, ROB, FOLLOW
     }
 
     private final int entityId;
@@ -43,6 +43,7 @@ public final class NpcActionPacket {
                 case TALK -> npc.performTalk(player);
                 case PROVOKE -> npc.provoke(player);
                 case ROB -> npc.attemptRobbery(player);
+                case FOLLOW -> npc.requestFollow(player);
             }
         });
         context.setPacketHandled(true);
