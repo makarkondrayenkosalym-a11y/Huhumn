@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 — Bounded client texture cache
+
+- Replaced the unbounded NPC skin texture map with a 512-entry least-recently-used cache.
+- Release the evicted DynamicTexture through Minecraft's texture manager so long-running worlds do not retain every civilian skin indefinitely.
+- Kept generated appearance deterministic; a skin recreated after eviction uses the same saved appearance seed and gender.
+
 ## 0.8.1 — More expressive civilian faces
 
 - Added ten deterministic face-detail styles, including neutral, friendly, tired, stern, worried, glasses, freckles and surprised looks.
