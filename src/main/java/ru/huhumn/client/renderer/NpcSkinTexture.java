@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
 
@@ -117,5 +118,5 @@ public final class NpcSkinTexture {
     private static int[] shade(int[] c,float f){return new int[]{Math.min(255,(int)(c[0]*f)),Math.min(255,(int)(c[1]*f)),Math.min(255,(int)(c[2]*f))};}
     private static int[] mix(int[] a,int[] b,float t){return new int[]{(int)(a[0]*(1-t)+b[0]*t),(int)(a[1]*(1-t)+b[1]*t),(int)(a[2]*(1-t)+b[2]*t)};}
     private static int rgba(int[] c,int a){return rgba(c[0],c[1],c[2],a);}
-    private static int rgba(int r,int g,int b,int a){return NativeImage.combine(r,g,b,a);}
+    private static int rgba(int r,int g,int b,int a){return FastColor.ABGR32.color(a,b,g,r);}
 }
