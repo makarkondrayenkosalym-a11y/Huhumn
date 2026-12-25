@@ -10,16 +10,13 @@ import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
 
 public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, HumanoidModel<HumanNpcEntity>> {
-    private static final ResourceLocation FALLBACK_SKIN =
-            new ResourceLocation("minecraft", "textures/entity/player/wide/steve.png");
-
     public HumanNpcRenderer(EntityRendererProvider.Context context) {
         super(context, new HumanoidModel<>(context.bakeLayer(HuhumnClientEvents.HUMAN_NPC_LAYER)), 0.45F);
     }
 
     @Override
     public ResourceLocation getTextureLocation(HumanNpcEntity entity) {
-        return FALLBACK_SKIN;
+        return NpcSkinTexture.getTexture(entity);
     }
 
     @Override
