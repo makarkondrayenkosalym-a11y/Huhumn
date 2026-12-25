@@ -59,6 +59,7 @@ public class HumanNpcEntity extends PathfinderMob {
     // Acquaintances naturally fade if two civilians have not met for seven in-game days.
     private static final long SOCIAL_MEMORY_RETENTION_TICKS = 24000L * 7L;
     private static final long ROBBERY_COOLDOWN_TICKS = 600L;
+    private static final long WITNESS_CRIME_MEMORY_COOLDOWN_TICKS = 160L;
     private static final double SOCIAL_SCAN_RADIUS = 10.0D;
 
     private static final EntityDataAccessor<Float> HEIGHT_SCALE =
@@ -391,23 +392,42 @@ public class HumanNpcEntity extends PathfinderMob {
                         && other.angryUntilGameTime > now
         ).size();
         int remainingResponseSlots = Math.max(0, MAX_LOCAL_BRAWL_RESPONDERS - activeResponders);
+        int remainingSpeechSlots = 2;
 
         for (HumanNpcEntity witness : witnesses) {
             if (witness.getTarget() == player && witness.angryUntilGameTime > now) {
                 continue;
             }
-            boolean joinedFight = witness.rememberWitnessedCrime(player, this, remainingResponseSlots > 0);
-            if (joinedFight) {
-                remainingResponseSlots--;
-            }
+            boolean newIncident = witness.canRecordWitnessedCrime(player);
+            boolean maySpeak = newIncident && remainingSpeechSlots > 0;
+            boolean joinedFight = witness.rememberWitnessedCrime(
+                    player, this, remainingResponseSlots > 0, maySpeak);
+            if (maySpeak) remainingSpeechSlots--;
+            if (joinedFight) remainingResponseSlots--;
         }
     }
 
-    private boolean rememberWitnessedCrime(Player player, HumanNpcEntity victim, boolean mayJoinFight) {
+    private boolean canRecordWitnessedCrime(Player player) {
+        PlayerMemory memory = playerMemories.get(player.getUUID());
+        long now = level().getGameTime();
+        return memory == null || memory.lastWitnessedCrimeGameTime == Long.MIN_VALUE
+                || now - memory.lastWitnessedCrimeGameTime >= WITNESS_CRIME_MEMORY_COOLDOWN_TICKS;
+    }
+
+    private boolean rememberWitnessedCrime(Player player, HumanNpcEntity victim,
+                                           boolean mayJoinFight, boolean maySpeak) {
+        long now = level().getGameTime();
         PlayerMemory memory = memoryFor(player.getUUID());
+        if (memory.lastWitnessedCrimeGameTime != Long.MIN_VALUE
+                && now - memory.lastWitnessedCrimeGameTime < WITNESS_CRIME_MEMORY_COOLDOWN_TICKS) {
+            return false;
+        }
+        memory.lastWitnessedCrimeGameTime = now;
         memory.trust = clamp(memory.trust - 12, -100, 100);
         memory.fear = clamp(memory.fear + 22, 0, 100);
         memory.encounters = Math.max(1, memory.encounters);
+
+        if (maySpeak) broadcastCrimeReaction();
 
         SocialMemory victimMemory = victim == null ? null : socialMemories.get(victim.getUUID());
         int familiarity = victimMemory == null ? 0 : victimMemory.familiarity;
@@ -529,6 +549,21 @@ public class HumanNpcEntity extends PathfinderMob {
                     0.7F, 0.78F + random.nextFloat() * 0.18F);
         }
         return false;
+    }
+
+    private void broadcastCrimeReaction() {
+        NpcPersonality personality = getPersonality();
+        String key = switch (personality) {
+            case NERVOUS, FRIENDLY -> "event.huhumn.crime_panic";
+            case BOLD, CALM -> "event.huhumn.crime_callout";
+            case CURIOUS, LAZY -> "event.huhumn.crime_shock";
+        };
+        Component reaction = Component.translatable(key, getNpcName());
+        for (Player nearbyPlayer : level().players()) {
+            if (nearbyPlayer.distanceToSqr(this) <= 24.0D * 24.0D) {
+                nearbyPlayer.sendSystemMessage(reaction);
+            }
+        }
     }
 
     private void broadcastDeathReaction(HumanNpcEntity deceased, Player attacker, int familiarity) {
@@ -1223,6 +1258,7 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putInt("Encounters", entry.getValue().encounters);
             memoryTag.putLong("LastInteractionTick", entry.getValue().lastInteractionTick);
             memoryTag.putLong("LastRobberyTick", entry.getValue().lastRobberyTick);
+            memoryTag.putLong("LastWitnessedCrimeGameTime", entry.getValue().lastWitnessedCrimeGameTime);
             memoryTag.putString("LastMurderedNpcName", entry.getValue().lastMurderedNpcName);
             memoryTag.putLong("LastMurderWitnessedGameTime",
                     entry.getValue().lastMurderWitnessedGameTime);
@@ -1285,6 +1321,8 @@ public class HumanNpcEntity extends PathfinderMob {
                         ? memoryTag.getLong("LastInteractionTick") : Long.MIN_VALUE;
                 memory.lastRobberyTick = memoryTag.contains("LastRobberyTick")
                         ? memoryTag.getLong("LastRobberyTick") : Long.MIN_VALUE;
+                memory.lastWitnessedCrimeGameTime = memoryTag.contains("LastWitnessedCrimeGameTime")
+                        ? memoryTag.getLong("LastWitnessedCrimeGameTime") : Long.MIN_VALUE;
                 memory.lastMurderedNpcName = memoryTag.getString("LastMurderedNpcName");
                 memory.lastMurderWitnessedGameTime = memoryTag.contains("LastMurderWitnessedGameTime")
                         ? memoryTag.getLong("LastMurderWitnessedGameTime") : Long.MIN_VALUE;
@@ -1554,6 +1592,7 @@ public class HumanNpcEntity extends PathfinderMob {
         private int encounters;
         private long lastInteractionTick = Long.MIN_VALUE;
         private long lastRobberyTick = Long.MIN_VALUE;
+        private long lastWitnessedCrimeGameTime = Long.MIN_VALUE;
         private String lastMurderedNpcName = "";
         private long lastMurderWitnessedGameTime = Long.MIN_VALUE;
     }
