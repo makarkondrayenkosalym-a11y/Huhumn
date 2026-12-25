@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 — More expressive civilian faces
+
+- Added ten deterministic face-detail styles, including neutral, friendly, tired, stern, worried, glasses, freckles and surprised looks.
+- Kept facial marks inside the standard 8×8 front-face UV; expressions derive from the existing saved appearance seed.
+
 ## 0.8.0 — More distinct civilian clothing
 
 - Added 16 deterministic pixel-art clothing motifs, including shirts, zip jackets, hoodies, vests, coats, sweaters, polo shirts, utility jackets, scarves, cardigans, service uniforms and graphic tops.
