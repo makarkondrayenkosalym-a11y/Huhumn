@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — More distinct civilian clothing
+
+- Added 16 deterministic pixel-art clothing motifs, including shirts, zip jackets, hoodies, vests, coats, sweaters, polo shirts, utility jackets, scarves, cardigans, service uniforms and graphic tops.
+- Kept every motif inside the front torso UV face of the standard 64×64 player skin layout; no external textures or dependencies were added.
+- Clothing style is derived from the NPC's saved appearance seed, so outfits remain stable after world reloads.
+
 ## 0.7.2 — Ready-to-play polish and audit fixes
 
 - Added the missing spawn egg item model and extended localization validation to check the model resource.
