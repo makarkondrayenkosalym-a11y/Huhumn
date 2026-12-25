@@ -6,6 +6,13 @@ This document separates source-level review, automated build checks, and in-game
 
 ## Audit findings
 
+### Implemented in the current 0.9.2 work
+- Death witnesses can react to the victim without automatically identifying an attacker hidden from their view; persistent killer memory and retaliation are recorded only when the witness has line of sight to the attacker.
+- Witnesses to assaults and robberies now need line of sight to both the player and the civilian being threatened.
+- NPC-to-NPC familiarity increases only when both residents can see each other, avoiding false social bonds through walls.
+- Five deterministic body-width presets now drive both the rendered player model and its entity dimensions. Width variation is intentionally restrained to preserve the vanilla player silhouette.
+- Persisted height values are checked for finiteness and clamped to a safe range when loading NBT.
+
 ### Implemented in the current 0.9.1 work
 - Fatality witnesses can speak one of four localized lines: grief for a familiar resident, accusation, panic or shock. The death event caps chat speakers at two per incident.
 - Every witness who sees a player-caused death remembers the specific victim by name, sharply reduces trust and raises fear. That memory is bounded by the existing 12-player map, saved in NBT and mentioned during later conversations for up to three in-game days.

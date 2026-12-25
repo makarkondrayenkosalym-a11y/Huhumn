@@ -303,7 +303,8 @@ public class HumanNpcEntity extends PathfinderMob {
         java.util.List<HumanNpcEntity> nearby = level().getEntitiesOfClass(
                 HumanNpcEntity.class,
                 getBoundingBox().inflate(SOCIAL_SCAN_RADIUS),
-                other -> other != this && other.isAlive() && getUUID().compareTo(other.getUUID()) < 0
+                other -> other != this && other.isAlive() && hasLineOfSight(other)
+                        && getUUID().compareTo(other.getUUID()) < 0
         );
 
         nearby.sort(Comparator.comparingDouble(this::distanceToSqr));
@@ -363,6 +364,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 HumanNpcEntity.class,
                 getBoundingBox().inflate(12.0D),
                 witness -> witness != this && witness.isAlive()
+                        && witness.hasLineOfSight(this)
                         && witness.hasLineOfSight(player)
                         && witness.distanceToSqr(player) <= 144.0D
         );
@@ -960,6 +962,11 @@ public class HumanNpcEntity extends PathfinderMob {
         return this.entityData.get(HEIGHT_SCALE);
     }
 
+    /** Deterministic, subtle body-width variation kept consistent with the rendered model. */
+    public float getBodyWidthScale() {
+        return NpcAppearance.fromSeed(getAppearanceSeed()).bodyType().widthScale();
+    }
+
     public int getAppearanceSeed() {
         return this.entityData.get(APPEARANCE_SEED);
     }
@@ -1161,7 +1168,7 @@ public class HumanNpcEntity extends PathfinderMob {
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         // Civilians use the exact vanilla player width; only a subtle height variation remains.
-        return super.getDimensions(pose).scale(1.0F, getHeightScale());
+        return super.getDimensions(pose).scale(getBodyWidthScale(), getHeightScale());
     }
 
     @Override
@@ -1219,7 +1226,11 @@ public class HumanNpcEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("HeightScale")) this.entityData.set(HEIGHT_SCALE, tag.getFloat("HeightScale"));
+        if (tag.contains("HeightScale")) {
+            float savedHeightScale = tag.getFloat("HeightScale");
+            if (!Float.isFinite(savedHeightScale)) savedHeightScale = 1.0F;
+            this.entityData.set(HEIGHT_SCALE, Mth.clamp(savedHeightScale, 0.92F, 1.08F));
+        }
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));

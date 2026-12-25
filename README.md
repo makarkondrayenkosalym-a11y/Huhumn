@@ -22,6 +22,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Deterministic generated first and last names.
 - Procedural 64x64 player skins with vanilla outer-layer UVs for hair, jackets, sleeves and trouser details, plus a bounded 512-entry client-side dynamic texture cache.
 - Vanilla `PlayerModel` geometry with standard head, hat, jacket, sleeve and trouser layers; NPCs use the same overall player silhouette rather than a separate custom humanoid mesh. A deterministic mix of classic Steve and slim Alex arm geometry gives civilians two authentic player silhouettes.
+- Five subtle identity-based body-width presets (slim, average, full, athletic and muscular) now affect both the rendered model and entity dimensions without exaggerated proportions.
 - Ten deterministic facial-detail variants add varied expressions and details such as glasses and freckles.
 - Sixteen deterministic clothing motifs add recognizable shirts, jackets, hoodies, vests, coats, sweaters and service outfits.
 - Personality-specific movement speed and daily activity windows.

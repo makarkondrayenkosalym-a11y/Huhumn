@@ -108,8 +108,12 @@ public class Huhumn {
 
         for (HumanNpcEntity witness : witnesses) {
             boolean maySpeak = remainingSpeechSlots > 0;
+            // Seeing the victim is enough to grieve, but not to identify a killer who is hidden.
+            Player identifiedAttacker = attacker != null && witness.hasLineOfSight(attacker)
+                    ? attacker : null;
             boolean joined = witness.witnessNpcDeath(
-                    deceased, attacker, remainingResponseSlots > 0, maySpeak);
+                    deceased, identifiedAttacker,
+                    identifiedAttacker != null && remainingResponseSlots > 0, maySpeak);
             if (joined) remainingResponseSlots--;
             if (maySpeak) remainingSpeechSlots--;
         }

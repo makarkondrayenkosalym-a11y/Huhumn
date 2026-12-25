@@ -40,8 +40,9 @@ public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, Player
 
     @Override
     protected void scale(HumanNpcEntity entity, PoseStack poseStack, float partialTick) {
+        float width = entity.getBodyWidthScale();
         float height = entity.getHeightScale();
-        // Keep the exact vanilla player silhouette; only a very small height variation remains.
-        poseStack.scale(1.0F, height, 1.0F);
+        // Subtle identity-based width and height variation; entity bounds use the same scales.
+        poseStack.scale(width, height, width);
     }
 }

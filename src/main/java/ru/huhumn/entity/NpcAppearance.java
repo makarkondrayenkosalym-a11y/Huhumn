@@ -25,11 +25,11 @@ public record NpcAppearance(
     }
 
     public enum BodyType {
-        SLIM(0.88F),
+        SLIM(0.96F),
         AVERAGE(1.0F),
-        FULL(1.13F),
-        ATHLETIC(1.06F),
-        MUSCULAR(1.16F);
+        FULL(1.045F),
+        ATHLETIC(1.025F),
+        MUSCULAR(1.06F);
 
         private final float widthScale;
 

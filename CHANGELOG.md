@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 — Clear witness identification and body variety
+
+- Witnesses can grieve for a nearby civilian without falsely identifying an attacker they cannot see; criminal memory and retaliation require a clear view of the killer.
+- Assault witnesses now need a clear view of both the player and the civilian being threatened; nearby residents no longer react to crimes through walls.
+- Acquaintance familiarity now grows only when civilians can actually see one another, preventing social bonds from accumulating through solid terrain.
+- Activated five subtle identity-based body-width presets and applied the same scale to rendering and entity dimensions, so visuals and collision bounds stay aligned.
+- Clamped persisted height scale to a finite safe range so malformed or edited NBT cannot create invalid NPC dimensions.
+
 ## 0.9.1 — Witness voices and lasting murder memory
 
 - Added localized death-scene lines: witnesses can mourn a familiar resident, accuse the killer, panic or react in shock. No more than two civilians speak per fatality to keep nearby chat readable.
