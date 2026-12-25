@@ -15,6 +15,10 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -72,6 +76,38 @@ public class Huhumn {
         modBus.addListener(this::createAttributes);
         modBus.addListener(this::addCreativeTabItems);
         MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void registerCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("huhumn")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("natural")
+                        .then(Commands.literal("on").executes(context -> {
+                            UrbanPopulationManager.setCommandOverride(true);
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal("Естественный городской спавн Huhumn включён."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(context -> {
+                            UrbanPopulationManager.setCommandOverride(false);
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal("Естественный городской спавн Huhumn выключен."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(context -> {
+                            boolean enabled = UrbanPopulationManager.isEnabled();
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal("Естественный городской спавн Huhumn: "
+                                            + (enabled ? "включён" : "выключен")
+                                            + ". Команда действует до остановки сервера."), false);
+                            return 1;
+                        }))));
+    }
+
+    @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent event) {
+        UrbanPopulationManager.clearCommandOverride();
     }
 
     @SubscribeEvent
