@@ -17,6 +17,7 @@ The automated build confirms compilation and packaging. Client rendering, pathfi
 
 ## 0.3.0 — First daily routine
 
-- Civilians now use a daylight wandering window (world time 1000–11999).
-- After dusk, they stop initiating ordinary random strolls but remain alert and can still react to danger.
-- This lays the groundwork for later home, work, sleep and social schedules; those systems are not yet implemented.
+- Added personality-specific activity windows, from shorter routines for Lazy and Nervous civilians to longer daytime activity for Curious and Bold civilians.
+- Civilians look toward nearby residents, adding a basic social-awareness cue.
+- Casual walks stop outside each NPC's activity window; panic and threat responses remain active.
+- This lays the groundwork for later home, work, sleep and relationship schedules; those systems are not yet implemented.
