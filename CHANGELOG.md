@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.22.0 — Persistent suspicion and launch verification
+
+- Added five NPC suspicion states: unaware, watchful, suspicious, alarmed and identified. Suspicion belongs to each NPC's memory of each player, is bounded to 0–100, and naturally decays by one point per three in-game seconds without a new event.
+- Suspicion and recognition are saved to NPC NBT and restored with older-world-safe defaults; existing player memories and social memories remain intact.
+- First-hand witnessed assault, robbery, threats and murders mark the visible offender as identified. Rumours add a small suspicion amount but never reveal the player's identity by themselves.
+- Successful TaCZ gunfire adds suspicion to nearby civilians: a visible shooter is identified, while shots heard through walls only raise suspicion. NPCs at high suspicion become more wary and may avoid the player; dialogue now changes as suspicion rises.
+- Contract ratings now use witness memories created during the active contract. A witness who identified the player or whose suspicion reached the alarm threshold causes Exposed; a scene witnessed without identifying the player is Clean; no witnesses is Ghost.
+- Rate-limited contract-board refresh requests to prevent packet/UI spam.
+- Added `tools/validate_career.py` to check suspicion NBT fields, career grading, packet IDs/protocol, required translations and key configuration.
+- Extended GitHub Actions with a dedicated Forge server startup smoke test (EULA accepted in the temporary CI run directory). A JAR is published only after the server reaches its ready state.
+
 ## 0.21.0 — Target dossiers and contract polish
 
 - Fixed contract target selection: temporary ambient pedestrians are no longer eligible, preventing a contract target from being cleaned up when an area unloads or ambient population despawns.
