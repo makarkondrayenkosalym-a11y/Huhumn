@@ -149,6 +149,14 @@ public final class CareerManager {
         }
     }
 
+    /** Copies career progress to the replacement player after death/respawn. */
+    public static void copyOnClone(Player original, Player replacement) {
+        CompoundTag oldRoot = original.getPersistentData();
+        if (oldRoot.contains(ROOT_KEY, Tag.TAG_COMPOUND)) {
+            replacement.getPersistentData().put(ROOT_KEY, oldRoot.getCompound(ROOT_KEY).copy());
+        }
+    }
+
     private static CompoundTag getData(ServerPlayer player) {
         CompoundTag root = player.getPersistentData();
         if (!root.contains(ROOT_KEY, Tag.TAG_COMPOUND)) {
