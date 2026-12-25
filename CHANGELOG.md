@@ -36,3 +36,16 @@ The build validates translations and compiles/packages the mod. Runtime performa
 
 - Added a low-frequency social approach goal: familiar civilians can walk toward remembered acquaintances during active hours.
 - Social approaches have cooldowns and deterministic pair ownership to prevent NPCs from repeatedly chasing one another.
+
+
+## 0.5.0 — Direct civilian interactions
+
+- Added an in-world interaction prompt while aiming at a civilian within six blocks.
+- Added three configurable key mappings in Controls: Talk, Provoke and Rob.
+- Added a server-validated interaction packet with entity, distance, alive-state and line-of-sight checks.
+- Provoke temporarily makes the civilian retaliate with a melee attack; civilian attack damage and knockback are explicitly configured.
+- Robbery uses personality and remembered fear to determine whether the civilian gives in. Successful intimidation yields 1–3 emeralds and makes the civilian flee; failure triggers an angry response.
+- Added Russian and English strings for all prompts, key names and outcomes.
+- The automated localization validator now checks the new interaction UI and response keys.
+
+The build can validate code and packaging, but the HUD layout, key conflicts, combat feel and server-side behaviour still require in-game testing.
