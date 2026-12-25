@@ -102,7 +102,7 @@ public class Huhumn {
                 deceased.getBoundingBox().inflate(14.0D),
                 witness -> witness != deceased && witness.isAlive() && witness.getTarget() == attacker
         ).size();
-        int remainingResponseSlots = Math.max(0, 2 - alreadyResponding);
+        int remainingResponseSlots = Math.max(0, 3 - alreadyResponding);
 
         for (HumanNpcEntity witness : witnesses) {
             boolean joined = witness.witnessNpcDeath(deceased, attacker, remainingResponseSlots > 0);
