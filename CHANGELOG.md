@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0 — Social life, conversations and group strolls
+
+- Reworked acquaintance behaviour: familiar civilians now approach, stop face-to-face and exchange short, localized conversations instead of silently standing together.
+- Added six conversation themes (weather, the city, local news, plans, friendship and disagreement), with a second response line visible to nearby players.
+- Added persistent per-pair rapport: positive conversations strengthen bonds, disagreements create tension, and strongly negative pairs gradually stop approaching one another.
+- Added loose group strolls for two to four familiar civilians, with separate nearby waypoints to reduce entity stacking and path collisions.
+- Social activities run only during each NPC's existing active hours and yield to panic, combat, knockdowns, player-follow orders and other danger reactions.
+- Saved rapport and conversation cooldowns in NBT; old worlds safely default to neutral relationships.
+
 ## 0.10.0 — Urban crowds and ambient population
 
 - Added common-config ambient NPC population for built-up, well-lit areas in the Overworld.

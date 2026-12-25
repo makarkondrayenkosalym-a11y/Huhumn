@@ -29,7 +29,8 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Civilians look toward nearby residents and maintain bounded, persistent acquaintance memories.
 - Personality-specific daily activity windows control when civilians initiate casual strolls; danger reactions remain active outside those windows.
 - Nearby civilians gradually build familiarity records with one another, saved per NPC and limited to eight acquaintances.
-- Familiar civilians may occasionally approach one another during daytime hours, creating small groups without constant following. Acquaintance memories fade after seven in-game days without a new meeting.
+- Familiar civilians can stop for two-way conversations about the weather, city life, local news and plans; stronger bonds unlock warmer exchanges, while repeated disagreements create tension.
+- Groups of two to four familiar civilians can take short shared strolls with loose spacing. Relationship rapport and conversation cooldowns persist across save/reload; temporary activities yield to danger and combat.
 - Hostile-monster avoidance for selected personalities, and avoidance of armed or previously threatening players.
 - Sprinting escape behaviour after damage, witnessed crime, or dangerous player/monster proximity; fleeing civilians run farther and use a visible forward-leaning sprint pose.
 - Compact contextual hints appear in the upper-left corner when aiming at a civilian within six blocks; they show the actual bound keys and action descriptions without a panel or centre-screen HUD. A fourth hint explains the follow/dismiss action.
