@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0 — TaCZ gunfire awareness
+
+- Added optional runtime integration with TaCZ's successful server-side shot event; Huhumn has no hard TaCZ dependency and still loads normally without it.
+- Nearby civilians can hear successful shots, including shots that miss, and react according to personality: nervous/friendly people sprint away, calm people withdraw, bold people step back and watch, while lazy/curious people react more slowly.
+- Added a short, local flee-and-look response that yields to direct combat and knockdowns; repeated shots are throttled per shooter and per civilian to avoid crowd-wide chat spam and expensive scans.
+- Kept gun damage, projectiles, wounds, death and corpse handling with TaCZ, Minecraft and Visceral rather than duplicating those systems in Huhumn.
+
 ## 0.17.0 — Surrender and arrests
 
 - Police now issue a direct stop warning when they identify a suspect.
