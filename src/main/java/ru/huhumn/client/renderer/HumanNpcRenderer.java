@@ -1,6 +1,7 @@
 package ru.huhumn.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -9,8 +10,27 @@ import ru.huhumn.client.HuhumnClientEvents;
 import ru.huhumn.entity.HumanNpcEntity;
 
 public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, PlayerModel<HumanNpcEntity>> {
+    private final HumanNpcModel classicModel;
+    private final HumanNpcModel slimModel;
+
     public HumanNpcRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanNpcModel(context.bakeLayer(HuhumnClientEvents.HUMAN_NPC_LAYER)), 0.45F);
+        super(context, createModel(context, HuhumnClientEvents.HUMAN_NPC_LAYER, false), 0.45F);
+        this.classicModel = (HumanNpcModel) this.model;
+        this.slimModel = createModel(context, HuhumnClientEvents.HUMAN_NPC_SLIM_LAYER, true);
+    }
+
+    private static HumanNpcModel createModel(EntityRendererProvider.Context context,
+                                             net.minecraft.client.model.geom.ModelLayerLocation layer,
+                                             boolean slimArms) {
+        return new HumanNpcModel(context.bakeLayer(layer), slimArms);
+    }
+
+    @Override
+    public void render(HumanNpcEntity entity, float entityYaw, float partialTick,
+                       PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        // Renderer instances are shared by all civilians, so select the saved model type per render.
+        this.model = entity.isSlimArms() ? slimModel : classicModel;
+        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
 
     @Override
