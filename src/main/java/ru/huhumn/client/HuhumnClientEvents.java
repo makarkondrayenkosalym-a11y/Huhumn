@@ -20,6 +20,8 @@ import ru.huhumn.client.renderer.HumanNpcRenderer;
 public final class HuhumnClientEvents {
     public static final ModelLayerLocation HUMAN_NPC_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "human_npc"), "main");
+    public static final ModelLayerLocation HUMAN_NPC_SLIM_LAYER =
+            new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "human_npc_slim"), "main");
     public static KeyMapping TALK_KEY;
     public static KeyMapping PROVOKE_KEY;
     public static KeyMapping ROB_KEY;
@@ -43,6 +45,8 @@ public final class HuhumnClientEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(HUMAN_NPC_LAYER,
                 () -> LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64));
+        event.registerLayerDefinition(HUMAN_NPC_SLIM_LAYER,
+                () -> LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64));
     }
 
     @SubscribeEvent
