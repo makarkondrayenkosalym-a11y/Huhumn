@@ -122,12 +122,16 @@ public final class UrbanPopulationManager {
         for (int attempt = 0; attempt < attempts; attempt++) {
             int x = playerPos.getX() + random.nextInt(radius * 2 + 1) - radius;
             int z = playerPos.getZ() + random.nextInt(radius * 2 + 1) - radius;
-            // Do not call getHeight until the chunk is already loaded: population must never
-            // generate or force-load terrain outside the player's existing view.
+            // Never query heightmaps for unloaded chunks: population must not generate terrain.
             if (!level.hasChunkAt(new BlockPos(x, level.getMinBuildHeight(), z))) {
                 continue;
             }
-            BlockPos candidate = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            // Search around the player's street level instead of using the highest surface in
+            // the column; otherwise rooftops would be mistaken for sidewalks in tall cities.
+            BlockPos candidate = findStreetPosition(level, x, z, playerPos.getY());
+            if (candidate == null) {
+                continue;
+            }
 
             double candidateDistance = player.distanceToSqr(
                     candidate.getX() + 0.5D, candidate.getY(), candidate.getZ() + 0.5D);
@@ -157,6 +161,28 @@ public final class UrbanPopulationManager {
             }
             npc.discard();
         }
+    }
+
+    private static BlockPos findStreetPosition(ServerLevel level, int x, int z, int originY) {
+        for (int offset = 0; offset <= 8; offset++) {
+            BlockPos sameLevel = new BlockPos(x, originY, z);
+            if (offset == 0 && isSafeSpawnPosition(level, sameLevel)) {
+                return sameLevel;
+            }
+            if (offset == 0) {
+                continue;
+            }
+
+            BlockPos above = new BlockPos(x, originY + offset, z);
+            if (isSafeSpawnPosition(level, above)) {
+                return above;
+            }
+            BlockPos below = new BlockPos(x, originY - offset, z);
+            if (isSafeSpawnPosition(level, below)) {
+                return below;
+            }
+        }
+        return null;
     }
 
     private static boolean isSafeSpawnPosition(ServerLevel level, BlockPos pos) {
