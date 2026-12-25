@@ -73,6 +73,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private final Map<UUID, SocialMemory> socialMemories = new LinkedHashMap<>();
     private long lastSocialApproachTick = Long.MIN_VALUE;
     private long angryUntilGameTime = 0L;
+    private long witnessSprintUntilGameTime = Long.MIN_VALUE;
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
@@ -97,7 +98,7 @@ public class HumanNpcEntity extends PathfinderMob {
     protected void registerGoals() {
         // Civilians normally panic when hurt. A deliberate counterattack interrupts panic instead of
         // making the NPC run away and attack at the same time.
-        this.goalSelector.addGoal(0, new PanicGoal(this, 1.25D) {
+        this.goalSelector.addGoal(0, new PanicGoal(this, 1.50D) {
             @Override
             public boolean canUse() {
                 return !isRetaliating() && super.canUse();
@@ -107,8 +108,26 @@ public class HumanNpcEntity extends PathfinderMob {
             public boolean canContinueToUse() {
                 return !isRetaliating() && super.canContinueToUse();
             }
+
+            @Override
+            public void start() {
+                super.start();
+                setSprinting(true);
+            }
+
+            @Override
+            public void tick() {
+                super.tick();
+                setSprinting(true);
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                setSprinting(false);
+            }
         });
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.0D, 1.25D) {
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.25D, 1.55D) {
             @Override
             public boolean canUse() {
                 return !isRetaliating() && getPersonality().avoidsMonsters() && super.canUse();
@@ -118,10 +137,28 @@ public class HumanNpcEntity extends PathfinderMob {
             public boolean canContinueToUse() {
                 return !isRetaliating() && getPersonality().avoidsMonsters() && super.canContinueToUse();
             }
+
+            @Override
+            public void start() {
+                super.start();
+                setSprinting(true);
+            }
+
+            @Override
+            public void tick() {
+                super.tick();
+                setSprinting(true);
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                setSprinting(false);
+            }
         });
         this.goalSelector.addGoal(3, new NpcCombatGoal());
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
-                1.0D, 1.35D,
+                1.30D, 1.60D,
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)) {
             @Override
             public boolean canUse() {
@@ -131,6 +168,24 @@ public class HumanNpcEntity extends PathfinderMob {
             @Override
             public boolean canContinueToUse() {
                 return !isRetaliating() && super.canContinueToUse();
+            }
+
+            @Override
+            public void start() {
+                super.start();
+                setSprinting(true);
+            }
+
+            @Override
+            public void tick() {
+                super.tick();
+                setSprinting(true);
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                setSprinting(false);
             }
         });
         // Civilian daily rhythm: personality-specific activity windows create different routines.
@@ -156,6 +211,15 @@ public class HumanNpcEntity extends PathfinderMob {
 
         // Stagger scans by entity UUID to avoid making every civilian query its surroundings on the same tick.
         long stagger = Math.floorMod(getUUID().getLeastSignificantBits(), SOCIAL_SCAN_INTERVAL);
+        if (witnessSprintUntilGameTime != Long.MIN_VALUE) {
+            if (level().getGameTime() >= witnessSprintUntilGameTime || getNavigation().isDone()) {
+                witnessSprintUntilGameTime = Long.MIN_VALUE;
+                if (!isRetaliating()) setSprinting(false);
+            } else {
+                setSprinting(true);
+            }
+        }
+
         if (Math.floorMod(level().getGameTime() + stagger, SOCIAL_SCAN_INTERVAL) == 0L) {
             pruneSocialMemories();
             updateNearbyAcquaintances();
@@ -279,8 +343,10 @@ public class HumanNpcEntity extends PathfinderMob {
                 away = new Vec3(random.nextBoolean() ? 1.0D : -1.0D, 0.0D,
                         random.nextBoolean() ? 1.0D : -1.0D);
             }
-            Vec3 destination = position().add(away.normalize().scale(9.0D));
-            getNavigation().moveTo(destination.x, destination.y, destination.z, 1.2D);
+            Vec3 destination = position().add(away.normalize().scale(12.0D));
+            getNavigation().moveTo(destination.x, destination.y, destination.z, 1.55D);
+            setSprinting(true);
+            witnessSprintUntilGameTime = level().getGameTime() + 100L;
         } else if (getPersonality() == NpcPersonality.BOLD
                 && mayJoinFight && random.nextFloat() < 0.65F) {
             // A small number of bold witnesses intervene; everyone else remembers the threat.
@@ -696,6 +762,7 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public void stop() {
             getNavigation().stop();
+            setSprinting(false);
             target = null;
             windupTicks = 0;
             cooldownTicks = 0;
