@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 — Witnessed crime reactions
+
+- Added localized witness callouts when civilians clearly see an assault, robbery or provocation; nervous and friendly people panic, bold and calm people call out the aggressor, while curious and laid-back people react with shock.
+- Limited each witness to one recorded reaction per player every eight seconds, with a hard cap of two spoken reactions per incident so repeated hits do not flood chat.
+- Persisted the witness incident cooldown in NPC NBT, preserving the behaviour across world saves and reloads.
+- Kept the existing three-responder intervention cap and line-of-sight requirements; witnesses behind walls do not identify or react to an unseen attacker.
+
 ## 0.12.0 — Controlled city population
 
 - Disabled automatic ambient NPC spawning by default. Fresh worlds no longer generate human crowds unless the server owner opts in through the common config.
