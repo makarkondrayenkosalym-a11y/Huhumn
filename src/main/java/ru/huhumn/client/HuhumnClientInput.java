@@ -28,6 +28,7 @@ public final class HuhumnClientInput {
         boolean talkPressed = HuhumnClientEvents.TALK_KEY != null && HuhumnClientEvents.TALK_KEY.consumeClick();
         boolean provokePressed = HuhumnClientEvents.PROVOKE_KEY != null && HuhumnClientEvents.PROVOKE_KEY.consumeClick();
         boolean robPressed = HuhumnClientEvents.ROB_KEY != null && HuhumnClientEvents.ROB_KEY.consumeClick();
+        boolean followPressed = HuhumnClientEvents.FOLLOW_KEY != null && HuhumnClientEvents.FOLLOW_KEY.consumeClick();
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
         HumanNpcEntity npc = getLookedAtNpc(minecraft);
         if (npc == null) return;
@@ -35,6 +36,7 @@ public final class HuhumnClientInput {
         if (talkPressed) send(npc, NpcActionPacket.Action.TALK);
         if (provokePressed) send(npc, NpcActionPacket.Action.PROVOKE);
         if (robPressed) send(npc, NpcActionPacket.Action.ROB);
+        if (followPressed) send(npc, NpcActionPacket.Action.FOLLOW);
     }
 
     private static void send(HumanNpcEntity npc, NpcActionPacket.Action action) {
@@ -68,6 +70,8 @@ public final class HuhumnClientInput {
                 Component.translatable("hud.huhumn.provoke").getString());
         drawAction(gui, minecraft, left, top + 24, HuhumnClientEvents.ROB_KEY,
                 Component.translatable("hud.huhumn.rob").getString());
+        drawAction(gui, minecraft, left, top + 36, HuhumnClientEvents.FOLLOW_KEY,
+                Component.translatable("hud.huhumn.follow").getString());
     }
 
     private static void drawAction(GuiGraphics gui, Minecraft minecraft, int x, int y,
