@@ -24,7 +24,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - A separate 3D hair layer with several procedural hairstyle silhouettes.
 - Personality-specific movement speed.
 - Hostile-monster avoidance for selected personalities, and avoidance of armed or previously threatening players.
-- Panic movement after damage.
+- Panic movement after damage, with player attribution for direct and projectile attacks.
 - Right-click conversations with personality-based dialogue, localized in English and Russian.
 - Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC. NPCs flee from players they have learned to fear.
 - Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.
