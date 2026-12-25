@@ -19,13 +19,19 @@ public final class ContractBoardDataPacket {
     }
 
     public void encode(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(board.offers().size());
-        for (CareerManager.Offer offer : board.offers()) {
+        int count = Math.min(4, board.offers().size());
+        buffer.writeVarInt(count);
+        for (int i = 0; i < count; i++) {
+            CareerManager.Offer offer = board.offers().get(i);
             buffer.writeUUID(offer.id());
             buffer.writeUtf(offer.name(), 64);
             buffer.writeVarInt(offer.personality());
             buffer.writeVarInt(offer.distance());
             buffer.writeVarInt(offer.reward());
+            buffer.writeBoolean(offer.female());
+            buffer.writeVarInt(offer.bodyType());
+            buffer.writeVarInt(offer.hairStyle());
+            buffer.writeVarInt(offer.outfitVariant());
         }
         buffer.writeBoolean(board.activeTarget() != null);
         if (board.activeTarget() != null) buffer.writeUUID(board.activeTarget());
@@ -37,6 +43,7 @@ public final class ContractBoardDataPacket {
         buffer.writeVarInt(board.clean());
         buffer.writeVarInt(board.exposed());
         buffer.writeVarInt(board.failed());
+        buffer.writeVarInt(board.abandoned());
     }
 
     public static ContractBoardDataPacket decode(FriendlyByteBuf buffer) {
@@ -45,23 +52,29 @@ public final class ContractBoardDataPacket {
         for (int i = 0; i < count; i++) {
             UUID id = buffer.readUUID();
             String name = buffer.readUtf(64);
-            int personality = Math.max(0, Math.min(5, buffer.readVarInt()));
-            int distance = Math.max(0, Math.min(10000, buffer.readVarInt()));
-            int reward = Math.max(0, Math.min(100000, buffer.readVarInt()));
-            offers.add(new CareerManager.Offer(id, name, personality, distance, reward));
+            int personality = clamp(buffer.readVarInt(), 0, 5);
+            int distance = clamp(buffer.readVarInt(), 0, 10000);
+            int reward = clamp(buffer.readVarInt(), 0, 100000);
+            boolean female = buffer.readBoolean();
+            int bodyType = clamp(buffer.readVarInt(), 0, 4);
+            int hairStyle = clamp(buffer.readVarInt(), 0, 11);
+            int outfitVariant = clamp(buffer.readVarInt(), 0, 15);
+            offers.add(new CareerManager.Offer(id, name, personality, distance, reward,
+                    female, bodyType, hairStyle, outfitVariant));
         }
         UUID active = buffer.readBoolean() ? buffer.readUUID() : null;
         String activeName = buffer.readUtf(64);
-        int experience = Math.max(0, buffer.readVarInt());
-        int credits = Math.max(0, buffer.readVarInt());
-        int completed = Math.max(0, buffer.readVarInt());
-        int ghost = Math.max(0, buffer.readVarInt());
-        int clean = Math.max(0, buffer.readVarInt());
-        int exposed = Math.max(0, buffer.readVarInt());
-        int failed = Math.max(0, buffer.readVarInt());
+        int experience = nonNegative(buffer.readVarInt());
+        int credits = nonNegative(buffer.readVarInt());
+        int completed = nonNegative(buffer.readVarInt());
+        int ghost = nonNegative(buffer.readVarInt());
+        int clean = nonNegative(buffer.readVarInt());
+        int exposed = nonNegative(buffer.readVarInt());
+        int failed = nonNegative(buffer.readVarInt());
+        int abandoned = nonNegative(buffer.readVarInt());
         return new ContractBoardDataPacket(new CareerManager.Board(
-                offers, active, activeName, experience, credits,
-                completed, ghost, clean, exposed, failed));
+                List.copyOf(offers), active, activeName, experience, credits,
+                completed, ghost, clean, exposed, failed, abandoned));
     }
 
     public static void handle(ContractBoardDataPacket packet, Supplier<NetworkEvent.Context> supplier) {
@@ -69,5 +82,13 @@ public final class ContractBoardDataPacket {
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
                 Dist.CLIENT, () -> () -> ru.huhumn.client.screen.ContractBoardScreen.receive(packet.board)));
         context.setPacketHandled(true);
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    private static int nonNegative(int value) {
+        return Math.max(0, value);
     }
 }
