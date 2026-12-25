@@ -50,5 +50,8 @@
   "event.huhumn.death_grief": "%1$s: Нет! %2$s был мне дорог!",
   "event.huhumn.death_accuse": "%1$s: Ты убил %2$s! Кто-нибудь, остановите его!",
   "event.huhumn.death_panic": "%1$s: Помогите! Уводите всех отсюда!",
-  "event.huhumn.death_shock": "%1$s: Что ты наделал?! Кто-нибудь, помогите!"
+  "event.huhumn.death_shock": "%1$s: Что ты наделал?! Кто-нибудь, помогите!",
+  "event.huhumn.crime_callout": "%1$s: Эй! Прекрати! Все видят, что ты делаешь!",
+  "event.huhumn.crime_panic": "%1$s: Помогите! На него напали! Держитесь подальше!",
+  "event.huhumn.crime_shock": "%1$s: Что здесь происходит?! Кто-нибудь, вмешайтесь!"
 }
