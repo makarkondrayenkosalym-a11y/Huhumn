@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1 — Witness voices and lasting murder memory
+
+- Added localized death-scene lines: witnesses can mourn a familiar resident, accuse the killer, panic or react in shock. No more than two civilians speak per fatality to keep nearby chat readable.
+- Witnesses who see a player-caused death persistently remember the victim's name, sharply lose trust and gain fear toward the killer.
+- Later conversations with the killer can reference the specific victim for up to three in-game days instead of falling back to generic fear dialogue.
+- Acquaintances now retain the deceased civilian's name beside their bounded grief value; strong grief can surface in later conversations and gradually fades with the existing in-game decay.
+- Added matching Russian and English translation validation and extended the manual witness/persistence test matrix.
+
 ## 0.9.0 — Cinematic knockdowns and recovery
 
 - Added a server-authoritative knockdown response to heavier damage. Strong impacts are likely to drop a civilian; sprinting attacks, airborne strikes and axes increase the chance.
