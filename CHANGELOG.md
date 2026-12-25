@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.0 — Target dossiers and contract polish
+
+- Fixed contract target selection: temporary ambient pedestrians are no longer eligible, preventing a contract target from being cleaned up when an area unloads or ambient population despawns.
+- Fixed cross-dimension completion handling: the career manager now checks all connected players, so a contract can complete or fail even when its owner is currently in another dimension.
+- Hardened server validation: clients can accept only a target currently present on their server-generated board; target identity, role, persistence type and radius are rechecked at acceptance.
+- Added server-authoritative contract abandonment with a separate abandoned counter; players can now free their active-contract slot without falsely recording a completion or failure.
+- Added target dossiers showing the real NPC's generated gender, body type, hairstyle and outfit, plus their personality and behavioural description. These values come from the same saved appearance seed as the rendered player skin.
+- Polished the contract board for smaller GUI scales: compact rows, separate dossier/accept actions, active-contract state and an always-visible cancel control.
+- Moved the career key from L to P because L is already used by vanilla Advancements; the key remains configurable in Controls.
+- Bounded stat increments and sanitized target names before writing them into network strings. Bumped the network protocol to 4 for the updated board packet and cancellation packet.
+- Added Russian and English translations for target dossiers and contract controls; the strict localization validator now checks the full key set.
+
 ## 0.20.0 — Contract career foundation
 
 - Added a persistent server-side career profile with experience, credits, completed contracts, result grades and failures.
