@@ -816,7 +816,7 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     private void generateIdentity() {
-        this.entityData.set(HEIGHT_SCALE, 0.88F + this.random.nextFloat() * 0.27F);
+        this.entityData.set(HEIGHT_SCALE, 0.96F + this.random.nextFloat() * 0.08F);
         this.entityData.set(APPEARANCE_SEED, this.random.nextInt());
         this.entityData.set(GENDER, this.random.nextInt(2));
         this.entityData.set(PERSONALITY, (byte) this.random.nextInt(NpcPersonality.values().length));
@@ -1022,8 +1022,8 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        float widthScale = NpcAppearance.fromSeed(getAppearanceSeed()).bodyType().widthScale();
-        return super.getDimensions(pose).scale(widthScale, getHeightScale());
+        // Civilians use the exact vanilla player width; only a subtle height variation remains.
+        return super.getDimensions(pose).scale(1.0F, getHeightScale());
     }
 
     @Override
