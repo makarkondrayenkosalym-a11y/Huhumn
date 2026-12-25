@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -63,6 +64,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private final Map<UUID, PlayerMemory> playerMemories = new LinkedHashMap<>();
     // Bounded acquaintance memory: civilians remember a small number of nearby residents.
     private final Map<UUID, SocialMemory> socialMemories = new LinkedHashMap<>();
+    private long lastSocialApproachTick = Long.MIN_VALUE;
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
@@ -96,6 +98,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)));
         // Civilian daily rhythm: personality-specific activity windows create different routines.
         // At night civilians stop starting casual walks, but remain alert and can still flee danger.
+        this.goalSelector.addGoal(5, new ApproachAcquaintanceGoal());
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
@@ -498,6 +501,64 @@ public class HumanNpcEntity extends PathfinderMob {
 
         this.applyPersonalityAttributes();
         this.refreshDimensions();
+    }
+
+    /**
+     * Occasionally approaches a remembered civilian during its active hours.
+     * This turns acquaintance memory into visible group behaviour without constant path recalculation.
+     */
+    private final class ApproachAcquaintanceGoal extends Goal {
+        private HumanNpcEntity target;
+        private long nextSearchTick;
+
+        private ApproachAcquaintanceGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            long now = level().getGameTime();
+            if (now < nextSearchTick || now - lastSocialApproachTick < 600L
+                    || !isWithinDailyActivityWindow() || getNavigation().isInProgress()) {
+                return false;
+            }
+            nextSearchTick = now + 40L + random.nextInt(40);
+            HumanNpcEntity candidate = null;
+            double nearestDistance = Double.MAX_VALUE;
+            for (Map.Entry<UUID, SocialMemory> entry : socialMemories.entrySet()) {
+                if (entry.getValue().familiarity < 25) continue;
+                net.minecraft.world.entity.Entity found = level().getEntity(entry.getKey());
+                if (!(found instanceof HumanNpcEntity other) || !other.isAlive()) continue;
+                double distance = distanceToSqr(other);
+                if (distance < 9.0D || distance > 100.0D || distance >= nearestDistance) continue;
+                if (other.getUUID().compareTo(getUUID()) < 0) continue;
+                candidate = other;
+                nearestDistance = distance;
+            }
+            this.target = candidate;
+            return this.target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return target != null && target.isAlive() && isWithinDailyActivityWindow()
+                    && distanceToSqr(target) > 6.25D && distanceToSqr(target) < 196.0D
+                    && !getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            if (target != null) {
+                lastSocialApproachTick = level().getGameTime();
+                getNavigation().moveTo(target, 0.72D);
+            }
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+            target = null;
+        }
     }
 
     private static final class SocialMemory {
