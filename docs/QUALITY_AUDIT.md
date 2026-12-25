@@ -1,0 +1,69 @@
+# Huhumn quality audit and roadmap
+
+Target: Minecraft 1.20.1, Forge 47.2.0, Java 17.
+
+This document separates source-level review, automated build checks, and in-game verification. A successful CI build proves compilation and packaging only; it does not prove that rendering, AI, persistence, or multiplayer behaviour is correct in a running game.
+
+## Audit findings
+
+### Fixed in the current 0.8.1 work
+- Fixed the RGBA drawing overload used by the new procedural facial details. The first 0.8.1 CI attempt exposed 18 Java type errors; the follow-up change adds an integer-colour rectangle helper.
+- Fixed failed robbery handling: it no longer calls the general Provoke action after already applying robbery penalties. This avoids applying trust/fear changes twice, sending a second message, and notifying witnesses twice.
+- Facial expressions and clothing motifs remain deterministic from the existing appearance seed; no external assets or dependencies were added.
+
+### Confirmed source-level safeguards
+- Network actions are sent only to the server and validate sender, spectator state, target entity type, alive state, six-block distance, and line of sight.
+- Player and acquaintance memories are bounded and serialized in entity NBT.
+- Robbery cooldown is per NPC/player memory and serialized; old saves default the new field safely.
+- Witness scans occur only on crime events, not every tick; intervention is capped to two additional Bold responders.
+- Social scans are staggered and limited to a small number of nearby acquaintances.
+- Client rendering and key mappings are registered on the client event bus; common mod initialization does not directly reference client renderer classes.
+
+## Remaining work, prioritized
+
+### P0 — Release confidence
+1. Get a clean CI build after the 0.8.1 fixes and inspect the resulting JAR metadata/resources.
+2. Run a client smoke test: spawn egg, name/skin/hair/clothing, face variants, HUD, all three keybind actions, melee telegraph and hit reaction.
+3. Run save/reload tests for identity, appearance, trust/fear, acquaintance memory, and robbery cooldown.
+4. Start a dedicated Forge server and connect a client; verify no dedicated-server classloading errors and that all actions remain server-authoritative.
+5. Exercise edge cases: target dies or unloads between key press and packet handling, player changes dimension, inventory is full during robbery, and NPC is in water or behind obstacles.
+
+### P1 — Behaviour and correctness
+1. Add automated tests for bounded NBT memory loading, old-save compatibility, cooldown math, and personality selection.
+2. Improve robbery balance and feedback: distinguish intimidation outcomes without duplicating penalties; consider a configurable reward and cooldown.
+3. Review AI goal arbitration under simultaneous panic, armed-player avoidance, witness flight, social approach, and retaliation.
+4. Improve social memory cleanup for dead/unloaded acquaintances and prevent repetitive approach loops.
+5. Add configurable spawn rules or a controlled spawn system; current documented implementation is based on a universal spawn egg and should not imply natural village population.
+
+### P2 — Visual polish
+1. Verify every generated skin UV face in-game, especially left/right limbs, head sides, hat overlay and hair layer.
+2. Add more 3D hairstyles and optional hats/accessories without texture overlap.
+3. Improve facial readability and add subtle, state-driven expressions only after verifying current pixel placement.
+4. Add combat anticipation, recoil, stagger and recovery animation layers without breaking vanilla walk/attack poses.
+5. Add optional clothing palettes by biome/occupation once the base skin layout is verified.
+
+### P3 — Larger gameplay systems
+1. Home/work/sleep schedules and daily destinations.
+2. Named relationships, friendships, rivalries and family links with bounded persistent data.
+3. Expanded dialogue choices and consequences, with localization coverage.
+4. Crime escalation: witness reports, local alertness and cooldown-based memory decay.
+5. Optional configuration for civilian density, aggression, memory limits and interaction rewards.
+
+## Manual test matrix
+
+| Area | Test | Expected result |
+|---|---|---|
+| Appearance | Spawn 10–20 civilians | Distinct, stable names and appearance; no missing textures |
+| Appearance | Save and reload | Same NPC retains seed-derived face, hair and outfit |
+| HUD | Aim at NPC at 6 blocks and beyond | Prompt appears only within range and shows actual keybinds |
+| Interaction | Talk / Provoke / Rob | Exactly one action and one corresponding response |
+| Robbery | Repeat within 30 seconds, then reload | Cooldown blocks repeat and survives reload |
+| Combat | Provoke and move behind cover | Wind-up is readable; strike cancels if line of sight/range is lost |
+| Witnesses | Commit crime near a group | Nearby witnesses react; no unlimited group aggro |
+| AI | Combine armed player, damage and panic | NPC chooses one coherent movement/combat action |
+| Persistence | Save with full memory maps | Memory stays bounded and loads without errors |
+| Server | Dedicated server + remote client | Server starts cleanly; interactions work without client classes on server |
+
+## Known verification boundary
+
+The current review is based on repository source and GitHub Actions logs. No live Minecraft client or dedicated-server session has been run as part of this audit. Visual quality, pathfinding feel, tick performance with large civilian groups, and multiplayer runtime compatibility remain unverified until the manual matrix is exercised.
