@@ -4,7 +4,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 
 ## Target environment
 - Minecraft 1.20.1
-- Minecraft Forge 47.2.0
+- Minecraft Forge 47.3.10+
 - Java 17
 
 ## Design goals
@@ -38,6 +38,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Civilians also react when another civilian dies nearby: nervous and friendly witnesses flee, other personalities briefly stop and look toward the scene, and Bold witnesses may confront the attacker. Existing acquaintances remember the loss through a bounded grief value saved in NBT and gradually reduced over time.
 - A dedicated server-side combat goal provides a readable wind-up, line-of-sight/range recheck at contact, personality-specific attack pacing and a recovery window; direct assaults can trigger limited counterattacks.
 - The humanoid civilian model adds directional, impact-weighted hit reactions: side impacts twist the torso and head, with stronger blows producing a larger flinch while preserving the normal walk/attack animation.
+- Heavy hits can knock civilians down for roughly 1.7–3 seconds. Strong attacks, sprinting strikes and axe hits are more likely to cause a fall; the NPC uses a synchronized vanilla prone/swimming pose, temporarily cannot fight or move, then stands up and resumes behaviour. Knockdown time is saved so a world reload does not instantly cancel the fall.
 - Corner interaction hints adapt their action label position to the currently bound key name and do not cover the hotbar.
 - Robbery attempts have a per-player, per-NPC 30-second cooldown that persists across save/reload, preventing emerald farming by key-spam.
 - Trusted civilians can be asked to follow the player for up to two minutes; the same key dismisses them. Acceptance depends on prior conversations, personality-based trust and fear, and the request never overrides active danger or combat.
@@ -53,7 +54,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 
 ## Development and testing
 
-The automated workflow validates compilation and packaging. It does not replace client testing. Before calling a feature fully verified, test it in Minecraft 1.20.1 / Forge 47.2.0, including save/reload and dedicated-server scenarios.
+The automated workflow validates compilation and packaging. It does not replace client testing. Before calling a feature fully verified, test it in Minecraft 1.20.1 / Forge 47.3.10 or newer, including save/reload and dedicated-server scenarios. Test heavy-hit knockdowns, recovery, simultaneous melee, and confirm Visceral still handles actual deaths normally.
 
 ## Asset and licensing policy
 
