@@ -88,7 +88,15 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
                 1.0D, 1.35D,
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)));
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
+        // Civilian daily rhythm: wander during daylight, settle down after dusk.
+        // The entity remains alert at night (look-around and danger reactions still run).
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
+            @Override
+            public boolean canUse() {
+                long time = HumanNpcEntity.this.level().getDayTime() % 24000L;
+                return time >= 1000L && time < 12000L && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
