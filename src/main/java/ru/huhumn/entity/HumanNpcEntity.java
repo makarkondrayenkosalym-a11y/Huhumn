@@ -74,6 +74,11 @@ public class HumanNpcEntity extends PathfinderMob {
     private long lastSocialApproachTick = Long.MIN_VALUE;
     private long angryUntilGameTime = 0L;
     private long witnessSprintUntilGameTime = Long.MIN_VALUE;
+    private UUID followingPlayer;
+    private long followUntilGameTime = Long.MIN_VALUE;
+
+    private static final long FOLLOW_DURATION_TICKS = 2400L;
+    private static final double FOLLOW_MAX_DISTANCE_SQR = 4096.0D;
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
@@ -157,6 +162,8 @@ public class HumanNpcEntity extends PathfinderMob {
             }
         });
         this.goalSelector.addGoal(3, new NpcCombatGoal());
+        // A civilian may accompany a trusted player, but this goal yields to panic, threats and combat.
+        this.goalSelector.addGoal(4, new FollowPlayerGoal());
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
                 1.30D, 1.60D,
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)) {
@@ -211,6 +218,17 @@ public class HumanNpcEntity extends PathfinderMob {
 
         // Stagger scans by entity UUID to avoid making every civilian query its surroundings on the same tick.
         long stagger = Math.floorMod(getUUID().getLeastSignificantBits(), SOCIAL_SCAN_INTERVAL);
+        if (followingPlayer != null) {
+            Player followTarget = findFollowingPlayer();
+            if (level().getGameTime() >= followUntilGameTime || followTarget == null
+                    || !followTarget.isAlive() || distanceToSqr(followTarget) > FOLLOW_MAX_DISTANCE_SQR) {
+                followingPlayer = null;
+                followUntilGameTime = Long.MIN_VALUE;
+                getNavigation().stop();
+                if (!isRetaliating()) setSprinting(false);
+            }
+        }
+
         if (witnessSprintUntilGameTime != Long.MIN_VALUE) {
             if (level().getGameTime() >= witnessSprintUntilGameTime || getNavigation().isDone()) {
                 witnessSprintUntilGameTime = Long.MIN_VALUE;
@@ -364,6 +382,56 @@ public class HumanNpcEntity extends PathfinderMob {
 
     public void performTalk(Player player) {
         mobInteract(player, InteractionHand.MAIN_HAND);
+    }
+
+    /**
+     * Toggles a short escort request. Civilians only accept after a friendly interaction
+     * has built enough trust; fearful or busy residents can refuse.
+     */
+    public void requestFollow(Player player) {
+        if (level().isClientSide || !isAlive() || player == null) return;
+
+        if (player.getUUID().equals(followingPlayer)) {
+            followingPlayer = null;
+            followUntilGameTime = Long.MIN_VALUE;
+            getNavigation().stop();
+            if (!isRetaliating()) setSprinting(false);
+            player.sendSystemMessage(Component.translatable("interaction.huhumn.follow_stopped", getNpcName()));
+            player.playSound(SoundEvents.VILLAGER_YES, 0.65F, 0.95F);
+            return;
+        }
+
+        if (followingPlayer != null) {
+            player.sendSystemMessage(Component.translatable("interaction.huhumn.follow_busy", getNpcName()));
+            return;
+        }
+
+        PlayerMemory memory = memoryFor(player.getUUID());
+        int requiredTrust = switch (getPersonality()) {
+            case FRIENDLY -> 0;
+            case CURIOUS -> 5;
+            case CALM -> 10;
+            case BOLD -> 15;
+            case NERVOUS -> 20;
+            case LAZY -> 25;
+        };
+        if (memory.encounters <= 0 || memory.trust < requiredTrust || memory.fear >= 45) {
+            player.sendSystemMessage(Component.translatable("interaction.huhumn.follow_declined", getNpcName()));
+            player.playSound(SoundEvents.VILLAGER_NO, 0.65F, 0.9F);
+            return;
+        }
+
+        followingPlayer = player.getUUID();
+        followUntilGameTime = level().getGameTime() + FOLLOW_DURATION_TICKS;
+        player.sendSystemMessage(Component.translatable("interaction.huhumn.follow_started", getNpcName()));
+        player.playSound(SoundEvents.VILLAGER_YES, 0.75F, 1.1F);
+    }
+
+    private Player findFollowingPlayer() {
+        if (followingPlayer == null) return null;
+        return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(64.0D),
+                        player -> player.getUUID().equals(followingPlayer))
+                .stream().findFirst().orElse(null);
     }
 
     public void provoke(Player player) {
@@ -850,6 +918,10 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putInt("AppearanceSeed", getAppearanceSeed());
         tag.putInt("Gender", this.entityData.get(GENDER));
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
+        if (followingPlayer != null) {
+            tag.putUUID("FollowingPlayer", followingPlayer);
+            tag.putLong("FollowUntilGameTime", followUntilGameTime);
+        }
 
         ListTag memories = new ListTag();
         for (Map.Entry<UUID, PlayerMemory> entry : this.playerMemories.entrySet()) {
@@ -883,6 +955,15 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
+        if (tag.hasUUID("FollowingPlayer")) {
+            followingPlayer = tag.getUUID("FollowingPlayer");
+            followUntilGameTime = tag.contains("FollowUntilGameTime")
+                    ? tag.getLong("FollowUntilGameTime")
+                    : level().getGameTime() + FOLLOW_DURATION_TICKS;
+        } else {
+            followingPlayer = null;
+            followUntilGameTime = Long.MIN_VALUE;
+        }
 
         this.playerMemories.clear();
         if (tag.contains("PlayerMemories", Tag.TAG_LIST)) {
@@ -993,6 +1074,68 @@ public class HumanNpcEntity extends PathfinderMob {
         public void stop() {
             getNavigation().stop();
             target = null;
+        }
+    }
+
+    /**
+     * Follows a player who has earned enough trust. The goal never overrides danger or combat
+     * because it has lower priority and explicitly checks the current target/retaliation state.
+     */
+    private final class FollowPlayerGoal extends Goal {
+        private Player target;
+        private int repathDelay;
+
+        private FollowPlayerGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (followingPlayer == null || level().getGameTime() >= followUntilGameTime
+                    || isRetaliating() || getTarget() != null) {
+                target = null;
+                return false;
+            }
+            target = findFollowingPlayer();
+            return target != null && target.isAlive()
+                    && distanceToSqr(target) > 9.0D
+                    && distanceToSqr(target) <= FOLLOW_MAX_DISTANCE_SQR;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return target != null && target.isAlive()
+                    && followingPlayer != null && followingPlayer.equals(target.getUUID())
+                    && level().getGameTime() < followUntilGameTime
+                    && !isRetaliating() && getTarget() == null
+                    && distanceToSqr(target) > 6.25D
+                    && distanceToSqr(target) <= FOLLOW_MAX_DISTANCE_SQR;
+        }
+
+        @Override
+        public void start() {
+            repathDelay = 0;
+        }
+
+        @Override
+        public void tick() {
+            if (!canContinueToUse()) return;
+            getLookControl().setLookAt(target, 30.0F, 30.0F);
+            double distance = distanceToSqr(target);
+            boolean running = distance > 100.0D;
+            setSprinting(running);
+            if (repathDelay-- <= 0 || !getNavigation().isInProgress()) {
+                getNavigation().moveTo(target, running ? 1.25D : 1.0D);
+                repathDelay = 8;
+            }
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+            setSprinting(false);
+            target = null;
+            repathDelay = 0;
         }
     }
 
