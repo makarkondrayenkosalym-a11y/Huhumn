@@ -103,10 +103,15 @@ public class Huhumn {
                 witness -> witness != deceased && witness.isActivelyFighting(attacker)
         ).size();
         int remainingResponseSlots = Math.max(0, 3 - alreadyResponding);
+        // Keep the death scene readable: no more than two NPCs shout during a single incident.
+        int remainingSpeechSlots = 2;
 
         for (HumanNpcEntity witness : witnesses) {
-            boolean joined = witness.witnessNpcDeath(deceased, attacker, remainingResponseSlots > 0);
+            boolean maySpeak = remainingSpeechSlots > 0;
+            boolean joined = witness.witnessNpcDeath(
+                    deceased, attacker, remainingResponseSlots > 0, maySpeak);
             if (joined) remainingResponseSlots--;
+            if (maySpeak) remainingSpeechSlots--;
         }
     }
 
