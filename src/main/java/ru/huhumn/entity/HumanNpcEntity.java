@@ -38,6 +38,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.util.Mth;
 
 import java.util.Comparator;
 import java.util.Iterator;
@@ -67,6 +68,10 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> PERSONALITY =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Float> HIT_DIRECTION =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> HIT_STRENGTH =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
 
     // Insertion order is deliberately used: the oldest remembered player is evicted first.
     private final Map<UUID, PlayerMemory> playerMemories = new LinkedHashMap<>();
@@ -629,6 +634,15 @@ public class HumanNpcEntity extends PathfinderMob {
     public boolean hurt(DamageSource source, float amount) {
         boolean damaged = super.hurt(source, amount);
         Player attacker = getPlayerAttacker(source);
+        if (damaged && !level().isClientSide) {
+            if (source.getEntity() != null) {
+                double dx = source.getEntity().getX() - getX();
+                double dz = source.getEntity().getZ() - getZ();
+                float incomingYaw = (float) (Math.atan2(dz, dx) * (180.0D / Math.PI));
+                entityData.set(HIT_DIRECTION, Mth.wrapDegrees(incomingYaw - getYRot()));
+            }
+            entityData.set(HIT_STRENGTH, Mth.clamp(amount / 8.0F, 0.25F, 1.0F));
+        }
         if (damaged && !level().isClientSide && attacker != null) {
             PlayerMemory memory = memoryFor(attacker.getUUID());
             int impact = Math.max(12, (int) Math.ceil(amount * 5.0F));
@@ -793,6 +807,8 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(APPEARANCE_SEED, 0);
         this.entityData.define(GENDER, 0);
         this.entityData.define(PERSONALITY, (byte) NpcPersonality.CALM.ordinal());
+        this.entityData.define(HIT_DIRECTION, 0.0F);
+        this.entityData.define(HIT_STRENGTH, 0.25F);
     }
 
     private void generateIdentity() {
@@ -818,6 +834,14 @@ public class HumanNpcEntity extends PathfinderMob {
     public NpcPersonality getPersonality() {
         int id = Byte.toUnsignedInt(this.entityData.get(PERSONALITY));
         return NpcPersonality.byId(id);
+    }
+
+    public float getHitDirection() {
+        return entityData.get(HIT_DIRECTION);
+    }
+
+    public float getHitStrength() {
+        return entityData.get(HIT_STRENGTH);
     }
 
 
