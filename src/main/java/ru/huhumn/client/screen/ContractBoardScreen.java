@@ -152,7 +152,7 @@ public final class ContractBoardScreen extends Screen {
             boolean dossierHovered = mouseX >= dossierX && mouseX <= dossierX + 88
                     && mouseY >= y + 5 && mouseY <= y + 23;
             boolean acceptHovered = mouseX >= acceptX && mouseX <= acceptX + 90
-                    && mouseY >= y + 6 && mouseY <= y + 26;
+                    && mouseY >= y + 5 && mouseY <= y + 23;
 
             graphics.fill(dossierX, y + 5, dossierX + 88, y + 23,
                     dossierHovered ? 0xFF4A5360 : 0xFF38414C);
@@ -188,11 +188,11 @@ public final class ContractBoardScreen extends Screen {
             int acceptX = right - 100;
             if (mouseY < y || mouseY > y + ROW_HEIGHT) continue;
 
-            if (mouseX >= dossierX && mouseX <= dossierX + 90) {
+            if (mouseX >= dossierX && mouseX <= dossierX + 88) {
                 Minecraft.getInstance().setScreen(new TargetDossierScreen(offer));
                 return true;
             }
-            if (mouseX >= acceptX && mouseX <= acceptX + 92) {
+            if (mouseX >= acceptX && mouseX <= acceptX + 90) {
                 Huhumn.NETWORK.sendToServer(new ContractAcceptPacket(offer.id()));
                 return true;
             }
