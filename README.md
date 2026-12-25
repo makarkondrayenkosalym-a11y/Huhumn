@@ -34,10 +34,10 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Compact contextual hints appear in the upper-left corner when aiming at a civilian within six blocks; they show the actual bound keys and action descriptions without a panel or centre-screen HUD. A fourth hint explains the follow/dismiss action.
 - Four configurable key mappings appear in Minecraft Controls; actions are sent to the server and validated for range and line of sight.
 - Provoke starts a short-lived melee retaliation; robbery can yield 1–3 emeralds if intimidation succeeds, otherwise the civilian becomes enraged. A successful victim runs away.
-- Nearby civilians with a clear view of an assault or robbery witness the crime, lose trust and gain fear toward the player; nervous and friendly witnesses try to escape, while up to two nearby Bold civilians may intervene.
+- Nearby civilians with a clear view of an assault or robbery witness the crime, lose trust and gain fear toward the player. Up to three may join the fight based on personality and familiarity with the victim; nervous or frightened witnesses usually flee, while Bold, Calm and Curious civilians may fight back.
 - Civilians also react when another civilian dies nearby: nervous and friendly witnesses flee, other personalities briefly stop and look toward the scene, and Bold witnesses may confront the attacker. Existing acquaintances remember the loss through a bounded grief value saved in NBT and gradually reduced over time.
 - A dedicated server-side combat goal provides a readable wind-up, line-of-sight/range recheck at contact, personality-specific attack pacing and a recovery window; direct assaults can trigger limited counterattacks.
-- The humanoid civilian model adds a brief hit-flinch pose on the torso, head and arms while preserving the normal walk/attack animation.
+- The humanoid civilian model adds directional, impact-weighted hit reactions: side impacts twist the torso and head, with stronger blows producing a larger flinch while preserving the normal walk/attack animation.
 - Corner interaction hints adapt their action label position to the currently bound key name and do not cover the hotbar.
 - Robbery attempts have a per-player, per-NPC 30-second cooldown that persists across save/reload, preventing emerald farming by key-spam.
 - Trusted civilians can be asked to follow the player for up to two minutes; the same key dismisses them. Acceptance depends on prior conversations, personality-based trust and fear, and the request never overrides active danger or combat.
