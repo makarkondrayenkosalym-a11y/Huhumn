@@ -33,6 +33,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 - Three configurable key mappings appear in Minecraft Controls; actions are sent to the server and validated for range and line of sight.
 - Provoke starts a short-lived melee retaliation; robbery can yield 1–3 emeralds if intimidation succeeds, otherwise the civilian becomes enraged. A successful victim runs away.
 - Nearby civilians with a clear view of an assault or robbery witness the crime, lose trust and gain fear toward the player; nervous and friendly witnesses try to escape, while up to two nearby Bold civilians may intervene.\n- A dedicated server-side combat goal provides a readable wind-up, line-of-sight/range recheck at contact, personality-specific attack pacing and a recovery window; direct assaults can trigger limited counterattacks.
+- The humanoid civilian model adds a brief hit-flinch pose on the torso, head and arms while preserving the normal walk/attack animation.
 - Right-click conversations with personality-based dialogue, localized in English and Russian.
 - Persistent per-player trust, fear and encounter memory, capped at 12 remembered player UUIDs per NPC. NPCs flee from players they have learned to fear.
 - Relationship changes are throttled to one update per five seconds per player to prevent rapid trust farming.

@@ -12,7 +12,7 @@ import ru.huhumn.entity.NpcAppearance;
 
 public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, HumanoidModel<HumanNpcEntity>> {
     public HumanNpcRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(HuhumnClientEvents.HUMAN_NPC_LAYER)), 0.45F);
+        super(context, new HumanNpcModel(context.bakeLayer(HuhumnClientEvents.HUMAN_NPC_LAYER)), 0.45F);
         this.addLayer(new NpcHairLayer(this, context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER)));
     }
 

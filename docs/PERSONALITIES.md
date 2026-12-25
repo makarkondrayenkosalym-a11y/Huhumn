@@ -112,7 +112,7 @@ Combat is handled on the server by a dedicated goal with four readable phases:
 3. **Contact:** after the wind-up, reach and line of sight are checked again. Moving out of range or behind a block cancels the hit.
 4. **Recovery:** the NPC waits for a personality-specific cooldown before starting another attack.
 
-Personality changes pursuit speed, wind-up length, attack recovery and cue pitch. Bold civilians are the quickest and most persistent; Lazy civilians are slower and leave a larger gap between attacks. Damage is still applied through Minecraft's normal mob attack path, so armor, shields, difficulty and the target's normal hurt handling remain in effect. The humanoid renderer uses the game's native hurt animation instead of an artificial upward hop.
+Personality changes pursuit speed, wind-up length, attack recovery and cue pitch. Bold civilians are the quickest and most persistent; Lazy civilians are slower and leave a larger gap between attacks. Damage is still applied through Minecraft's normal mob attack path, so armor, shields, difficulty and the target's normal hurt handling remain in effect. The humanoid model layers a short torso/head/arm recoil pose over its current walk or attack animation while hurtTime is active; normal Minecraft hurt tint and knockback remain intact.
 
 Panic no longer fights with an active retaliation state. Civilians without a counterattack decision keep the panic/escape response; Bold civilians are most likely to retaliate after a direct assault, while Calm and Curious civilians may do so occasionally.
 

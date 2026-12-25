@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 — Visible hit reaction
+
+- Added a dedicated humanoid civilian model that layers a short flinch pose (torso, head and both arms) over walking and attack animations while hurtTime is active.
+- Kept the standard Minecraft hurt tint and knockback, without adding artificial vertical hopping or changing damage values.
+
 ## 0.7.0 — Combat behaviour and bounded group response
 
 - Replaced the generic melee goal with a server-authoritative civilian combat loop: approach, visible wind-up, contact-time range/line-of-sight validation, strike and recovery.
