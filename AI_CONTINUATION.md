@@ -15,8 +15,11 @@
 
 ## Текущее состояние на 26 декабря 2026 года
 
-- Текущая исходная версия в `gradle.properties`: **0.26.0**; рабочая ветка: только `main`.
-- Коммит функциональности: `bbe3e9bba3ad3df3537ab330d8c8c3c0d09e56d9`; исправление allowlist: `36b1cf5e9422a1a6d50d8e2254038282230b286c`; восстановление полного Git-дерева: `611172adf0d027948eba602d0dcf729079fa0707`. Первый CI #346 остановился на allowlist до компиляции; корректный повторный CI обязателен до выдачи JAR 0.26.0.
+- Текущая версия в `gradle.properties`: **0.26.0**; рабочая ветка: только `main`. Последний коммит документации: `a0be2ba0be823c5269398cd98201e6b505f17468`.
+- Исходные изменения 0.26.0: `bbe3e9bba3ad3df3537ab330d8c8c3c0d09e56d9`; исправление allowlist локализаций: `36b1cf5e9422a1a6d50d8e2254038282230b286c`; восстановление полного дерева и корректный validator commit: `611172adf0d027948eba602d0dcf729079fa0707`.
+- Последний успешный GitHub Actions: run **#348** (`51896220879`) — **success**. Локализация: **190** совпадающих RU/EN ключей; `tools/validate_career.py`: cross-dimension UUID, responsive dossier scroll, шесть распорядков, 5 уникальных packet IDs, protocol 4; Java 17 `gradle clean build`: success; dedicated Forge server smoke-test: success.
+- Лог сервера: `Done (23.582s)! For help, type "help"`. Это подтверждает загрузку мода на dedicated Forge server, но не полноценное тестирование клиента или игровой механики.
+- Artifact ID: **17892027327**; JAR `huhumn-0.26.0.jar`: **147,239 bytes**; SHA-256: `beb400668ff8853b64aab378c24b3255c9674fe857a2b97d7e6bfa09d2cc3d37`.
 - Основной аудит/исправления: `d73818e387597a43cd2a79d895e3ad64b62803fe` (полицейские атрибуты, смертельные попадания, кэширование и антиспам); validator follow-up `9becb6df4fa2fc0aaeed2fc6135027c57d8f203d`; контрактный кеш и limiter `ecc4924a4f8e660a19e0ded66032584b07477790`; активная кнопка отмены `a51f441e6f71001f78b47d0db269fe218400856e`; AI knockdown arbitration `4487123efa73f781000c0145a84931b18dfbc42a`; точные Minecraft/Forge compatibility ranges `9feda480a20ee100d65ce82d7e005ceedd34cc07`.
 - Последний успешный GitHub Actions: run **51835442314**, run **#341** — **success**. Прошли локализация (189 RU/EN keys), `tools/validate_career.py` (5 уникальных packet IDs, protocol 4, runtime/UI guards), Java 17, `gradle clean build` и dedicated Forge server smoke-test.
 - Лог сервера достиг готовности: `Done (30.978s)! For help, type "help"`. Это подтверждает загрузку мода на dedicated Forge server, но не полноценное тестирование клиента или игровой механики.

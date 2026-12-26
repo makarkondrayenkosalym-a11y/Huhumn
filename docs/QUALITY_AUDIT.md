@@ -1,4 +1,4 @@
-# Huhumn quality audit — 0.26.0 (source update; CI pending)
+# Huhumn quality audit — 0.26.0
 
 **Target:** Minecraft 1.20.1, Forge 47.3.10–47.x, Java 17.
 
@@ -13,12 +13,12 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 - Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, contract board and target dossier UI.
 - Resources and packaging: RU/EN translation parity, spawn egg model, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
 
-## New source changes in 0.26.0 (verification pending)
+## New source changes in 0.26.0 (automated CI passed; client test pending)
 
 1. **Small-screen target dossier.** Added a compact two-column layout, scissored viewport and mouse-wheel scrolling. Back/Accept controls are resized/repositioned in compact mode. Large-screen layout remains unchanged. This is source-level only until visually tested in Minecraft.
 2. **Cross-dimension contract completion.** Completion now matches the active target UUID without comparing the acceptance dimension. New contracts no longer store `ActiveDimension`; the legacy field is cleaned from old career NBT.
 3. **Regression coverage.** Career validator now checks target-UUID resolution and compact layout/scroll guards. The localization validator has the new short bonus-label key in its strict required-key set. RU/EN key parity is 190.
-4. Initial CI run #346 failed in the localization allowlist before the career validator, Gradle build or server smoke-test. The allowlist was corrected; the corrected head must pass CI before the new JAR can be considered verified.
+4. Initial CI run #346 failed in the strict localization allowlist before compilation. The missing key was added in the validator and the full repository tree restored. Corrected run #348 passed all automated checks and uploaded the verified JAR.
 
 ## Issues found and fixed in 0.25.x
 
@@ -32,12 +32,13 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 
 ## Automated verification
 
-- GitHub Actions run **#341** (`51835442314`) passed.
-- Localization validator: **189** matching RU/EN keys.
-- Career/runtime regression validator: five unique packet IDs, protocol 4, career/suspicion/routine invariants, cache caps, packet limits, client cache lifecycle and exact compatibility metadata.
-- Java 17 `gradle clean build`: passed.
-- Dedicated Forge server smoke-test: passed; server log reached `Done (30.978s)! For help, type "help"`.
-- Artifact ID `17868197117`; `huhumn-0.25.4.jar`, 145,582 bytes; SHA-256 `9d7bf424eb5dddc6180d8460031b55b109910934530da51e6314975c81114d2d`.
+- GitHub Actions run **#348** (`51896220879`) passed.
+- Localization validator: **190** matching RU/EN keys.
+- Career/runtime regression validator: five unique packet IDs, protocol 4, persistent suspicion, six deterministic routines, cross-dimension UUID completion, responsive dossier scroll, runtime cache bounds, packet limits and client cache lifecycle.
+- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL`).
+- Dedicated Forge server smoke-test: passed; server log reached `Done (23.582s)! For help, type "help"`.
+- Artifact ID `17892027327`; `huhumn-0.26.0.jar`, 147,239 bytes; SHA-256 `beb400668ff8853b64aab378c24b3255c9674fe857a2b97d7e6bfa09d2cc3d37`.
+- The build verifies dedicated-server loading only. Graphical client launch, small-resolution dossier rendering, actual contract gameplay, multiplayer and TaCZ/Visceral runtime interaction still need manual in-game testing.
 
 ## Remaining verification boundary
 

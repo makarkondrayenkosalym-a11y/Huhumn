@@ -6,7 +6,7 @@
 - Contract completion/failure now follows the exact target NPC UUID across dimensions instead of requiring the target to remain in the dimension where the player accepted the order.
 - Removed new writes of the legacy `ActiveDimension` contract field and clean up that field from older active-contract data when the contract is accepted/resolved/cancelled. No world migration or packet protocol change is required.
 - Added matching Russian and English compact dossier labels; 190 matching translation keys. Expanded the career validator to guard the cross-dimension UUID condition and responsive dossier scroll.
-- Initial CI run #346 stopped at the strict localization allowlist before compilation; the missing allowlist entry was corrected and the complete source tree was restored. Corrected-head CI/build status remains pending and must be recorded here after verification.
+- Corrected CI run #348 (`51896220879`) passed: 190 RU/EN keys; career/runtime validator confirms six deterministic routines, cross-dimension UUID resolution, responsive dossier scroll, five unique packet IDs and protocol 4; Java 17 `gradle clean build`; dedicated Forge server smoke-test reached `Done (23.582s)!`; artifact `17892027327` contains `huhumn-0.26.0.jar` (147,239 bytes, SHA-256 `beb400668ff8853b64aab378c24b3255c9674fe857a2b97d7e6bfa09d2cc3d37`). The first run #346 only exposed a missing strict localization allowlist entry; it was corrected before the successful build.
 - Client layout still requires visual testing in Minecraft at multiple GUI scales and low resolutions. Do not treat source checks or server startup as a client render test.
 
 ## 0.25.4 — Full NPC, runtime and career audit
