@@ -5,7 +5,7 @@
 - Fixed optional 3D headwear parts defaulting to `visible=true`. Before selecting a hat/accessory, the renderer now resets all 18 optional parts to hidden, then enables only the bill/brim/pom-pom/headphone parts that belong to that resident's chosen style.
 - Added a regression guard that checks the full accessory list is present and the reset loop occurs before the first accessory is enabled.
 - No appearance seed, headwear rarity, generated skin UV, NBT, network protocol or gameplay balance changes. Existing NPC identities keep their current appearance choices.
-- **Verification:** 0.35.1 Actions run and artifact will be recorded after the source commit completes. Client-side hat fit and appearance still need manual in-game inspection.
+- **Verification:** source commit `b2fbfe361c2ee25c0563c15b5bcf307d066cd829`; GitHub Actions [run #396](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51961156248) — **success**. Passed localization (**329 matching RU/EN keys**), full PNG CRC/structure/zlib checks, wardrobe/career regression checks, Java 17 Gradle build and dedicated Forge server readiness smoke-test. Artifact ID `17916867663`: `huhumn-0.35.1.jar`, **248,958 bytes**, SHA-256 `e5a1317b862580c1a760a25b1b598f6ec50b373dc46cb00bb8d361c667a74ff8`. Manual client inspection of hat fit/angles remains outstanding.
 - Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
 
 ## 0.35.0 — All-side civilian skins, rare headwear and city-life polish
