@@ -42,11 +42,10 @@ public final class CigaretteItem extends Item {
                 .add(entity.getLookAngle().scale(0.18D))
                 .add(0.0D, -0.13D, 0.0D);
         if (level instanceof ServerLevel serverLevel) {
+            // One authoritative source keeps the owner and nearby players in sync without
+            // double-spawning a local copy of each server packet.
             serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
                     mouth.x, mouth.y, mouth.z, 1, 0.012D, 0.012D, 0.012D, 0.001D);
-        } else {
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                    mouth.x, mouth.y, mouth.z, 0.0D, 0.008D, 0.0D);
         }
     }
 

@@ -278,8 +278,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.29.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.29.0")
+        if "mod_version=0.29.1" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.29.1")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -332,7 +332,10 @@ def main() -> int:
             "finishUsingItem(ItemStack stack",
             "stack.shrink(1)",
             "ParticleTypes.CAMPFIRE_COSY_SMOKE",
-        ), "Cosmetic player cigarette use and consumption")
+            "serverLevel.sendParticles",
+        ), "Cosmetic player cigarette use and server-synchronized smoke")
+        if "level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE" in smoking_item:
+            raise ValueError("Cigarette smoke must have one server-authoritative particle source")
         require(npc_model, ("entity.isSmoking()", "this.rightArm.xRot = -1.28F"),
                 "NPC hand-to-face smoking pose")
         require(npc_renderer, ("new ItemInHandLayer<>(this, context.getItemInHandRenderer())",),
