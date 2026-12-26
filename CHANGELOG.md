@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.27.0 — Schedule-driven daily POI travel
+
+- Added a destination schedule to all six existing civilian routines: work, meeting or home is chosen from the routine identity and Minecraft day time. The night-owl schedule crosses midnight without a special-case save field.
+- Persistent civilians now travel to nearby vanilla points of interest: beds (`PoiTypes.HOME`), tagged job-site blocks (`PoiTypeTags.ACQUIRABLE_JOB_SITE`) and village bells (`PoiTypes.MEETING`). Work and meeting destinations can fall back to one another when only one type exists nearby; home returns require an indexed bed POI.
+- POI lookup uses the nearest point within 48 blocks. It does not force-load chunks, acquire/release villager POI tickets or reserve beds/workstations. Recent visits have a one-day cooldown; route retries are throttled.
+- The daily destination goal has lower priority than danger, combat, follow and social reactions. Police and temporary ambient pedestrians do not use it. The existing random stroll goal remains the fallback for active hours if no suitable POI is nearby.
+- Routine destinations are transient and rediscovered after reload; no NBT migration or network packet change was introduced. Career validator now checks the routine destination schedule, POI types/tags, search bounds and goal priorities. RU/EN localization remains at 190 matching keys.
+- GitHub Actions run #350 (`51897650397`) passed all checks: 190 RU/EN keys; career/runtime validation with bounded daily POI destination checks; five unique packet IDs (protocol 4); Java 17 `gradle clean build`; dedicated Forge server startup reached `Done (21.847s)!`. Artifact `17892114567` contains `huhumn-0.27.0.jar` (153,312 bytes; SHA-256 `919af013c367f803c52d9a81e160e7cdf1b4b56a9095de3576153ebefd2cf5a9`).
+- Real in-game pathing around buildings, blocked routes, POI absence, save/reload and multiplayer still require manual testing. This is opportunistic POI travel, not a persistent personal home/work assignment system.
 ## 0.26.0 — Responsive dossier and dimension-safe contracts
 
 - Reworked the target dossier for short/small screens: compact two-column information layout, clipped content viewport, mouse-wheel scrolling, and appropriately sized Back/Accept buttons. The original full layout remains on larger screens.

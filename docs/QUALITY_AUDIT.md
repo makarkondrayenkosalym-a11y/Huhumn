@@ -1,4 +1,4 @@
-# Huhumn quality audit — 0.26.0
+# Huhumn quality audit — 0.27.0
 
 **Target:** Minecraft 1.20.1, Forge 47.3.10–47.x, Java 17.
 
@@ -13,7 +13,16 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 - Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, contract board and target dossier UI.
 - Resources and packaging: RU/EN translation parity, spawn egg model, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
 
-## New source changes in 0.26.0 (automated CI passed; client test pending)
+## New source changes in 0.27.0 (automated CI passed; in-game pathing pending)
+
+1. **Routine destination schedule.** `NpcRoutine.destinationAt(dayTime)` maps each of six deterministic routines to HOME, WORK or MEETING and respects overnight activity for Night Owl.
+2. **Vanilla POI routing.** Persistent civilians find the nearest bed, tagged job-site block or village bell within 48 blocks. Work and meeting POIs can substitute for each other; HOME requires a bed POI. Lookup does not force-load chunks or acquire POI tickets. Recent visits and retries are throttled.
+3. **AI arbitration.** The daily destination goal sits below panic, combat, follow and social approach. Ambient passers-by and police are excluded; random strolling remains the active-hours fallback when no suitable POI is found.
+4. **Save/network safety.** Destination state is transient and rediscovered after entity reload. No NBT migration, new packet or protocol change was added.
+5. GitHub Actions run #350 passed both validators, Java 17 `gradle clean build` and dedicated-server smoke-test; see automated verification below. Actual in-world route testing remains outstanding.
+
+## Changes in 0.26.0
+
 
 1. **Small-screen target dossier.** Added a compact two-column layout, scissored viewport and mouse-wheel scrolling. Back/Accept controls are resized/repositioned in compact mode. Large-screen layout remains unchanged. This is source-level only until visually tested in Minecraft.
 2. **Cross-dimension contract completion.** Completion now matches the active target UUID without comparing the acceptance dimension. New contracts no longer store `ActiveDimension`; the legacy field is cleaned from old career NBT.
@@ -32,13 +41,13 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 
 ## Automated verification
 
-- GitHub Actions run **#348** (`51896220879`) passed.
+- GitHub Actions run **#350** (`51897650397`) passed.
 - Localization validator: **190** matching RU/EN keys.
-- Career/runtime regression validator: five unique packet IDs, protocol 4, persistent suspicion, six deterministic routines, cross-dimension UUID completion, responsive dossier scroll, runtime cache bounds, packet limits and client cache lifecycle.
-- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL`).
-- Dedicated Forge server smoke-test: passed; server log reached `Done (23.582s)! For help, type "help"`.
-- Artifact ID `17892027327`; `huhumn-0.26.0.jar`, 147,239 bytes; SHA-256 `beb400668ff8853b64aab378c24b3255c9674fe857a2b97d7e6bfa09d2cc3d37`.
-- The build verifies dedicated-server loading only. Graphical client launch, small-resolution dossier rendering, actual contract gameplay, multiplayer and TaCZ/Visceral runtime interaction still need manual in-game testing.
+- Career/runtime regression validator: five unique packet IDs, protocol 4, persistent suspicion, six deterministic routines, bounded daily POI destinations, cross-dimension UUID completion, responsive dossier scroll, runtime cache bounds, packet limits and client cache lifecycle.
+- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL in 17s`).
+- Dedicated Forge server smoke-test: passed; server log reached `Done (21.847s)! For help, type "help"`.
+- Artifact ID `17892114567`; `huhumn-0.27.0.jar`, 153,312 bytes; SHA-256 `919af013c367f803c52d9a81e160e7cdf1b4b56a9095de3576153ebefd2cf5a9`.
+- The build verifies dedicated-server loading only. Actual NPC routing to beds/workstations/bells, low-resolution UI, multiplayer and TaCZ/Visceral runtime interaction still require manual in-game testing.
 
 ## Remaining verification boundary
 
@@ -56,6 +65,7 @@ Not yet manually verified in a graphical Minecraft client: player skin UV appear
 | Fatality | Kill an NPC with nearby witnesses | One murder response per witness; no duplicate assault penalty/message |
 | AI | Knock down a panicking NPC | Knockdown owns movement until recovery; panic resumes only afterwards |
 | Network | Two players spam action/contract packets | Server remains authoritative; packet cooldowns limit repeated actions |
+| Daily POI routes | Spawn persistent NPCs near beds, job sites and bells; advance through all six schedules | NPCs choose the expected destination, do not claim POI tickets or load chunks, and stop/repath safely when destinations are blocked or absent |
 | Compatibility | Dedicated server + client; optional TaCZ and Visceral | No client-class loading on server; mods coexist without replacing the normal death/ragdoll pipeline |
 
 ---
