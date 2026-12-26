@@ -7,6 +7,7 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
                             int outfitVariant, int skinVariant, int headwearVariant,
                             int bodyAccessoryVariant) {
     public static final int OUTFIT_VARIANTS = 56;
+    public static final int HEADWEAR_VARIANTS = 24;
 
     public static NpcAppearance fromSeed(int seed) {
         Random random = new Random(seed);
@@ -56,6 +57,14 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         int extendedStyleRoll = wardrobe.nextInt(100);
         if (extendedStyleRoll < 20) {
             outfit = 48 + wardrobe.nextInt(8);
+        }
+
+        // Ten more urban headwear styles are a separate rare outcome among previously
+        // bare-headed residents. Existing 1..13 headwear odds and all earlier seed rolls
+        // remain unchanged; each new hat has the same deterministic selection weight.
+        int extendedHeadwearRoll = wardrobe.nextInt(100);
+        if (headwear == 0 && extendedHeadwearRoll < 7) {
+            headwear = 14 + wardrobe.nextInt(10);
         }
         return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
