@@ -13,6 +13,10 @@ public enum NpcRoutine {
     WANDERER("wanderer", 500L, 15_000L),
     HOMEBOUND("homebound", 2_000L, 9_000L);
 
+    public enum Destination {
+        HOME, WORK, MEETING
+    }
+
     private final String id;
     private final long startTick;
     private final long endTick;
@@ -30,6 +34,27 @@ public enum NpcRoutine {
         }
         // Overnight activities continue from the evening into the following morning.
         return time >= startTick || time < endTick;
+    }
+
+    /**
+     * Gives each identity a predictable place to visit during its normal active window.
+     * Outside that window, the NPC returns toward a nearby home POI.
+     */
+    public Destination destinationAt(long dayTime) {
+        long time = Math.floorMod(dayTime, 24_000L);
+        if (!isActive(time)) {
+            return Destination.HOME;
+        }
+
+        return switch (this) {
+            case EARLY_BIRD -> time < 5_000L ? Destination.WORK : Destination.MEETING;
+            case DAY_WORKER -> time < 8_000L ? Destination.WORK : Destination.MEETING;
+            case LATE_STARTER -> time < 11_500L ? Destination.WORK : Destination.MEETING;
+            case NIGHT_OWL -> time >= 14_000L || time < 1_000L
+                    ? Destination.WORK : Destination.MEETING;
+            case WANDERER -> Destination.MEETING;
+            case HOMEBOUND -> time < 5_000L ? Destination.MEETING : Destination.HOME;
+        };
     }
 
     public String translationKey() {

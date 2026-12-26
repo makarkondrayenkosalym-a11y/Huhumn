@@ -81,7 +81,12 @@ def main() -> int:
             "fromAppearance",
             "Math.floorMod(dayTime, 24_000L)",
             "return time >= startTick || time < endTick",
-        ), "Routine model")
+            "enum Destination",
+            "public Destination destinationAt(long dayTime)",
+            "Destination.HOME",
+            "Destination.WORK",
+            "Destination.MEETING",
+        ), "Routine model and daily destination schedule")
 
         require(entity, (
             'private static final double POLICE_MOVEMENT_SPEED = 0.29D;',
@@ -99,6 +104,18 @@ def main() -> int:
             "getRoutine()",
             "NpcRoutine.fromAppearance",
             "public boolean isWithinDailyActivityWindow()",
+            "ROUTINE_POI_SEARCH_RADIUS = 48",
+            "ROUTINE_POI_REVISIT_TICKS = 24_000L",
+            "new DailyDestinationGoal()",
+            "class DailyDestinationGoal extends Goal",
+            "PoiTypeTags.ACQUIRABLE_JOB_SITE",
+            "PoiTypes.HOME",
+            "PoiTypes.MEETING",
+            "getPoiManager().findClosest(",
+            "PoiManager.Occupancy.ANY",
+            "serverLevel.hasChunkAt(candidate)",
+            "goalSelector.addGoal(7, new DailyDestinationGoal())",
+            "goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal",
             "enum SuspicionStage",
             "recordSuspiciousActivity",
             "getSuspicionOf",
@@ -250,8 +267,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.26.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.26.0")
+        if "mod_version=0.27.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.27.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -265,7 +282,7 @@ def main() -> int:
 
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
-            "six deterministic routines, responsive dossier scroll, "
+            "six deterministic routines, bounded daily POI destinations, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 4), "
             f"{len(ru)} matching RU/EN translations."
         )

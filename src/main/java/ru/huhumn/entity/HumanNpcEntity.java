@@ -3,6 +3,12 @@ package ru.huhumn.entity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.PoiTypeTags;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -50,6 +56,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Persistent civilian NPC with deterministic identity, personality-driven movement
@@ -69,6 +76,8 @@ public class HumanNpcEntity extends PathfinderMob {
     private static final long ROBBERY_COOLDOWN_TICKS = 600L;
     private static final long WITNESS_CRIME_MEMORY_COOLDOWN_TICKS = 160L;
     private static final double SOCIAL_SCAN_RADIUS = 10.0D;
+    private static final int ROUTINE_POI_SEARCH_RADIUS = 48;
+    private static final long ROUTINE_POI_REVISIT_TICKS = 24_000L;
 
     private static final EntityDataAccessor<Float> HEIGHT_SCALE =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
@@ -102,6 +111,10 @@ public class HumanNpcEntity extends PathfinderMob {
     // Bounded acquaintance memory: civilians remember a small number of nearby residents.
     private final Map<UUID, SocialMemory> socialMemories = new LinkedHashMap<>();
     private long lastSocialApproachTick = Long.MIN_VALUE;
+    // Routine POI navigation is transient: destinations are rediscovered safely after a reload.
+    private BlockPos lastVisitedRoutinePoi;
+    private long lastVisitedRoutinePoiGameTime = Long.MIN_VALUE;
+    private long nextRoutineDestinationSearchTick = Long.MIN_VALUE;
     private long angryUntilGameTime = 0L;
     private long witnessSprintUntilGameTime = Long.MIN_VALUE;
     private UUID followingPlayer;
@@ -246,15 +259,18 @@ public class HumanNpcEntity extends PathfinderMob {
         // Civilian daily rhythm: personality-specific activity windows create different routines.
         // At night civilians stop starting casual walks, but remain alert and can still flee danger.
         this.goalSelector.addGoal(6, new ApproachAcquaintanceGoal());
-        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
+        // Real homes, workstations and village bells provide meaningful daily destinations.
+        // Random strolling remains a fallback when no suitable POI is nearby.
+        this.goalSelector.addGoal(7, new DailyDestinationGoal());
+        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
                 return HumanNpcEntity.this.isWithinDailyActivityWindow() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
-        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
+        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(11, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -1246,6 +1262,56 @@ public class HumanNpcEntity extends PathfinderMob {
         return null;
     }
 
+    private BlockPos findRoutineDestination(NpcRoutine.Destination preferred) {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+
+        return switch (preferred) {
+            case HOME -> findClosestRoutinePoi(serverLevel, type -> type.is(PoiTypes.HOME));
+            case WORK -> {
+                BlockPos work = findClosestRoutinePoi(serverLevel,
+                        type -> type.is(PoiTypeTags.ACQUIRABLE_JOB_SITE));
+                yield work != null ? work : findClosestRoutinePoi(serverLevel,
+                        type -> type.is(PoiTypes.MEETING));
+            }
+            case MEETING -> {
+                BlockPos meeting = findClosestRoutinePoi(serverLevel,
+                        type -> type.is(PoiTypes.MEETING));
+                yield meeting != null ? meeting : findClosestRoutinePoi(serverLevel,
+                        type -> type.is(PoiTypeTags.ACQUIRABLE_JOB_SITE));
+            }
+        };
+    }
+
+    /**
+     * Finds the nearest already-indexed point of interest. The query never loads chunks
+     * and does not reserve a villager ticket, so NPC travel cannot steal beds or workstations.
+     */
+    private BlockPos findClosestRoutinePoi(ServerLevel serverLevel,
+                                           Predicate<Holder<PoiType>> typePredicate) {
+        long now = level().getGameTime();
+        return serverLevel.getPoiManager().findClosest(
+                typePredicate,
+                candidate -> serverLevel.hasChunkAt(candidate)
+                        && (lastVisitedRoutinePoi == null
+                        || now < lastVisitedRoutinePoiGameTime
+                        || now - lastVisitedRoutinePoiGameTime >= ROUTINE_POI_REVISIT_TICKS
+                        || !candidate.equals(lastVisitedRoutinePoi)),
+                blockPosition(),
+                ROUTINE_POI_SEARCH_RADIUS,
+                PoiManager.Occupancy.ANY
+        ).orElse(null);
+    }
+
+    private void rememberRoutinePoiVisit(BlockPos visited) {
+        if (visited == null) return;
+        lastVisitedRoutinePoi = visited.immutable();
+        lastVisitedRoutinePoiGameTime = level().getGameTime();
+        nextRoutineDestinationSearchTick = lastVisitedRoutinePoiGameTime
+                + 2_400L + random.nextInt(2_400);
+    }
+
     public boolean isWithinDailyActivityWindow() {
         return getRoutine().isActive(this.level().getDayTime());
     }
@@ -1949,6 +2015,128 @@ public class HumanNpcEntity extends PathfinderMob {
         this.applyPersonalityAttributes();
         this.updateInjuryMovementModifier();
         this.refreshDimensions();
+    }
+
+    /**
+     * Sends persistent civilians to nearby vanilla points of interest according to their
+     * individual schedule: beds at rest time, job-site blocks during work hours and bells
+     * during social hours. It is intentionally lower priority than danger and social reactions.
+     */
+    private final class DailyDestinationGoal extends Goal {
+        private BlockPos destination;
+        private NpcRoutine.Destination scheduledDestination;
+        private long arrivalDeadline;
+        private int repathDelay;
+        private int failedPathAttempts;
+
+        private DailyDestinationGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            long now = level().getGameTime();
+            if (now < nextRoutineDestinationSearchTick
+                    || ambientPopulation || isPoliceOfficer() || isKnockedDown()
+                    || isRetaliating() || getTarget() != null || followingPlayer != null
+                    || witnessSprintUntilGameTime > now
+                    || deathShockUntilGameTime > now || gunfireFleeUntilGameTime > now
+                    || !getNavigation().isDone()) {
+                return false;
+            }
+
+            scheduledDestination = getRoutine().destinationAt(level().getDayTime());
+            destination = findRoutineDestination(scheduledDestination);
+            nextRoutineDestinationSearchTick = now + 400L + random.nextInt(200);
+            if (destination == null) {
+                return false;
+            }
+
+            if (distanceToSqr(destination.getX() + 0.5D, destination.getY(),
+                    destination.getZ() + 0.5D) <= 64.0D) {
+                rememberRoutinePoiVisit(destination);
+                destination = null;
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            long now = level().getGameTime();
+            return destination != null && now < arrivalDeadline
+                    && !isKnockedDown() && !isRetaliating() && getTarget() == null
+                    && followingPlayer == null && witnessSprintUntilGameTime <= now
+                    && deathShockUntilGameTime <= now && gunfireFleeUntilGameTime <= now
+                    && getRoutine().destinationAt(level().getDayTime()) == scheduledDestination
+                    && distanceToSqr(destination.getX() + 0.5D, destination.getY(),
+                    destination.getZ() + 0.5D) > 16.0D;
+        }
+
+        @Override
+        public void start() {
+            arrivalDeadline = level().getGameTime() + 2_400L;
+            repathDelay = 0;
+            failedPathAttempts = 0;
+            setSprinting(false);
+            tryMoveToDestination();
+        }
+
+        private void tryMoveToDestination() {
+            if (destination == null) return;
+            boolean started = getNavigation().moveTo(
+                    destination.getX() + 0.5D, destination.getY(),
+                    destination.getZ() + 0.5D, 0.82D);
+            if (started) {
+                repathDelay = 20;
+                return;
+            }
+
+            failedPathAttempts++;
+            if (failedPathAttempts >= 2) {
+                destination = null;
+                nextRoutineDestinationSearchTick = level().getGameTime() + 800L;
+                getNavigation().stop();
+            } else {
+                repathDelay = 40;
+            }
+        }
+
+        @Override
+        public void tick() {
+            if (destination == null) return;
+            getLookControl().setLookAt(destination.getX() + 0.5D,
+                    destination.getY() + 0.8D, destination.getZ() + 0.5D, 20.0F, 20.0F);
+
+            if (distanceToSqr(destination.getX() + 0.5D, destination.getY(),
+                    destination.getZ() + 0.5D) <= 16.0D) {
+                rememberRoutinePoiVisit(destination);
+                destination = null;
+                getNavigation().stop();
+                return;
+            }
+
+            if (repathDelay > 0) {
+                repathDelay--;
+            } else if (!getNavigation().isInProgress()) {
+                tryMoveToDestination();
+            }
+        }
+
+        @Override
+        public void stop() {
+            if (destination != null
+                    && distanceToSqr(destination.getX() + 0.5D, destination.getY(),
+                    destination.getZ() + 0.5D) <= 16.0D) {
+                rememberRoutinePoiVisit(destination);
+            }
+            destination = null;
+            scheduledDestination = null;
+            getNavigation().stop();
+            if (!isRetaliating() && witnessSprintUntilGameTime <= level().getGameTime()) {
+                setSprinting(false);
+            }
+        }
     }
 
     /**
