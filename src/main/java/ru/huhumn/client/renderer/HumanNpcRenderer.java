@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import ru.huhumn.client.HuhumnClientEvents;
@@ -15,6 +16,7 @@ public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, Player
 
     public HumanNpcRenderer(EntityRendererProvider.Context context) {
         super(context, createModel(context, HuhumnClientEvents.HUMAN_NPC_LAYER, false), 0.45F);
+        this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
         this.classicModel = (HumanNpcModel) this.model;
         this.slimModel = createModel(context, HuhumnClientEvents.HUMAN_NPC_SLIM_LAYER, true);
     }

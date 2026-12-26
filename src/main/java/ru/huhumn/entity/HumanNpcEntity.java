@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -16,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
@@ -48,6 +50,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
+import ru.huhumn.Huhumn;
+import ru.huhumn.career.CareerManager;
 import ru.huhumn.population.UrbanPopulationManager;
 import ru.huhumn.police.PoliceManager;
 
@@ -99,6 +103,8 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> POLICE_OFFICER =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SMOKING =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
     private static final int MAX_INJURY_TICKS = 400;
@@ -131,6 +137,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private Vec3 deathShockPosition = Vec3.ZERO;
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
+    private ItemStack mainHandBeforeSmoking = ItemStack.EMPTY;
 
     private static final long FOLLOW_DURATION_TICKS = 2400L;
     private static final double FOLLOW_MAX_DISTANCE_SQR = 4096.0D;
@@ -262,6 +269,9 @@ public class HumanNpcEntity extends PathfinderMob {
         // Real homes, workstations and village bells provide meaningful daily destinations.
         // Random strolling remains a fallback when no suitable POI is nearby.
         this.goalSelector.addGoal(7, new DailyDestinationGoal());
+        // A small civilian-life detail: selected residents pause for a cigarette now and then.
+        // This is a low-priority idle activity and always yields to danger, combat and travel.
+        this.goalSelector.addGoal(8, new SmokingGoal());
         this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
@@ -1028,7 +1038,7 @@ public class HumanNpcEntity extends PathfinderMob {
             player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_cooldown", remainingSeconds));
             return;
         }
-        // Both successful and failed attempts start the cooldown to prevent key-spam and emerald farming.
+        // Both successful and failed attempts start the cooldown to prevent key-spam and farming.
         memory.lastRobberyTick = now;
         recordSuspicion(memory, 90, true, now);
         int intimidation = memory.fear + (isPlayerArmed(player) ? 25 : 0);
@@ -1046,12 +1056,22 @@ public class HumanNpcEntity extends PathfinderMob {
         memory.encounters = Math.max(1, memory.encounters);
 
         if (givesIn) {
-            int emeralds = 1 + random.nextInt(3);
-            ItemStack payment = new ItemStack(Items.EMERALD, emeralds);
-            if (!player.getInventory().add(payment)) {
-                player.drop(payment, false);
+            StreetRobberyRewards.Reward reward = StreetRobberyRewards.roll(random);
+            player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_success", getNpcName()));
+            if (reward.credits() > 0 && player instanceof ServerPlayer serverPlayer) {
+                int credited = CareerManager.awardStreetRobberyCredits(serverPlayer, reward.credits());
+                player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_reward_cash", credited));
+            } else {
+                ItemStack payment = reward.item().copy();
+                if (reward.credits() > 0) {
+                    payment = new ItemStack(Items.EMERALD, 1 + random.nextInt(2));
+                }
+                if (!player.getInventory().add(payment)) {
+                    player.drop(payment, false);
+                }
+                player.sendSystemMessage(Component.translatable(
+                        "interaction.huhumn.rob_reward_item", payment.getCount(), payment.getHoverName()));
             }
-            player.sendSystemMessage(Component.translatable("interaction.huhumn.rob_success", getNpcName(), emeralds));
             player.playSound(SoundEvents.VILLAGER_YES, 0.8F, 0.8F);
             notifyNearbyWitnesses(player, "robbery");
             double dx = getX() - player.getX();
@@ -1535,6 +1555,7 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(INJURY_TICKS, 0);
         this.entityData.define(INJURY_SEVERITY, 0.0F);
         this.entityData.define(POLICE_OFFICER, false);
+        this.entityData.define(SMOKING, false);
     }
 
     private void generateIdentity() {
@@ -1556,6 +1577,19 @@ public class HumanNpcEntity extends PathfinderMob {
 
     public int getAppearanceSeed() {
         return this.entityData.get(APPEARANCE_SEED);
+    }
+
+    /** A stable minority of civilians have this purely cosmetic idle habit. */
+    public boolean isSmoker() {
+        return !isPoliceOfficer() && Math.floorMod(getAppearanceSeed(), 100) < 14;
+    }
+
+    public boolean isSmoking() {
+        return entityData.get(SMOKING);
+    }
+
+    private void setSmoking(boolean smoking) {
+        entityData.set(SMOKING, smoking);
     }
 
     /** Stable daily schedule derived from the NPC's saved look and personality. */
@@ -1924,6 +1958,9 @@ public class HumanNpcEntity extends PathfinderMob {
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
         this.ambientPopulation = tag.getBoolean("AmbientPopulation");
+        // Smoking is an ephemeral idle animation; an NPC resumes its normal routine after reload.
+        setSmoking(false);
+        mainHandBeforeSmoking = ItemStack.EMPTY;
         // Reapply officer attributes as well as the synced role flag after world reload.
         setPoliceOfficer(tag.getBoolean("PoliceOfficer"));
         int savedKnockdown = tag.contains("KnockdownTicks")
@@ -2015,6 +2052,71 @@ public class HumanNpcEntity extends PathfinderMob {
         this.applyPersonalityAttributes();
         this.updateInjuryMovementModifier();
         this.refreshDimensions();
+    }
+
+    /**
+     * A rare ambient idle pause. The entity actually holds a cigarette and exhales particles;
+     * goal priority and continuation guards make danger, follow and daily travel take precedence.
+     */
+    private final class SmokingGoal extends Goal {
+        private int remainingTicks;
+        private long nextAttemptGameTime = Long.MIN_VALUE;
+
+        private SmokingGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            long now = level().getGameTime();
+            if (now < nextAttemptGameTime || !isSmoker() || isKnockedDown()
+                    || isRetaliating() || getTarget() != null || followingPlayer != null
+                    || isSprinting() || !onGround() || isInWaterOrBubble()
+                    || hurtTime > 0 || !getNavigation().isDone()) {
+                return false;
+            }
+            nextAttemptGameTime = now + 600L + random.nextInt(1_200);
+            return random.nextInt(2) == 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return remainingTicks > 0 && isAlive() && isSmoker() && !isKnockedDown()
+                    && !isRetaliating() && getTarget() == null && followingPlayer == null
+                    && !isSprinting() && !isInWaterOrBubble() && hurtTime <= 0;
+        }
+
+        @Override
+        public void start() {
+            remainingTicks = 120 + random.nextInt(120);
+            mainHandBeforeSmoking = getItemBySlot(EquipmentSlot.MAINHAND).copy();
+            setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Huhumn.CIGARETTE.get()));
+            setSmoking(true);
+            getNavigation().stop();
+            setSprinting(false);
+        }
+
+        @Override
+        public void tick() {
+            remainingTicks--;
+            if (remainingTicks % 16 == 0 && level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        getX(), getY() + 1.48D, getZ(),
+                        1, 0.018D, 0.018D, 0.018D, 0.002D);
+            }
+            getLookControl().setLookAt(getX() + getLookAngle().x * 2.0D,
+                    getEyeY(), getZ() + getLookAngle().z * 2.0D, 8.0F, 12.0F);
+        }
+
+        @Override
+        public void stop() {
+            setSmoking(false);
+            if (getItemBySlot(EquipmentSlot.MAINHAND).is(Huhumn.CIGARETTE.get())) {
+                setItemSlot(EquipmentSlot.MAINHAND, mainHandBeforeSmoking);
+            }
+            mainHandBeforeSmoking = ItemStack.EMPTY;
+            remainingTicks = 0;
+        }
     }
 
     /**

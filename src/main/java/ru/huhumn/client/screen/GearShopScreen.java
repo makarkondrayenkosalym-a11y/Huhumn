@@ -53,9 +53,12 @@ public final class GearShopScreen extends Screen {
                 b->Huhumn.NETWORK.sendToServer(new GearPurchasePacket(e.id())))
                 .bounds(x+cw-bw-7,by,bw,18).build()));
         }
+        addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.gear.supplies"),
+            b->Minecraft.getInstance().setScreen(new SupplyShopScreen(board)))
+            .bounds(width/2-104,height-29,100,20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.gear.back"),
             b->Minecraft.getInstance().setScreen(new ContractBoardScreen()))
-            .bounds(width/2-48,height-29,96,20).build());
+            .bounds(width/2+4,height-29,100,20).build());
         if(cachedBoard!=null&&!receivedServerData){board=cachedBoard;receivedServerData=true;}
         updateButtons();requestBoard();
     }

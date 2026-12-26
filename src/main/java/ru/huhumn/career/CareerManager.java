@@ -220,6 +220,16 @@ public final class CareerManager {
     }
 
 
+    /** Adds robbery cash to the persistent career wallet without treating it as contract XP. */
+    public static int awardStreetRobberyCredits(ServerPlayer player, int requestedAmount) {
+        int awarded = Math.max(0, Math.min(100, requestedAmount));
+        if (awarded <= 0) return 0;
+        CompoundTag data = getData(player);
+        add(data, "Credits", awarded);
+        syncBoard(player);
+        return awarded;
+    }
+
     /**
      * Server-authoritative armory purchase. The client sends only a whitelisted ID;
      * price, unlock level and the item stack are selected here after inventory validation.
@@ -247,7 +257,7 @@ public final class CareerManager {
             syncBoard(player);
             return false;
         }
-        ItemStack stack = new ItemStack(spec.item());
+        ItemStack stack = new ItemStack(spec.item(), spec.count());
         if (!player.getInventory().add(stack)) {
             player.sendSystemMessage(Component.translatable("career.huhumn.shop.full"));
             syncBoard(player);
@@ -264,18 +274,19 @@ public final class CareerManager {
 
     private static GearSpec gearSpec(String id) {
         return switch (id == null ? "" : id) {
-            case "tactical_helmet" -> new GearSpec(Huhumn.TACTICAL_HELMET.get(), 75, 0);
-            case "combat_boots" -> new GearSpec(Huhumn.COMBAT_BOOTS.get(), 110,
+            case "tactical_helmet" -> new GearSpec(Huhumn.TACTICAL_HELMET.get(), 1, 75, 0);
+            case "combat_boots" -> new GearSpec(Huhumn.COMBAT_BOOTS.get(), 1, 110,
                     CareerProgression.thresholdForRank(1));
-            case "field_trousers" -> new GearSpec(Huhumn.FIELD_TROUSERS.get(), 150,
+            case "field_trousers" -> new GearSpec(Huhumn.FIELD_TROUSERS.get(), 1, 150,
                     CareerProgression.thresholdForRank(2));
-            case "ballistic_vest" -> new GearSpec(Huhumn.BALLISTIC_VEST.get(), 280,
+            case "ballistic_vest" -> new GearSpec(Huhumn.BALLISTIC_VEST.get(), 1, 280,
                     CareerProgression.thresholdForRank(3));
+            case "cigarette" -> new GearSpec(Huhumn.CIGARETTE.get(), 8, 22, 0);
             default -> null;
         };
     }
 
-    private record GearSpec(Item item, int cost, int requiredExperience) {}
+    private record GearSpec(Item item, int count, int cost, int requiredExperience) {}
 
     private static void syncBoard(ServerPlayer player) {
         Huhumn.NETWORK.send(PacketDistributor.PLAYER.with(() -> player),

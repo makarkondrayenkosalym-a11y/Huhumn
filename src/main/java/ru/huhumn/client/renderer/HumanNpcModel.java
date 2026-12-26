@@ -61,6 +61,14 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             }
         }
 
+        if (entity.isSmoking()) {
+            // A restrained hand-to-face pose; the hand layer places the cigarette at the fingers.
+            this.rightArm.xRot = -1.28F;
+            this.rightArm.yRot = -0.10F;
+            this.rightArm.zRot = -0.06F;
+            this.head.xRot -= 0.045F;
+        }
+
         if (entity.isSprinting()) {
             // A slight forward lean and opposing arm pump make fleeing read as a sprint,
             // not an ordinary walk with a faster navigation multiplier.

@@ -30,7 +30,7 @@ public final class ContractBoardScreen extends Screen {
     private static CareerManager.Board emptyBoard(){
         return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0);
     }
-    public static void clearCachedBoard(){lastKnownBoard=null;GearShopScreen.clearCache();}
+    public static void clearCachedBoard(){lastKnownBoard=null;GearShopScreen.clearCache();SupplyShopScreen.clearCache();}
     private int panelWidth(){return Math.max(1,Math.min(560,width-16));}
     private int panelHeight(){return Math.max(120,Math.min(360,height-12));}
 
@@ -60,6 +60,7 @@ public final class ContractBoardScreen extends Screen {
     public static void receive(CareerManager.Board board) {
         lastKnownBoard = board;
         GearShopScreen.receive(board);
+        SupplyShopScreen.receive(board);
         if (Minecraft.getInstance().screen instanceof ContractBoardScreen screen) {
             screen.board = board;
             screen.receivedServerData = true;

@@ -44,6 +44,7 @@ import ru.huhumn.network.ContractBoardDataPacket;
 import ru.huhumn.network.ContractAcceptPacket;
 import ru.huhumn.network.GearPurchasePacket;
 import ru.huhumn.item.TacticalArmorMaterial;
+import ru.huhumn.item.CigaretteItem;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.Comparator;
@@ -88,6 +89,9 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> COMBAT_BOOTS =
             ITEMS.register("combat_boots", () -> new ArmorItem(TacticalArmorMaterial.INSTANCE,
                     ArmorItem.Type.BOOTS, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
+            ITEMS.register("cigarette", () -> new CigaretteItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(32)));
 
     public Huhumn() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, UrbanPopulationManager.SPEC);
@@ -293,6 +297,8 @@ public class Huhumn {
             event.accept(BALLISTIC_VEST);
             event.accept(FIELD_TROUSERS);
             event.accept(COMBAT_BOOTS);
+        } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(CIGARETTE);
         }
     }
 }
