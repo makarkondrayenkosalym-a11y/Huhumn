@@ -1,8 +1,8 @@
 # Huhumn
 
-## Current release: 0.35.1
+## Current release: 0.36.0
 
-This release focuses on making civilians look like distinct people from every angle. The 48 outfit styles now paint the full 64×64 skin UV for front, back, sides, sleeves, hands, legs and shoes; faces vary in eye colour, nose shading, facial hair and small details. Rare hats are an independent appearance roll (14% of residents), use 12 colour palettes and have separate 3D brims/pom-poms; glasses, sunglasses, face coverings, scarves and headphones are separate rare accessories. The update also corrects the cigarette to a two-second inhale/exhale action with forward-moving smoke, improves the cigarette and tactical textures, lowers/joins benches, and reduces the placeable paper cup.
+This release adds a new layer of everyday individuality: about 9% of ordinary civilians receive a deterministic 3D backpack. It has a shaped fabric shell, front zip pocket, side pockets and two chest straps, with eight restrained colour tints. The bag follows the animated torso and never appears on police. The previous wardrobe work remains intact: 48 outfits with full-side 64×64 skin UVs, expressive faces, rare headwear and accessories, plus the two-phase cigarette, tactical texture, bench and paper-cup polish.
 
 All civilian skins and hat textures are original procedural pixel art; online references were used only to check the Minecraft 64×64 UV layout, not to copy other creators' skins.
 
@@ -29,8 +29,9 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Latest verified build: [GitHub Actions run #396](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51961156248), source commit `b2fbfe361c2ee25c0563c15b5bcf307d066cd829`, passed RU/EN localization (**329 matching keys**), all PNG CRC/structure/zlib checks, wardrobe/career regression checks including the headwear visibility reset, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact `17916867663` contains `huhumn-0.35.1.jar` (**248,958 bytes**; SHA-256 `e5a1317b862580c1a760a25b1b598f6ec50b373dc46cb00bb8d361c667a74ff8`). Visual client checks (headwear fit/angles, cigarette animation and bench seating) still require in-game testing.
+- Latest verified build: [GitHub Actions run #399](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51965771261), source commit `e756b7fb1cc2c53a1fa3b8a456e79b57236cd114`, passed RU/EN localization (**329 matching keys**), all PNG CRC/structure/zlib checks, wardrobe/career/backpack regression checks, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact `17919062551` contains `huhumn-0.36.0.jar` (**252,834 bytes**; SHA-256 `ebecf53c9c0a6952310c408dae1e1bf1f9db658efa2ba4d8ef604ba9be642347`). Backpack fit, texture appearance and strap alignment still require in-game client inspection.
 
+- In 0.36.0, a post-headwear seed roll gives about 9% of civilians a 3D backpack; it adds no NBT field or sync packet and does not change any previous appearance rolls. Police are excluded, and all optional backpack parts are reset hidden before rendering.
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
 - Six deterministic daily schedules (early bird, day worker, late starter, night owl, wanderer and homebody) derived from existing appearance/personality data. They control the existing casual-walk and social-approach activity windows and need no save migration.

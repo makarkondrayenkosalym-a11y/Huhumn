@@ -15,13 +15,21 @@
 
 ## Текущее состояние на 26 декабря 2026 года
 
-- Текущая версия в `gradle.properties`: **0.35.1**; рабочая ветка: только `main`.
-- Версия **0.35.1** завершена. Source commit: `b2fbfe361c2ee25c0563c15b5bcf307d066cd829`. Исправлен рендер optional headwear: все 18 частей шляп/полей/помпона/наушников скрываются до выбора одного стиля. Регрессионный валидатор проверяет список и порядок reset-loop. Все возможности 0.35.0 сохранены.
-- Последний GitHub Actions: run **#396** (`51961156248`) — **success**, URL https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51961156248. Проверены 329 RU/EN ключей, все PNG CRC/zlib, wardrobe/career regression включая headwear visibility reset, Java 17 Gradle build и dedicated Forge server startup до состояния готовности.
-- Проверенный артефакт **17916867663**: `huhumn-0.35.1.jar`, **248,958 bytes**, SHA-256 `e5a1317b862580c1a760a25b1b598f6ec50b373dc46cb00bb8d361c667a74ff8`.
-- Проверенный кодовый commit: `158d3f50a52de02cb0af62c4f17ab82a9fb80e93`. Клиентская графика/посадка/соединение скамеек и реакция на реальные выстрелы требуют ручной проверки в игре; серверный smoke-test не подтверждает эти визуальные/игровые детали.
+- Текущая версия в `gradle.properties`: **0.36.0**; рабочая ветка: только `main`.
+- Версия **0.36.0** завершена. Source commit: `e756b7fb1cc2c53a1fa3b8a456e79b57236cd114`. Добавлен seed-выбранный 3D-рюкзак примерно у 9% обычных жителей: основная сумка, передний карман, боковые секции и две лямки на груди; восемь спокойных цветовых оттенков. Полицейские исключены. Опциональные ModelPart скрываются перед выбором внешности.
+- Последний GitHub Actions: run **#399** (`51965771261`) — **success**, URL https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51965771261. Проверены 329 RU/EN ключей, все PNG CRC/zlib, wardrobe/career/backpack regression, Java 17 Gradle build и dedicated Forge server startup до состояния готовности.
+- Проверенный артефакт **17919062551**: `huhumn-0.36.0.jar`, **252,834 bytes**, SHA-256 `ebecf53c9c0a6952310c408dae1e1bf1f9db658efa2ba4d8ef604ba9be642347`.
+- Новая внешность вычисляется после всех прежних appearance rolls и не меняет legacy body/face/hair/skin/outfit/headwear choices. Не добавлены NBT-поля, пакеты, протокол или обязательные зависимости. Клиентская посадка рюкзака, UV/цвета и лямки требуют ручной проверки в игре; dedicated-server smoke-test не проверяет визуальный рендер.
 - **Не подтверждено вручную:** все варианты 48 нарядов, новые шляпы и аксессуары на Alex/Steve, вид сзади/сбоку, точное положение шляп на разных пропорциях головы, посадка/соединение скамеек, двухфазная анимация сигареты и поведение после смерти NPC, а также реакции на реальные выстрелы TaCZ. CI подтверждает сборку и dedicated-server загрузку, а не графическое качество клиента.
 - Среда: Minecraft **1.20.1**, Forge **47.3.10–47.x**, Java **17**. Сетевой протокол остаётся **5**.
+
+### 0.36.0 — deterministic civilian backpacks
+
+- `NpcAppearance` appends one additional draw to its separate wardrobe stream only after the existing headwear roll. About 9% of civilian identities receive `bodyAccessoryVariant == 1`; police are excluded at render time. Do not move this roll earlier, or legacy residents' headwear/outfit appearance changes.
+- `NpcBackpackLayer` is registered through `HuhumnClientEvents.NPC_BACKPACK_LAYER` and attached to `HumanNpcRenderer`. It copies the current player-model body transform and explicitly resets all six optional parts before enabling the bag, pocket, straps and side pockets. Keep this reset guard in `tools/validate_career.py`.
+- Texture: `assets/huhumn/textures/entity/npc_backpack.png`, custom 64×64 atlas, tint palette chosen deterministically from the appearance seed. CI PNG validation and career regression both pass.
+- Source commit `e756b7fb1cc2c53a1fa3b8a456e79b57236cd114`; GitHub Actions run #399 `51965771261` success; artifact `17919062551`, JAR 252,834 bytes, SHA-256 `ebecf53c9c0a6952310c408dae1e1bf1f9db658efa2ba4d8ef604ba9be642347`.
+- No network protocol, NBT, save migration or required dependency changes. Still manually check backpacks on Alex/Steve arms, front/back/side angles, shoulder strap alignment, clipping during sprint/knockdown and all eight tint variants in a graphical client.
 
 ### 0.35.1 — headwear visibility hotfix
 

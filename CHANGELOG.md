@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.36.0 — Deterministic 3D civilian backpacks
+
+- Added a separate, post-headwear appearance roll: about 9% of ordinary civilians receive a backpack. It uses the resident's existing identity seed, so the look stays stable across save/reload and multiplayer clients; police never receive this accessory.
+- Added a dedicated 3D render layer with a shaped fabric shell, a raised front pocket, two chest straps and side pockets. The layer copies the animated torso transform, so the backpack follows walking, recoil, sprinting and knockdown instead of floating as an independent model.
+- Added an original 64×64 pixel-art texture atlas and eight subdued colour tints. Backpack parts are explicitly hidden before the appearance is selected, preventing a shared renderer from leaking optional geometry between residents.
+- Kept the wardrobe's previous random stream intact: the new accessory roll occurs only after the existing body/face/hair/skin/outfit/headwear decisions. No NBT migration, new packet, protocol bump or mandatory dependency.
+- Added regression checks for the appearance roll, model-layer registration, police exclusion and optional-part visibility reset.
+- **Verification:** source commit `e756b7fb1cc2c53a1fa3b8a456e79b57236cd114`; GitHub Actions [run #399](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51965771261) — **success**. Passed 329 RU/EN localization keys, PNG integrity, career/wardrobe/backpack regression validation, Java 17 Gradle build and dedicated Forge server startup. Artifact ID `17919062551`: `huhumn-0.36.0.jar`, **252,834 bytes**, SHA-256 `ebecf53c9c0a6952310c408dae1e1bf1f9db658efa2ba4d8ef604ba9be642347`. Manual client inspection of backpacks from front/back/side, strap alignment and tint variety remains outstanding.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
+
+
+
 ## 0.35.1 — Headwear render visibility hotfix
 
 - Fixed optional 3D headwear parts defaulting to `visible=true`. Before selecting a hat/accessory, the renderer now resets all 18 optional parts to hidden, then enables only the bill/brim/pom-pom/headphone parts that belong to that resident's chosen style.
