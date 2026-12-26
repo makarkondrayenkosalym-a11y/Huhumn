@@ -11,7 +11,8 @@
 - Reduced a top-rim overlap on the street bin.
 - Improved TaCZ gunfire reactions: wider hearing radius, better through-wall audibility, faster scan cooldown, more reacting civilians, a shorter per-NPC reaction cooldown and a longer sprint-away window for every non-police personality.
 - No network protocol change (still protocol 5); no migration to existing worlds is required.
-- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. Client visuals and seating need a manual in-game check; CI validates resources, compile and dedicated-server startup only.
+- **Verification:** source commit `ae6aff9b0309eadece72b2f7a2db9c4c78a27959`; GitHub Actions [run #392](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51945703777) passed localization (**329 matching keys**), all PNG integrity checks, career/regression checks, Java 17 Gradle build and dedicated-server startup smoke-test. Artifact ID `17911666387`: `huhumn-0.34.0.jar`, 245,600 bytes, SHA-256 `8f11d2b064dedee47a08ab43122c8a17aa7b1b4c01ac51733f8950943751f016`.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. The GUI, rendered textures/hair, actual bench sitting/connecting, cigarette hand pose and real TaCZ reactions still need manual client testing; CI verifies source/resources, compile and dedicated-server loading.
 
 ## 0.33.0 — Resident occupations in target dossiers
 
