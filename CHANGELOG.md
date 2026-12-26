@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.29.1 — Smoking particle synchronization and AI priority polish
+
+- Player cigarette smoke now has one authoritative server particle source. This removes the parallel local particle emission that could duplicate smoke for the item owner while keeping nearby players synchronized.
+- Civilian smoking now runs ahead of casual strolling in the goal selector. Random stroll has an explicit `!isSmoking()` continuation guard, so a resident cannot keep moving while the hand-to-face smoking action owns movement.
+- Expanded the career validator to check the smoke particle source, the smoking save/hand restoration, and the smoking-versus-strolling priority arbitration.
+- No new packet or dependency was added; network protocol remains **5**. RU/EN localization remains at **238 matching keys**.
+- Source commit: `5c4a26231013d80fda225edf28551c6bda231402`. GitHub Actions run #363 (`51906536418`) passed localization and career validators, Java 17 `gradle clean build`, dedicated Forge server smoke-test (`Done (24.065s)!`) and artifact upload. Artifact ID `17895649041`; `huhumn-0.29.1.jar`, 193,343 bytes; SHA-256 `9c5069bd94d2ecfc7fd66630745cefe7e600992671458f035cdf1ce1e819809a`.
+- Manual client checks remain: smoke particle density/visibility, hand pose and strolling resumption, player cigarette use, Supplies screen, actual loot balance and multiplayer. The dedicated-server test validates mod loading, not client rendering.
+
 ## 0.29.0 — Ambient smoking, supplies and street robbery loot
 
 - Added a deterministic smoking habit to 14% of civilians. Selected residents occasionally stop for 6–12 seconds, visibly hold a cigarette and exhale smoke particles. Police do not smoke; the idle goal yields to danger, combat, follow and daily POI travel.

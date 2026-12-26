@@ -1,4 +1,4 @@
-# Huhumn quality audit — 0.29.0
+# Huhumn quality audit — 0.29.1
 
 **Target:** Minecraft 1.20.1, Forge 47.3.10–47.x, Java 17.
 
@@ -12,6 +12,14 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 - Server systems and packets: career manager, server-authoritative equipment/supplies purchases, street robbery reward table, police dispatch, urban population, optional TaCZ bridge, NPC actions, board refresh, contract accept/cancel and board-data handling.
 - Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, NPC held-item layer, contract board, target dossier, armory and supplies screens.
 - Resources and packaging: RU/EN translation parity, spawn egg and cigarette item models, tactical/cigarette icon PNGs, armor UV textures, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
+
+## Patch changes in 0.29.1 (automated CI passed; client visuals pending)
+
+1. **Server-authoritative particles.** Player cigarette smoke is emitted through `ServerLevel.sendParticles` only. The client-local duplicate emission was removed, preventing duplicate smoke while synchronizing nearby players.
+2. **AI goal arbitration.** Daily destinations remain priority 7, smoking is priority 8, casual random stroll is priority 9, look goals follow. The stroll goal explicitly refuses to start/continue while `isSmoking()` is true.
+3. **Regression coverage.** Career validation checks the one-source smoke particle path and the smoking/strolling priority and continuation guard.
+4. No packet schema change: protocol remains 5. RU/EN key parity remains 238.
+5. GitHub Actions run #363 passed source validators, Java 17 `gradle clean build` and dedicated Forge server smoke-test; see automated verification below.
 
 ## New source changes in 0.29.0 (automated CI passed; client visuals pending)
 
@@ -51,12 +59,12 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 
 ## Automated verification
 
-- GitHub Actions run **#358** (`51904909729`) for source commit `28b525ea4eed1e616250760b968696f71890be08`: **success**.
+- GitHub Actions run **#363** (`51906536418`) for source commit `5c4a26231013d80fda225edf28551c6bda231402`: **success**.
 - Localization validator: **238** matching RU/EN keys; validates the cigarette model and 32×32 icon in addition to the prior armor assets.
-- Career/runtime regression validator: six unique network IDs (protocol 5), persistent suspicion, six deterministic routines, bounded daily POI destinations, cross-dimension UUID completion, responsive dossier scroll, XP ranks, tactical armory, server-authoritative cigarette purchases, ambient smoking/save safety and weighted street robbery rewards.
-- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL in 25s`).
-- Dedicated Forge server smoke-test: passed; log reached `Done (22.096s)! For help, type "help"`.
-- Artifact ID `17895168485`; `huhumn-0.29.0.jar`, 193,323 bytes; SHA-256 `7f2a5a86fb23cd9e52e1645bd27b67e9afbde07b20882f30c59267790143d90a`.
+- Career/runtime regression validator: six unique network IDs (protocol 5), persistent suspicion, six deterministic routines, bounded daily POI destinations, cross-dimension UUID completion, responsive dossier scroll, XP ranks, tactical armory, server-authoritative cigarette purchases, ambient smoking/save safety, weighted street robbery rewards, single-source smoke particles and AI priority arbitration.
+- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL in 19s`).
+- Dedicated Forge server smoke-test: passed; log reached `Done (24.065s)! For help, type "help"`.
+- Artifact ID `17895649041`; `huhumn-0.29.1.jar`, 193,343 bytes; SHA-256 `9c5069bd94d2ecfc7fd66630745cefe7e600992671458f035cdf1ce1e819809a`.
 - The build verifies dedicated-server loading only. Client-side held-item placement, NPC/player smoking animation, particle appearance, Supplies screen at low resolutions, robbery balance and multiplayer still require manual in-game testing.
 
 ## Remaining verification boundary
