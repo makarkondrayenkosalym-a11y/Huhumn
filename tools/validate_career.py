@@ -41,6 +41,10 @@ def main() -> int:
         request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
         dossier = read("src/main/java/ru/huhumn/client/screen/TargetDossierScreen.java")
         main_class = read("src/main/java/ru/huhumn/Huhumn.java")
+        gear_packet = read("src/main/java/ru/huhumn/network/GearPurchasePacket.java")
+        progression = read("src/main/java/ru/huhumn/career/CareerProgression.java")
+        gear_screen = read("src/main/java/ru/huhumn/client/screen/GearShopScreen.java")
+        armor_material = read("src/main/java/ru/huhumn/item/TacticalArmorMaterial.java")
         client_keys = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         gradle = read("gradle.properties")
         mods_toml = read("src/main/resources/META-INF/mods.toml")
@@ -253,13 +257,15 @@ def main() -> int:
             raise ValueError("No registered network packet IDs found")
         if len(packet_ids) != len(set(packet_ids)):
             raise ValueError("Duplicate network packet IDs detected")
+        if len(packet_ids) != 6:
+            raise ValueError(f"Expected six registered packet IDs, found {len(packet_ids)}")
 
         protocol_line = next(
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "4":
-            raise ValueError("Network protocol must remain 4 (no packet schema change)")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "5":
+            raise ValueError("Network protocol must be 5 after adding the gear purchase packet")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -267,12 +273,45 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.27.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.27.0")
+        if "mod_version=0.28.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.28.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
             raise ValueError("Huhumn must only claim supported Forge 47.x releases")
+
+        require(main_class, (
+            'private static final String PROTOCOL_VERSION = "5";',
+            "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
+            "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS",
+            "CreativeModeTabs.COMBAT",
+        ), "Tactical equipment registration")
+        require(gear_packet, (
+            "buffer.writeUtf(gearId, 32)", "buffer.readUtf(32)",
+            "ContractActionRateLimiter.allow(player)",
+            "CareerManager.purchaseGear(player, packet.gearId)",
+        ), "Server-authoritative equipment packet")
+        require(career, (
+            "public static boolean purchaseGear(ServerPlayer player, String gearId)",
+            "private static GearSpec gearSpec(String id)",
+            'case "tactical_helmet"', 'case "combat_boots"',
+            'case "field_trousers"', 'case "ballistic_vest"',
+            "CareerProgression.thresholdForRank", "player.getInventory().add(stack)",
+            'data.putInt("Credits", credits - paid)',
+        ), "Whitelisted credit/XP gear shop")
+        require(progression, (
+            "RANK_THRESHOLDS={0,60,150,300,600,1100,1800}",
+            "rankIndex", "xpToNext", "progress", "rankTranslationKey",
+        ), "Career rank progression")
+        require(armor_material, (
+            "implements ArmorMaterial", "getDurabilityForType", "getDefenseForType",
+            'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
+        ), "Tactical armor material")
+        require(gear_screen, (
+            "new GearPurchasePacket(e.id())", "updateButtons()",
+            "CareerProgression.progress(board.experience())",
+            "g.renderItem(new ItemStack(e.item())",
+        ), "Interactive armory UI with real item icons")
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 
@@ -282,8 +321,9 @@ def main() -> int:
 
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
-            "six deterministic routines, bounded daily POI destinations, responsive dossier scroll, "
-            f"{len(packet_ids)} unique network IDs (protocol 4), "
+            "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
+            "server-authoritative gear purchases, responsive dossier scroll, "
+            f"{len(packet_ids)} unique network IDs (protocol 5), "
             f"{len(ru)} matching RU/EN translations."
         )
         return 0

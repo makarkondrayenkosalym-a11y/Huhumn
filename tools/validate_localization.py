@@ -182,6 +182,43 @@ REQUIRED_KEYS.update({
     "career.huhumn.routine.hours.homebound",
     "career.huhumn.routine_bonus",
 })
+REQUIRED_KEYS.update({
+    "item.huhumn.tactical_helmet",
+    "item.huhumn.ballistic_vest",
+    "item.huhumn.field_trousers",
+    "item.huhumn.combat_boots",
+    "gui.huhumn.contracts.armory",
+    "gui.huhumn.contracts.cancel_short",
+    "gui.huhumn.contracts.rank",
+    "gui.huhumn.contracts.briefing_title",
+    "gui.huhumn.contracts.briefing",
+    "gui.huhumn.gear.title",
+    "gui.huhumn.gear.subtitle",
+    "gui.huhumn.gear.balance",
+    "gui.huhumn.gear.rank",
+    "gui.huhumn.gear.buy",
+    "gui.huhumn.gear.back",
+    "gui.huhumn.gear.price",
+    "gui.huhumn.gear.unlock",
+    "gui.huhumn.gear.description.tactical_helmet",
+    "gui.huhumn.gear.description.ballistic_vest",
+    "gui.huhumn.gear.description.field_trousers",
+    "gui.huhumn.gear.description.combat_boots",
+    "gui.huhumn.gear.low_credits",
+    "career.huhumn.rank.recruit",
+    "career.huhumn.rank.runner",
+    "career.huhumn.rank.contractor",
+    "career.huhumn.rank.operator",
+    "career.huhumn.rank.specialist",
+    "career.huhumn.rank.phantom",
+    "career.huhumn.rank.legend",
+    "career.huhumn.shop.bought",
+    "career.huhumn.shop.not_enough",
+    "career.huhumn.shop.locked",
+    "career.huhumn.shop.full",
+    "career.huhumn.shop.unknown",
+})
+
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
         f"dialogue.huhumn.{family}.{personality}"
@@ -235,6 +272,32 @@ def main() -> int:
             raise ValueError(f"Invalid spawn egg model JSON: line {error.lineno}, column {error.colno}") from error
         if model.get("parent") != "item/template_spawn_egg":
             raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
+
+        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots"):
+            model_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{item_id}.json"
+            if not model_path.is_file():
+                raise ValueError(f"Missing tactical equipment item model: {item_id}")
+            try:
+                with model_path.open("r", encoding="utf-8") as file:
+                    item_model = json.load(file)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"Invalid item model JSON for {item_id}: line {error.lineno}") from error
+            if item_model.get("parent") != "minecraft:item/generated":
+                raise ValueError(f"{item_id} must use the generated item model")
+            if item_model.get("textures", {}).get("layer0") != f"huhumn:item/{item_id}":
+                raise ValueError(f"{item_id} item model must point to its own icon texture")
+
+        for armor_layer in ("tactical_layer_1.png", "tactical_layer_2.png"):
+            armor_path = ROOT / "src/main/resources/assets/huhumn/textures/models/armor" / armor_layer
+            if not armor_path.is_file():
+                raise ValueError(f"Missing tactical armor UV texture: {armor_layer}")
+            raw = armor_path.read_bytes()
+            if len(raw) < 24 or raw[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+                raise ValueError(f"Invalid PNG armor texture: {armor_layer}")
+            width = int.from_bytes(raw[16:20], "big")
+            height = int.from_bytes(raw[20:24], "big")
+            if (width, height) != (64, 32):
+                raise ValueError(f"{armor_layer} must be 64x32, found {width}x{height}")
 
         translations = {language: load_language(language) for language in LANGUAGES}
         reference = translations[LANGUAGES[0]]

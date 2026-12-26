@@ -5,8 +5,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import ru.huhumn.Huhumn;
 import ru.huhumn.career.CareerManager;
+import ru.huhumn.career.CareerProgression;
 import ru.huhumn.network.ContractAcceptPacket;
 import ru.huhumn.network.ContractBoardRequestPacket;
 import ru.huhumn.network.ContractCancelPacket;
@@ -14,233 +16,137 @@ import ru.huhumn.network.ContractCancelPacket;
 import java.util.List;
 
 public final class ContractBoardScreen extends Screen {
-    private static final int PANEL_COLOR = 0xE91A1D23;
-    private static final int CARD_COLOR = 0xFF282D35;
-    private static final int BUTTON_COLOR = 0xFF66533A;
-    private static final int ROW_HEIGHT = 28;
-    private static final int ROW_STEP = 31;
-
+    private static final int PANEL=0xF0171B20, CARD=0xFF252C33, HOVER=0xFF303A43;
+    private static final int GOLD=0xFFB08A55, MUTED=0xFF9FA8B2, ROW_HEIGHT=32, ROW_STEP=35;
+    private static final ResourceLocation RETICLE=new ResourceLocation(Huhumn.MOD_ID,"textures/gui/reticle.png");
+    private static final ResourceLocation MEDAL=new ResourceLocation(Huhumn.MOD_ID,"textures/gui/rank_medal.png");
     private static CareerManager.Board lastKnownBoard;
-    private CareerManager.Board board = new CareerManager.Board(
-            List.of(), null, "", 0, 0, 0, 0, 0, 0, 0, 0);
+    private CareerManager.Board board=emptyBoard();
     private boolean receivedServerData;
     private Button cancelButton;
 
-    public ContractBoardScreen() {
-        super(Component.translatable("gui.huhumn.contracts.title"));
-        if (lastKnownBoard != null) {
-            board = lastKnownBoard;
-            receivedServerData = true;
-        }
+    public ContractBoardScreen(){super(Component.translatable("gui.huhumn.contracts.title"));
+        if(lastKnownBoard!=null){board=lastKnownBoard;receivedServerData=true;}}
+    private static CareerManager.Board emptyBoard(){
+        return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0);
     }
+    public static void clearCachedBoard(){lastKnownBoard=null;GearShopScreen.clearCache();}
+    private int panelWidth(){return Math.max(1,Math.min(560,width-16));}
+    private int panelHeight(){return Math.max(120,Math.min(360,height-12));}
 
-    public static void clearCachedBoard() {
-        lastKnownBoard = null;
-    }
-
-    @Override
-    protected void init() {
-        int panelWidth = Math.min(560, this.width - 20);
-        int panelLeft = (this.width - panelWidth) / 2;
-        int buttonY = this.height - 31;
-
-        cancelButton = addRenderableWidget(Button.builder(
-                Component.translatable("gui.huhumn.contracts.cancel"),
-                button -> Huhumn.NETWORK.sendToServer(new ContractCancelPacket()))
-                .bounds(panelLeft + 12, buttonY, 104, 20).build());
-        cancelButton.active = receivedServerData && board.activeTarget() != null;
-
-        addRenderableWidget(Button.builder(
-                Component.translatable("gui.huhumn.contracts.refresh"),
-                button -> requestBoard())
-                .bounds(panelLeft + 122, buttonY, 92, 20).build());
-        addRenderableWidget(Button.builder(
-                Component.translatable("gui.huhumn.contracts.close"),
-                button -> onClose())
-                .bounds(panelLeft + panelWidth - 100, buttonY, 88, 20).build());
+    @Override protected void init(){
+        int pw=panelWidth(), left=(width-pw)/2, by=height-29;
+        int bw=Math.max(54,Math.min(92,(pw-42)/4)), gap=5;
+        int start=left+(pw-(bw*4+gap*3))/2;
+        cancelButton=addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.contracts.cancel_short"),
+                b->Huhumn.NETWORK.sendToServer(new ContractCancelPacket()))
+                .bounds(start,by,bw,20).build());
+        cancelButton.active=receivedServerData&&board.activeTarget()!=null;
+        addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.contracts.armory"),
+                b->Minecraft.getInstance().setScreen(new GearShopScreen(board)))
+                .bounds(start+bw+gap,by,bw,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.contracts.refresh"),
+                b->requestBoard()).bounds(start+(bw+gap)*2,by,bw,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.contracts.close"),
+                b->onClose()).bounds(start+(bw+gap)*3,by,bw,20).build());
         requestBoard();
     }
-
-    private void requestBoard() {
-        if (Minecraft.getInstance().player != null) {
-            // Keep the last confirmed board visible while the server refresh is rate-limited.
-            if (!receivedServerData && lastKnownBoard != null) {
-                board = lastKnownBoard;
-                receivedServerData = true;
-            }
+    private void requestBoard(){
+        if(Minecraft.getInstance().player!=null){
+            if(!receivedServerData&&lastKnownBoard!=null){board=lastKnownBoard;receivedServerData=true;}
             Huhumn.NETWORK.sendToServer(new ContractBoardRequestPacket());
         }
     }
-
-    public static void receive(CareerManager.Board board) {
-        lastKnownBoard = board;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof ContractBoardScreen screen) {
-            screen.board = board;
-            screen.receivedServerData = true;
-            if (screen.cancelButton != null) {
-                screen.cancelButton.active = board.activeTarget() != null;
-            }
+    public static void receive(CareerManager.Board next){
+        lastKnownBoard=next;GearShopScreen.receive(next);
+        if(Minecraft.getInstance().screen instanceof ContractBoardScreen screen){
+            screen.board=next;screen.receivedServerData=true;
+            if(screen.cancelButton!=null)screen.cancelButton.active=next.activeTarget()!=null;
         }
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
-
-        int panelWidth = Math.min(560, this.width - 20);
-        int panelHeight = Math.min(360, this.height - 12);
-        int left = (this.width - panelWidth) / 2;
-        int top = (this.height - panelHeight) / 2;
-        int right = left + panelWidth;
-
-        graphics.fill(left, top, right, top + panelHeight, PANEL_COLOR);
-        graphics.fill(left, top, right, top + 2, 0xFFB08A55);
-        graphics.drawCenteredString(font, title, this.width / 2, top + 9, 0xFFF0E4D0);
-        graphics.drawString(font, Component.translatable("gui.huhumn.contracts.subtitle"),
-                left + 14, top + 25, 0xFFB8BDC5, false);
-
-        String stats = Component.translatable("gui.huhumn.contracts.stats",
-                board.experience(), board.credits(), board.completed()).getString();
-        graphics.drawString(font, stats, left + 14, top + 39, 0xFFD4C19D, false);
-        String records = Component.translatable("gui.huhumn.contracts.records",
-                board.ghost(), board.clean(), board.exposed(), board.failed(), board.abandoned()).getString();
-        graphics.drawString(font, records, left + 14, top + 51, 0xFFAAAEB5, false);
-
-        if (!receivedServerData) {
-            graphics.drawCenteredString(font,
-                    Component.translatable("gui.huhumn.contracts.loading"),
-                    this.width / 2, top + 112, 0xFFD5D8DE);
-        } else if (board.activeTarget() != null) {
-            renderActiveContract(graphics, left, right, top);
-        } else if (board.offers().isEmpty()) {
-            graphics.drawCenteredString(font,
-                    Component.translatable("gui.huhumn.contracts.empty"),
-                    this.width / 2, top + 112, 0xFFD5D8DE);
-            graphics.drawCenteredString(font,
-                    Component.translatable("gui.huhumn.contracts.empty_hint"),
-                    this.width / 2, top + 128, 0xFF9EA5AE);
-        } else {
-            renderOffers(graphics, mouseX, mouseY, left, right, top);
-        }
-
-        super.render(graphics, mouseX, mouseY, partialTick);
+    @Override public void render(GuiGraphics g,int mx,int my,float pt){
+        renderBackground(g);int pw=panelWidth(),ph=panelHeight(),left=(width-pw)/2,top=(height-ph)/2,right=left+pw;
+        g.fill(left,top,right,top+ph,PANEL);g.fill(left,top,right,top+2,GOLD);
+        g.fill(left,top+2,left+3,top+ph-2,0xFF343E47);
+        g.blit(MEDAL,left+13,top+8,0,0,16,16,16,16);
+        g.drawString(font,title,left+36,top+8,0xFFF2E8D8,false);
+        g.drawString(font,Component.translatable("gui.huhumn.contracts.subtitle"),left+36,top+22,MUTED,false);
+        drawStats(g,left,right,top);drawRank(g,left,top,pw);
+        if(!receivedServerData){
+            g.drawCenteredString(font,Component.translatable("gui.huhumn.contracts.loading"),width/2,top+126,0xFFD5D8DE);
+        }else if(board.activeTarget()!=null){renderActive(g,left,right,top);}
+        else if(board.offers().isEmpty()){
+            g.drawCenteredString(font,Component.translatable("gui.huhumn.contracts.empty"),width/2,top+130,0xFFD5D8DE);
+            g.drawCenteredString(font,Component.translatable("gui.huhumn.contracts.empty_hint"),width/2,top+147,MUTED);
+        }else{renderOffers(g,mx,my,left,right,top,ph);}
+        renderBriefing(g,left,right,top,ph);super.render(g,mx,my,pt);
     }
-
-    private void renderActiveContract(GuiGraphics graphics, int left, int right, int top) {
-        int y = top + 58;
-        graphics.fill(left + 12, y, right - 12, y + 92, CARD_COLOR);
-        graphics.fill(left + 12, y, left + 14, y + 92, 0xFFB08A55);
-        graphics.drawString(font, Component.translatable("gui.huhumn.contracts.active_header"),
-                left + 24, y + 10, 0xFFDCC49C, false);
-        graphics.drawString(font, board.activeName(), left + 24, y + 29, 0xFFF3F0EA, false);
-        graphics.drawString(font, Component.translatable("gui.huhumn.contracts.active_hint"),
-                left + 24, y + 51, 0xFFBEC5CE, false);
-        graphics.drawString(font, Component.translatable("gui.huhumn.contracts.active_cancel_hint"),
-                left + 24, y + 68, 0xFF929AA5, false);
+    private void drawStats(GuiGraphics g,int left,int right,int top){
+        int y=top+39;g.fill(left+12,y-2,right-12,y+13,0xFF20262D);
+        String stats=Component.translatable("gui.huhumn.contracts.stats",board.experience(),board.credits(),board.completed()).getString();
+        g.drawString(font,font.plainSubstrByWidth(stats,right-left-36),left+19,y+1,0xFFD9C69F,false);
+        String rec=Component.translatable("gui.huhumn.contracts.records",board.ghost(),board.clean(),board.exposed(),board.failed(),board.abandoned()).getString();
+        g.drawString(font,font.plainSubstrByWidth(rec,right-left-28),left+14,top+55,MUTED,false);
     }
-
-    private void renderOffers(GuiGraphics graphics, int mouseX, int mouseY,
-                              int left, int right, int top) {
-        int rowTop = top + 66;
-        for (int i = 0; i < board.offers().size(); i++) {
-            CareerManager.Offer offer = board.offers().get(i);
-            int y = rowTop + i * ROW_STEP;
-            if (y + ROW_HEIGHT > top + Math.min(210, this.height - 42)) break;
-
-            graphics.fill(left + 12, y, right - 12, y + ROW_HEIGHT, CARD_COLOR);
-            graphics.fill(left + 12, y, left + 14, y + ROW_HEIGHT, 0xFF8C704B);
-            graphics.drawString(font, offer.name(), left + 22, y + 2, 0xFFF3F0EA, false);
-
-            Component gender = Component.translatable(offer.female()
-                    ? "career.huhumn.gender.female" : "career.huhumn.gender.male");
-            Component body = Component.translatable("career.huhumn.body." + bodyKey(offer.bodyType()));
-            Component personality = Component.translatable(
-                    "career.huhumn.personality." + personalityKey(offer.personality()));
-            String details = Component.translatable("gui.huhumn.contracts.profile",
-                    gender, body, personality, offer.distance()).getString();
-            graphics.drawString(font, details, left + 22, y + 15, 0xFFAEB5BE, false);
-
-            int dossierX = right - 194;
-            int acceptX = right - 100;
-            boolean dossierHovered = mouseX >= dossierX && mouseX <= dossierX + 88
-                    && mouseY >= y + 5 && mouseY <= y + 23;
-            boolean acceptHovered = mouseX >= acceptX && mouseX <= acceptX + 90
-                    && mouseY >= y + 5 && mouseY <= y + 23;
-
-            graphics.fill(dossierX, y + 5, dossierX + 88, y + 23,
-                    dossierHovered ? 0xFF4A5360 : 0xFF38414C);
-            graphics.drawCenteredString(font,
-                    Component.translatable("gui.huhumn.contracts.dossier"),
-                    dossierX + 44, y + 10, 0xFFE2E5E9);
-
-            graphics.fill(acceptX, y + 5, acceptX + 90, y + 23,
-                    acceptHovered ? 0xFF8A714D : BUTTON_COLOR);
-            graphics.drawCenteredString(font, Component.translatable(
-                    "gui.huhumn.contracts.accept", offer.reward()),
-                    acceptX + 45, y + 10, 0xFFFFE6BD);
+    private void drawRank(GuiGraphics g,int left,int top,int pw){
+        int xp=board.experience();String rank=Component.translatable(CareerProgression.rankTranslationKey(xp)).getString();
+        String label=Component.translatable("gui.huhumn.contracts.rank",rank,CareerProgression.xpToNext(xp)).getString();
+        g.drawString(font,font.plainSubstrByWidth(label,pw-30),left+14,top+70,0xFFD5C19A,false);
+        int x=left+14,y=top+82,w=pw-28;g.fill(x,y,x+w,y+4,0xFF090D11);
+        int fill=Math.max(0,Math.min(w,Math.round(w*CareerProgression.progress(xp))));
+        if(fill>0)g.fill(x,y,x+fill,y+4,GOLD);
+    }
+    private void renderActive(GuiGraphics g,int left,int right,int top){
+        int y=top+98;g.fill(left+12,y,right-12,y+96,CARD);g.fill(left+12,y,left+15,y+96,GOLD);
+        g.blit(RETICLE,left+24,y+13,0,0,16,16,16,16);
+        g.drawString(font,Component.translatable("gui.huhumn.contracts.active_header"),left+47,y+11,0xFFDCC49C,false);
+        g.drawString(font,board.activeName(),left+47,y+29,0xFFF3F0EA,false);
+        g.drawString(font,Component.translatable("gui.huhumn.contracts.active_hint"),left+24,y+55,0xFFBEC5CE,false);
+        g.drawString(font,Component.translatable("gui.huhumn.contracts.active_cancel_hint"),left+24,y+73,MUTED,false);
+    }
+    private void renderOffers(GuiGraphics g,int mx,int my,int left,int right,int top,int ph){
+        int first=top+94,end=top+ph-82;
+        for(int i=0;i<board.offers().size();i++){
+            CareerManager.Offer o=board.offers().get(i);int y=first+i*ROW_STEP;if(y+ROW_HEIGHT>end)break;
+            boolean hot=mx>=left+12&&mx<=right-12&&my>=y&&my<=y+ROW_HEIGHT;
+            g.fill(left+12,y,right-12,y+ROW_HEIGHT,hot?HOVER:CARD);g.fill(left+12,y,left+14,y+ROW_HEIGHT,0xFF82704F);
+            g.blit(RETICLE,left+20,y+8,0,0,16,16,16,16);g.drawString(font,o.name(),left+43,y+3,0xFFF3F0EA,false);
+            Component gender=Component.translatable(o.female()?"career.huhumn.gender.female":"career.huhumn.gender.male");
+            Component body=Component.translatable("career.huhumn.body."+bodyKey(o.bodyType()));
+            Component personality=Component.translatable("career.huhumn.personality."+personalityKey(o.personality()));
+            String detail=Component.translatable("gui.huhumn.contracts.profile",gender,body,personality,o.distance()).getString();
+            g.drawString(font,font.plainSubstrByWidth(detail,Math.max(1,right-left-244)),left+43,y+17,MUTED,false);
+            int dx=right-190,ax=right-104;
+            g.fill(dx,y+6,dx+78,y+26,mx>=dx&&mx<=dx+78&&my>=y+6&&my<=y+26?0xFF465361:0xFF343D47);
+            g.drawCenteredString(font,Component.translatable("gui.huhumn.contracts.dossier"),dx+39,y+12,0xFFE2E5E9);
+            g.fill(ax,y+6,ax+92,y+26,mx>=ax&&mx<=ax+92&&my>=y+6&&my<=y+26?0xFF92764F:0xFF66533A);
+            g.drawCenteredString(font,Component.translatable("gui.huhumn.contracts.accept",o.reward()),ax+46,y+12,0xFFFFE6BD);
         }
     }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) return true;
-        if (button != 0 || !receivedServerData || board.activeTarget() != null) return false;
-
-        int panelWidth = Math.min(560, this.width - 20);
-        int left = (this.width - panelWidth) / 2;
-        int right = left + panelWidth;
-        int top = (this.height - Math.min(360, this.height - 12)) / 2;
-        int rowTop = top + 66;
-
-        for (int i = 0; i < board.offers().size(); i++) {
-            CareerManager.Offer offer = board.offers().get(i);
-            int y = rowTop + i * ROW_STEP;
-            if (y + ROW_HEIGHT > top + Math.min(210, this.height - 42)) break;
-
-            int dossierX = right - 194;
-            int acceptX = right - 100;
-            if (mouseY < y || mouseY > y + ROW_HEIGHT) continue;
-
-            if (mouseX >= dossierX && mouseX <= dossierX + 88) {
-                Minecraft.getInstance().setScreen(new TargetDossierScreen(offer));
-                return true;
-            }
-            if (mouseX >= acceptX && mouseX <= acceptX + 90) {
-                Huhumn.NETWORK.sendToServer(new ContractAcceptPacket(offer.id()));
-                return true;
-            }
-            if (mouseX >= left + 12 && mouseX < dossierX) {
-                Minecraft.getInstance().setScreen(new TargetDossierScreen(offer));
-                return true;
-            }
+    private void renderBriefing(GuiGraphics g,int left,int right,int top,int ph){
+        int y=top+ph-64;if(y<top+224)return;
+        g.fill(left+12,y,right-12,y+35,0xFF20262D);g.fill(left+12,y,left+14,y+35,0xFF65764E);
+        g.drawString(font,Component.translatable("gui.huhumn.contracts.briefing_title"),left+22,y+5,0xFFD3C39D,false);
+        String s=Component.translatable("gui.huhumn.contracts.briefing").getString();
+        g.drawString(font,font.plainSubstrByWidth(s,Math.max(1,right-left-42)),left+22,y+19,MUTED,false);
+    }
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(super.mouseClicked(mx,my,button))return true;
+        if(button!=0||!receivedServerData||board.activeTarget()!=null)return false;
+        int left=(width-panelWidth())/2,right=left+panelWidth(),ph=panelHeight(),top=(height-ph)/2;
+        int first=top+94,end=top+ph-82;
+        for(int i=0;i<board.offers().size();i++){
+            CareerManager.Offer o=board.offers().get(i);int y=first+i*ROW_STEP;if(y+ROW_HEIGHT>end)break;
+            if(my<y||my>y+ROW_HEIGHT)continue;
+            int dx=right-190,ax=right-104;
+            if(mx>=dx&&mx<=dx+78){Minecraft.getInstance().setScreen(new TargetDossierScreen(o));return true;}
+            if(mx>=ax&&mx<=ax+92){Huhumn.NETWORK.sendToServer(new ContractAcceptPacket(o.id()));return true;}
+            if(mx>=left+12&&mx<dx){Minecraft.getInstance().setScreen(new TargetDossierScreen(o));return true;}
         }
         return false;
     }
-
-    private static String bodyKey(int id) {
-        return switch (id) {
-            case 1 -> "average";
-            case 2 -> "full";
-            case 3 -> "athletic";
-            case 4 -> "muscular";
-            default -> "slim";
-        };
-    }
-
-    private static String personalityKey(int id) {
-        return switch (id) {
-            case 1 -> "friendly";
-            case 2 -> "nervous";
-            case 3 -> "bold";
-            case 4 -> "lazy";
-            case 5 -> "curious";
-            default -> "calm";
-        };
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    private static String bodyKey(int id){return switch(id){case 1->"average";case 2->"full";case 3->"athletic";case 4->"muscular";default->"slim";};}
+    private static String personalityKey(int id){return switch(id){case 1->"friendly";case 2->"nervous";case 3->"bold";case 4->"lazy";case 5->"curious";default->"calm";};}
+    @Override public boolean isPauseScreen(){return false;}
 }

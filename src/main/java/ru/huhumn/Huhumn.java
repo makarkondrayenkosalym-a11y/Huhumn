@@ -6,6 +6,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
@@ -41,6 +42,8 @@ import ru.huhumn.career.CareerManager;
 import ru.huhumn.network.ContractBoardRequestPacket;
 import ru.huhumn.network.ContractBoardDataPacket;
 import ru.huhumn.network.ContractAcceptPacket;
+import ru.huhumn.network.GearPurchasePacket;
+import ru.huhumn.item.TacticalArmorMaterial;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.Comparator;
@@ -49,7 +52,7 @@ import java.util.List;
 @Mod(Huhumn.MOD_ID)
 public class Huhumn {
     public static final String MOD_ID = "huhumn";
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
     public static final SimpleChannel NETWORK = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MOD_ID, "main"),
             () -> PROTOCOL_VERSION,
@@ -72,6 +75,19 @@ public class Huhumn {
             ITEMS.register("human_npc_spawn_egg", () -> new ForgeSpawnEggItem(
                     HUMAN_NPC, 0xB58A68, 0x4B3428,
                     new net.minecraft.world.item.Item.Properties()));
+
+    public static final RegistryObject<net.minecraft.world.item.Item> TACTICAL_HELMET =
+            ITEMS.register("tactical_helmet", () -> new ArmorItem(TacticalArmorMaterial.INSTANCE,
+                    ArmorItem.Type.HELMET, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> BALLISTIC_VEST =
+            ITEMS.register("ballistic_vest", () -> new ArmorItem(TacticalArmorMaterial.INSTANCE,
+                    ArmorItem.Type.CHESTPLATE, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> FIELD_TROUSERS =
+            ITEMS.register("field_trousers", () -> new ArmorItem(TacticalArmorMaterial.INSTANCE,
+                    ArmorItem.Type.LEGGINGS, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> COMBAT_BOOTS =
+            ITEMS.register("combat_boots", () -> new ArmorItem(TacticalArmorMaterial.INSTANCE,
+                    ArmorItem.Type.BOOTS, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
     public Huhumn() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, UrbanPopulationManager.SPEC);
@@ -100,6 +116,11 @@ public class Huhumn {
                 .encoder(ru.huhumn.network.ContractCancelPacket::encode)
                 .decoder(ru.huhumn.network.ContractCancelPacket::decode)
                 .consumerMainThread(ru.huhumn.network.ContractCancelPacket::handle)
+                .add();
+        NETWORK.messageBuilder(GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GearPurchasePacket::encode)
+                .decoder(GearPurchasePacket::decode)
+                .consumerMainThread(GearPurchasePacket::handle)
                 .add();
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
@@ -267,6 +288,11 @@ public class Huhumn {
     private void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(HUMAN_NPC_SPAWN_EGG);
+        } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(TACTICAL_HELMET);
+            event.accept(BALLISTIC_VEST);
+            event.accept(FIELD_TROUSERS);
+            event.accept(COMBAT_BOOTS);
         }
     }
 }

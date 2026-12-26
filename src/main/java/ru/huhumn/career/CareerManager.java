@@ -6,6 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.PacketDistributor;
 import ru.huhumn.Huhumn;
 import ru.huhumn.network.ContractBoardDataPacket;
@@ -216,6 +218,64 @@ public final class CareerManager {
             syncBoard(player);
         }
     }
+
+
+    /**
+     * Server-authoritative armory purchase. The client sends only a whitelisted ID;
+     * price, unlock level and the item stack are selected here after inventory validation.
+     */
+    public static boolean purchaseGear(ServerPlayer player, String gearId) {
+        GearSpec spec = gearSpec(gearId);
+        CompoundTag data = getData(player);
+        if (spec == null) {
+            player.sendSystemMessage(Component.translatable("career.huhumn.shop.unknown"));
+            syncBoard(player);
+            return false;
+        }
+        boolean creative = player.getAbilities().instabuild;
+        int experience = nonNegative(data, "Experience");
+        int credits = nonNegative(data, "Credits");
+        if (!creative && experience < spec.requiredExperience()) {
+            player.sendSystemMessage(Component.translatable(
+                    "career.huhumn.shop.locked", spec.requiredExperience()));
+            syncBoard(player);
+            return false;
+        }
+        if (!creative && credits < spec.cost()) {
+            player.sendSystemMessage(Component.translatable(
+                    "career.huhumn.shop.not_enough", spec.cost(), credits));
+            syncBoard(player);
+            return false;
+        }
+        ItemStack stack = new ItemStack(spec.item());
+        if (!player.getInventory().add(stack)) {
+            player.sendSystemMessage(Component.translatable("career.huhumn.shop.full"));
+            syncBoard(player);
+            return false;
+        }
+        int paid = creative ? 0 : spec.cost();
+        if (!creative) data.putInt("Credits", credits - paid);
+        player.sendSystemMessage(Component.translatable(
+                "career.huhumn.shop.bought",
+                Component.translatable("item.huhumn." + gearId), paid));
+        syncBoard(player);
+        return true;
+    }
+
+    private static GearSpec gearSpec(String id) {
+        return switch (id == null ? "" : id) {
+            case "tactical_helmet" -> new GearSpec(Huhumn.TACTICAL_HELMET.get(), 75, 0);
+            case "combat_boots" -> new GearSpec(Huhumn.COMBAT_BOOTS.get(), 110,
+                    CareerProgression.thresholdForRank(1));
+            case "field_trousers" -> new GearSpec(Huhumn.FIELD_TROUSERS.get(), 150,
+                    CareerProgression.thresholdForRank(2));
+            case "ballistic_vest" -> new GearSpec(Huhumn.BALLISTIC_VEST.get(), 280,
+                    CareerProgression.thresholdForRank(3));
+            default -> null;
+        };
+    }
+
+    private record GearSpec(Item item, int cost, int requiredExperience) {}
 
     private static void syncBoard(ServerPlayer player) {
         Huhumn.NETWORK.send(PacketDistributor.PLAYER.with(() -> player),
