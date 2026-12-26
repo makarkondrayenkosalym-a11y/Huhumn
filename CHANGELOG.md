@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.32.0 — Daily city mail
+
+- Turned the existing 3D mailbox into a useful world interaction: right-click it with an empty hand to collect one free copy of the City Chronicle per in-game day.
+- The daily claim is stored in the player's existing persistent career NBT, not in the block, so replacing the mailbox cannot reset the reward.
+- A full inventory does not consume the daily claim; the player is asked to make room and can retry later.
+- Added matching Russian and English messages and CI regression checks for server-side delivery, once-per-day persistence, empty-hand interaction and full-inventory safety.
+- No network protocol change. Target remains Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
+- Client visual/manual gameplay testing is still required; CI verifies compilation and dedicated-server startup.
+
 ## 0.31.0 — Expanded civilian wardrobe and functional city props
 
 - Expanded deterministic civilian clothing from 32 to **48 original vanilla-skin outfits**: knitwear, leather, business wear, denim, winter parka, café apron, postal uniform, tracksuit, poncho, quilted vest, security uniform, medical scrubs, hiking vest, work shirt, long cardigan and collared jacket.
