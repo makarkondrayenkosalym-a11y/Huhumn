@@ -1,5 +1,18 @@
 # Changelog
 
+
+## 0.30.0 — Civilian wardrobe expansion and city-life items
+
+- Expanded civilian clothing from 16 to **32 deterministic vanilla-skin styles**: denim and bomber jackets, flannel/plaid shirts, varsity jackets, raincoats, puffers, mechanic coveralls, reflective vests, sweatshirts, turtlenecks, trench coats, windbreakers, rugby shirts, delivery uniforms and layered hoodies. New outfits have matching outer jacket/sleeve/trouser detail, not only a shirt-colour swap.
+- Added seed-derived headwear/accessory choices (baseball caps, knit beanies, bucket hats, headphones, headbands and flat caps) plus a hood layer for hoodie variants. New cosmetic choices use a separate seed stream so legacy face/hair/body/skin selections remain stable. Target dossier outfit labels now match all 32 texture variants.
+- Added three original 32×32 pixel city item icons and generated item models: takeaway coffee, empty paper cup and city newspaper. Their muted palette, blocky highlights and generated-item models follow the vanilla Minecraft visual language.
+- Coffee is a drink with a 32-tick use animation. It grants Speed I for 25 seconds, consumes one item and produces an empty paper cup (dropped safely if the inventory is full). It has no combat or health bonus.
+- The reusable city newspaper has a 60-tick read cooldown and presents one of eight localized fictional city bulletins selected from the current Minecraft day.
+- The Armory Supplies counter now sells coffee for 12 career credits and newspapers for 5 credits alongside the existing cigarette pack (8 for 22 credits). Purchases are server-whitelisted and reuse the existing gear-purchase packet; network protocol remains **5**.
+- Updated RU/EN validators to check all 32 outfit names, 281 matching translation keys, city item text, eight daily newspaper bulletins, three generated item models and 32×32 icons.
+- Source commit: `463f7e9e13e4401539657ad25cbf467d85be8650`. GitHub Actions run #365 (`51909735437`) passed localization and career/runtime regression validators, Java 17 `gradle clean build`, dedicated Forge server startup smoke-test and JAR upload. Artifact ID `17897337342`; `huhumn-0.30.0.jar`, 205,162 bytes; SHA-256 `8b8e113c30836067c4db410e1c49c8ce902567eb6d4beff2921d977252dc1b50`.
+- Manual client testing remains outstanding: verify rendered skin layers/headwear across Steve/Alex models, outfit/dossier consistency, Supplies layout at small GUI scale, coffee consumption/cup output, newspaper messages and multiplayer purchase sync. Dedicated-server startup confirms mod loading but not client rendering/gameplay feel.
+
 ## 0.29.1 — Smoking particle synchronization and AI priority polish
 
 - Player cigarette smoke now has one authoritative server particle source. This removes the parallel local particle emission that could duplicate smoke for the item owner while keeping nearby players synchronized.

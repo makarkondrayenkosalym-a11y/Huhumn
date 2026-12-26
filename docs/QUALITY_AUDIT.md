@@ -1,4 +1,4 @@
-# Huhumn quality audit — 0.29.1
+# Huhumn quality audit — 0.30.0
 
 **Target:** Minecraft 1.20.1, Forge 47.3.10–47.x, Java 17.
 
@@ -11,7 +11,20 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 - AI arbitration: panic, monster/armed-player avoidance, gunfire flight, melee, death shock, follow, knockdown and daily social routines.
 - Server systems and packets: career manager, server-authoritative equipment/supplies purchases, street robbery reward table, police dispatch, urban population, optional TaCZ bridge, NPC actions, board refresh, contract accept/cancel and board-data handling.
 - Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, NPC held-item layer, contract board, target dossier, armory and supplies screens.
-- Resources and packaging: RU/EN translation parity, spawn egg and cigarette item models, tactical/cigarette icon PNGs, armor UV textures, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
+- Resources and packaging: RU/EN translation parity, spawn egg and city item models, tactical/cigarette/coffee/paper-cup/newspaper icon PNGs, armor UV textures, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
+- Civilian appearance: deterministic 32-style wardrobe, headwear/accessory variants, outer skin overlays and dossier outfit labels.
+- City supplies: server-whitelisted coffee/newspaper offers, coffee use/effect/by-product, daily newspaper messages, generated models and 32×32 item textures.
+
+## New source changes in 0.30.0 (automated CI passed; client visuals pending)
+
+1. **32-style civilian wardrobe.** Expanded deterministic skin clothing from 16 to 32 hand-authored patterns, including outerwear, knitwear, workwear and delivery uniforms. Added matching jacket/sleeve/trouser outer-layer detail inside the standard 64×64 player skin UV layout.
+2. **Headwear/accessories.** Added deterministic caps, beanies, bucket hats, headphones, headbands and flat caps, plus a raised hood treatment for hoodie variants. New cosmetic choices use a separate seed stream so legacy face/hair/body/skin selections remain stable.
+3. **Dossier parity.** Added labels for all new outfit IDs so the displayed clothing description corresponds to the generated outfit.
+4. **Takeaway coffee.** A 32-tick drink applies Speed I for 25 seconds, consumes one item and produces an empty paper cup. Full inventory safely drops the cup; there is no combat or health bonus.
+5. **City newspaper.** A reusable item with a 60-tick cooldown displays one of eight localized fictional city bulletins based on the current Minecraft day.
+6. **Supplies screen.** Added coffee (12 career credits) and newspaper (5 career credits) alongside cigarettes. Existing server-authoritative gear purchase handling is reused; protocol remains 5.
+7. **Assets/localization.** Added original 32×32 vanilla-style pixel icons and generated item models for coffee, the empty paper cup and newspaper; RU/EN localization has 281 matching keys. Validators require outfit labels, all 16 daily headline/story strings, models and 32×32 icons.
+8. GitHub Actions run #365 (`51909735437`) for source commit `463f7e9e13e4401539657ad25cbf467d85be8650` passed both validators, Java 17 `gradle clean build`, dedicated Forge server startup smoke-test and artifact upload.
 
 ## Patch changes in 0.29.1 (automated CI passed; client visuals pending)
 
@@ -59,24 +72,26 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 
 ## Automated verification
 
-- GitHub Actions run **#363** (`51906536418`) for source commit `5c4a26231013d80fda225edf28551c6bda231402`: **success**.
-- Localization validator: **238** matching RU/EN keys; validates the cigarette model and 32×32 icon in addition to the prior armor assets.
-- Career/runtime regression validator: six unique network IDs (protocol 5), persistent suspicion, six deterministic routines, bounded daily POI destinations, cross-dimension UUID completion, responsive dossier scroll, XP ranks, tactical armory, server-authoritative cigarette purchases, ambient smoking/save safety, weighted street robbery rewards, single-source smoke particles and AI priority arbitration.
-- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL in 19s`).
-- Dedicated Forge server smoke-test: passed; log reached `Done (24.065s)! For help, type "help"`.
-- Artifact ID `17895649041`; `huhumn-0.29.1.jar`, 193,343 bytes; SHA-256 `9c5069bd94d2ecfc7fd66630745cefe7e600992671458f035cdf1ce1e819809a`.
-- The build verifies dedicated-server loading only. Client-side held-item placement, NPC/player smoking animation, particle appearance, Supplies screen at low resolutions, robbery balance and multiplayer still require manual in-game testing.
+- GitHub Actions run **#365** (`51909735437`) for source commit `463f7e9e13e4401539657ad25cbf467d85be8650`: **success**.
+- Localization validator: **281** matching RU/EN keys; checks 32 outfit labels, city item translations, eight newspaper headlines/stories, new generated item models and 32×32 icons.
+- Career/runtime regression validator: six unique network IDs (protocol 5), persistent suspicion, six deterministic routines, bounded daily POI destinations, cross-dimension UUID completion, responsive dossier scroll, XP ranks, tactical armory, server-authoritative cigarette/coffee/newspaper purchases, 32-style civilian wardrobe and headwear, coffee use/cup output, daily newspaper and existing smoking/robbery/AI safeguards.
+- Java 17 `gradle --no-daemon clean build`: passed.
+- Dedicated Forge server smoke-test: passed; server reached the ready state.
+- Artifact ID `17897337342`; `huhumn-0.30.0.jar`, 205,162 bytes; SHA-256 `8b8e113c30836067c4db410e1c49c8ce902567eb6d4beff2921d977252dc1b50`.
+- The build verifies compilation, packaging and dedicated-server loading only. Client-side skin UVs, actual hat/jacket appearance, small-screen supplies layout, coffee drinking/cup output, newspaper UI text, save/reload appearance stability and multiplayer still require manual in-game testing.
 
 ## Remaining verification boundary
 
-Not yet manually verified in a graphical Minecraft client: player skin UV appearance, renderer behaviour, HUD, contract board and dossier at small resolutions, active contract accept/cancel flow, refresh cooldown behaviour, multiplayer gameplay, or actual TaCZ/Visceral runtime interaction. The dedicated-server smoke test proves that Forge can load the mod on a server; it does not prove those client/gameplay behaviours.
+Not yet manually verified in a graphical Minecraft client: 32-style outfit/hat rendering on Alex and Steve arms, jacket/hood/outer-layer UV alignment, dossier outfit consistency, supplies screen at small resolutions, coffee animation and cup output, daily newspaper messages, save/reload appearance stability, HUD, contract board/dossier at small resolutions, multiplayer gameplay, or actual TaCZ/Visceral runtime interaction. The dedicated-server smoke test proves that Forge can load the mod on a server; it does not prove those client/gameplay behaviours.
 
 ## Next manual test checklist
 
 | Area | Test | Expected result |
 |---|---|---|
 | Appearance | Spawn 10–20 NPCs, save and reload | Stable identities, correct skins and no missing textures |
-| UI | Open board/dossier at normal and small GUI scale | Text fits; buttons remain reachable; no overlap |
+| Wardrobe | Spawn 20–30 civilians with different seeds; inspect 32 outfits and headwear on Alex/Steve | Stable seed-based clothing, aligned overlays, no missing/black/pink textures, dossier labels match |
+| City items | Buy coffee and newspaper; drink/read; fill inventory before drinking | Speed I lasts 25 seconds, one cup is produced or dropped safely, newspaper prints the day's localized bulletin |
+| UI | Open board/dossier and Supplies at normal and small GUI scale | Text fits; buttons remain reachable; no overlap |
 | Board cache | Refresh repeatedly during cooldown, close/reopen, then logout | Last confirmed data remains usable; cache clears after logout |
 | Contract | Accept, complete, cancel, die, reload | One active contract; rewards and records remain server-authoritative |
 | Police | Dispatch officers, save and reload | Officers retain uniform, role and boosted movement |
