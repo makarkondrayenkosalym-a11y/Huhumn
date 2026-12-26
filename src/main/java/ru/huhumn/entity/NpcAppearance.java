@@ -6,7 +6,7 @@ import java.util.Random;
 public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
                             int outfitVariant, int skinVariant, int headwearVariant,
                             int bodyAccessoryVariant) {
-    public static final int OUTFIT_VARIANTS = 48;
+    public static final int OUTFIT_VARIANTS = 56;
 
     public static NpcAppearance fromSeed(int seed) {
         Random random = new Random(seed);
@@ -50,6 +50,13 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         int accessoryRoll = wardrobe.nextInt(100);
         // Keep the 9% classic backpack group intact and add a separate 6% messenger-bag group.
         int bodyAccessory = accessoryRoll < 9 ? 1 : accessoryRoll < 15 ? 2 : 0;
+
+        // Append this decision after every legacy appearance/accessory roll.
+        // Old face, hair, skin, headwear and bag selections therefore keep their exact seed values.
+        int extendedStyleRoll = wardrobe.nextInt(100);
+        if (extendedStyleRoll < 20) {
+            outfit = 48 + wardrobe.nextInt(8);
+        }
         return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
 

@@ -327,5 +327,13 @@
   "itemGroup.huhumn.items": "Huhumn — City",
   "itemGroup.huhumn.cigarettes": "Cigarettes",
   "interaction.huhumn.bench_occupied": "Someone is already sitting here.",
-  "block.huhumn.paper_cup": "Empty paper cup"
+  "block.huhumn.paper_cup": "Empty paper cup",
+  "career.huhumn.outfit.wool_overcoat": "Wool overcoat",
+  "career.huhumn.outfit.fleece_jacket": "Fleece jacket",
+  "career.huhumn.outfit.quarter_zip": "Quarter-zip sweater",
+  "career.huhumn.outfit.graphic_sweatshirt": "City graphic sweatshirt",
+  "career.huhumn.outfit.commuter_shell": "Reflective commuter jacket",
+  "career.huhumn.outfit.carpenter_overshirt": "Carpenter overshirt",
+  "career.huhumn.outfit.quilted_bomber": "Quilted bomber",
+  "career.huhumn.outfit.smart_blazer": "Smart casual blazer"
 }

@@ -339,24 +339,27 @@ def main() -> int:
             "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTab.builder()",
         ), "All mod items and city blocks in dedicated tabs")
         require(appearance, (
-            "OUTFIT_VARIANTS = 48", "random.nextInt(16)", "random.nextInt(64)",
+            "OUTFIT_VARIANTS = 56", "random.nextInt(16)", "random.nextInt(64)",
             "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)",
             "wardrobe.nextInt(8);", "headwearRoll < 4", "headwearRoll < 14",
             "headwearRoll < 17", "headwearRoll < 22", "else headwear = 0",
             "headwearVariant", "int bodyAccessoryVariant", "int accessoryRoll = wardrobe.nextInt(100)",
             "accessoryRoll < 9", "accessoryRoll < 15",
-        ), "48 seed-derived civilian outfits, rare headwear, backpacks and messenger bags")
+            "int extendedStyleRoll = wardrobe.nextInt(100)", "extendedStyleRoll < 20",
+            "outfit = 48 + wardrobe.nextInt(8)",
+        ), "56 seed-derived civilian outfits, rare headwear, backpacks and messenger bags")
         headwear_reset = npc_hair_layer.find("for (String part : HEADWEAR_PARTS)")
         headwear_selection = npc_hair_layer.find('setHeadwearPart("baseball_bill"')
         if headwear_reset < 0 or headwear_selection < headwear_reset:
             raise ValueError("Optional 3D headwear parts must be hidden before one style is selected")
         require(skin_texture, (
             "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
-            "case 47 ->", "case 46 ->", "case 32 ->", "drawScarf",
+            "case 55 ->", "case 54 ->", "case 48 ->", "case 47 ->", "case 32 ->", "drawScarf",
+            "EXTENDED_SHIRTS", "EXTENDED_PANTS", "drawExtendedOutfitFinishing",
             "HEADWEAR_COLORS", "EYE_COLORS", "drawHairOuterLayer",
             "drawFullBodyFinishing", "limb(img,4,52,pantsMid)",
             "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
-        ), "All-side skin, hair and clothing UVs, independent hat palette, eyes and beard details")
+        ), "56 detailed all-side outfit styles, independent headwear palette and face details")
         require(coffee_item, (
             "UseAnim.DRINK", "MobEffects.MOVEMENT_SPEED", "20*25",
             "Huhumn.PAPER_CUP.get()", "item.huhumn.coffee.finished",
@@ -471,6 +474,9 @@ def main() -> int:
             "case 42 -> SECURITY_GUARD",
             "case 43 -> MEDICAL_WORKER",
             "case 44 -> PARK_RANGER",
+            "case 48, 50, 55 -> OFFICE_WORKER",
+            "case 52 -> COURIER",
+            "case 53 -> CONSTRUCTION_WORKER",
             "default -> RESIDENT",
         ), "Deterministic clothing-based resident occupations")
         require(career, (
@@ -483,9 +489,13 @@ def main() -> int:
             "int behaviourTop = contentTop + 129",
             'case 47 -> "polo_jacket"',
             'case 32 -> "knit_sweater"',
+            'case 48 -> "wool_overcoat"',
+            'case 55 -> "smart_blazer"',
         ), "Full and compact occupation dossier")
-        require(dossier, ('case 47 -> "polo_jacket"', 'case 32 -> "knit_sweater"'),
-                "Dossier outfit names for new wardrobe variants")
+        require(dossier, (
+            'case 47 -> "polo_jacket"', 'case 32 -> "knit_sweater"',
+            'case 48 -> "wool_overcoat"', 'case 55 -> "smart_blazer"',
+        ), "Dossier outfit names for new wardrobe variants")
 
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
@@ -589,7 +599,7 @@ def main() -> int:
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
             "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
             "ambient smoking, weighted street robbery rewards, supplies shop, "
-            "48 civilian wardrobe styles, new accessories, six urban props and daily recycling, "
+            "56 civilian wardrobe styles, new accessories, six urban props and daily recycling, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 5), "
             f"{len(ru)} matching RU/EN translations."

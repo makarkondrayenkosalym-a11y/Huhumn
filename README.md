@@ -1,8 +1,10 @@
 # Huhumn
 
-## Current release: 0.37.0
+## Current release: 0.38.0
 
-This release expands everyday carry variety: about 9% of ordinary civilians keep the 3D backpack, while a separate 6% receive a compact messenger bag. The messenger bag sits low on one side of the back and adds a diagonal chest strap, front flap, pocket and strap slider. Both bag styles use eight subdued colour tints, follow torso animations and are never assigned to police. Existing 48 outfits, face details, rare headwear and other city-life features remain intact.
+The civilian wardrobe now contains **56 deterministic outfit styles**. About 20% of residents receive one of eight new, detailed looks: a wool overcoat, fleece zip jacket, quarter-zip knit, city-graphic sweatshirt, reflective commuter shell, carpenter overshirt, quilted bomber or smart blazer. Each style has its own restrained colour palette, front detailing and matching back/side/sleeve/trouser finishing on the vanilla 64×64 player-skin UV layout. Dossier clothing names and work-role labels match the generated outfit.
+
+The previous 48 outfit styles remain available. The new style roll is appended after the old identity, headwear and bag rolls, so faces, hair, existing clothes and backpack/messenger-bag probabilities stay stable. The 3D backpack and messenger bag remain separate rare accessories, use eight subdued colour tints and are excluded from police.
 
 All civilian skins and hat textures are original procedural pixel art; online references were used only to check the Minecraft 64×64 UV layout, not to copy other creators' skins.
 

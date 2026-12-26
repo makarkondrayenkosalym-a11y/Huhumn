@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.38.0 — Eight new all-side civilian outfits
+
+- Expanded the procedural civilian wardrobe from 48 to **56 deterministic styles**. A separate post-legacy roll gives 20% of residents one of eight new outfits: wool overcoat, fleece zip jacket, quarter-zip knit, city-graphic sweatshirt, reflective commuter shell, carpenter overshirt, quilted bomber and smart blazer.
+- Created new muted shirt/trouser palettes dedicated to the new group, preserving the original 48-style colour selection for residents who keep a legacy outfit.
+- Added matching all-side 64×64 UV details: front lapels, zips, pocket flaps, buttons and chest motifs; rear yokes, coat vents, quilt/stitch patterns and utility pockets; sleeve cuffs/reflective trims; and tailored, utility or reinforced trouser seams.
+- Updated dossier clothing names and derived occupation labels so the displayed identity matches the generated clothing. Added eight matching Russian/English translations.
+- The extended-style decision is appended after previous body/face/hair/skin/headwear/accessory rolls. Existing appearance seed decisions, old 48 styles, 9% backpack and 6% messenger bag odds remain unchanged. No new NBT field, entity sync data, packet, protocol bump, save migration or mandatory dependency.
+- Extended the regression validator for the 56-style roll, new textures/UV finishing, dossier names and clothing-based work roles.
+- **Verification:** awaiting the main-branch GitHub Actions run. Client-side inspection of all eight new outfits on classic/slim arms and front/back/side angles remains required.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
+
 ## 0.37.0 — 3D messenger bags for civilian residents
 
 - Preserved the existing 9% classic-backpack appearance group and added a separate 6% messenger-bag group after the old headwear roll. The new draw is appended to the independent wardrobe random stream; body, face, hair, outfit, skin and headwear choices for existing identities do not shift.

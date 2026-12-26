@@ -327,5 +327,13 @@
   "itemGroup.huhumn.items": "Huhumn — город",
   "itemGroup.huhumn.cigarettes": "Сигареты",
   "interaction.huhumn.bench_occupied": "На этом месте уже кто-то сидит.",
-  "block.huhumn.paper_cup": "Пустой бумажный стаканчик"
+  "block.huhumn.paper_cup": "Пустой бумажный стаканчик",
+  "career.huhumn.outfit.wool_overcoat": "Шерстяное пальто",
+  "career.huhumn.outfit.fleece_jacket": "Флисовая куртка",
+  "career.huhumn.outfit.quarter_zip": "Свитер на молнии",
+  "career.huhumn.outfit.graphic_sweatshirt": "Свитшот с городским принтом",
+  "career.huhumn.outfit.commuter_shell": "Городская куртка с отражателями",
+  "career.huhumn.outfit.carpenter_overshirt": "Плотная рабочая рубашка",
+  "career.huhumn.outfit.quilted_bomber": "Стёганый бомбер",
+  "career.huhumn.outfit.smart_blazer": "Повседневный пиджак"
 }
