@@ -25,6 +25,8 @@ public final class HuhumnClientEvents {
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "human_npc"), "main");
     public static final ModelLayerLocation NPC_HAIR_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_hair"), "main");
+    public static final ModelLayerLocation NPC_HEADWEAR_LAYER =
+            new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_headwear"), "main");
     public static final ModelLayerLocation NPC_BACKPACK_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_backpack"), "main");
     public static final ModelLayerLocation HUMAN_NPC_SLIM_LAYER =
@@ -55,7 +57,8 @@ public final class HuhumnClientEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(HUMAN_NPC_LAYER,
                 () -> LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64));
-        event.registerLayerDefinition(NPC_HAIR_LAYER, NpcHairLayer::createLayer);
+        event.registerLayerDefinition(NPC_HAIR_LAYER, NpcHairLayer::createHairLayer);
+        event.registerLayerDefinition(NPC_HEADWEAR_LAYER, NpcHairLayer::createHeadwearLayer);
         event.registerLayerDefinition(NPC_BACKPACK_LAYER, NpcBackpackLayer::createLayer);
         event.registerLayerDefinition(HUMAN_NPC_SLIM_LAYER,
                 () -> LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64));

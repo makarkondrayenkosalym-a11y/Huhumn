@@ -43,13 +43,14 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
     private final ModelPart hair;
     private final ModelPart headwear;
 
-    public NpcHairLayer(RenderLayerParent<HumanNpcEntity, PlayerModel<HumanNpcEntity>> parent, ModelPart root) {
+    public NpcHairLayer(RenderLayerParent<HumanNpcEntity, PlayerModel<HumanNpcEntity>> parent,
+                        ModelPart hairRoot, ModelPart headwearRoot) {
         super(parent);
-        this.hair = root.getChild("hair");
-        this.headwear = root.getChild("headwear");
+        this.hair = hairRoot.getChild("hair");
+        this.headwear = headwearRoot.getChild("headwear");
     }
 
-    public static LayerDefinition createLayer() {
+    public static LayerDefinition createHairLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition hair = mesh.getRoot().addOrReplaceChild("hair", CubeListBuilder.create(), PartPose.ZERO);
 
@@ -92,6 +93,11 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(-0.75F, -9.4F, -2.2F, 1.5F, 1.45F, 4.4F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
+        return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    public static LayerDefinition createHeadwearLayer() {
+        MeshDefinition mesh = new MeshDefinition();
         PartDefinition headwear = mesh.getRoot().addOrReplaceChild(
                 "headwear", CubeListBuilder.create(), PartPose.ZERO);
         // Add-ons sit on the outer skin head layer. The crown and colour/pattern are
@@ -363,7 +369,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(-0.58F, -7.84F, -4.61F, 1.16F, 0.9F, 0.28F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        return LayerDefinition.create(mesh, 64, 64);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     @Override
@@ -461,7 +467,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         boolean policeCap = entity.isPoliceOfficer();
         for (String part : new String[]{"police_cap_crown","police_cap_band","police_cap_peak","police_cap_badge"}) setHeadwearPart(part, policeCap);
         this.headwear.render(poseStack,
-                buffer.getBuffer(RenderType.entityCutoutNoCull(NpcSkinTexture.getTexture(entity))),
+                buffer.getBuffer(RenderType.entityCutoutNoCull(NpcSkinTexture.getHeadwearTexture(entity))),
                 packedLight, OverlayTexture.NO_OVERLAY);
     }
 

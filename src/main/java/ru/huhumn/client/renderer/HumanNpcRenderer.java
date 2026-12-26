@@ -17,7 +17,9 @@ public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, Player
     public HumanNpcRenderer(EntityRendererProvider.Context context) {
         super(context, createModel(context, HuhumnClientEvents.HUMAN_NPC_LAYER, false), 0.45F);
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
-        this.addLayer(new NpcHairLayer(this, context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER)));
+        this.addLayer(new NpcHairLayer(this,
+                context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER),
+                context.bakeLayer(HuhumnClientEvents.NPC_HEADWEAR_LAYER)));
         this.addLayer(new NpcBackpackLayer(this, context.bakeLayer(HuhumnClientEvents.NPC_BACKPACK_LAYER)));
         this.classicModel = (HumanNpcModel) this.model;
         this.slimModel = createModel(context, HuhumnClientEvents.HUMAN_NPC_SLIM_LAYER, true);

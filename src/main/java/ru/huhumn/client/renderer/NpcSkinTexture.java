@@ -19,6 +19,9 @@ public final class NpcSkinTexture {
     private static final int MAX_CACHED_TEXTURES = 512;
     private static final Map<String, ResourceLocation> CACHE =
             new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
+    // Wide 3D hats need UV space beyond the standard 64x64 skin.
+    private static final Map<String, ResourceLocation> HEADWEAR_CACHE =
+            new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
     private static final int[][] SKIN = {
         {238,190,150},{214,160,116},{185,125,83},{139,88,59},
         {245,211,178},{170,119,88},{112,75,58},{224,177,139},
@@ -79,6 +82,88 @@ public final class NpcSkinTexture {
         }
         return created;
     }
+
+
+    /** Returns the independent 128x128 atlas used by all 3D headwear geometry. */
+    public static synchronized ResourceLocation getHeadwearTexture(HumanNpcEntity entity) {
+        String key = Integer.toUnsignedString(entity.getAppearanceSeed())
+                + (entity.isFemale() ? "_f" : "_m")
+                + (entity.isPoliceOfficer() ? "_police" : "_civilian");
+        ResourceLocation cached = HEADWEAR_CACHE.get(key);
+        if (cached != null) return cached;
+        ResourceLocation created = createHeadwearTexture(entity, key);
+        HEADWEAR_CACHE.put(key, created);
+        if (HEADWEAR_CACHE.size() > MAX_CACHED_TEXTURES) {
+            Iterator<Map.Entry<String, ResourceLocation>> iterator = HEADWEAR_CACHE.entrySet().iterator();
+            ResourceLocation evicted = iterator.next().getValue();
+            iterator.remove();
+            Minecraft.getInstance().getTextureManager().release(evicted);
+        }
+        return created;
+    }
+
+    private static ResourceLocation createHeadwearTexture(HumanNpcEntity entity, String key) {
+        int seed = entity.getAppearanceSeed();
+        int variant = entity.isPoliceOfficer() ? 24 : NpcAppearance.fromSeed(seed).headwearVariant();
+        int colorIndex = Math.floorMod(seed ^ (seed >>> 16), HEADWEAR_COLORS.length);
+        int[] cloth = HEADWEAR_COLORS[colorIndex];
+        if (variant == 7) cloth = new int[]{211, 174, 55};
+        else if (variant == 8) cloth = new int[]{190, 158, 103};
+        else if (variant == 15) cloth = new int[]{113, 83, 57};
+        else if (variant == 18) cloth = new int[]{185, 145, 86};
+        else if (variant == 20) cloth = new int[]{205, 75, 54};
+        else if (variant == 23) cloth = new int[]{228, 224, 210};
+        else if (variant == 24) cloth = new int[]{31, 45, 68};
+
+        NativeImage image = new NativeImage(128, 128, true);
+        image.fillRect(0, 0, 128, 128, rgba(cloth, 255));
+        int[] dark = shade(cloth, 0.86F);
+        int[] light = shade(cloth, 1.10F);
+        // Quiet woven grain ensures every side/back UV is covered with matching fabric.
+        for (int y = 0; y < 128; y++) {
+            for (int x = 0; x < 128; x++) {
+                int grain = (x * 13 + y * 7 + seed) & 7;
+                int red = cloth[0], green = cloth[1], blue = cloth[2];
+                if (grain == 0) { red = light[0]; green = light[1]; blue = light[2]; }
+                else if (grain == 1 || grain == 2) { red = dark[0]; green = dark[1]; blue = dark[2]; }
+                image.setPixelRGBA(x, y, rgba(red, green, blue, 255));
+            }
+        }
+        if (variant == 24) {
+            drawPoliceCapHeadwear(image);
+        } else if ((variant >= 1 && variant <= 8) || variant == 13 || (variant >= 14 && variant <= 23)) {
+            // Preserve the existing authored pixel-art headwear details in the first UV panel.
+            drawCivilianHeadwear(image, variant, seed);
+        }
+        // Wide crown boxes reach U=64..76. Continue the rear panel rather than sampling
+        // neighbouring player-skin UVs, face pixels or transparent atlas edges.
+        for (int y = 0; y < 32; y++) {
+            for (int x = 64; x < 80; x++) {
+                image.setPixelRGBA(x, y, image.getPixelRGBA(56 + ((x - 64) & 7), y));
+            }
+        }
+        DynamicTexture texture = new DynamicTexture(image);
+        return Minecraft.getInstance().getTextureManager().register("huhumn/npc_headwear_" + key, texture);
+    }
+
+    private static void drawPoliceCapHeadwear(NativeImage img) {
+        int[] navy = new int[]{31, 45, 68};
+        int[] blue = new int[]{46, 77, 116};
+        int[] gold = new int[]{213, 177, 82};
+        int[] white = new int[]{231, 221, 190};
+        rect128(img, 40, 0, 8, 8, shade(navy, 1.12F));
+        rect128(img, 40, 8, 8, 4, blue);
+        rect128(img, 40, 12, 8, 2, navy);
+        rect128(img, 40, 14, 8, 2, shade(navy, .62F));
+        rect128(img, 32, 8, 8, 8, shade(blue, .72F));
+        rect128(img, 48, 8, 8, 8, shade(blue, .86F));
+        rect128(img, 56, 8, 8, 8, shade(navy, .66F));
+        rect128(img, 42, 9, 4, 3, gold);
+        rect128(img, 43, 9, 2, 1, white);
+        rect128(img, 43, 11, 2, 1, shade(gold, .72F));
+        rect128(img, 40, 13, 8, 1, shade(navy, .48F));
+    }
+
 
     private static ResourceLocation create(HumanNpcEntity entity, String key) {
         int seed = entity.getAppearanceSeed();
@@ -459,25 +544,8 @@ public final class NpcSkinTexture {
         rect(img, 44, 38, 2, 2, blue);
         rect(img, 52, 54, 2, 2, blue);
 
-        // OVD peaked service cap: dark crown, blue cloth band, polished visor
-        // and a small gold cockade. Each side of the outer-head UV gets its own shade.
-        rect(img, 40, 0, 8, 8, dark);
-        rect(img, 41, 0, 1, 8, shade(blue, .72F));
-        rect(img, 46, 0, 1, 8, shade(dark, .78F));
-        rect(img, 40, 8, 8, 4, blue);
-        rect(img, 40, 12, 8, 2, dark);
-        rect(img, 40, 14, 8, 2, shade(dark, .62F));
-        rect(img, 32, 8, 8, 8, shade(blue, .72F));
-        rect(img, 48, 8, 8, 8, shade(blue, .86F));
-        rect(img, 56, 8, 8, 8, dark);
-        rect(img, 32, 11, 8, 1, shade(blue, .58F));
-        rect(img, 48, 11, 8, 1, shade(blue, .68F));
-        rect(img, 56, 11, 8, 1, shade(dark, .66F));
-        rect(img, 42, 9, 4, 3, badge);
-        rect(img, 43, 9, 2, 1, white);
-        px(img, 43, 10, rgba(255, 232, 150, 255));
-        px(img, 44, 10, rgba(255, 232, 150, 255));
-        rect(img, 40, 13, 8, 1, shade(dark, .5F));
+        // The OVD cap has its own 3D geometry and 128x128 headwear atlas.
+        // Leave the standard outer-head layer available for hair around the cap.
 
         // A narrow reflective stripe gives the uniform a readable silhouette at a distance.
         rect(img, 20, 37, 1, 8, white);
@@ -500,12 +568,14 @@ public final class NpcSkinTexture {
             drawHairOuterLayer(img, hair, appearance.hairStyle());
         } else if (hood) {
             drawHood(img, shirt);
-        } else if ((appearance.headwearVariant() >= 1 && appearance.headwearVariant() <= 8)
-                || (appearance.headwearVariant() >= 14 && appearance.headwearVariant() <= 23)) {
+        } else if (appearance.headwearVariant() >= 1 && appearance.headwearVariant() <= 8) {
             drawCivilianHeadwear(img, appearance.headwearVariant(), seed);
         } else {
+            // New styles use their independent 128x128 3D atlas, not a second square skin hat.
             drawHairOuterLayer(img, hair, appearance.hairStyle());
-            drawCivilianHeadwear(img, appearance.headwearVariant(), seed);
+            if (appearance.headwearVariant() < 14 || appearance.headwearVariant() > 23) {
+                drawCivilianHeadwear(img, appearance.headwearVariant(), seed);
+            }
         }
         if (appearance.headwearVariant() == 12) drawScarf(img, shirt);
 
@@ -1238,6 +1308,15 @@ public final class NpcSkinTexture {
         for(int py=Math.max(0,y);py<Math.min(64,y+h);py++)
             for(int px=Math.max(0,x);px<Math.min(64,x+w);px++) img.setPixelRGBA(px,py,color);
     }
+    private static void rect128(NativeImage img, int x, int y, int w, int h, int[] rgb) {
+        int color = rgba(rgb, 255);
+        for (int py = Math.max(0, y); py < Math.min(128, y + h); py++) {
+            for (int px = Math.max(0, x); px < Math.min(128, x + w); px++) {
+                img.setPixelRGBA(px, py, color);
+            }
+        }
+    }
+
     private static void px(NativeImage img,int x,int y,int c){img.setPixelRGBA(x,y,c);}
     private static int[] shade(int[] c,float f){return new int[]{Math.min(255,(int)(c[0]*f)),Math.min(255,(int)(c[1]*f)),Math.min(255,(int)(c[2]*f))};}
     private static int[] mix(int[] a,int[] b,float t){return new int[]{(int)(a[0]*(1-t)+b[0]*t),(int)(a[1]*(1-t)+b[1]*t),(int)(a[2]*(1-t)+b[2]*t)};}
