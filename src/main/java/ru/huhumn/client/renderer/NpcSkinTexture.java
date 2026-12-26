@@ -459,13 +459,25 @@ public final class NpcSkinTexture {
         rect(img, 44, 38, 2, 2, blue);
         rect(img, 52, 54, 2, 2, blue);
 
-        // A simple dark-blue service cap on the outer head layer.
-        rect(img, 40, 0, 8, 2, dark);
-        rect(img, 40, 8, 8, 2, blue);
-        rect(img, 40, 10, 8, 1, dark);
-        rect(img, 43, 9, 2, 1, badge);
-        rect(img, 32, 8, 2, 5, dark);
-        rect(img, 54, 8, 2, 5, dark);
+        // OVD peaked service cap: dark crown, blue cloth band, polished visor
+        // and a small gold cockade. Each side of the outer-head UV gets its own shade.
+        rect(img, 40, 0, 8, 8, dark);
+        rect(img, 41, 0, 1, 8, shade(blue, .72F));
+        rect(img, 46, 0, 1, 8, shade(dark, .78F));
+        rect(img, 40, 8, 8, 4, blue);
+        rect(img, 40, 12, 8, 2, dark);
+        rect(img, 40, 14, 8, 2, shade(dark, .62F));
+        rect(img, 32, 8, 8, 8, shade(blue, .72F));
+        rect(img, 48, 8, 8, 8, shade(blue, .86F));
+        rect(img, 56, 8, 8, 8, dark);
+        rect(img, 32, 11, 8, 1, shade(blue, .58F));
+        rect(img, 48, 11, 8, 1, shade(blue, .68F));
+        rect(img, 56, 11, 8, 1, shade(dark, .66F));
+        rect(img, 42, 9, 4, 3, badge);
+        rect(img, 43, 9, 2, 1, white);
+        px(img, 43, 10, rgba(255, 232, 150, 255));
+        px(img, 44, 10, rgba(255, 232, 150, 255));
+        rect(img, 40, 13, 8, 1, shade(dark, .5F));
 
         // A narrow reflective stripe gives the uniform a readable silhouette at a distance.
         rect(img, 20, 37, 1, 8, white);
@@ -488,7 +500,8 @@ public final class NpcSkinTexture {
             drawHairOuterLayer(img, hair, appearance.hairStyle());
         } else if (hood) {
             drawHood(img, shirt);
-        } else if (appearance.headwearVariant() >= 1 && appearance.headwearVariant() <= 8) {
+        } else if ((appearance.headwearVariant() >= 1 && appearance.headwearVariant() <= 8)
+                || (appearance.headwearVariant() >= 14 && appearance.headwearVariant() <= 23)) {
             drawCivilianHeadwear(img, appearance.headwearVariant(), seed);
         } else {
             drawHairOuterLayer(img, hair, appearance.hairStyle());
@@ -571,7 +584,7 @@ public final class NpcSkinTexture {
         int[] accent = HEADWEAR_COLORS[Math.floorMod(colorIndex + 5, HEADWEAR_COLORS.length)];
         int[] white = new int[]{222, 216, 198};
 
-        if (variant >= 1 && variant <= 8) {
+        if ((variant >= 1 && variant <= 8) || (variant >= 14 && variant <= 23)) {
             // Complete 64x64 outer-head UV: top, left, front, right and back are all painted.
             rect(img,40,0,8,8,cloth);
             rect(img,32,8,8,8,shade(cloth,.72F));
@@ -711,6 +724,130 @@ public final class NpcSkinTexture {
                 rect(img,57,9,6,6,pads);
                 rect(img,58,10,4,4,light);
                 rect(img,40,0,8,1,deep);
+            }
+            case 14 -> { // beret: soft sloped crown, stitched panel and small side tab
+                rect(img,40,0,8,3,light); rect(img,41,3,6,4,cloth);
+                rect(img,40,8,8,4,cloth); rect(img,40,12,8,2,dark);
+                rect(img,40,14,8,2,deep);
+                rect(img,32,8,8,8,shade(cloth,.72F));
+                rect(img,48,8,8,8,shade(cloth,.84F));
+                rect(img,56,8,8,8,deep);
+                rect(img,42,9,4,1,light); rect(img,43,10,2,3,dark);
+                rect(img,47,10,1,3,accent);
+            }
+            case 15 -> { // fedora: shaped crown, dark ribbon and a side bow
+                int[] felt = new int[]{113,83,57};
+                int[] ribbon = shade(felt,.52F);
+                rect(img,40,0,8,2,shade(felt,1.25F));
+                rect(img,41,2,6,4,felt); rect(img,40,6,8,2,shade(felt,.74F));
+                rect(img,40,8,8,3,felt); rect(img,40,11,8,2,ribbon);
+                rect(img,40,13,8,3,shade(felt,.56F));
+                rect(img,32,8,8,8,shade(felt,.74F));
+                rect(img,48,8,8,8,shade(felt,.86F));
+                rect(img,56,8,8,8,shade(felt,.60F));
+                rect(img,40,11,8,1,accent);
+                px(img,46,10,rgba(218,190,130,255));
+                px(img,47,10,rgba(218,190,130,255));
+            }
+            case 16 -> { // newsboy cap: checked fabric, stitched crown and short peak
+                for (int y=0;y<8;y+=2) for(int x=40;x<48;x+=2) {
+                    rect(img,x,y,1,1,((x+y)/2)%2==0?light:dark);
+                }
+                rect(img,40,8,8,3,cloth); rect(img,40,11,8,2,dark);
+                rect(img,40,13,8,3,deep);
+                rect(img,32,8,8,8,shade(cloth,.70F));
+                rect(img,48,8,8,8,shade(cloth,.84F));
+                rect(img,56,8,8,8,deep);
+                rect(img,41,8,6,1,light);
+                rect(img,43,9,2,2,accent);
+            }
+            case 17 -> { // ushanka: padded winter crown, fur edge and warm ear flaps
+                int[] fur = new int[]{171,157,132};
+                int[] leather = new int[]{85,64,48};
+                rect(img,40,0,8,8,shade(cloth,1.10F));
+                rect(img,40,8,8,3,fur); rect(img,40,11,8,2,leather);
+                rect(img,40,13,8,3,shade(leather,.72F));
+                rect(img,32,8,8,8,shade(fur,.82F));
+                rect(img,48,8,8,8,shade(fur,.92F));
+                rect(img,56,8,8,8,shade(leather,.62F));
+                rect(img,32,12,8,2,fur); rect(img,48,12,8,2,fur);
+                rect(img,40,11,8,1,light);
+                rect(img,43,9,2,2,accent);
+            }
+            case 18 -> { // cowboy hat: straw/leather crown, contrasting band and stitch marks
+                int[] straw = new int[]{185,145,86};
+                int[] leatherBand = new int[]{82,54,37};
+                rect(img,40,0,8,2,shade(straw,1.22F));
+                rect(img,40,2,8,4,straw); rect(img,40,6,8,2,shade(straw,.72F));
+                rect(img,40,8,8,3,straw); rect(img,40,11,8,2,leatherBand);
+                rect(img,40,13,8,3,shade(straw,.64F));
+                rect(img,32,8,8,8,shade(straw,.72F));
+                rect(img,48,8,8,8,shade(straw,.88F));
+                rect(img,56,8,8,8,shade(straw,.58F));
+                for(int x=41;x<48;x+=2) px(img,x,12,rgba(new int[]{221,185,121},255));
+            }
+            case 19 -> { // trucker cap: solid foam front, mesh side/back panels and bill seam
+                rect(img,40,0,8,8,cloth);
+                rect(img,40,8,8,3,light); rect(img,40,11,8,3,cloth);
+                rect(img,40,14,8,2,dark);
+                rect(img,32,8,8,8,shade(cloth,.76F));
+                rect(img,48,8,8,8,shade(cloth,.86F));
+                rect(img,56,8,8,8,shade(cloth,.62F));
+                for(int y=9;y<16;y+=2) for(int x=33;x<40;x+=2) px(img,x,y,rgba(light,255));
+                for(int y=9;y<16;y+=2) for(int x=49;x<56;x+=2) px(img,x,y,rgba(light,255));
+                for(int y=9;y<16;y+=2) for(int x=57;x<64;x+=2) px(img,x,y,rgba(light,255));
+                rect(img,42,10,4,3,accent); rect(img,43,11,2,1,white);
+            }
+            case 20 -> { // bicycle helmet: aerodynamic shell, dark vents and reflective trim
+                int[] shell = new int[]{205,75,54};
+                int[] vent = new int[]{42,48,57};
+                rect(img,40,0,8,5,shell); rect(img,40,5,8,3,shade(shell,.72F));
+                rect(img,40,8,8,3,shell); rect(img,40,11,8,2,shade(shell,.76F));
+                rect(img,40,13,8,3,vent);
+                rect(img,32,8,8,8,shade(shell,.72F));
+                rect(img,48,8,8,8,shade(shell,.86F));
+                rect(img,56,8,8,8,shade(vent,.70F));
+                rect(img,42,4,1,3,vent); rect(img,45,4,1,3,vent);
+                rect(img,41,9,6,1,white);
+                rect(img,32,13,8,1,white); rect(img,48,13,8,1,white);
+            }
+            case 21 -> { // dockworker beanie: short ribbed knit with a folded cuff
+                rect(img,40,0,8,8,cloth);
+                rect(img,40,8,8,4,light); rect(img,40,12,8,4,dark);
+                for(int x=40;x<48;x+=2) {
+                    rect(img,x,8,1,8,shade(cloth,.68F));
+                    rect(img,x+1,8,1,8,shade(cloth,1.12F));
+                }
+                rect(img,32,8,8,8,shade(cloth,.76F));
+                rect(img,48,8,8,8,shade(cloth,.84F));
+                rect(img,56,8,8,8,deep);
+                rect(img,41,12,6,1,accent);
+            }
+            case 22 -> { // sports visor: sweatband, short curved shade and bright edge
+                int[] band = new int[]{43,55,67};
+                rect(img,40,0,8,8,deep);
+                rect(img,40,8,8,3,band); rect(img,40,11,8,2,accent);
+                rect(img,40,13,8,3,deep);
+                rect(img,32,8,8,8,shade(band,.72F));
+                rect(img,48,8,8,8,shade(band,.84F));
+                rect(img,56,8,8,8,deep);
+                rect(img,40,11,8,1,light);
+                rect(img,42,9,4,1,white);
+            }
+            case 23 -> { // chef toque: pleated white crown and dark narrow sweatband
+                int[] linen = new int[]{228,224,210};
+                int[] fold = new int[]{174,178,177};
+                rect(img,40,0,8,8,linen);
+                rect(img,40,8,8,3,linen); rect(img,40,11,8,2,fold);
+                rect(img,40,13,8,3,new int[]{74,82,91});
+                rect(img,32,8,8,8,shade(linen,.82F));
+                rect(img,48,8,8,8,shade(linen,.90F));
+                rect(img,56,8,8,8,shade(linen,.68F));
+                for(int x=41;x<48;x+=2) {
+                    rect(img,x,1,1,7,fold);
+                    rect(img,x,8,1,3,shade(linen,1.12F));
+                }
+                rect(img,42,12,4,1,white);
             }
             default -> { }
         }
