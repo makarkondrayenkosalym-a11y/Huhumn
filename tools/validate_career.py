@@ -394,6 +394,16 @@ def main() -> int:
             "CareerProgression.progress(board.experience())",
             "g.renderItem(new ItemStack(e.item())",
         ), "Interactive armory UI with real item icons")
+        require(career, (
+            "claimDailyNewspaper(ServerPlayer player, long gameTime)",
+            '"MailboxDay"', "Huhumn.CITY_NEWSPAPER.get()",
+            "city.huhumn.mailbox.already_claimed", "city.huhumn.mailbox.inventory_full",
+        ), "Persistent once-per-day mailbox delivery with safe full-inventory handling")
+        require(city_block, (
+            'kind == Kind.MAILBOX', 'CareerManager.claimDailyNewspaper(serverPlayer, level.getDayTime())',
+            'city.huhumn.mailbox.empty_hand',
+        ), "Usable city mailbox")
+
         require(city_block, (
             "Kind.TRASH_BIN", "Kind.BUS_STOP_SIGN", "Huhumn.PAPER_CUP.get()", "held.is(Items.PAPER)",
             "CareerManager.awardRecyclingCredit", "lightLevel(state -> 14)",
