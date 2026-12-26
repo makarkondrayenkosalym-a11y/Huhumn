@@ -40,6 +40,14 @@ public final class NpcSkinTexture {
         {35,42,54},{110,105,95},{55,68,82},{80,55,50},
         {43,61,83},{125,111,88},{48,60,55},{91,79,72}
     };
+    private static final int[][] HEADWEAR_COLORS = {
+        {37,54,78}, {150,55,48}, {47,82,61}, {181,143,91},
+        {48,49,56}, {202,190,160}, {91,52,70}, {42,94,105},
+        {170,92,47}, {68,75,92}, {113,108,97}, {74,58,43}
+    };
+    private static final int[][] EYE_COLORS = {
+        {45,34,27}, {68,48,31}, {62,82,91}, {65,93,67}, {99,75,49}
+    };
 
     private NpcSkinTexture() {}
 
@@ -86,13 +94,25 @@ public final class NpcSkinTexture {
         rect(img,8,0,8,8,hair);
         rect(img,24,8,8,8,shade(hair,.78F));
         // Front face stays skin; side and back UV faces are hair so the 3D cap never samples blank pixels.
-        rect(img,0,8,8,8,hair);
+        rect(img,0,8,8,8,shade(skin,.88F));
         rect(img,8,8,8,8,skin);
-        rect(img,16,8,8,8,hair);
+        rect(img,16,8,8,8,shade(skin,.84F));
         rect(img,24,8,8,8,shade(hair,.82F));
+        // Side UV faces are skin, not solid hair blocks. The ear and hairline pixels
+        // keep the profile readable when the NPC turns away from the camera.
+        rect(img,0,8,8,1,shade(hair,.76F));
+        rect(img,16,8,8,1,shade(hair,.76F));
+        rect(img,0,9,1,7,shade(hair,.62F));
+        rect(img,23,9,1,7,shade(hair,.62F));
+        rect(img,5,11,2,3,shade(skin,.72F));
+        px(img,6,12,rgba(shade(skin,.58F),255));
+        rect(img,17,11,2,3,shade(skin,.70F));
+        px(img,18,12,rgba(shade(skin,.56F),255));
         rect(img,8,0,8,2,shade(hair,.82F));
-        rect(img,0,8,2,8,hair);
-        rect(img,22,8,2,8,hair);
+        rect(img,0,8,1,8,shade(hair,.70F));
+        rect(img,7,8,1,8,shade(hair,.64F));
+        rect(img,16,8,1,8,shade(hair,.70F));
+        rect(img,23,8,1,8,shade(hair,.64F));
         // Hairline and fringe are painted on the FRONT face (not only on the top UV).
         rect(img,8,8,8,2,hair);
         switch (Math.floorMod(a.hairStyle(),12)) {
@@ -114,13 +134,26 @@ public final class NpcSkinTexture {
         rect(img,15,8,1,8,shade(skin,.91F));
         rect(img,9,15,6,1,shade(skin,.94F));
         rect(img,10,10,4,1,shade(skin,1.035F));
-        drawFaceDetails(img, a.faceVariant(), skin, hair, entity.isFemale());
+        drawFaceDetails(img, a.faceVariant(), skin, hair, entity.isFemale(), seed);
         if (!entity.isFemale()) {
-            if (a.faceVariant()%5==1) rect(img,10,14,4,1,shade(hair,.72F));
-            if (a.faceVariant()%5==2) { rect(img,9,14,6,2,shade(hair,.78F)); }
-            if (a.faceVariant()%5==3) { px(img,9,14,rgba(shade(hair,.72F),255)); px(img,14,14,rgba(shade(hair,.72F),255)); }
-        } else if (a.faceVariant()%4==0) {
-            px(img,9,14,rgba(155,85,75,255)); px(img,14,14,rgba(155,85,75,255));
+            int beardRoll = Math.floorMod(seed >>> 7, 100);
+            if (beardRoll < 13) {
+                // Short, neat beard with cheeks and a moustache; shaded on both side UVs too.
+                rect(img,9,14,6,2,shade(hair,.72F));
+                rect(img,0,14,2,2,shade(hair,.72F));
+                rect(img,22,14,2,2,shade(hair,.72F));
+            } else if (beardRoll < 28) {
+                // Light stubble, deliberately broken up so it reads as skin texture rather
+                // than a solid dark jaw block at Minecraft's small head resolution.
+                px(img,9,14,rgba(shade(hair,.68F),255));
+                px(img,11,15,rgba(shade(hair,.72F),255));
+                px(img,14,14,rgba(shade(hair,.68F),255));
+                px(img,1,14,rgba(shade(hair,.68F),255));
+                px(img,22,14,rgba(shade(hair,.68F),255));
+            } else if (beardRoll < 34) {
+                rect(img,10,14,4,1,shade(hair,.70F));
+                rect(img,11,15,2,1,shade(hair,.70F));
+            }
         }
 
         // Torso: front, back and narrow sides.
@@ -140,8 +173,14 @@ public final class NpcSkinTexture {
         rect(img,4,16,4,4,shade(pants,1.10F)); rect(img,8,16,4,4,shade(pants,.78F));
         rect(img,20,48,4,4,shade(pants,1.10F)); rect(img,24,48,4,4,shade(pants,.78F));
         // Exposed hands and dark shoe tips.
-        rect(img,44,29,4,3,skin); rect(img,36,61,4,3,skin);
-        rect(img,4,29,4,3,shade(pants,.48F)); rect(img,20,61,4,3,shade(pants,.48F));
+        // Hands and shoes need all four UV faces too; otherwise side/back views show
+        // the sleeve/trouser colour and make the limbs look like hollow toy blocks.
+        for (int x : new int[]{40,44,48,52}) rect(img,x,29,4,3,shade(skin,x==44?1.0F:.88F));
+        for (int x : new int[]{32,36,40,44}) rect(img,x,61,4,3,shade(skin,x==36?1.0F:.86F));
+        for (int x : new int[]{0,4,8,12}) rect(img,x,29,4,3,shade(pants,.42F));
+        for (int x : new int[]{16,20,24,28}) rect(img,x,61,4,3,shade(pants,.42F));
+        rect(img,0,31,16,1,shade(pants,.26F));
+        rect(img,16,63,16,1,shade(pants,.26F));
         // Small, seed-dependent clothing accents.
         int[] accent = shade(shirt,1.32F);
         if (a.outfitVariant()%2==0) rect(img,21,23,2,3,accent);
@@ -149,13 +188,174 @@ public final class NpcSkinTexture {
         if (a.outfitVariant()%4==1) rect(img,20,29,8,1,shade(shirt,.68F));
         drawOutfitDetails(img, a.outfitVariant(), shirt, accent);
         drawTrouserDetails(img, a.outfitVariant(), pants);
-        drawOuterPlayerLayers(img, a, hair, shirt, pants);
+        drawOuterPlayerLayers(img, a, hair, shirt, pants, seed, entity.isPoliceOfficer());
+        drawFullBodyFinishing(img, a, shirt, pants, skin);
         if (entity.isPoliceOfficer()) {
             drawPoliceUniform(img, shirt);
         }
 
         DynamicTexture texture = new DynamicTexture(img);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
+    }
+
+
+    /**
+     * Finishes the rear/side UV faces and the outer player layers. The original skin generator
+     * concentrated most detail on the front torso; this pass gives backs, sides, sleeves,
+     * hands, trousers and footwear their own seams, folds, cuffs and shaded panels.
+     */
+    private static void drawFullBodyFinishing(NativeImage img, NpcAppearance appearance,
+                                               int[] shirt, int[] pants, int[] skin) {
+        int style = Math.floorMod(appearance.outfitVariant(), NpcAppearance.OUTFIT_VARIANTS);
+        int[] shirtLight = shade(shirt, 1.18F);
+        int[] shirtMid = shade(shirt, .88F);
+        int[] shirtDark = shade(shirt, .64F);
+        int[] pantsLight = shade(pants, 1.16F);
+        int[] pantsMid = shade(pants, .84F);
+        int[] pantsDark = shade(pants, .58F);
+        int[] skinShadow = shade(skin, .82F);
+        int transparent = rgba(0, 0, 0, 0);
+
+        // Inner torso back, with collar, shoulder yoke, centre seam and pockets.
+        rect(img,32,20,8,2,shirtLight);
+        rect(img,32,22,8,1,shirtMid);
+        rect(img,32,30,8,2,shirtDark);
+        rect(img,33,23,1,6,shirtDark);
+        rect(img,38,23,1,6,shirtDark);
+        rect(img,35,22,1,8,shirtMid);
+        rect(img,33,25,2,3,shirtMid);
+        rect(img,37,25,2,3,shirtMid);
+        if (style % 4 == 0 || style == 16 || style == 35 || style == 42) {
+            rect(img,33,26,2,2,shirtDark);
+            rect(img,37,26,2,2,shirtDark);
+            rect(img,33,26,2,1,shirtLight);
+            rect(img,37,26,2,1,shirtLight);
+        }
+
+        // Base torso sides: separate light, mid and shadow strips create actual depth.
+        rect(img,16,20,4,12,shirtMid);
+        rect(img,28,20,4,12,shirtDark);
+        rect(img,16,20,1,12,shirtLight);
+        rect(img,19,21,1,10,shirtDark);
+        rect(img,28,20,1,12,shirtMid);
+        rect(img,31,21,1,10,shirtDark);
+        rect(img,17,29,2,2,shirtDark);
+        rect(img,29,29,2,2,shirtDark);
+
+        // Outer jacket back and both side faces, all 12 pixels high.
+        rect(img,32,36,8,2,shirtLight);
+        rect(img,32,38,8,8,shirtMid);
+        rect(img,32,46,8,2,shirtDark);
+        rect(img,33,39,1,6,shirtDark);
+        rect(img,38,39,1,6,shirtDark);
+        rect(img,35,39,1,6,shirtDark);
+        rect(img,33,41,2,2,shirtLight);
+        rect(img,37,41,2,2,shirtLight);
+        rect(img,16,36,4,12,shirtDark);
+        rect(img,28,36,4,12,shirtMid);
+        rect(img,16,36,1,12,shirtLight);
+        rect(img,19,37,1,10,shirtDark);
+        rect(img,28,36,1,12,shirtLight);
+        rect(img,31,37,1,10,shirtDark);
+        if (style == 23 || style == 30 || style == 38 || style == 42 || style == 44) {
+            rect(img,34,41,4,3,shirtDark);
+            rect(img,35,42,2,1,shirtLight);
+        } else if (style == 16 || style == 19 || style == 27 || style == 33 || style == 36) {
+            rect(img,33,41,2,3,shirtDark);
+            rect(img,37,41,2,3,shirtDark);
+            rect(img,33,41,2,1,shirtLight);
+            rect(img,37,41,2,1,shirtLight);
+        }
+
+        // Correct outer sleeve UVs for both arm models: right sleeve at (40,32),
+        // left sleeve at (48,48). Every face receives a seam and a cuff.
+        limb(img,44,36,shirtMid);
+        limb(img,52,52,shirtMid);
+        for (int x : new int[]{40,44,48,52}) {
+            rect(img,x,36,4,1,shirtLight);
+            rect(img,x,45,4,1,shirtDark);
+            rect(img,x,46,4,1,shirtMid);
+        }
+        for (int x : new int[]{48,52,56,60}) {
+            rect(img,x,52,4,1,shirtLight);
+            rect(img,x,60,4,1,shirtDark);
+        }
+        if (style == 19 || style == 17 || style == 23 || style == 30 || style == 39 || style == 44) {
+            sleeveStripe(img,44,36,shirtLight);
+            sleeveStripe(img,52,52,shirtLight);
+        }
+
+        // Correct outer trouser UVs: both legs occupy the 0..16 columns;
+        // right leg is rows 32..47, left leg is rows 48..63.
+        limb(img,4,36,pantsMid);
+        limb(img,4,52,pantsMid);
+        for (int x : new int[]{0,4,8,12}) {
+            rect(img,x,36,4,1,pantsLight);
+            rect(img,x,46,4,2,pantsDark);
+            rect(img,x,42,4,2,pantsDark);
+            rect(img,x+1,43,2,1,pantsMid);
+            // Pocket on each side face, with a flap and stitch.
+            rect(img,x+1,39,2,3,pantsDark);
+            rect(img,x+1,39,2,1,pantsLight);
+            px(img,x+1,41,rgba(pantsLight,255));
+        }
+        for (int x : new int[]{0,4,8,12}) {
+            rect(img,x,52,4,1,pantsLight);
+            rect(img,x,61,4,3,transparent);
+            rect(img,x,58,4,2,pantsDark);
+            rect(img,x+1,59,2,1,pantsMid);
+            rect(img,x+1,55,2,3,pantsDark);
+            rect(img,x+1,55,2,1,pantsLight);
+        }
+        // Keep the right trouser cuff transparent over the shoe pixels.
+        for (int x : new int[]{0,4,8,12}) rect(img,x,45,4,3,transparent);
+
+        // Outer shoulder seams and wrist cuffs. The skin pixels below remain visible at hands.
+        for (int x : new int[]{40,44,48,52}) rect(img,x,45,4,3,transparent);
+        for (int x : new int[]{48,52,56,60}) rect(img,x,61,4,3,transparent);
+
+        // Shade the inner skin exposed at the hands on every front/back/side UV face.
+        for (int x : new int[]{40,44,48,52}) rect(img,x,29,4,3,x==44?skin:skinShadow);
+        for (int x : new int[]{32,36,40,44}) rect(img,x,61,4,3,x==36?skin:skinShadow);
+
+        // Boots wrap the full leg circumference and have separate sole and toe highlights.
+        for (int x : new int[]{0,4,8,12}) {
+            rect(img,x,29,4,3,pantsDark);
+            rect(img,x,31,4,1,shade(pants,.32F));
+        }
+        for (int x : new int[]{16,20,24,28}) {
+            rect(img,x,61,4,3,pantsDark);
+            rect(img,x,63,4,1,shade(pants,.32F));
+        }
+        rect(img,4,30,2,1,pantsLight);
+        rect(img,20,62,2,1,pantsLight);
+    }
+
+    private static void drawHairOuterLayer(NativeImage img, int[] hair, int hairStyle) {
+        int[] crown = shade(hair, 1.06F);
+        int[] side = shade(hair, .78F);
+        int[] deep = shade(hair, .58F);
+        // Vanilla outer-head UV: top, front, both sides and back are painted separately.
+        rect(img,40,0,8,8,crown);
+        rect(img,32,8,8,5,side);
+        rect(img,48,8,8,5,side);
+        rect(img,56,8,8,8,deep);
+        rect(img,40,8,8,1,hair);
+        rect(img,40,9,8,1,side);
+        // Longer cuts wrap down the temples and rear of the head, not just the forehead.
+        if (hairStyle == 3 || hairStyle == 8 || hairStyle == 9 || hairStyle == 11) {
+            rect(img,32,8,8,8,side);
+            rect(img,48,8,8,8,side);
+            rect(img,56,8,8,8,deep);
+        }
+        switch (Math.floorMod(hairStyle,12)) {
+            case 1,5 -> rect(img,40,9,4,2,hair);
+            case 2 -> rect(img,44,9,4,2,hair);
+            case 3,8,9,11 -> { rect(img,40,9,8,2,hair); rect(img,32,8,8,8,side); rect(img,48,8,8,8,side); }
+            case 6 -> rect(img,40,9,8,3,hair);
+            case 10 -> rect(img,43,0,2,8,deep);
+            default -> { }
+        }
     }
 
     /** Adds restrained police identifiers while preserving the vanilla 64x64 player-skin layout. */
@@ -205,23 +405,23 @@ public final class NpcSkinTexture {
      * geometry; no separate custom hair or clothing meshes are needed.
      */
     private static void drawOuterPlayerLayers(NativeImage img, NpcAppearance appearance,
-                                               int[] hair, int[] shirt, int[] pants) {
+                                               int[] hair, int[] shirt, int[] pants,
+                                               int seed, boolean policeOfficer) {
         int style = Math.floorMod(appearance.outfitVariant(), NpcAppearance.OUTFIT_VARIANTS);
         int[] hairShadow = shade(hair, 0.78F), jacketShadow = shade(shirt, 0.84F);
         int[] jacketLight = shade(shirt, 1.16F), pantsShadow = shade(pants, 0.72F);
-        rect(img,40,0,8,2,hairShadow); rect(img,40,8,8,1,hair);
-        switch (Math.floorMod(appearance.hairStyle(),12)) {
-            case 1,5 -> rect(img,40,9,4,1,hair);
-            case 2 -> rect(img,44,9,4,1,hair);
-            case 3,8,9,11 -> { rect(img,32,8,2,8,hairShadow); rect(img,54,8,2,8,hairShadow); rect(img,40,9,8,1,hair); }
-            case 6 -> rect(img,40,9,8,2,hair);
-            default -> { }
+        boolean hood = style == 2 || style == 31 || style == 36;
+        if (policeOfficer) {
+            drawHairOuterLayer(img, hair, appearance.hairStyle());
+        } else if (hood) {
+            drawHood(img, shirt);
+        } else if (appearance.headwearVariant() >= 1 && appearance.headwearVariant() <= 8) {
+            drawCivilianHeadwear(img, appearance.headwearVariant(), seed);
+        } else {
+            drawHairOuterLayer(img, hair, appearance.hairStyle());
+            drawCivilianHeadwear(img, appearance.headwearVariant(), seed);
         }
-        if (appearance.hairStyle()==3||appearance.hairStyle()==8||appearance.hairStyle()==9||appearance.hairStyle()==11)
-            rect(img,56,8,2,8,hairShadow);
-        if (style == 2 || style == 31 || style == 36) drawHood(img, shirt);
-        else drawCivilianHeadwear(img, appearance.headwearVariant(), shirt);
-        if (appearance.headwearVariant() == 11) drawScarf(img, shirt);
+        if (appearance.headwearVariant() == 12) drawScarf(img, shirt);
 
         limb(img,44,36,jacketShadow); limb(img,52,52,jacketShadow);
         switch(style) {
@@ -253,52 +453,156 @@ public final class NpcSkinTexture {
         rect(img,4,46,4,1,shade(pants,.52F));rect(img,4,62,4,1,shade(pants,.52F));
     }
 
-    private static void drawCivilianHeadwear(NativeImage img,int variant,int[] shirt) {
-        int[] cloth=shade(shirt,.88F),dark=shade(shirt,.54F),light=shade(shirt,1.28F);
-        switch(Math.floorMod(variant,12)) {
-            case 2 -> { // baseball cap
-                rect(img,40,0,8,3,dark);rect(img,40,8,8,2,cloth);rect(img,40,10,8,1,dark);
-                rect(img,32,8,2,2,dark);rect(img,54,8,2,2,dark);rect(img,43,9,2,1,light);
+    private static void drawCivilianHeadwear(NativeImage img, int variant, int seed) {
+        if (variant == 0) return;
+        int colorIndex = Math.floorMod(seed ^ (seed >>> 16), HEADWEAR_COLORS.length);
+        int[] cloth = HEADWEAR_COLORS[colorIndex];
+        int[] dark = shade(cloth, .54F);
+        int[] deep = shade(cloth, .36F);
+        int[] light = shade(cloth, 1.28F);
+        int[] accent = HEADWEAR_COLORS[Math.floorMod(colorIndex + 5, HEADWEAR_COLORS.length)];
+        int[] white = new int[]{222, 216, 198};
+
+        if (variant >= 1 && variant <= 8) {
+            // Complete 64x64 outer-head UV: top, left, front, right and back are all painted.
+            rect(img,40,0,8,8,cloth);
+            rect(img,32,8,8,8,shade(cloth,.72F));
+            rect(img,40,8,8,8,cloth);
+            rect(img,48,8,8,8,shade(cloth,.86F));
+            rect(img,56,8,8,8,deep);
+            rect(img,41,0,1,8,light);
+            rect(img,46,0,1,8,dark);
+            rect(img,40,8,1,8,light);
+            rect(img,47,8,1,8,dark);
+            // A tiny crown seam and rear stitching give the cap volume from every direction.
+            rect(img,43,0,1,8,dark);
+            rect(img,56,13,8,1,shade(cloth,.72F));
+        }
+
+        switch (variant) {
+            case 1 -> { // baseball cap: curved front panel, stitched visor and small logo
+                rect(img,40,8,8,2,light);
+                rect(img,40,10,8,3,cloth);
+                rect(img,40,13,8,2,dark);
+                rect(img,32,9,2,6,dark);
+                rect(img,54,9,2,6,dark);
+                rect(img,42,10,4,3,cloth);
+                rect(img,43,11,2,2,accent);
+                rect(img,40,15,8,1,deep);
             }
-            case 3 -> { // knit beanie
-                rect(img,40,0,8,4,cloth);rect(img,40,8,8,3,cloth);rect(img,40,10,8,1,dark);
-                rect(img,32,8,2,3,cloth);rect(img,54,8,2,3,cloth);
-                for(int x=41;x<48;x+=2)px(img,x,9,rgba(light,255));
+            case 2 -> { // snapback: flat crown, contrast panels and rear adjustment strap
+                rect(img,40,8,8,2,light);
+                rect(img,40,10,8,4,cloth);
+                rect(img,40,14,8,2,dark);
+                rect(img,32,10,2,5,deep);
+                rect(img,54,10,2,5,deep);
+                rect(img,42,10,4,3,accent);
+                rect(img,43,11,2,1,white);
+                rect(img,56,11,8,1,light);
+                rect(img,56,13,8,1,dark);
             }
-            case 4 -> { // bucket hat
-                rect(img,40,0,8,3,cloth);rect(img,40,8,8,2,cloth);rect(img,40,10,8,2,dark);
-                rect(img,32,8,3,2,cloth);rect(img,53,8,3,2,cloth);
+            case 3 -> { // ribbed beanie with folded cuff and stitched vertical ribs
+                rect(img,40,0,8,8,light);
+                rect(img,40,8,8,4,cloth);
+                rect(img,40,12,8,4,dark);
+                for (int x=41;x<48;x+=2) {
+                    rect(img,x,8,1,4,light);
+                    rect(img,x,12,1,4,shade(cloth,.76F));
+                }
+                rect(img,32,12,8,2,cloth);
+                rect(img,48,12,8,2,cloth);
+                rect(img,56,12,8,2,dark);
             }
-            case 5 -> { // headphones
-                rect(img,32,8,2,7,dark);rect(img,54,8,2,7,dark);
-                rect(img,32,10,2,3,light);rect(img,54,10,2,3,light);rect(img,40,0,8,1,dark);
+            case 4 -> { // bucket hat: soft crown, stitched lower band and brim edge
+                rect(img,40,0,8,8,light);
+                rect(img,40,8,8,3,cloth);
+                rect(img,40,11,8,2,shade(cloth,.82F));
+                rect(img,40,13,8,2,dark);
+                rect(img,32,13,8,2,dark);
+                rect(img,48,13,8,2,dark);
+                rect(img,56,13,8,2,deep);
+                rect(img,43,8,1,7,light);
             }
-            case 6 -> { // cloth headband
-                rect(img,40,8,8,2,dark);rect(img,32,8,2,5,cloth);rect(img,54,8,2,5,cloth);rect(img,43,8,2,1,light);
+            case 5 -> { // flat cap with low crown and short peak
+                rect(img,40,0,8,8,light);
+                rect(img,40,8,8,3,cloth);
+                rect(img,40,11,8,2,dark);
+                rect(img,32,8,8,3,deep);
+                rect(img,48,8,8,3,dark);
+                rect(img,40,13,8,2,deep);
+                rect(img,43,9,2,2,accent);
             }
-            case 7 -> { // flat cap
-                rect(img,40,0,8,2,dark);rect(img,40,8,8,2,cloth);rect(img,40,10,8,1,dark);
-                rect(img,32,8,3,2,dark);rect(img,53,8,3,2,dark);
+            case 6 -> { // winter beanie; knitted ribs and bright top pom-pom
+                rect(img,40,0,8,8,cloth);
+                rect(img,40,8,8,4,light);
+                rect(img,40,12,8,4,dark);
+                for (int x=40;x<48;x+=2) rect(img,x,8,1,8,shade(cloth,.70F));
+                rect(img,43,0,2,2,white);
+                rect(img,42,1,4,2,white);
+                rect(img,41,2,6,1,light);
+                // The separate 3D pom-pom uses this otherwise-unused hat-bottom UV.
+                rect(img,48,0,8,8,white);
+                rect(img,49,1,6,6,light);
+                rect(img,50,2,4,4,white);
             }
-            case 8 -> { // everyday glasses
-                int[] frame = new int[]{43,47,50};
-                rect(img,40,11,3,1,frame); rect(img,40,12,1,2,frame);
-                rect(img,42,13,1,1,frame); rect(img,44,11,3,1,frame);
-                rect(img,46,12,1,2,frame); rect(img,44,13,1,1,frame);
-                rect(img,43,12,1,1,shade(frame,1.35F));
+            case 7 -> { // work hard hat: high visibility yellow, dark rim and badge
+                int[] safety = new int[]{211,174,55};
+                int[] rim = new int[]{61,57,43};
+                rect(img,40,0,8,8,safety);
+                rect(img,40,8,8,5,safety);
+                rect(img,40,13,8,3,rim);
+                rect(img,32,8,8,5,shade(safety,.72F));
+                rect(img,48,8,8,5,shade(safety,.88F));
+                rect(img,56,8,8,5,shade(safety,.62F));
+                rect(img,43,8,2,5,light);
+                rect(img,42,11,4,2,rim);
+                rect(img,43,11,2,1,white);
             }
-            case 9 -> { // sunglasses with blue-grey lens highlights
-                int[] frame = new int[]{29,34,41};
-                rect(img,40,11,4,3,frame); rect(img,44,11,4,3,frame);
-                rect(img,41,12,2,1,new int[]{82,117,131});
-                rect(img,45,12,2,1,new int[]{82,117,131});
+            case 8 -> { // summer hat with crown band and straw-colour shading
+                int[] straw = new int[]{190,158,103};
+                int[] strawDark = shade(straw,.66F);
+                rect(img,40,0,8,8,shade(straw,1.15F));
+                rect(img,40,8,8,4,straw);
+                rect(img,40,12,8,2,accent);
+                rect(img,40,14,8,2,strawDark);
+                rect(img,32,12,8,3,strawDark);
+                rect(img,48,12,8,3,straw);
+                rect(img,56,12,8,3,strawDark);
+            }
+            case 9 -> { // dark frames with clear lenses; glasses stay a rare separate accessory
+                int[] frame = new int[]{39,43,47};
+                int[] lens = new int[]{145,181,190};
+                rect(img,40,11,3,1,frame); rect(img,44,11,3,1,frame);
+                rect(img,40,12,1,2,frame); rect(img,46,12,1,2,frame);
+                rect(img,42,12,1,1,lens); rect(img,44,12,1,1,lens);
                 rect(img,43,12,2,1,frame);
             }
-            case 10 -> { // fabric face covering
-                int[] mask = shade(shirt,1.12F), seam = shade(shirt,.58F);
-                rect(img,41,14,6,2,mask); rect(img,42,14,4,1,shade(mask,1.2F));
-                px(img,41,14,rgba(seam,255)); px(img,46,14,rgba(seam,255));
-                px(img,43,15,rgba(seam,255));
+            case 10 -> { // modern sunglasses with teal reflective lenses
+                int[] frame = new int[]{28,31,38};
+                int[] lens = new int[]{78,122,135};
+                rect(img,40,11,4,3,frame); rect(img,44,11,4,3,frame);
+                rect(img,41,12,2,1,lens); rect(img,45,12,2,1,lens);
+                rect(img,43,12,2,1,frame);
+                px(img,41,12,rgba(180,212,208,255));
+            }
+            case 11 -> { // fabric face covering; wraps around the cheek edge
+                int[] mask = new int[]{83,105,111};
+                int[] seam = shade(mask,.58F);
+                rect(img,41,14,6,2,mask);
+                rect(img,42,14,4,1,shade(mask,1.2F));
+                px(img,41,14,rgba(seam,255));
+                px(img,46,14,rgba(seam,255));
+                rect(img,32,13,2,2,seam);
+                rect(img,54,13,2,2,seam);
+            }
+            case 13 -> { // soft headphones with visible ear pads on both sides
+                int[] pads = new int[]{45,48,54};
+                rect(img,32,9,2,6,pads); rect(img,54,9,2,6,pads);
+                rect(img,32,11,2,2,light); rect(img,54,11,2,2,light);
+                rect(img,56,8,8,8,deep);
+                rect(img,57,9,6,6,pads);
+                rect(img,58,10,4,4,light);
+                rect(img,40,0,8,1,deep);
             }
             default -> { }
         }
@@ -322,10 +626,16 @@ public final class NpcSkinTexture {
         rect(img,x-4,y+4,4,1,shade(stripe,.86F));rect(img,x+4,y+4,4,1,shade(stripe,.94F));
     }
 
-    private static void drawFaceDetails(NativeImage img, int variant, int[] skin, int[] hair, boolean female) {
-        int eye = rgba(42,48,55,255);
+    private static void drawFaceDetails(NativeImage img, int variant, int[] skin, int[] hair,
+                                        boolean female, int seed) {
+        int[] eyeTone = EYE_COLORS[Math.floorMod(seed >>> 3, EYE_COLORS.length)];
+        int eye = rgba(shade(eyeTone, .76F),255);
         int brow = rgba(shade(hair,0.82F),255);
         int mouth = rgba(115,55,55,255);
+        // Pixel-scale nose bridge and lower-eye shading keep faces readable from close range.
+        px(img,12,13,rgba(shade(skin,1.10F),255));
+        px(img,11,13,rgba(shade(skin,.92F),255));
+        px(img,13,13,rgba(shade(skin,.88F),255));
         switch (Math.floorMod(variant, 10)) {
             case 0 -> { // neutral
                 px(img,10,12,eye); px(img,13,12,eye);

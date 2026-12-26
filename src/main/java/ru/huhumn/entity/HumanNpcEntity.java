@@ -130,11 +130,11 @@ public class HumanNpcEntity extends PathfinderMob {
     private long policePursuitUntilGameTime = Long.MIN_VALUE;
     private int policeSurrenderTicks;
     private long lastGunfireReactionGameTime = Long.MIN_VALUE;
-    private long gunfireFleeUntilGameTime = Long.MIN_VALUE;
-    private Vec3 gunfireEscapePosition = Vec3.ZERO;
-    private Vec3 gunfireLookAtPosition = Vec3.ZERO;
-    private double gunfireEscapeSpeed = 1.0D;
-    private boolean gunfireSprint;
+    private long panicFleeUntilGameTime = Long.MIN_VALUE;
+    private Vec3 panicEscapePosition = Vec3.ZERO;
+    private Vec3 panicLookAtPosition = Vec3.ZERO;
+    private double panicEscapeSpeed = 1.0D;
+    private boolean panicSprint;
     private Vec3 deathShockPosition = Vec3.ZERO;
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
@@ -226,7 +226,7 @@ public class HumanNpcEntity extends PathfinderMob {
                 setSprinting(false);
             }
         });
-        this.goalSelector.addGoal(2, new GunfireFleeGoal());
+        this.goalSelector.addGoal(2, new PanicFleeGoal());
         this.goalSelector.addGoal(3, new NpcCombatGoal());
         // A civilian briefly freezes and looks toward a familiar resident's death scene.
         // This yields to all danger responses and combat, but interrupts casual movement.
@@ -689,13 +689,12 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     /**
-     * Records and reacts to a nearby civilian's death. Familiarity makes the loss matter more;
-     * the reaction itself is bounded and never overrides panic, avoidance or an active fight.
-     * @return true only when this witness newly joins the attacker's fight.
+     * Records a nearby resident's death and triggers a short crowd-panic response.
+     * Civilian temperament changes dialogue and social-memory strength, not the decision
+     * to flee; police are deliberately left to their separate law-enforcement AI.
      */
-    public boolean witnessNpcDeath(HumanNpcEntity deceased, Player attacker,
-                                   boolean mayJoinFight, boolean maySpeak) {
-        if (level().isClientSide || !isAlive() || deceased == null || deceased == this) return false;
+    public void witnessNpcDeath(HumanNpcEntity deceased, Player attacker, boolean maySpeak) {
+        if (level().isClientSide || !isAlive() || deceased == null || deceased == this) return;
 
         long now = level().getGameTime();
         SocialMemory acquaintance = socialMemories.get(deceased.getUUID());
@@ -726,53 +725,36 @@ public class HumanNpcEntity extends PathfinderMob {
             broadcastDeathReaction(deceased, attacker, familiarity);
         }
 
-        // A civilian already confronting this attacker was counted by the local response cap.
-        // Do not stop its active combat navigation when the death event follows the damage event.
-        if (attacker != null && getTarget() == attacker && isRetaliating()) {
-            return false;
-        }
+        // A fatal incident overrides ordinary civilian routines and even Bold personalities.
+        // Police keep their law-enforcement behaviour; every other nearby resident gets a
+        // short, directional panic route and stops following or fighting the player.
+        if (!isPoliceOfficer()) {
+            angryUntilGameTime = Long.MIN_VALUE;
+            setTarget(null);
+            followingPlayer = null;
+            followUntilGameTime = Long.MIN_VALUE;
+            deathShockUntilGameTime = Long.MIN_VALUE;
 
-        float interventionChance = switch (getPersonality()) {
-            case BOLD -> 0.72F;
-            case CALM -> 0.26F;
-            case CURIOUS -> 0.20F;
-            case FRIENDLY -> 0.10F;
-            case LAZY -> 0.08F;
-            case NERVOUS -> 0.03F;
-        };
-        interventionChance = Math.min(0.92F, interventionChance + familiarity * 0.010F);
-        if (attacker != null && mayJoinFight && getTarget() != attacker
-                && random.nextFloat() < interventionChance) {
-            angryUntilGameTime = now + 180L;
-            setTarget(attacker);
-            setLastHurtByPlayer(attacker);
-            playSound(SoundEvents.VILLAGER_NO, 0.9F, 0.72F + random.nextFloat() * 0.12F);
-            return true;
-        }
-
-        if (getPersonality() == NpcPersonality.NERVOUS || getPersonality() == NpcPersonality.FRIENDLY) {
             Vec3 danger = attacker == null ? deceased.position() : attacker.position();
             Vec3 away = position().subtract(danger);
             if (away.lengthSqr() < 1.0E-4D) {
                 away = new Vec3(random.nextBoolean() ? 1.0D : -1.0D, 0.0D,
                         random.nextBoolean() ? 1.0D : -1.0D);
             }
-            Vec3 destination = position().add(away.normalize().scale(10.0D + random.nextInt(5)));
-            getNavigation().moveTo(destination.x, destination.y, destination.z, 1.5D);
-            witnessSprintUntilGameTime = now + 100L;
-            deathShockUntilGameTime = Long.MIN_VALUE;
+            Vec3 dispersion = new Vec3((random.nextDouble() - 0.5D) * 0.28D, 0.0D,
+                    (random.nextDouble() - 0.5D) * 0.28D);
+            Vec3 direction = away.normalize().add(dispersion).normalize();
+            double escapeDistance = 16.0D + random.nextDouble() * 9.0D;
+            panicEscapePosition = position().add(direction.scale(escapeDistance));
+            panicLookAtPosition = danger;
+            panicEscapeSpeed = 1.52D + random.nextDouble() * 0.24D;
+            panicSprint = true;
+            panicFleeUntilGameTime = now + 140L + random.nextInt(61);
+            witnessSprintUntilGameTime = panicFleeUntilGameTime;
+            getNavigation().stop();
             setSprinting(true);
             playSound(SoundEvents.VILLAGER_HURT, 0.85F, 0.72F + random.nextFloat() * 0.18F);
-        } else {
-            deathShockPosition = deceased.position();
-            long shockDuration = Math.min(120L, 45L + familiarity);
-            deathShockUntilGameTime = now + shockDuration;
-            getNavigation().stop();
-            setSprinting(false);
-            playSound(familiarity >= 20 ? SoundEvents.VILLAGER_HURT : SoundEvents.VILLAGER_NO,
-                    0.7F, 0.78F + random.nextFloat() * 0.18F);
         }
-        return false;
     }
 
     private void broadcastCrimeReaction() {
@@ -907,52 +889,52 @@ public class HumanNpcEntity extends PathfinderMob {
         switch (getPersonality()) {
             case NERVOUS -> {
                 escapeDistance = 22.0D;
-                gunfireEscapeSpeed = 1.82D;
-                gunfireSprint = true;
+                panicEscapeSpeed = 1.82D;
+                panicSprint = true;
                 reactionKey = "event.huhumn.gunfire_panic";
             }
             case FRIENDLY -> {
                 escapeDistance = 19.0D;
-                gunfireEscapeSpeed = 1.72D;
-                gunfireSprint = true;
+                panicEscapeSpeed = 1.72D;
+                panicSprint = true;
                 reactionKey = "event.huhumn.gunfire_panic";
             }
             case CALM -> {
                 escapeDistance = 16.0D;
-                gunfireEscapeSpeed = 1.54D;
-                gunfireSprint = true;
+                panicEscapeSpeed = 1.54D;
+                panicSprint = true;
                 reactionKey = "event.huhumn.gunfire_warning";
             }
             case BOLD -> {
                 escapeDistance = 12.0D;
-                gunfireEscapeSpeed = 1.36D;
-                gunfireSprint = true;
+                panicEscapeSpeed = 1.36D;
+                panicSprint = true;
                 reactionKey = "event.huhumn.gunfire_warning";
             }
             case LAZY -> {
                 escapeDistance = 9.0D;
-                gunfireEscapeSpeed = 1.22D;
-                gunfireSprint = true;
+                panicEscapeSpeed = 1.22D;
+                panicSprint = true;
                 reactionKey = "event.huhumn.gunfire_shock";
             }
             case CURIOUS -> {
                 escapeDistance = 12.0D;
-                gunfireEscapeSpeed = 1.42D;
-                gunfireSprint = true;
+                panicEscapeSpeed = 1.42D;
+                panicSprint = true;
                 reactionKey = "event.huhumn.gunfire_shock";
             }
             default -> {
                 escapeDistance = 10.0D;
-                gunfireEscapeSpeed = 1.38D;
-                gunfireSprint = true;
+                panicEscapeSpeed = 1.38D;
+                panicSprint = true;
                 reactionKey = "event.huhumn.gunfire_shock";
             }
         }
 
-        gunfireEscapePosition = position().add(away.scale(escapeDistance)).add(side);
-        gunfireLookAtPosition = shooter.position().add(0.0D, shooter.getBbHeight() * 0.65D, 0.0D);
-        gunfireFleeUntilGameTime = now + 180L;
-        if (gunfireSprint) setSprinting(true);
+        panicEscapePosition = position().add(away.scale(escapeDistance)).add(side);
+        panicLookAtPosition = shooter.position().add(0.0D, shooter.getBbHeight() * 0.65D, 0.0D);
+        panicFleeUntilGameTime = now + 180L;
+        if (panicSprint) setSprinting(true);
         getNavigation().stop();
 
         if (!maySpeak) return false;
@@ -1664,23 +1646,23 @@ public class HumanNpcEntity extends PathfinderMob {
      * Temporary movement goal for a crowd reacting to nearby gunfire. The timer is short and
      * local; it never creates a target or starts a fight merely because a shot was heard.
      */
-    private final class GunfireFleeGoal extends Goal {
+    private final class PanicFleeGoal extends Goal {
         private int repathDelay;
 
-        private GunfireFleeGoal() {
+        private PanicFleeGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            return gunfireFleeUntilGameTime > level().getGameTime()
+            return panicFleeUntilGameTime > level().getGameTime()
                     && isAlive() && !isPoliceOfficer() && !isRetaliating()
                     && entityData.get(KNOCKDOWN_TICKS) <= 0;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return gunfireFleeUntilGameTime > level().getGameTime()
+            return panicFleeUntilGameTime > level().getGameTime()
                     && isAlive() && !isPoliceOfficer() && !isRetaliating()
                     && entityData.get(KNOCKDOWN_TICKS) <= 0;
         }
@@ -1688,16 +1670,16 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public void start() {
             repathDelay = 0;
-            if (gunfireSprint) setSprinting(true);
+            if (panicSprint) setSprinting(true);
         }
 
         @Override
         public void tick() {
-            getLookControl().setLookAt(gunfireLookAtPosition.x,
-                    gunfireLookAtPosition.y, gunfireLookAtPosition.z, 30.0F, 30.0F);
+            getLookControl().setLookAt(panicLookAtPosition.x,
+                    panicLookAtPosition.y, panicLookAtPosition.z, 30.0F, 30.0F);
             if (repathDelay-- <= 0 || !getNavigation().isInProgress()) {
-                getNavigation().moveTo(gunfireEscapePosition.x, gunfireEscapePosition.y,
-                        gunfireEscapePosition.z, gunfireEscapeSpeed);
+                getNavigation().moveTo(panicEscapePosition.x, panicEscapePosition.y,
+                        panicEscapePosition.z, panicEscapeSpeed);
                 repathDelay = 10;
             }
         }
@@ -1705,15 +1687,15 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public void stop() {
             if (isRetaliating()) {
-                gunfireFleeUntilGameTime = Long.MIN_VALUE;
+                panicFleeUntilGameTime = Long.MIN_VALUE;
             }
             if (!isRetaliating()
                     && level().getGameTime() >= witnessSprintUntilGameTime
-                    && level().getGameTime() >= gunfireFleeUntilGameTime) {
+                    && level().getGameTime() >= panicFleeUntilGameTime) {
                 setSprinting(false);
             }
-            if (level().getGameTime() >= gunfireFleeUntilGameTime) {
-                gunfireFleeUntilGameTime = Long.MIN_VALUE;
+            if (level().getGameTime() >= panicFleeUntilGameTime) {
+                panicFleeUntilGameTime = Long.MIN_VALUE;
             }
         }
     }
@@ -2160,7 +2142,7 @@ public class HumanNpcEntity extends PathfinderMob {
                     || ambientPopulation || isPoliceOfficer() || isKnockedDown()
                     || isRetaliating() || getTarget() != null || followingPlayer != null
                     || witnessSprintUntilGameTime > now
-                    || deathShockUntilGameTime > now || gunfireFleeUntilGameTime > now
+                    || deathShockUntilGameTime > now || panicFleeUntilGameTime > now
                     || !getNavigation().isDone()) {
                 return false;
             }
@@ -2187,7 +2169,7 @@ public class HumanNpcEntity extends PathfinderMob {
             return destination != null && now < arrivalDeadline
                     && !isKnockedDown() && !isRetaliating() && getTarget() == null
                     && followingPlayer == null && witnessSprintUntilGameTime <= now
-                    && deathShockUntilGameTime <= now && gunfireFleeUntilGameTime <= now
+                    && deathShockUntilGameTime <= now && panicFleeUntilGameTime <= now
                     && getRoutine().destinationAt(level().getDayTime()) == scheduledDestination
                     && distanceToSqr(destination.getX() + 0.5D, destination.getY(),
                     destination.getZ() + 0.5D) > 16.0D;

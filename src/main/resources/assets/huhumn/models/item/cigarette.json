@@ -7,67 +7,67 @@
   "elements": [
     {
       "from": [
+        1,
         7,
-        7,
-        2
+        7
       ],
       "to": [
+        15,
         9,
-        9,
-        14
+        9
       ],
       "faces": {
         "down": {
           "uv": [
-            2,
-            12,
-            28,
-            20
+            1,
+            6,
+            15,
+            9
           ],
           "texture": "#cigarette"
         },
         "up": {
           "uv": [
-            2,
-            12,
-            28,
-            20
+            1,
+            6,
+            15,
+            9
           ],
           "texture": "#cigarette"
         },
         "north": {
           "uv": [
-            2,
-            12,
-            28,
-            20
+            1,
+            6,
+            15,
+            9
           ],
           "texture": "#cigarette"
         },
         "south": {
           "uv": [
-            2,
-            12,
-            28,
-            20
+            1,
+            6,
+            15,
+            9
           ],
           "texture": "#cigarette"
         },
         "west": {
           "uv": [
-            0,
-            12,
-            2,
-            20
+            1,
+            6,
+            3,
+            9
           ],
           "texture": "#cigarette"
         },
         "east": {
           "uv": [
-            28,
-            12,
-            30,
-            20
+            13,
+            6,
+            15,
+            9
           ],
           "texture": "#cigarette"
         }

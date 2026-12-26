@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.35.0 — All-side civilian skins, rare headwear and city-life polish
+
+- Reworked the civilian skin generator against the Minecraft 64×64 UV layout. Torso back and side panels, both outer sleeves, both outer trouser legs, hands and shoe pixels now have their own shading, seams, folds, cuffs and pockets. Corrected left-leg and left-sleeve overlay coordinates so they no longer overwrite the inner skin.
+- Refined head/face textures: exposed side faces remain skin-toned, sideburns are limited to hairline pixels, and faces receive varied eye colours, subtle nose highlights, freckles, cheek shading and seed-selected beard/stubble/moustache details.
+- Replaced common headwear rolls with a rare dedicated wardrobe roll. Approximately 14% of civilians receive a hat: baseball cap, snapback, ribbed beanie, bucket hat, flat cap, pom-pom beanie, work hard hat or sun hat. Each hat selects from 12 independent colour palettes. Glasses, sunglasses, face covering, scarf and headphones are separate rare accessories (approximately 8%).
+- Added 3D hat details: baseball/snapback/flat-cap peaks, continuous bucket/hardhat/sunhat brims, beanie pom-pom and headphone pads. Long hair now uses hair UV rather than sampling facial skin. Hoods take precedence over a hat so meshes do not clip through the hood.
+- Replaced the cigarette's food-style animation with a two-second use: one second holding it near the mouth, then one second exhaling smoke that is emitted progressively farther forward. It no longer uses the food-chewing animation or its particles. The stick texture/model is restored as a slim 3D rectangle.
+- Refreshed tactical helmet/vest/trouser/boot textures and tactical armor layers. Corrected the bench seat anchor height and extended bench boards to both block edges to remove the sitting-height and one-pixel join gap. The placeable empty paper cup is smaller and lower.
+- Nearby civilian crowds now flee when a resident is killed, regardless of civilian personality; police retain their separate law-enforcement behaviour. Death-scene reactions remain bounded and direct sight is still required to identify the offender.
+- Added CI regression checks for 3D hat parts, headwear rarity markers, all-side skin finishing, cigarette timing/model/PNG size, cup footprint and height, bench joins, and the crowd-wide death reaction. Network protocol remains 5; no save migration is required.
+- Verification for 0.35.0 will be recorded after its source commit and CI run. Dedicated-server startup does not verify rendered client textures, exact hat fit or seating alignment; these remain manual client checks.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
+
 ## 0.34.0 — Visual polish and usable street furniture
 
 - Added two dedicated creative tabs. **Huhumn** uses a wearable street cap as its icon and lists every mod item, block and the NPC spawn egg; **Cigarettes** is a separate themed tab.

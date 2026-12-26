@@ -17,6 +17,13 @@ def read(relative: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def read_bytes(relative: str) -> bytes:
+    path = ROOT / relative
+    if not path.is_file():
+        raise ValueError(f"Missing required file: {relative}")
+    return path.read_bytes()
+
+
 def require(source: str, tokens: tuple[str, ...], label: str) -> None:
     missing = [token for token in tokens if token not in source]
     if missing:
@@ -50,6 +57,7 @@ def main() -> int:
         supply_screen = read("src/main/java/ru/huhumn/client/screen/SupplyShopScreen.java")
         npc_model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
         npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
+        npc_hair_layer = read("src/main/java/ru/huhumn/client/renderer/NpcHairLayer.java")
         appearance = read("src/main/java/ru/huhumn/entity/NpcAppearance.java")
         skin_texture = read("src/main/java/ru/huhumn/client/renderer/NpcSkinTexture.java")
         coffee_item = read("src/main/java/ru/huhumn/item/CoffeeItem.java")
@@ -286,8 +294,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.34.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.34.0")
+        if "mod_version=0.35.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.35.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -330,13 +338,18 @@ def main() -> int:
         ), "All mod items and city blocks in dedicated tabs")
         require(appearance, (
             "OUTFIT_VARIANTS = 48", "random.nextInt(16)", "random.nextInt(64)",
-            "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)", "headwear = 8 + wardrobe.nextInt(4)",
+            "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)",
+            "wardrobe.nextInt(8);", "headwearRoll < 4", "headwearRoll < 14",
+            "headwearRoll < 17", "headwearRoll < 22", "else headwear = 0",
             "headwearVariant",
-        ), "48 seed-derived civilian outfits and new accessories")
+        ), "48 seed-derived civilian outfits and rare deterministic hats/accessories")
         require(skin_texture, (
             "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
-            "case 47 ->", "case 46 ->", "case 32 ->", "drawScarf", "switch(Math.floorMod(variant,12))",
-        ), "48 vanilla UV clothing patterns and accessories")
+            "case 47 ->", "case 46 ->", "case 32 ->", "drawScarf",
+            "HEADWEAR_COLORS", "EYE_COLORS", "drawHairOuterLayer",
+            "drawFullBodyFinishing", "limb(img,4,52,pantsMid)",
+            "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
+        ), "All-side skin, hair and clothing UVs, independent hat palette, eyes and beard details")
         require(coffee_item, (
             "UseAnim.DRINK", "MobEffects.MOVEMENT_SPEED", "20*25",
             "Huhumn.PAPER_CUP.get()", "item.huhumn.coffee.finished",
@@ -363,16 +376,24 @@ def main() -> int:
             "temporaryCigarette",
         ), "Deterministic ambient civilian smoking and save-safe hand restoration")
         require(smoking_item, (
+            "INHALE_TICKS = 20",
+            "EXHALE_TICKS = 20",
             "getUseDuration(ItemStack stack)",
-            "UseAnim.EAT",
+            "UseAnim.DRINK",
+            "UseAnim.NONE",
             "onUseTick(Level level, LivingEntity entity",
+            "releaseUsing(ItemStack stack",
             "finishUsingItem(ItemStack stack",
+            "HuhumnExhaling",
+            "0.25D + progress * 0.85D",
             "stack.shrink(1)",
             "ParticleTypes.CAMPFIRE_COSY_SMOKE",
             "serverLevel.sendParticles",
         ), "Cosmetic player cigarette use and server-synchronized smoke")
         if "level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE" in smoking_item:
             raise ValueError("Cigarette smoke must have one server-authoritative particle source")
+        if "UseAnim.EAT" in smoking_item:
+            raise ValueError("Cigarette must not use the eating animation or food particles")
         require(npc_model, ("entity.isSmoking()", "this.rightArm.xRot = -1.28F"),
                 "NPC hand-to-face smoking pose")
         require(npc_renderer, ("new ItemInHandLayer<>(this, context.getItemInHandRenderer())",),
@@ -456,13 +477,15 @@ def main() -> int:
         ), "Temporary invisible bench passenger anchor")
         require(city_block, (
             "BenchSeatEntity", "serverPlayer.startRiding(seat, true)",
+            "pos.getY() + 0.42D", "Shapes.box(0.0D, .375D, .20D, 1.0D, .50D, .80D)",
             "LEFT_CONNECTED", "RIGHT_CONNECTED", "isMatchingBench",
             "interaction.huhumn.bench_occupied",
-        ), "Sit-able, connectable city benches")
+        ), "Lowered bench seat anchor and seamless connected seat shape")
         require(paper_cup_block, (
             "class PaperCupBlock extends Block", "private static final VoxelShape SHAPE",
+            "box(5, 1, 5, 11, 2, 11)", "box(4, 7, 4, 12, 8, 12)",
             "getShape", "noOcclusion()",
-        ), "Placeable empty takeaway cup")
+        ), "Reduced-size placeable empty takeaway cup")
         require(client_keys, (
             "NPC_HAIR_LAYER", "NpcHairLayer::createLayer", "BenchSeatRenderer::new",
         ), "Registered NPC 3D hair and invisible seat renderers")
@@ -471,22 +494,71 @@ def main() -> int:
         ), "3D civilian hair attached to the player model")
         require(skin_texture, (
             "Subtle cheek/jaw shading", "{28,24,21}", "{43,69,98}",
-        ), "Natural civilian hair/clothing palettes and shaded faces")
+            "HEADWEAR_COLORS", "EYE_COLORS", "drawHairOuterLayer",
+            "drawFullBodyFinishing", "limb(img,4,52,pantsMid)",
+            "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
+        ), "All-side skin, hair and clothing UVs, independent hat palette, eyes and beard details")
+        require(npc_hair_layer, (
+            "baseball_bill", "snapback_bill", "flatcap_peak",
+            "bucket_front", "hardhat_front", "sunhat_front",
+            "beanie_pompom", "headphones_left", "headwear.render",
+            "texOffs(8, 0)", "setVisible(\"cap\", false)",
+            "entity.isPoliceOfficer() ? 0 : appearance.headwearVariant()",
+        ), "Separate 3D hats, brims, pom-pom, headphone pads and skin-safe hair locks")
+        require(skin_texture, (
+            "boolean policeOfficer", "if (policeOfficer)",
+            "drawHairOuterLayer(img, hair, appearance.hairStyle())",
+        ), "Police uniform cap cannot inherit a civilian headwear mesh or colour")
         require(gunfire, (
             "MAX_HEARD_DISTANCE = 40.0D", "THROUGH_WALL_DISTANCE = 24.0D",
             "MAX_REACTING_CIVILIANS = 32", "SHOOTER_SCAN_COOLDOWN_TICKS = 2L",
         ), "Reliable nearby civilian gunfire scans")
         require(entity, (
-            "lastGunfireReactionGameTime < 24L", "gunfireFleeUntilGameTime = now + 180L",
-            "gunfireSprint = true;",
+            "lastGunfireReactionGameTime < 24L", "panicFleeUntilGameTime = now + 180L",
+            "panicSprint = true;",
         ), "Consistent sprinting reactions to TaCZ gunfire")
+        require(entity, (
+            "public void witnessNpcDeath(HumanNpcEntity deceased, Player attacker, boolean maySpeak)",
+            "panicFleeUntilGameTime = now + 140L + random.nextInt(61)",
+            "panicEscapeSpeed = 1.52D + random.nextDouble() * 0.24D",
+            "if (!isPoliceOfficer())",
+            "class PanicFleeGoal extends Goal",
+        ), "Every civilian personality flees from a nearby fatality instead of freezing/fighting")
+        death_body = entity[entity.index("public void witnessNpcDeath"):entity.index("private void broadcastCrimeReaction")]
+        if "interventionChance" in death_body or "case BOLD" in death_body:
+            raise ValueError("Civilian death reaction must never let Bold/Calm/Curious residents start a fight")
+        require(main_class, (
+            "inflate(22.0D)", "witnesses.size() > 64",
+            "witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak)",
+            "witness.hasLineOfSight(deceased)",
+        ), "Crowd-wide fatality reactions with direct-visibility offender recognition")
 
         cigarette_model = json.loads(read("src/main/resources/assets/huhumn/models/item/cigarette.json"))
         if cigarette_model.get("parent") != "minecraft:block/block" or not cigarette_model.get("elements"):
             raise ValueError("Cigarette item must have a 3D cuboid model")
+        cigarette_element = cigarette_model["elements"][0]
+        if cigarette_element.get("from") != [1, 7, 7] or cigarette_element.get("to") != [15, 9, 9]:
+            raise ValueError("Cigarette model must remain a slim, 14-pixel 3D stick")
+        cigarette_texture = read_bytes("src/main/resources/assets/huhumn/textures/item/cigarette.png")
+        if len(cigarette_texture) < 24 or (
+            int.from_bytes(cigarette_texture[16:20], "big"),
+            int.from_bytes(cigarette_texture[20:24], "big")
+        ) != (16, 16):
+            raise ValueError("Cigarette stick texture must be a complete 16x16 PNG")
+
         cup_model = json.loads(read("src/main/resources/assets/huhumn/models/block/paper_cup.json"))
-        if cup_model.get("parent") != "block/block" or len(cup_model.get("elements", [])) < 3:
-            raise ValueError("Empty paper cup must have a small 3D block model")
+        if cup_model.get("parent") != "block/block" or len(cup_model.get("elements", [])) < 5:
+            raise ValueError("Empty paper cup must have a small open 3D block model")
+        if any(max(element["to"]) > 12 for element in cup_model["elements"]):
+            raise ValueError("Paper cup must remain within its reduced 8x8 footprint")
+        if max(element["to"][1] for element in cup_model["elements"]) > 8:
+            raise ValueError("Paper cup must remain shorter than half a block")
+
+        for bench_model_name in ("city_bench", "city_bench_left", "city_bench_right", "city_bench_middle"):
+            bench_model = json.loads(read(f"src/main/resources/assets/huhumn/models/block/{bench_model_name}.json"))
+            for board in bench_model.get("elements", [])[:3]:
+                if board.get("from", [None])[0] != 0 or board.get("to", [None])[0] != 16:
+                    raise ValueError(f"{bench_model_name} must extend bench boards to both block edges")
 
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "

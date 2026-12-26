@@ -323,21 +323,17 @@ public class Huhumn {
             attacker = null;
         }
 
+        // The entire local crowd hears/sees the fatal incident and runs. Direct sight of
+        // both victim and attacker is still required before anyone can identify the killer.
         List<HumanNpcEntity> witnesses = level.getEntitiesOfClass(
                 HumanNpcEntity.class,
-                deceased.getBoundingBox().inflate(14.0D),
+                deceased.getBoundingBox().inflate(22.0D),
                 witness -> witness != deceased && witness.isAlive()
-                        && witness.distanceToSqr(deceased) <= 196.0D
-                        && witness.hasLineOfSight(deceased)
+                        && witness.distanceToSqr(deceased) <= 484.0D
         );
         witnesses.sort(Comparator.comparingDouble((HumanNpcEntity witness) -> witness.distanceToSqr(deceased)));
+        if (witnesses.size() > 64) witnesses = witnesses.subList(0, 64);
 
-        int alreadyResponding = attacker == null ? 0 : level.getEntitiesOfClass(
-                HumanNpcEntity.class,
-                deceased.getBoundingBox().inflate(14.0D),
-                witness -> witness != deceased && witness.isActivelyFighting(attacker)
-        ).size();
-        int remainingResponseSlots = Math.max(0, 3 - alreadyResponding);
         // Keep the death scene readable: no more than two NPCs shout during a single incident.
         int remainingSpeechSlots = 2;
         // A murder story can reach at most three existing acquaintances; hearsay never chains.
@@ -346,17 +342,15 @@ public class Huhumn {
 
         for (HumanNpcEntity witness : witnesses) {
             boolean maySpeak = remainingSpeechSlots > 0;
-            // Seeing the victim is enough to grieve, but not to identify a killer who is hidden.
-            Player identifiedAttacker = attacker != null && witness.hasLineOfSight(attacker)
-                    ? attacker : null;
+            boolean seesVictim = witness.hasLineOfSight(deceased);
+            // Seeing both victim and offender is required to identify the killer.
+            Player identifiedAttacker = attacker != null && seesVictim
+                    && witness.hasLineOfSight(attacker) ? attacker : null;
             if (identifiedAttacker != null) attackerIdentifiedByWitness = true;
-            boolean joined = witness.witnessNpcDeath(
-                    deceased, identifiedAttacker,
-                    identifiedAttacker != null && remainingResponseSlots > 0, maySpeak);
-            if (joined) remainingResponseSlots--;
+            witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak);
             if (maySpeak) remainingSpeechSlots--;
 
-            // Only a witness who actually saw the offender may tell one known acquaintance.
+            // Only an NPC who actually identified the offender may tell one acquaintance.
             if (identifiedAttacker != null && remainingMurderRumorSlots > 0
                     && witness.spreadMurderRumor(deceased, identifiedAttacker)) {
                 remainingMurderRumorSlots--;

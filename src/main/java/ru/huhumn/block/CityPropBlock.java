@@ -103,8 +103,8 @@ public class CityPropBlock extends Block {
     }
 
     private static VoxelShape benchShape(BlockState state) {
-        VoxelShape shape = Shapes.or(Shapes.box(.06D, .38D, .20D, .94D, .54D, .80D),
-                Shapes.box(.06D, .55D, .70D, .94D, .96D, .84D));
+        VoxelShape shape = Shapes.or(Shapes.box(0.0D, .375D, .20D, 1.0D, .50D, .80D),
+                Shapes.box(0.0D, .55D, .70D, 1.0D, .96D, .84D));
         boolean left = state.hasProperty(CityBenchBlock.LEFT_CONNECTED)
                 && state.getValue(CityBenchBlock.LEFT_CONNECTED);
         boolean right = state.hasProperty(CityBenchBlock.RIGHT_CONNECTED)
@@ -173,7 +173,7 @@ public class CityPropBlock extends Block {
                     BenchSeatEntity seat = seats.stream().findFirst().orElse(null);
                     if (seat == null) {
                         seat = new BenchSeatEntity(Huhumn.BENCH_SEAT.get(), level);
-                        seat.setPos(pos.getX() + 0.5D, pos.getY() + 0.52D, pos.getZ() + 0.5D);
+                        seat.setPos(pos.getX() + 0.5D, pos.getY() + 0.42D, pos.getZ() + 0.5D);
                         seat.setYRot(player.getYRot());
                         if (!level.addFreshEntity(seat)) return InteractionResult.sidedSuccess(false);
                     }

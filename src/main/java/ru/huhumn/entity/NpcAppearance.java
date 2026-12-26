@@ -19,10 +19,30 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         Random wardrobe = new Random((((long) seed) << 32)
                 ^ (seed & 0xFFFFFFFFL) ^ 0x9E3779B97F4A7C15L);
         if (wardrobe.nextInt(100) < 44) outfit += 16;
-        int headwear = wardrobe.nextInt(8);
-        // Keep the original identity/body/face/hair/skin rolls unchanged.
+        // Preserve the old wardrobe stream and outfit roll order so existing residents
+        // keep their same clothing variant. The first draw used to pick a common headwear
+        // value and is now intentionally discarded.
+        wardrobe.nextInt(8);
         if (wardrobe.nextInt(100) < 28) outfit = 32 + wardrobe.nextInt(16);
-        if (wardrobe.nextInt(100) < 30) headwear = 8 + wardrobe.nextInt(4);
+
+        // Headwear is intentionally rare: most residents keep their hair uncovered.
+        // Each identity receives a stable roll, so the look never changes between sessions.
+        int headwearRoll = wardrobe.nextInt(100);
+        int headwear;
+        if (headwearRoll < 4) headwear = 1;          // baseball cap
+        else if (headwearRoll < 6) headwear = 2;     // snapback
+        else if (headwearRoll < 8) headwear = 3;     // ribbed beanie
+        else if (headwearRoll < 10) headwear = 4;    // bucket hat
+        else if (headwearRoll < 11) headwear = 5;    // flat cap
+        else if (headwearRoll < 12) headwear = 6;    // pom-pom beanie
+        else if (headwearRoll < 13) headwear = 7;    // work hard hat
+        else if (headwearRoll < 14) headwear = 8;    // sun hat
+        else if (headwearRoll < 17) headwear = 9;    // everyday glasses
+        else if (headwearRoll < 19) headwear = 10;   // sunglasses
+        else if (headwearRoll < 20) headwear = 11;   // face covering
+        else if (headwearRoll < 21) headwear = 12;   // scarf
+        else if (headwearRoll < 22) headwear = 13;   // headphones
+        else headwear = 0;
         return new NpcAppearance(body, hair, face, outfit, skin, headwear);
     }
 
