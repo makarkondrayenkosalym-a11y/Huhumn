@@ -13,6 +13,8 @@ import ru.huhumn.network.ContractAcceptPacket;
 public final class TargetDossierScreen extends Screen {
     private static final int PANEL = 0xE91A1D23;
     private static final int INSET = 0xFF282D35;
+    private static final int COMPACT_CONTENT_HEIGHT = 138;
+    private int scrollOffset;
     private final CareerManager.Offer offer;
 
     public TargetDossierScreen(CareerManager.Offer offer) {
@@ -20,30 +22,67 @@ public final class TargetDossierScreen extends Screen {
         this.offer = offer;
     }
 
+    private int panelWidth() {
+        return Math.max(1, Math.min(420, this.width - 16));
+    }
+
+    private boolean compactLayout() {
+        return this.height < 320 || panelWidth() < 350;
+    }
+
+    private int compactViewportTop() {
+        return 67;
+    }
+
+    private int compactViewportBottom() {
+        return Math.max(compactViewportTop() + 1, this.height - 34);
+    }
+
     @Override
     protected void init() {
-        int panelWidth = Math.min(420, this.width - 24);
+        int panelWidth = panelWidth();
         int left = (this.width - panelWidth) / 2;
-        int buttonY = this.height - 34;
+        boolean compact = compactLayout();
+        int buttonY = this.height - (compact ? 26 : 34);
+        int backWidth = 100;
+        int acceptWidth = 130;
+        if (compact) {
+            int usableWidth = Math.max(2, panelWidth - 32);
+            backWidth = Math.max(1, (usableWidth - 8) / 2);
+            acceptWidth = Math.max(1, usableWidth - backWidth - 8);
+        }
         addRenderableWidget(Button.builder(
                 Component.translatable("gui.huhumn.dossier.back"),
                 button -> Minecraft.getInstance().setScreen(new ContractBoardScreen()))
-                .bounds(left + 12, buttonY, 100, 20).build());
+                .bounds(left + 12, buttonY, backWidth, 20).build());
         addRenderableWidget(Button.builder(
                 Component.translatable("gui.huhumn.dossier.accept", offer.reward()),
                 button -> {
                     Huhumn.NETWORK.sendToServer(new ContractAcceptPacket(offer.id()));
                     Minecraft.getInstance().setScreen(new ContractBoardScreen());
                 })
-                .bounds(left + panelWidth - 142, buttonY, 130, 20).build());
+                .bounds(left + panelWidth - 12 - acceptWidth, buttonY, acceptWidth, 20).build());
+
+        if (compact) {
+            int viewportHeight = compactViewportBottom() - compactViewportTop();
+            scrollOffset = Math.max(0, Math.min(scrollOffset,
+                    Math.max(0, COMPACT_CONTENT_HEIGHT - viewportHeight)));
+        } else {
+            scrollOffset = 0;
+        }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        int panelWidth = Math.min(420, this.width - 24);
-        int panelHeight = Math.min(280, this.height - 12);
+        int panelWidth = panelWidth();
         int left = (this.width - panelWidth) / 2;
+        if (compactLayout()) {
+            renderCompact(graphics, left, panelWidth);
+            super.render(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
+        int panelHeight = Math.min(280, this.height - 12);
         int top = (this.height - panelHeight) / 2;
 
         graphics.fill(left, top, left + panelWidth, top + panelHeight, PANEL);
@@ -93,6 +132,102 @@ public final class TargetDossierScreen extends Screen {
                 CareerManager.ROUTINE_CONTRACT_BONUS), left + 22, y + 36, 0xFFD7C18F, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void renderCompact(GuiGraphics graphics, int left, int panelWidth) {
+        int top = 6;
+        int panelBottom = Math.max(top + 1, this.height - 32);
+        graphics.fill(left, top, left + panelWidth, panelBottom, PANEL);
+        graphics.fill(left, top, left + panelWidth, top + 2, 0xFFB08A55);
+        graphics.drawCenteredString(font, title, this.width / 2, top + 5, 0xFFF0E4D0);
+        graphics.drawCenteredString(font, Component.translatable("gui.huhumn.dossier.subtitle"),
+                this.width / 2, top + 17, 0xFFAEB5BE);
+
+        int cardTop = top + 30;
+        graphics.fill(left + 8, cardTop, left + panelWidth - 8, cardTop + 28, INSET);
+        drawCompactText(graphics, Component.literal(offer.name()), left + 14, cardTop + 4,
+                panelWidth - 28, 0xFFF3F0EA);
+        drawCompactText(graphics, Component.translatable(
+                "gui.huhumn.dossier.distance", offer.distance()), left + 14, cardTop + 15,
+                panelWidth - 28, 0xFFC9B58F);
+
+        int viewportTop = compactViewportTop();
+        int viewportBottom = compactViewportBottom();
+        int scissorLeft = left + 8;
+        int scissorRight = Math.max(scissorLeft + 1, left + panelWidth - 8);
+        graphics.enableScissor(scissorLeft, viewportTop, scissorRight, viewportBottom);
+
+        int columnWidth = Math.max(1, (panelWidth - 36) / 2);
+        int leftColumn = left + 12;
+        int rightColumn = left + 20 + columnWidth;
+        int contentTop = viewportTop + 4 - scrollOffset;
+        NpcRoutine routine = offer.routine();
+
+        drawCompactDetail(graphics, leftColumn, contentTop, columnWidth,
+                "gui.huhumn.dossier.gender",
+                Component.translatable(offer.female()
+                        ? "career.huhumn.gender.female" : "career.huhumn.gender.male"));
+        drawCompactDetail(graphics, rightColumn, contentTop, columnWidth,
+                "gui.huhumn.dossier.build",
+                Component.translatable("career.huhumn.body." + bodyKey(offer.bodyType())));
+
+        drawCompactDetail(graphics, leftColumn, contentTop + 25, columnWidth,
+                "gui.huhumn.dossier.hair",
+                Component.translatable("career.huhumn.hair." + hairKey(offer.hairStyle())));
+        drawCompactDetail(graphics, rightColumn, contentTop + 25, columnWidth,
+                "gui.huhumn.dossier.clothing",
+                Component.translatable("career.huhumn.outfit." + outfitKey(offer.outfitVariant())));
+
+        drawCompactDetail(graphics, leftColumn, contentTop + 50, columnWidth,
+                "gui.huhumn.dossier.temperament",
+                Component.translatable("career.huhumn.personality." + personalityKey(offer.personality())));
+        drawCompactDetail(graphics, rightColumn, contentTop + 50, columnWidth,
+                "gui.huhumn.dossier.routine", Component.translatable(routine.translationKey()));
+
+        drawCompactDetail(graphics, leftColumn, contentTop + 75, columnWidth,
+                "gui.huhumn.dossier.hours",
+                Component.translatable(routine.hoursTranslationKey()));
+        drawCompactDetail(graphics, rightColumn, contentTop + 75, columnWidth,
+                "gui.huhumn.dossier.bonus_short",
+                Component.translatable("gui.huhumn.dossier.routine_bonus",
+                        CareerManager.ROUTINE_CONTRACT_BONUS));
+
+        int behaviourTop = contentTop + 104;
+        graphics.fill(left + 8, behaviourTop, left + panelWidth - 8, behaviourTop + 34, 0xFF242A32);
+        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.behaviour"),
+                left + 14, behaviourTop + 2, panelWidth - 28, 0xFFD8C39C);
+        drawCompactText(graphics, Component.translatable(
+                "career.huhumn.personality.description." + personalityKey(offer.personality())),
+                left + 14, behaviourTop + 13, panelWidth - 28, 0xFFBEC5CE);
+        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.note"),
+                left + 14, behaviourTop + 23, panelWidth - 28, 0xFFBEC5CE);
+        graphics.disableScissor();
+    }
+
+    private void drawCompactDetail(GuiGraphics graphics, int x, int y, int width,
+                                   String labelKey, Component value) {
+        drawCompactText(graphics, Component.translatable(labelKey), x, y,
+                width, 0xFF929AA5);
+        drawCompactText(graphics, value, x, y + 10, width, 0xFFF0EDE7);
+    }
+
+    private void drawCompactText(GuiGraphics graphics, Component component, int x, int y,
+                                 int maxWidth, int color) {
+        String clipped = font.plainSubstrByWidth(component.getString(), Math.max(1, maxWidth));
+        graphics.drawString(font, clipped, x, y, color, false);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (compactLayout() && mouseX >= 0.0D && mouseX < this.width
+                && mouseY >= compactViewportTop() && mouseY < compactViewportBottom()) {
+            int viewportHeight = compactViewportBottom() - compactViewportTop();
+            int maxScroll = Math.max(0, COMPACT_CONTENT_HEIGHT - viewportHeight);
+            int nextOffset = scrollOffset - (int) Math.round(delta * 12.0D);
+            scrollOffset = Math.max(0, Math.min(maxScroll, nextOffset));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     private void drawDetail(GuiGraphics graphics, int x, int y, String labelKey, Component value) {

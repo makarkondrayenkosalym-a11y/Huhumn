@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class CareerManager {
     private static final String ROOT_KEY = "HuhumnCareer";
     private static final String ACTIVE_TARGET = "ActiveTarget";
-    private static final String ACTIVE_DIMENSION = "ActiveDimension";
+    private static final String LEGACY_ACTIVE_DIMENSION = "ActiveDimension";
     private static final String ACTIVE_REWARD = "ActiveReward";
     private static final String ACTIVE_NAME = "ActiveName";
     private static final String ACTIVE_ROUTINE = "ActiveRoutine";
@@ -110,7 +110,7 @@ public final class CareerManager {
         }
 
         data.putUUID(ACTIVE_TARGET, target.getUUID());
-        data.putString(ACTIVE_DIMENSION, player.serverLevel().dimension().location().toString());
+        data.remove(LEGACY_ACTIVE_DIMENSION);
         data.putInt(ACTIVE_REWARD, postedOffer.reward());
         data.putString(ACTIVE_NAME, safeName(target.getNpcName()));
         data.putInt(ACTIVE_ROUTINE, target.getRoutine().ordinal());
@@ -140,15 +140,14 @@ public final class CareerManager {
      * so other mods (including Visceral) retain their ordinary death/ragdoll lifecycle.
      *
      * Iterate all connected players, not only players in the target's dimension: the contractor
-     * may have travelled elsewhere while the target was killed.
+     * may have travelled elsewhere while the target was killed. The NPC UUID is globally unique
+     * for the save, so the accepted contract follows that exact entity if it changes dimensions.
      */
     public static void onTargetDeath(ServerLevel level, HumanNpcEntity deceased, Player attacker) {
-        String dimension = level.dimension().location().toString();
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             CompoundTag data = getData(player);
             if (!data.hasUUID(ACTIVE_TARGET)
-                    || !data.getUUID(ACTIVE_TARGET).equals(deceased.getUUID())
-                    || !dimension.equals(data.getString(ACTIVE_DIMENSION))) {
+                    || !data.getUUID(ACTIVE_TARGET).equals(deceased.getUUID())) {
                 continue;
             }
 
@@ -259,7 +258,8 @@ public final class CareerManager {
 
     private static void clearActive(CompoundTag data) {
         data.remove(ACTIVE_TARGET);
-        data.remove(ACTIVE_DIMENSION);
+        // Clean up this legacy field from contracts created by older versions.
+        data.remove(LEGACY_ACTIVE_DIMENSION);
         data.remove(ACTIVE_REWARD);
         data.remove(ACTIVE_NAME);
         data.remove(ACTIVE_ROUTINE);

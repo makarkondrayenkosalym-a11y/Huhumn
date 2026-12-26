@@ -180,6 +180,9 @@ def main() -> int:
 
         require(career, (
             "NpcRoutine",
+            'private static final String LEGACY_ACTIVE_DIMENSION = "ActiveDimension";',
+            "data.getUUID(ACTIVE_TARGET).equals(deceased.getUUID())",
+            "data.remove(LEGACY_ACTIVE_DIMENSION)",
             "hasIdentifiedPlayerSince(attacker, acceptedAt)",
             "hasRecentSuspicionOf(attacker, acceptedAt, 70)",
             'data.getLong("AcceptedAt")',
@@ -205,7 +208,16 @@ def main() -> int:
             "offer.routine()",
             "routine.hoursTranslationKey()",
             "ROUTINE_CONTRACT_BONUS",
-        ), "Target dossier schedule intel")
+            "private static final int COMPACT_CONTENT_HEIGHT",
+            "private boolean compactLayout()",
+            "graphics.enableScissor(",
+            "graphics.disableScissor()",
+            "public boolean mouseScrolled(",
+            "scrollOffset",
+            "drawCompactDetail(",
+        ), "Responsive, scrollable target dossier")
+        if "dimension.equals(data.getString(ACTIVE_DIMENSION))" in career:
+            raise ValueError("Contract resolution must follow the target UUID across dimensions")
 
         require(request_packet, (
             "REQUEST_COOLDOWN_TICKS",
@@ -238,8 +250,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.25.4" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.25.4")
+        if "mod_version=0.26.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.26.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -247,8 +259,13 @@ def main() -> int:
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 
+        for key in ("gui.huhumn.dossier.bonus_short",):
+            if key not in ru or key not in en:
+                raise ValueError(f"Missing responsive dossier localization: {key}")
+
         print(
-            "Career validation OK: persistent suspicion, six deterministic routines, "
+            "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
+            "six deterministic routines, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 4), "
             f"{len(ru)} matching RU/EN translations."
         )
