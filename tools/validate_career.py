@@ -316,7 +316,10 @@ def main() -> int:
             "CIGARETTE", "CigaretteItem", "CreativeModeTabs.TOOLS_AND_UTILITIES",
         ), "Cigarette item registration")
         require(entity, (
-            "new SmokingGoal()",
+            "this.goalSelector.addGoal(8, new SmokingGoal())",
+            "this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal",
+            "this.goalSelector.addGoal(12, new RandomLookAroundGoal(this))",
+            "return !HumanNpcEntity.this.isSmoking()",
             "Math.floorMod(getAppearanceSeed(), 100) < 14",
             "public boolean isSmoking()",
             "entityData.define(SMOKING, false)",

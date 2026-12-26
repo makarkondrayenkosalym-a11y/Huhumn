@@ -273,15 +273,22 @@ public class HumanNpcEntity extends PathfinderMob {
         // A small civilian-life detail: selected residents pause for a cigarette now and then.
         // This is a low-priority idle activity and always yields to danger, combat and travel.
         this.goalSelector.addGoal(8, new SmokingGoal());
-        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
+        this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
-                return HumanNpcEntity.this.isWithinDailyActivityWindow() && super.canUse();
+                return !HumanNpcEntity.this.isSmoking()
+                        && HumanNpcEntity.this.isWithinDailyActivityWindow()
+                        && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !HumanNpcEntity.this.isSmoking() && super.canContinueToUse();
             }
         });
-        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
-        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(11, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
+        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
     }
 
     @Override
