@@ -23,6 +23,15 @@
 - **Не подтверждено вручную:** все варианты 48 нарядов, новые шляпы и аксессуары на Alex/Steve, вид сзади/сбоку, точное положение шляп на разных пропорциях головы, посадка/соединение скамеек, двухфазная анимация сигареты и поведение после смерти NPC, а также реакции на реальные выстрелы TaCZ. CI подтверждает сборку и dedicated-server загрузку, а не графическое качество клиента.
 - Среда: Minecraft **1.20.1**, Forge **47.3.10–47.x**, Java **17**. Сетевой протокол остаётся **5**.
 
+### 0.37.0 — 3D messenger bags
+
+- `NpcAppearance` preserves the old 9% backpack outcome and adds `accessoryRoll < 15 ? 2` as a separate 6% messenger-bag outcome. Both decisions happen after the original headwear roll. Do not move the extra draw earlier: body/face/hair/outfit/skin/headwear selections must remain stable.
+- `NpcBackpackLayer` now supports two mutually exclusive styles: classic backpack (six parts) and messenger bag (five parts). The messenger style has a low side-mounted satchel, flap, pocket, diagonal chest strap and slider. It copies `getParentModel().body` so gear follows torso animation.
+- `BACKPACK_PARTS` contains all eleven optional pieces. Every render resets the full list hidden before enabling one style. Keep this reset guard in `tools/validate_career.py`; police are explicitly excluded.
+- Reuses `assets/huhumn/textures/entity/npc_backpack.png` and the existing eight subdued deterministic tints. No new texture dependency, NBT, entity data, packets, protocol changes or migration.
+- Source commit `b4b641208819930f5b6d81aab9caf505f3a21223`; GitHub Actions run #402 `51973084572` success; artifact `17922435331`, JAR 253,271 bytes, SHA-256 `e26b721ab912cc5a73668268986fb9e5430b7ee7f00b4dd905e2228ab5fc1b26`.
+- Still manually test both styles on classic and slim arms, front/back/side angles, diagonal strap alignment, clipping with hoodies/jackets and sprint/knockdown animation in a graphical client.
+
 ### 0.36.0 — deterministic civilian backpacks
 
 - `NpcAppearance` appends one additional draw to its separate wardrobe stream only after the existing headwear roll. About 9% of civilian identities receive `bodyAccessoryVariant == 1`; police are excluded at render time. Do not move this roll earlier, or legacy residents' headwear/outfit appearance changes.

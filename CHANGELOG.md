@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.37.0 — 3D messenger bags for civilian residents
+
+- Preserved the existing 9% classic-backpack appearance group and added a separate 6% messenger-bag group after the old headwear roll. The new draw is appended to the independent wardrobe random stream; body, face, hair, outfit, skin and headwear choices for existing identities do not shift.
+- Added a distinct 3D messenger satchel carried low on one side of the back, with a shaped shell, folding flap, small front pocket, diagonal chest strap and visible strap slider. It follows the animated torso through walking, sprinting, recoil and knockdown.
+- Both bag styles share the existing eight-colour muted palette and custom pixel-art 64×64 texture atlas. Police never receive either bag. All eleven optional bag parts are hidden before the selected style is enabled, preventing geometry from leaking between entities that share one renderer.
+- No new NBT field, entity sync data, packet, protocol change, save migration or mandatory dependency.
+- Extended the regression validator to check both probability thresholds, messenger geometry and the visibility-reset order.
+- **Verification:** source commit `b4b641208819930f5b6d81aab9caf505f3a21223`; GitHub Actions [run #402](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51973084572) — **success**. Passed 329 RU/EN localization keys, PNG integrity, career/wardrobe/bag regression validation, Java 17 Gradle build and dedicated Forge server startup. Artifact ID `17922435331`: `huhumn-0.37.0.jar`, **253,271 bytes**, SHA-256 `e26b721ab912cc5a73668268986fb9e5430b7ee7f00b4dd905e2228ab5fc1b26`. Manual graphical inspection of both bag styles from front/back/side, strap alignment and clipping remains outstanding.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
+
+
+
 ## 0.36.0 — Deterministic 3D civilian backpacks
 
 - Added a separate, post-headwear appearance roll: about 9% of ordinary civilians receive a backpack. It uses the resident's existing identity seed, so the look stays stable across save/reload and multiplayer clients; police never receive this accessory.

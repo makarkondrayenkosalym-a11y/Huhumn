@@ -1,8 +1,8 @@
 # Huhumn
 
-## Current release: 0.36.0
+## Current release: 0.37.0
 
-This release adds a new layer of everyday individuality: about 9% of ordinary civilians receive a deterministic 3D backpack. It has a shaped fabric shell, front zip pocket, side pockets and two chest straps, with eight restrained colour tints. The bag follows the animated torso and never appears on police. The previous wardrobe work remains intact: 48 outfits with full-side 64×64 skin UVs, expressive faces, rare headwear and accessories, plus the two-phase cigarette, tactical texture, bench and paper-cup polish.
+This release expands everyday carry variety: about 9% of ordinary civilians keep the 3D backpack, while a separate 6% receive a compact messenger bag. The messenger bag sits low on one side of the back and adds a diagonal chest strap, front flap, pocket and strap slider. Both bag styles use eight subdued colour tints, follow torso animations and are never assigned to police. Existing 48 outfits, face details, rare headwear and other city-life features remain intact.
 
 All civilian skins and hat textures are original procedural pixel art; online references were used only to check the Minecraft 64×64 UV layout, not to copy other creators' skins.
 
@@ -29,9 +29,9 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Latest verified build: [GitHub Actions run #399](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51965771261), source commit `e756b7fb1cc2c53a1fa3b8a456e79b57236cd114`, passed RU/EN localization (**329 matching keys**), all PNG CRC/structure/zlib checks, wardrobe/career/backpack regression checks, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact `17919062551` contains `huhumn-0.36.0.jar` (**252,834 bytes**; SHA-256 `ebecf53c9c0a6952310c408dae1e1bf1f9db658efa2ba4d8ef604ba9be642347`). Backpack fit, texture appearance and strap alignment still require in-game client inspection.
+- Latest verified build: [GitHub Actions run #402](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51973084572), source commit `b4b641208819930f5b6d81aab9caf505f3a21223`, passed RU/EN localization (**329 matching keys**), PNG CRC/structure/zlib checks, wardrobe/career/bag regression checks, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact `17922435331` contains `huhumn-0.37.0.jar` (**253,271 bytes**; SHA-256 `e26b721ab912cc5a73668268986fb9e5430b7ee7f00b4dd905e2228ab5fc1b26`). Backpack and messenger-bag fit, texture appearance and strap alignment still require in-game client inspection.
 
-- In 0.36.0, a post-headwear seed roll gives about 9% of civilians a 3D backpack; it adds no NBT field or sync packet and does not change any previous appearance rolls. Police are excluded, and all optional backpack parts are reset hidden before rendering.
+- In 0.36.0, a post-headwear seed roll gave about 9% of civilians a 3D backpack. In 0.37.0, a second outcome adds a messenger bag to a separate 6% group while keeping the original backpack group unchanged. Both use the same deterministic wardrobe seed stream; police are excluded, no NBT or packet fields were added, and all optional geometry is reset hidden before rendering.
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
 - Six deterministic daily schedules (early bird, day worker, late starter, night owl, wanderer and homebody) derived from existing appearance/personality data. They control the existing casual-walk and social-approach activity windows and need no save migration.
