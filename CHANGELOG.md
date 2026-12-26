@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.31.0 — Expanded civilian wardrobe and functional city props
+
+- Expanded deterministic civilian clothing from 32 to **48 original vanilla-skin outfits**: knitwear, leather, business wear, denim, winter parka, café apron, postal uniform, tracksuit, poncho, quilted vest, security uniform, medical scrubs, hiking vest, work shirt, long cardigan and collared jacket.
+- Added four seed-derived outer-skin accessories: everyday glasses, sunglasses, a fabric face mask and scarf. Existing body/face/hair/skin rolls remain unchanged; new appearance choices use the separate wardrobe stream.
+- Added six craftable city props with custom 3D block models, original 16×16 pixel textures, four-direction placement, item models, loot tables and recipes: bench, recycling bin, street lamp, bus stop sign, traffic cone and mailbox. The street lamp emits light level 14.
+- The recycling bin accepts ordinary paper and empty takeaway cups. It awards one career credit per item, capped at five per player per in-game day; the cap is saved in the player's existing persistent data. The bus stop sign displays a localized day/night route notice.
+- Added CI checks for the 48-outfit generator, accessory layer, new dossier labels, six blockstates/models/recipes/loot tables and 16×16 texture dimensions.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. Network protocol remains 5. CI and dedicated-server tests verify source/resources and loading; client-side visual quality and interactions still require manual in-game testing.
+
 
 ## 0.30.0 — Civilian wardrobe expansion and city-life items
 
