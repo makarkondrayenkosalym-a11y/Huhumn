@@ -452,7 +452,7 @@ def main() -> int:
             "LEFT_CONNECTED", "RIGHT_CONNECTED", "builder.add(FACING, LEFT_CONNECTED, RIGHT_CONNECTED)",
         ), "Connected bench blockstate model")
         require(bench_seat, (
-            "extends Entity", "getPassengerRidingPosition", "shouldBeSaved", "NetworkHooks.getEntitySpawningPacket",
+            "extends Entity", "shouldBeSaved", "NetworkHooks.getEntitySpawningPacket",
         ), "Temporary invisible bench passenger anchor")
         require(city_block, (
             "BenchSeatEntity", "serverPlayer.startRiding(seat, true)",

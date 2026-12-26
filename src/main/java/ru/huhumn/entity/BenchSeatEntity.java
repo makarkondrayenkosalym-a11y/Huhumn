@@ -21,11 +21,6 @@ public final class BenchSeatEntity extends Entity {
     @Override protected void addAdditionalSaveData(CompoundTag tag) { }
 
     @Override
-    public Vec3 getPassengerRidingPosition(Entity passenger) {
-        return position();
-    }
-
-    @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return NetworkHooks.getEntitySpawningPacket(this);
     }
