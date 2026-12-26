@@ -1,4 +1,4 @@
-# Huhumn quality audit — 0.27.0
+# Huhumn quality audit — 0.29.0
 
 **Target:** Minecraft 1.20.1, Forge 47.3.10–47.x, Java 17.
 
@@ -12,6 +12,16 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 - Server systems and packets: career manager, police dispatch, urban population, optional TaCZ bridge, NPC actions, board refresh, contract accept/cancel and board-data handling.
 - Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, contract board and target dossier UI.
 - Resources and packaging: RU/EN translation parity, spawn egg model, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
+
+## New source changes in 0.29.0 (automated CI passed; client visuals pending)
+
+1. **Ambient smoking behaviour.** A stable 14% of non-police civilians occasionally stop for a bounded 120–240 tick idle break, visibly hold the cigarette item and emit smoke particles. The goal yields to damage, panic, combat, following and higher-priority travel.
+2. **Equipment/save safety.** The cigarette is a temporary held prop. When entity NBT is written mid-animation, the original main-hand stack is temporarily restored for serialization, then the visual prop resumes. Loading an NPC resets the transient smoking state without migrating older saves.
+3. **Player role-play item.** The cigarette is a stackable 32-count item with an original 32×32 icon, a short 80-tick use animation and mouth-level smoke particles. Finishing the use consumes one cigarette and grants no combat, health or movement effect.
+4. **Supplies shop.** The Armory links to a separate Supplies screen. A server-whitelisted purchase gives eight cigarettes for 22 career credits; inventory insertion and balance deduction are handled on the server.
+5. **Street robbery rewards.** A successful robbery rolls a server-side 40/25/30/5 weighted reward: 6–18 career credits, 1–3 emeralds, common items (bread, apples, iron nuggets, arrows, string, leather or cigarettes), or one gold ingot. Existing robbery chance, cooldown, relationship penalties, witnesses and police consequences are unchanged. Cash enters the persistent career wallet; item overflow drops safely into the world.
+6. **Compatibility and protocol.** The existing gear-purchase packet is reused; no new packet was added and protocol remains 5. RU/EN translation parity is 238 keys.
+7. GitHub Actions run #358 passed both validators, Java 17 `gradle clean build` and the dedicated Forge server smoke-test. Client rendering and gameplay feel still require manual testing.
 
 ## New source changes in 0.27.0 (automated CI passed; in-game pathing pending)
 
@@ -41,13 +51,13 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 
 ## Automated verification
 
-- GitHub Actions run **#350** (`51897650397`) passed.
-- Localization validator: **190** matching RU/EN keys.
-- Career/runtime regression validator: five unique packet IDs, protocol 4, persistent suspicion, six deterministic routines, bounded daily POI destinations, cross-dimension UUID completion, responsive dossier scroll, runtime cache bounds, packet limits and client cache lifecycle.
-- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL in 17s`).
-- Dedicated Forge server smoke-test: passed; server log reached `Done (21.847s)! For help, type "help"`.
-- Artifact ID `17892114567`; `huhumn-0.27.0.jar`, 153,312 bytes; SHA-256 `919af013c367f803c52d9a81e160e7cdf1b4b56a9095de3576153ebefd2cf5a9`.
-- The build verifies dedicated-server loading only. Actual NPC routing to beds/workstations/bells, low-resolution UI, multiplayer and TaCZ/Visceral runtime interaction still require manual in-game testing.
+- GitHub Actions run **#358** (`51904909729`) for source commit `28b525ea4eed1e616250760b968696f71890be08`: **success**.
+- Localization validator: **238** matching RU/EN keys; validates the cigarette model and 32×32 icon in addition to the prior armor assets.
+- Career/runtime regression validator: six unique network IDs (protocol 5), persistent suspicion, six deterministic routines, bounded daily POI destinations, cross-dimension UUID completion, responsive dossier scroll, XP ranks, tactical armory, server-authoritative cigarette purchases, ambient smoking/save safety and weighted street robbery rewards.
+- Java 17 `gradle clean build`: passed (`BUILD SUCCESSFUL in 25s`).
+- Dedicated Forge server smoke-test: passed; log reached `Done (22.096s)! For help, type "help"`.
+- Artifact ID `17895168485`; `huhumn-0.29.0.jar`, 193,323 bytes; SHA-256 `7f2a5a86fb23cd9e52e1645bd27b67e9afbde07b20882f30c59267790143d90a`.
+- The build verifies dedicated-server loading only. Client-side held-item placement, NPC/player smoking animation, particle appearance, Supplies screen at low resolutions, robbery balance and multiplayer still require manual in-game testing.
 
 ## Remaining verification boundary
 
@@ -205,6 +215,10 @@ This document separates source-level review, automated build checks, and in-game
 | AI | Combine armed player, damage and panic | NPC chooses one coherent movement/combat action |
 | Persistence | Save with full memory maps | Memory stays bounded and loads without errors |
 | Server | Dedicated server + remote client | Server starts cleanly; interactions work without client classes on server |
+| Ambient lifestyle | Spawn 20 persistent NPCs in a populated area and observe over several game minutes | A minority occasionally pauses with a cigarette; the original held item returns; combat/flee/follow interrupts smoking |
+| NPC save safety | Save/reload while a smoker has the cigarette in hand | The NPC keeps its original main-hand item; the cosmetic smoking state resets cleanly |
+| Player supplies | Buy an eight-cigarette pack, use one, inspect balance/inventory | 22 credits are charged once; 80-tick use emits smoke and consumes exactly one item; no gameplay stats change |
+| Robbery rewards | Observe many successful rolls and test a full inventory | Rewards follow the 40/25/30/5 table; cash syncs to career balance; item rewards drop on full inventory; witness/cooldown behavior remains |
 
 ## Known verification boundary
 

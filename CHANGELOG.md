@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.29.0 — Ambient smoking, supplies and street robbery loot
+
+- Added a deterministic smoking habit to 14% of civilians. Selected residents occasionally stop for 6–12 seconds, visibly hold a cigarette and exhale smoke particles. Police do not smoke; the idle goal yields to danger, combat, follow and daily POI travel.
+- Smoking is temporary presentation, not an inventory replacement. A save made mid-animation stores the resident's original main-hand item; the cigarette prop and smoking pose are restored only while the idle goal is active.
+- Added a cigarette item with an original 32×32 pixel icon and generated item model. Players can buy a pack of eight for 22 career credits in the Armory's Supplies screen. Right-click uses it for 80 ticks (four seconds), creates smoke particles near the mouth and consumes one cigarette. It intentionally grants no health or combat benefit.
+- Successful robberies now use a server-side weighted reward table: 40% for 6–18 career credits, 25% for 1–3 emeralds, 30% for everyday loot (bread, apples, iron nuggets, arrows, string, leather or cigarettes), and 5% for a gold ingot. The old robbery cooldown, fear/trust penalties, witness reports and police consequences remain intact. Item rewards drop safely if the inventory is full.
+- The career wallet is shared with contracts and the armory; cash loot syncs the updated board balance and does not award contract XP. Item IDs and the cigarette pack price are selected by the server.
+- Network protocol remains **5**; no new packet was introduced. RU/EN localization now contains **238 matching keys**.
+- Source commit: `28b525ea4eed1e616250760b968696f71890be08`. GitHub Actions run #358 (`51904909729`) passed localization and career validators, Java 17 `gradle clean build`, dedicated Forge server smoke-test (`Done (22.096s)!`) and JAR upload. Artifact ID `17895168485`; `huhumn-0.29.0.jar`, 193,323 bytes; SHA-256 `7f2a5a86fb23cd9e52e1645bd27b67e9afbde07b20882f30c59267790143d90a`.
+- Manual graphical-client checks remain: NPC held-item alignment, player hand-to-mouth animation, smoke visibility, Supplies layout at small GUI scales, cigarette purchase/consumption, robbery distribution and multiplayer synchronization. Dedicated-server startup does not verify client rendering.
+
 ## 0.27.0 — Schedule-driven daily POI travel
 
 - Added a destination schedule to all six existing civilian routines: work, meeting or home is chosen from the routine identity and Minecraft day time. The night-owl schedule crosses midnight without a special-case save field.
