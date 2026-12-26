@@ -8,7 +8,7 @@
 - Updated dossier clothing names and derived occupation labels so the displayed identity matches the generated clothing. Added eight matching Russian/English translations.
 - The extended-style decision is appended after previous body/face/hair/skin/headwear/accessory rolls. Existing appearance seed decisions, old 48 styles, 9% backpack and 6% messenger bag odds remain unchanged. No new NBT field, entity sync data, packet, protocol bump, save migration or mandatory dependency.
 - Extended the regression validator for the 56-style roll, new textures/UV finishing, dossier names and clothing-based work roles.
-- **Verification:** awaiting the main-branch GitHub Actions run. Client-side inspection of all eight new outfits on classic/slim arms and front/back/side angles remains required.
+- **Verification:** source/validation commit `e73b83df1aefcd2d8c3644eebd10c81ef8fdf59d`; [GitHub Actions run #406](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51977727365) — **success**. Passed 337 RU/EN localization keys, all 23 PNG CRC/structure/zlib checks, career/wardrobe regression validation, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact ID `17923268512`: `huhumn-0.38.0.jar`, **255,720 bytes**, SHA-256 `13038a2cb8698ed608695d525cafe41b68c7033bc97247dfe25765bd048a72af`. Manual client inspection of all eight new outfits on classic/slim arms, front/back/side angles and movement remains outstanding.
 - Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
 
 ## 0.37.0 — 3D messenger bags for civilian residents
