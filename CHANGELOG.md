@@ -7,7 +7,7 @@
 - Reused the authored headwear pixel-art patterns on the dedicated atlas and continued the rear UV strip for crowns extending to U≈76. The OVD service cap now has its own dark-blue 3D texture, blue band and gold cockade; its former flat square overlay was removed.
 - For the new civilian styles, the base skin now keeps the hair outer layer rather than painting a second square hat shell underneath the separate 3D model. Existing IDs 1–13 and appearance-seed order are preserved.
 - Added static UV-bound checks: all 61 headwear parts must fit the 128×128 atlas, and hair geometry must stay within 64×64. Client render inspection remains outstanding.
-- Verification: first run #416 stopped at a stale validator assertion that still expected mod_version=0.39.0; the validator was updated for 0.40.0 before the next full run. Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17; no NBT, network, protocol or save migration changes.
+- Verification: [GitHub Actions run #418](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51997108483), CI head 0123a17ebd70beb8117e4d7eca9bbb15b8082273 — success. Passed 337 RU/EN translations, 23 PNG integrity checks, career and 61-part UV regression validation, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact ID 17931555491: huhumn-0.40.0.jar (261,708 bytes; SHA-256 fb0936d659753d0ec2aecafdfe1d543524adc803b5c07d52232d7391fe2e3bb7). Client-side inspection of all headwear angles, head turns, Steve/Alex silhouettes and clipping remains required. Source code commit: d3a99205db0a81e7892c6393123c99670544a3c7. Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17; no NBT, network, protocol or save migration changes.
 
 ## 0.39.0 — Ten new detailed headwear styles and OVD service cap
 
