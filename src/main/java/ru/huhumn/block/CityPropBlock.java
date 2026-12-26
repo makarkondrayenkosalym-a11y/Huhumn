@@ -105,7 +105,17 @@ public final class CityPropBlock extends Block {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if(kind!=Kind.TRASH_BIN) return InteractionResult.PASS;
+        if (kind == Kind.MAILBOX) {
+            if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+                if (!player.getItemInHand(hand).isEmpty()) {
+                    player.displayClientMessage(Component.translatable("city.huhumn.mailbox.empty_hand"), true);
+                } else {
+                    CareerManager.claimDailyNewspaper(serverPlayer, level.getDayTime());
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if(kind!=Kind.TRASH_BIN) return InteractionResult.PASS;        if(kind!=Kind.TRASH_BIN) return InteractionResult.PASS;
         ItemStack held=player.getItemInHand(hand);
         boolean recyclable=held.is(Huhumn.PAPER_CUP.get())||held.is(Items.PAPER);
         if(!recyclable) {
