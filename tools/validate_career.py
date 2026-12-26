@@ -124,7 +124,7 @@ def main() -> int:
             "PoiManager.Occupancy.ANY",
             "serverLevel.hasChunkAt(candidate)",
             "goalSelector.addGoal(7, new DailyDestinationGoal())",
-            "goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal",
+            "goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal",
             "enum SuspicionStage",
             "recordSuspiciousActivity",
             "getSuspicionOf",
