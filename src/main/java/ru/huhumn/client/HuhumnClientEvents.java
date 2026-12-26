@@ -16,6 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 import ru.huhumn.Huhumn;
 import ru.huhumn.client.renderer.HumanNpcRenderer;
 import ru.huhumn.client.renderer.NpcHairLayer;
+import ru.huhumn.client.renderer.NpcBackpackLayer;
 import ru.huhumn.client.renderer.BenchSeatRenderer;
 
 @Mod.EventBusSubscriber(modid = Huhumn.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -24,6 +25,8 @@ public final class HuhumnClientEvents {
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "human_npc"), "main");
     public static final ModelLayerLocation NPC_HAIR_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_hair"), "main");
+    public static final ModelLayerLocation NPC_BACKPACK_LAYER =
+            new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_backpack"), "main");
     public static final ModelLayerLocation HUMAN_NPC_SLIM_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "human_npc_slim"), "main");
     public static KeyMapping TALK_KEY;
@@ -53,6 +56,7 @@ public final class HuhumnClientEvents {
         event.registerLayerDefinition(HUMAN_NPC_LAYER,
                 () -> LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64));
         event.registerLayerDefinition(NPC_HAIR_LAYER, NpcHairLayer::createLayer);
+        event.registerLayerDefinition(NPC_BACKPACK_LAYER, NpcBackpackLayer::createLayer);
         event.registerLayerDefinition(HUMAN_NPC_SLIM_LAYER,
                 () -> LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64));
     }

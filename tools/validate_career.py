@@ -58,6 +58,8 @@ def main() -> int:
         npc_model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
         npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
         npc_hair_layer = read("src/main/java/ru/huhumn/client/renderer/NpcHairLayer.java")
+        npc_backpack_layer = read("src/main/java/ru/huhumn/client/renderer/NpcBackpackLayer.java")
+        client_events = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         appearance = read("src/main/java/ru/huhumn/entity/NpcAppearance.java")
         skin_texture = read("src/main/java/ru/huhumn/client/renderer/NpcSkinTexture.java")
         coffee_item = read("src/main/java/ru/huhumn/item/CoffeeItem.java")
@@ -294,8 +296,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.35.1" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.35.1")
+        if "mod_version=0.36.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.36.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -341,8 +343,9 @@ def main() -> int:
             "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)",
             "wardrobe.nextInt(8);", "headwearRoll < 4", "headwearRoll < 14",
             "headwearRoll < 17", "headwearRoll < 22", "else headwear = 0",
-            "headwearVariant",
-        ), "48 seed-derived civilian outfits and rare deterministic hats/accessories")
+            "headwearVariant", "int bodyAccessoryVariant", "int accessoryRoll = wardrobe.nextInt(100)",
+            "accessoryRoll < 9",
+        ), "48 seed-derived civilian outfits, rare headwear and independent backpack choice")
         headwear_reset = npc_hair_layer.find("for (String part : HEADWEAR_PARTS)")
         headwear_selection = npc_hair_layer.find('setHeadwearPart("baseball_bill"')
         if headwear_reset < 0 or headwear_selection < headwear_reset:
@@ -400,8 +403,23 @@ def main() -> int:
             raise ValueError("Cigarette must not use the eating animation or food particles")
         require(npc_model, ("entity.isSmoking()", "this.rightArm.xRot = -1.28F"),
                 "NPC hand-to-face smoking pose")
-        require(npc_renderer, ("new ItemInHandLayer<>(this, context.getItemInHandRenderer())",),
-                "NPC held-item rendering for cigarettes")
+        require(npc_renderer, (
+            "new ItemInHandLayer<>(this, context.getItemInHandRenderer())",
+            "new NpcBackpackLayer(this, context.bakeLayer(HuhumnClientEvents.NPC_BACKPACK_LAYER))",
+        ), "NPC held-item and backpack rendering")
+        require(client_events, (
+            "NPC_BACKPACK_LAYER", "NpcBackpackLayer::createLayer",
+        ), "Registered backpack model layer")
+        require(npc_backpack_layer, (
+            "BACKPACK_PARTS", "for (String part : BACKPACK_PARTS)",
+            "setVisible(part, false)", "appearance.bodyAccessoryVariant() != 1",
+            "entity.isPoliceOfficer()", "copyFrom(getParentModel().body)",
+            "npc_backpack.png", "new CubeDeformation(0.06F)",
+        ), "Deterministic, police-excluded 3D civilian backpack")
+        backpack_reset = npc_backpack_layer.find("for (String part : BACKPACK_PARTS)")
+        backpack_selection = npc_backpack_layer.find('setVisible("backpack", true)')
+        if backpack_reset < 0 or backpack_selection < backpack_reset:
+            raise ValueError("Optional backpack parts must be hidden before selected parts are enabled")
         require(robbery_rewards, (
             "if (roll < 40)", "if (roll < 65)", "if (roll < 95)",
             "Items.GOLD_INGOT", "Reward.credits(6 + random.nextInt(13))",

@@ -4,7 +4,8 @@ import java.util.Random;
 
 /** Deterministic resident appearance choices derived from a persistent identity seed. */
 public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
-                            int outfitVariant, int skinVariant, int headwearVariant) {
+                            int outfitVariant, int skinVariant, int headwearVariant,
+                            int bodyAccessoryVariant) {
     public static final int OUTFIT_VARIANTS = 48;
 
     public static NpcAppearance fromSeed(int seed) {
@@ -43,7 +44,12 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         else if (headwearRoll < 21) headwear = 12;   // scarf
         else if (headwearRoll < 22) headwear = 13;   // headphones
         else headwear = 0;
-        return new NpcAppearance(body, hair, face, outfit, skin, headwear);
+
+        // A separate post-headwear roll adds a rare bag without changing any legacy
+        // body, face, hair, outfit, skin or headwear choices for existing identities.
+        int accessoryRoll = wardrobe.nextInt(100);
+        int bodyAccessory = accessoryRoll < 9 ? 1 : 0;
+        return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
 
     public enum BodyType {
