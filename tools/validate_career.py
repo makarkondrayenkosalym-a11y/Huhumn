@@ -322,7 +322,7 @@ def main() -> int:
             "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_NEWSPAPER", "CityNewspaperItem",
             "CreativeModeTabs.FOOD_AND_DRINKS", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
             "CITY_BENCH", "CITY_TRASH_BIN", "CITY_STREET_LAMP", "CITY_BUS_STOP_SIGN",
-            "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTabs.DECORATIONS",
+            "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTabs.FUNCTIONAL_BLOCKS",
         ), "City block/item registration")
         require(appearance, (
             "OUTFIT_VARIANTS = 48", "random.nextInt(16)", "random.nextInt(64)",
