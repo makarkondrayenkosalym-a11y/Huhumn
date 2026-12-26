@@ -7,7 +7,7 @@
 - Reused the authored headwear pixel-art patterns on the dedicated atlas and continued the rear UV strip for crowns extending to U≈76. The OVD service cap now has its own dark-blue 3D texture, blue band and gold cockade; its former flat square overlay was removed.
 - For the new civilian styles, the base skin now keeps the hair outer layer rather than painting a second square hat shell underneath the separate 3D model. Existing IDs 1–13 and appearance-seed order are preserved.
 - Added static UV-bound checks: all 61 headwear parts must fit the 128×128 atlas, and hair geometry must stay within 64×64. Client render inspection remains outstanding.
-- Verification: GitHub Actions run #416 is in progress for source commit d3a99205db0a81e7892c6393123c99670544a3c7. Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17; no NBT, network, protocol or save migration changes.
+- Verification: first run #416 stopped at a stale validator assertion that still expected mod_version=0.39.0; the validator was updated for 0.40.0 before the next full run. Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17; no NBT, network, protocol or save migration changes.
 
 ## 0.39.0 — Ten new detailed headwear styles and OVD service cap
 
