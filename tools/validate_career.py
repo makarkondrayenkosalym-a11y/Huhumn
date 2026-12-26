@@ -558,7 +558,9 @@ def main() -> int:
             "bucket_front", "hardhat_front", "sunhat_front",
             "beanie_pompom", "headphones_left", "headwear.render",
             "texOffs(8, 0)", "setVisible(\"cap\", false)",
-            "entity.isPoliceOfficer() ? 0 : appearance.headwearVariant()",
+            "headwearStyle = entity.isPoliceOfficer() ? 24 : appearance.headwearVariant()",
+            "police_cap_peak", "police_cap_badge", "fedora_brim_front", "cowboy_brim_left",
+            "cycling_vent_center", "chef_toque_pleat_left",
         ), "Separate 3D hats, brims, pom-pom, headphone pads and skin-safe hair locks")
         require(skin_texture, (
             "boolean policeOfficer", "if (policeOfficer)",
