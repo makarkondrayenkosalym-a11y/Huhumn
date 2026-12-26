@@ -45,6 +45,10 @@ public final class CareerManager {
         public NpcRoutine routine() {
             return NpcRoutine.fromAppearance(bodyType, hairStyle, outfitVariant, personality, female);
         }
+
+        public ru.huhumn.entity.NpcOccupation occupation() {
+            return ru.huhumn.entity.NpcOccupation.fromOutfitVariant(outfitVariant);
+        }
     }
     public record Board(List<Offer> offers, UUID activeTarget, String activeName,
                         int experience, int credits, int completed, int ghost,

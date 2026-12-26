@@ -115,7 +115,7 @@ public final class CityPropBlock extends Block {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if(kind!=Kind.TRASH_BIN) return InteractionResult.PASS;        if(kind!=Kind.TRASH_BIN) return InteractionResult.PASS;
+        if(kind!=Kind.TRASH_BIN) return InteractionResult.PASS;
         ItemStack held=player.getItemInHand(hand);
         boolean recyclable=held.is(Huhumn.PAPER_CUP.get())||held.is(Items.PAPER);
         if(!recyclable) {

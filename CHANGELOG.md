@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.33.0 — Resident occupations in target dossiers
+
+- Added 11 deterministic occupation labels inferred from each NPC's existing clothing style: local resident, construction worker, office worker, mechanic, athlete, café worker, courier, postal worker, security guard, medical worker and park ranger.
+- The target dossier now identifies the occupation in both standard and compact layouts, alongside clothing and daily routine. The mapping is derived from the outfit variant already sent to clients, so **no new NBT field, entity sync field or network packet** is required.
+- Existing identities remain deterministic: the same resident keeps the same visible occupation across saves and multiplayer clients as long as their appearance seed/outfit is unchanged.
+- Added matching Russian/English translations and CI regression checks for all role mappings and both dossier layouts.
+- Cleaned up a duplicated unreachable trash-bin guard in the mailbox interaction path.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. Client layout still requires visual testing at small GUI scales; CI verifies compilation and server loading.
+
 ## 0.32.0 — Daily city mail
 
 - Turned the existing 3D mailbox into a useful world interaction: right-click it with an empty hand to collect one free copy of the City Chronicle per in-game day.

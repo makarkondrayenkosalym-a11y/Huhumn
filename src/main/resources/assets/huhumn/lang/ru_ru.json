@@ -310,5 +310,17 @@
   "city.huhumn.mailbox.delivered": "В почтовом ящике тебя ждёт свежий выпуск городской хроники.",
   "city.huhumn.mailbox.already_claimed": "Сегодняшняя газета уже получена. Загляни завтра!",
   "city.huhumn.mailbox.inventory_full": "Освободи место в инвентаре, чтобы забрать газету.",
-  "city.huhumn.mailbox.empty_hand": "Чтобы открыть почтовый ящик, держи руку свободной."
+  "city.huhumn.mailbox.empty_hand": "Чтобы открыть почтовый ящик, держи руку свободной.",
+  "gui.huhumn.dossier.occupation": "Профессия",
+  "career.huhumn.occupation.resident": "Обычный житель",
+  "career.huhumn.occupation.construction_worker": "Строитель",
+  "career.huhumn.occupation.office_worker": "Офисный сотрудник",
+  "career.huhumn.occupation.mechanic": "Механик",
+  "career.huhumn.occupation.athlete": "Спортсмен",
+  "career.huhumn.occupation.cafe_worker": "Работник кафе",
+  "career.huhumn.occupation.courier": "Курьер",
+  "career.huhumn.occupation.postal_worker": "Почтальон",
+  "career.huhumn.occupation.security_guard": "Охранник",
+  "career.huhumn.occupation.medical_worker": "Медицинский работник",
+  "career.huhumn.occupation.park_ranger": "Сотрудник парка"
 }

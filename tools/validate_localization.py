@@ -275,6 +275,21 @@ REQUIRED_KEYS.update({
     "city.huhumn.mailbox.inventory_full","city.huhumn.mailbox.empty_hand",
 })
 
+REQUIRED_KEYS.update({
+    "gui.huhumn.dossier.occupation",
+    "career.huhumn.occupation.resident",
+    "career.huhumn.occupation.construction_worker",
+    "career.huhumn.occupation.office_worker",
+    "career.huhumn.occupation.mechanic",
+    "career.huhumn.occupation.athlete",
+    "career.huhumn.occupation.cafe_worker",
+    "career.huhumn.occupation.courier",
+    "career.huhumn.occupation.postal_worker",
+    "career.huhumn.occupation.security_guard",
+    "career.huhumn.occupation.medical_worker",
+    "career.huhumn.occupation.park_ranger",
+})
+
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
         f"dialogue.huhumn.{family}.{personality}"

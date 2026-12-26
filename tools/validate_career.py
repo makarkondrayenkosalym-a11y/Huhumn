@@ -409,6 +409,31 @@ def main() -> int:
             "CareerManager.awardRecyclingCredit", "lightLevel(state -> 14)",
             "city.huhumn.bus_stop.day", "city.huhumn.bus_stop.night", "getShape", "rotateShape",
         ), "Functional city props and daily recycling reward")
+        occupation = read("src/main/java/ru/huhumn/entity/NpcOccupation.java")
+        require(occupation, (
+            "fromOutfitVariant(int outfitVariant)",
+            "case 3, 23 -> CONSTRUCTION_WORKER",
+            "case 9, 34 -> OFFICE_WORKER",
+            "case 10, 22, 45 -> MECHANIC",
+            "case 14, 37 -> CAFE_WORKER",
+            "case 30 -> COURIER",
+            "case 38 -> POSTAL_WORKER",
+            "case 42 -> SECURITY_GUARD",
+            "case 43 -> MEDICAL_WORKER",
+            "case 44 -> PARK_RANGER",
+            "default -> RESIDENT",
+        ), "Deterministic clothing-based resident occupations")
+        require(career, (
+            "NpcOccupation occupation()",
+            "NpcOccupation.fromOutfitVariant(outfitVariant)",
+        ), "Derived occupation accessor without packet fields")
+        require(dossier, (
+            "offer.occupation().translationKey()",
+            "COMPACT_CONTENT_HEIGHT = 164",
+            "int behaviourTop = contentTop + 129",
+            'case 47 -> "polo_jacket"',
+            'case 32 -> "knit_sweater"',
+        ), "Full and compact occupation dossier")
         require(dossier, ('case 47 -> "polo_jacket"', 'case 32 -> "knit_sweater"'),
                 "Dossier outfit names for new wardrobe variants")
 

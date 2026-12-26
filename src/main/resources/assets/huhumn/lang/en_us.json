@@ -310,5 +310,17 @@
   "city.huhumn.mailbox.delivered": "A fresh issue of the City Chronicle is waiting in the mailbox.",
   "city.huhumn.mailbox.already_claimed": "You've already collected today's paper. Come back tomorrow!",
   "city.huhumn.mailbox.inventory_full": "Make room in your inventory to collect the newspaper.",
-  "city.huhumn.mailbox.empty_hand": "Keep your hand empty to open the mailbox."
+  "city.huhumn.mailbox.empty_hand": "Keep your hand empty to open the mailbox.",
+  "gui.huhumn.dossier.occupation": "Occupation",
+  "career.huhumn.occupation.resident": "Local resident",
+  "career.huhumn.occupation.construction_worker": "Construction worker",
+  "career.huhumn.occupation.office_worker": "Office worker",
+  "career.huhumn.occupation.mechanic": "Mechanic",
+  "career.huhumn.occupation.athlete": "Athlete",
+  "career.huhumn.occupation.cafe_worker": "Cafe worker",
+  "career.huhumn.occupation.courier": "Courier",
+  "career.huhumn.occupation.postal_worker": "Postal worker",
+  "career.huhumn.occupation.security_guard": "Security guard",
+  "career.huhumn.occupation.medical_worker": "Medical worker",
+  "career.huhumn.occupation.park_ranger": "Park ranger"
 }

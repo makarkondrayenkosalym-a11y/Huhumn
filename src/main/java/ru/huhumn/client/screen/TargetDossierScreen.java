@@ -13,7 +13,7 @@ import ru.huhumn.network.ContractAcceptPacket;
 public final class TargetDossierScreen extends Screen {
     private static final int PANEL = 0xE91A1D23;
     private static final int INSET = 0xFF282D35;
-    private static final int COMPACT_CONTENT_HEIGHT = 138;
+    private static final int COMPACT_CONTENT_HEIGHT = 164;
     private int scrollOffset;
     private final CareerManager.Offer offer;
 
@@ -111,6 +111,9 @@ public final class TargetDossierScreen extends Screen {
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.clothing",
                 Component.translatable("career.huhumn.outfit." + outfitKey(offer.outfitVariant())));
         y += 16;
+        drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.occupation",
+                Component.translatable(offer.occupation().translationKey()));
+        y += 16;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.temperament",
                 Component.translatable("career.huhumn.personality." + personalityKey(offer.personality())));
         y += 16;
@@ -191,8 +194,11 @@ public final class TargetDossierScreen extends Screen {
                 "gui.huhumn.dossier.bonus_short",
                 Component.translatable("gui.huhumn.dossier.routine_bonus",
                         CareerManager.ROUTINE_CONTRACT_BONUS));
+        drawCompactDetail(graphics, leftColumn, contentTop + 100, columnWidth,
+                "gui.huhumn.dossier.occupation",
+                Component.translatable(offer.occupation().translationKey()));
 
-        int behaviourTop = contentTop + 104;
+        int behaviourTop = contentTop + 129;
         graphics.fill(left + 8, behaviourTop, left + panelWidth - 8, behaviourTop + 34, 0xFF242A32);
         drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.behaviour"),
                 left + 14, behaviourTop + 2, panelWidth - 28, 0xFFD8C39C);
