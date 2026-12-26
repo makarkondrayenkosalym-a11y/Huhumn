@@ -1,4 +1,4 @@
-# Huhumn quality audit — 0.25.4
+# Huhumn quality audit — 0.26.0 (source update; CI pending)
 
 **Target:** Minecraft 1.20.1, Forge 47.3.10–47.x, Java 17.
 
@@ -12,6 +12,13 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 - Server systems and packets: career manager, police dispatch, urban population, optional TaCZ bridge, NPC actions, board refresh, contract accept/cancel and board-data handling.
 - Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, contract board and target dossier UI.
 - Resources and packaging: RU/EN translation parity, spawn egg model, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
+
+## New source changes in 0.26.0 (verification pending)
+
+1. **Small-screen target dossier.** Added a compact two-column layout, scissored viewport and mouse-wheel scrolling. Back/Accept controls are resized/repositioned in compact mode. Large-screen layout remains unchanged. This is source-level only until visually tested in Minecraft.
+2. **Cross-dimension contract completion.** Completion now matches the active target UUID without comparing the acceptance dimension. New contracts no longer store `ActiveDimension`; the legacy field is cleaned from old career NBT.
+3. **Regression coverage.** Career validator now checks target-UUID resolution and compact layout/scroll guards. The localization validator has the new short bonus-label key in its strict required-key set. RU/EN key parity is 190.
+4. Initial CI run #346 failed in the localization allowlist before the career validator, Gradle build or server smoke-test. The allowlist was corrected; the corrected head must pass CI before the new JAR can be considered verified.
 
 ## Issues found and fixed in 0.25.x
 

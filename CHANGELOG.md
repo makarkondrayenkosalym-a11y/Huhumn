@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0 — Responsive dossier and dimension-safe contracts
+
+- Reworked the target dossier for short/small screens: compact two-column information layout, clipped content viewport, mouse-wheel scrolling, and appropriately sized Back/Accept buttons. The original full layout remains on larger screens.
+- Contract completion/failure now follows the exact target NPC UUID across dimensions instead of requiring the target to remain in the dimension where the player accepted the order.
+- Removed new writes of the legacy `ActiveDimension` contract field and clean up that field from older active-contract data when the contract is accepted/resolved/cancelled. No world migration or packet protocol change is required.
+- Added matching Russian and English compact dossier labels; 190 matching translation keys. Expanded the career validator to guard the cross-dimension UUID condition and responsive dossier scroll.
+- Initial CI run #346 stopped at the strict localization allowlist before compilation; the missing allowlist entry was corrected and the complete source tree was restored. Corrected-head CI/build status remains pending and must be recorded here after verification.
+- Client layout still requires visual testing in Minecraft at multiple GUI scales and low resolutions. Do not treat source checks or server startup as a client render test.
+
 ## 0.25.4 — Full NPC, runtime and career audit
 
 - Fixed police movement restoration: applying personality attributes after entity NBT load now preserves the officer's boosted movement speed instead of silently turning officers back into ordinary civilians.
