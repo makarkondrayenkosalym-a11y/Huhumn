@@ -355,7 +355,10 @@ def main() -> int:
             "cowboy_crown", "trucker_mesh_back", "cycling_shell", "dock_beanie_cuff",
             "sports_visor_bill", "chef_toque_crown", "police_cap_crown",
             "headwearStyle = entity.isPoliceOfficer() ? 24",
-        ), "Ten civilian 3D hats and the dedicated OVD police peaked cap")
+            "createHairLayer()", "createHeadwearLayer()",
+            "LayerDefinition.create(mesh, 64, 64)", "LayerDefinition.create(mesh, 128, 128)",
+            "NpcSkinTexture.getHeadwearTexture(entity)",
+        ), "Separate 64x64 hair and 128x128 headwear model layers")
         headwear_reset = npc_hair_layer.find("for (String part : HEADWEAR_PARTS)")
         headwear_selection = npc_hair_layer.find('setHeadwearPart("baseball_bill"')
         if headwear_reset < 0 or headwear_selection < headwear_reset:
@@ -363,6 +366,29 @@ def main() -> int:
         headwear_parts_start = npc_hair_layer.find("HEADWEAR_PARTS")
         headwear_parts_end = npc_hair_layer.find("};", headwear_parts_start)
         headwear_parts_block = npc_hair_layer[headwear_parts_start:headwear_parts_end]
+        # CubeListBuilder lays out each cube face using width + depth on U,
+        # and height + depth on V. Keep the 64px hair model and 128px hat atlas separate.
+        headwear_boxes = re.findall(
+            r'headwear\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
+            npc_hair_layer)
+        if len(headwear_boxes) != 61:
+            raise ValueError(f"Expected 61 headwear geometry parts, found {len(headwear_boxes)}")
+        headwear_uv_extents = [
+            (name, int(u) + 2 * (float(width) + float(depth)),
+             int(v) + 2 * (float(height) + float(depth)))
+            for name, u, v, width, height, depth in headwear_boxes
+        ]
+        if any(max_u > 128 or max_v > 128 for _, max_u, max_v in headwear_uv_extents):
+            invalid = [item for item in headwear_uv_extents if item[1] > 128 or item[2] > 128]
+            raise ValueError(f"Headwear UVs exceed the 128x128 atlas: {invalid}")
+        if not any(max_u > 64 for _, max_u, _ in headwear_uv_extents):
+            raise ValueError("Headwear UV overflow regression disappeared; verify the atlas split")
+        hair_boxes = re.findall(
+            r'hair\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
+            npc_hair_layer)
+        for name, u, v, width, height, depth in hair_boxes:
+            if int(u) + 2 * (float(width) + float(depth)) > 64 or int(v) + 2 * (float(height) + float(depth)) > 64:
+                raise ValueError(f"Hair UVs exceed the 64x64 skin atlas: {name}")
         for part in (
             "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_crown",
             "cowboy_crown", "trucker_crown", "cycling_shell", "dock_beanie_crown",
@@ -374,9 +400,11 @@ def main() -> int:
             "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
             "case 55 ->", "case 54 ->", "case 48 ->", "case 47 ->", "case 32 ->", "drawScarf",
             "EXTENDED_SHIRTS", "EXTENDED_PANTS", "drawExtendedOutfitFinishing",
-            "HEADWEAR_COLORS", "EYE_COLORS", "case 14 ->", "case 15 ->", "case 16 ->",
+            "HEADWEAR_COLORS", "EYE_COLORS", "HEADWEAR_CACHE", "getHeadwearTexture",
+            "new NativeImage(128, 128, true)", "drawPoliceCapHeadwear", "rect128",
+            "case 14 ->", "case 15 ->", "case 16 ->",
             "case 17 ->", "case 18 ->", "case 19 ->", "case 20 ->", "case 21 ->",
-            "case 22 ->", "case 23 ->", "OVD peaked service cap", "drawHairOuterLayer",
+            "case 22 ->", "case 23 ->", "drawPoliceCapHeadwear", "drawHairOuterLayer",
             "drawFullBodyFinishing", "limb(img,4,52,pantsMid)",
             "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
         ), "56 detailed all-side outfit styles, independent headwear palette and face details")
@@ -542,11 +570,15 @@ def main() -> int:
             "getShape", "noOcclusion()",
         ), "Reduced-size placeable empty takeaway cup")
         require(client_keys, (
-            "NPC_HAIR_LAYER", "NpcHairLayer::createLayer", "BenchSeatRenderer::new",
-        ), "Registered NPC 3D hair and invisible seat renderers")
+            "NPC_HAIR_LAYER", "NpcHairLayer::createHairLayer",
+            "NPC_HEADWEAR_LAYER", "NpcHairLayer::createHeadwearLayer",
+            "BenchSeatRenderer::new",
+        ), "Registered 64x64 hair and 128x128 headwear layers")
         require(npc_renderer, (
-            "new NpcHairLayer(this, context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER))",
-        ), "3D civilian hair attached to the player model")
+            "new NpcHairLayer(this,",
+            "context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER)",
+            "context.bakeLayer(HuhumnClientEvents.NPC_HEADWEAR_LAYER)",
+        ), "3D civilian hair and headwear attached to the player model")
         require(skin_texture, (
             "Subtle cheek/jaw shading", "{28,24,21}", "{43,69,98}",
             "HEADWEAR_COLORS", "EYE_COLORS", "drawHairOuterLayer",
@@ -624,7 +656,7 @@ def main() -> int:
             "56 civilian wardrobe styles, new accessories, six urban props and daily recycling, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 5), "
-            f"{len(ru)} matching RU/EN translations."
+            f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases."
         )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:

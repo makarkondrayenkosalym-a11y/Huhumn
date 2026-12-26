@@ -15,11 +15,20 @@
 
 ## Текущее состояние на 26 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.39.0**. Кодовые коммиты: `dc0d078034b8aed9444f453afd8aa6c1a8a58f1f` (rare headwear roll + UV headwear art), `f080265cde5cb0dcafb27bc6d0ee232e1c767416` (3D hat models), `76a53119dcb5fd487116e9bfbbbf9bbb59b01e9f` (headwear CI checks), `8560cf3b5dc4ad398167b7d0cf1b8da68af515b9` (version bump), `36bc34f28b86d51700a32605f9fd7e81ba7da691` (police-cap regression marker).
-- GitHub Actions run **#413** (`51982471764`) — **success**: 337 RU/EN translations, 23 PNG integrity checks, career/headwear regression, Java 17 Gradle build and dedicated Forge server startup smoke-test.
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.40.0**. Кодовые коммиты: `dc0d078034b8aed9444f453afd8aa6c1a8a58f1f` (rare headwear roll + UV headwear art), `f080265cde5cb0dcafb27bc6d0ee232e1c767416` (3D hat models), `76a53119dcb5fd487116e9bfbbbf9bbb59b01e9f` (headwear CI checks), `8560cf3b5dc4ad398167b7d0cf1b8da68af515b9` (version bump), `36bc34f28b86d51700a32605f9fd7e81ba7da691` (police-cap regression marker).
+- Кодовый коммит 0.40.0: d3a99205db0a81e7892c6393123c99670544a3c7; GitHub Actions run **#416** (`51996872213`) проверяет новую архитектуру отдельного 128×128 атласа головных уборов.\n- GitHub Actions run **#413** (`51982471764`) — **success**: 337 RU/EN translations, 23 PNG integrity checks, career/headwear regression, Java 17 Gradle build and dedicated Forge server startup smoke-test.
 - Проверенный артефакт **17925692680**: `huhumn-0.39.0.jar`, **260,470 bytes**, SHA-256 `af1e36eccaa81c5f949825fe76311d8c73193821b3df4a565aab140f2b8ceea3`. Скачать можно со страницы [Actions run #413](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51982471764).
 - Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
 - **Не подтверждено вручную:** визуальный осмотр новых моделей со всех четырёх сторон, на classic/slim вариантах, при поворотах головы и ходьбе; clipping с причёсками, капюшонами и рюкзаками. Dedicated-server smoke-test не проверяет клиентский рендер.
+
+### 0.40.0 — исправление UV и отдельный атлас 3D-головных уборов
+
+- Разделены две модельные области: волосы остаются на обычной текстуре 64×64, вся геометрия головных уборов рендерится из отдельного atlas 128×128. Причина — 61 ModelPart шапок использовали UV за пределами U=64 (максимум около 76), из-за чего стороны/спинка могли захватывать пиксели лица или одежды.
+- Сохранены исходные пиксельные рисунки шапок на первой половине атласа; UV продолжение для U=64..80 заполняется повтором последней задней панели, чтобы не было прозрачного края или чужой текстуры.
+- У новых шапок в обычном skin overlay остаётся слой волос, а отдельная 3D-модель рисуется поверх; это убирает двойной квадратный корпус. У фуражки ОВД теперь своя navy/blue/gold текстура и нет плоского квадратного колпака в 64×64 слое.
+- tools/validate_career.py проверяет 61 headwear box, UV≤128×128, отсутствие выхода hair box за 64×64, регистрацию двух ModelLayer и отдельный texture cache.
+- После CI нужен графический тест в клиенте Minecraft: виды спереди/сзади/слева/справа, повороты головы, Алекс/Стив руки, движение, капюшоны и сумки. Dedicated-server smoke-test не подтверждает клиентский рендер.
+- CI: GitHub Actions #416 ещё выполняется; artifact/checksum будут записаны после сборки.
 
 ### 0.39.0 — новые головные уборы и фуражка ОВД
 
