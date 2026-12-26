@@ -338,7 +338,7 @@ public class Huhumn {
             event.accept(CIGARETTE);
             event.accept(CITY_NEWSPAPER);
             event.accept(PAPER_CUP);
-        } else if (event.getTabKey() == CreativeModeTabs.DECORATIONS) {
+        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(CITY_BENCH_ITEM);
             event.accept(CITY_TRASH_BIN_ITEM);
             event.accept(CITY_STREET_LAMP_ITEM);
