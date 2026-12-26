@@ -279,6 +279,22 @@ public final class TargetDossierScreen extends Screen {
             case 13 -> "sports_top";
             case 14 -> "apron";
             case 15 -> "graphic_tee";
+            case 16 -> "denim_jacket";
+            case 17 -> "bomber_jacket";
+            case 18 -> "flannel_shirt";
+            case 19 -> "varsity_jacket";
+            case 20 -> "raincoat";
+            case 21 -> "puffer_jacket";
+            case 22 -> "mechanic_overalls";
+            case 23 -> "reflective_vest";
+            case 24 -> "sweatshirt";
+            case 25 -> "turtleneck";
+            case 26 -> "plaid_shirt";
+            case 27 -> "trench_coat";
+            case 28 -> "windbreaker";
+            case 29 -> "rugby_shirt";
+            case 30 -> "delivery_uniform";
+            case 31 -> "layered_hoodie";
             default -> "casual_shirt";
         };
     }

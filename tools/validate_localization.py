@@ -130,6 +130,22 @@ REQUIRED_KEYS = {
     "career.huhumn.outfit.sports_top",
     "career.huhumn.outfit.apron",
     "career.huhumn.outfit.graphic_tee",
+    "career.huhumn.outfit.denim_jacket",
+    "career.huhumn.outfit.bomber_jacket",
+    "career.huhumn.outfit.flannel_shirt",
+    "career.huhumn.outfit.varsity_jacket",
+    "career.huhumn.outfit.raincoat",
+    "career.huhumn.outfit.puffer_jacket",
+    "career.huhumn.outfit.mechanic_overalls",
+    "career.huhumn.outfit.reflective_vest",
+    "career.huhumn.outfit.sweatshirt",
+    "career.huhumn.outfit.turtleneck",
+    "career.huhumn.outfit.plaid_shirt",
+    "career.huhumn.outfit.trench_coat",
+    "career.huhumn.outfit.windbreaker",
+    "career.huhumn.outfit.rugby_shirt",
+    "career.huhumn.outfit.delivery_uniform",
+    "career.huhumn.outfit.layered_hoodie",
     "career.huhumn.personality.description.calm",
     "career.huhumn.personality.description.friendly",
     "career.huhumn.personality.description.nervous",
@@ -234,6 +250,17 @@ REQUIRED_KEYS.update({
     "gui.huhumn.supplies.pack_size",
     "gui.huhumn.supplies.price",
     "gui.huhumn.supplies.ready",
+    "gui.huhumn.supplies.cigarette_desc",
+    "gui.huhumn.supplies.coffee_desc",
+    "gui.huhumn.supplies.newspaper_desc",
+    "item.huhumn.coffee",
+    "item.huhumn.coffee.tooltip",
+    "item.huhumn.coffee.finished",
+    "item.huhumn.paper_cup",
+    "item.huhumn.paper_cup.tooltip",
+    "item.huhumn.newspaper",
+    "item.huhumn.newspaper.tooltip",
+    "item.huhumn.newspaper.edition",
 })
 
 for family in ("armed", "trust", "first", "repeat"):
@@ -290,10 +317,10 @@ def main() -> int:
         if model.get("parent") != "item/template_spawn_egg":
             raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
 
-        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "cigarette"):
+        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "cigarette", "coffee", "paper_cup", "newspaper"):
             model_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{item_id}.json"
             if not model_path.is_file():
-                raise ValueError(f"Missing tactical equipment item model: {item_id}")
+                raise ValueError(f"Missing item model: {item_id}")
             try:
                 with model_path.open("r", encoding="utf-8") as file:
                     item_model = json.load(file)
@@ -323,6 +350,10 @@ def main() -> int:
             height = int.from_bytes(raw[20:24], "big")
             if (width, height) != (64, 32):
                 raise ValueError(f"{armor_layer} must be 64x32, found {width}x{height}")
+
+        for index in range(8):
+            REQUIRED_KEYS.add(f"item.huhumn.newspaper.headline.{index}")
+            REQUIRED_KEYS.add(f"item.huhumn.newspaper.story.{index}")
 
         translations = {language: load_language(language) for language in LANGUAGES}
         reference = translations[LANGUAGES[0]]

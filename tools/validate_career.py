@@ -50,6 +50,10 @@ def main() -> int:
         supply_screen = read("src/main/java/ru/huhumn/client/screen/SupplyShopScreen.java")
         npc_model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
         npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
+        appearance = read("src/main/java/ru/huhumn/entity/NpcAppearance.java")
+        skin_texture = read("src/main/java/ru/huhumn/client/renderer/NpcSkinTexture.java")
+        coffee_item = read("src/main/java/ru/huhumn/item/CoffeeItem.java")
+        newspaper_item = read("src/main/java/ru/huhumn/item/CityNewspaperItem.java")
         client_keys = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         gradle = read("gradle.properties")
         mods_toml = read("src/main/resources/META-INF/mods.toml")
@@ -278,8 +282,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.29.1" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.29.1")
+        if "mod_version=0.30.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.30.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -314,7 +318,29 @@ def main() -> int:
         ), "Tactical armor material")
         require(main_class, (
             "CIGARETTE", "CigaretteItem", "CreativeModeTabs.TOOLS_AND_UTILITIES",
-        ), "Cigarette item registration")
+            "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_NEWSPAPER", "CityNewspaperItem",
+            "CreativeModeTabs.FOOD_AND_DRINKS",
+        ), "Cigarette and city item registration")
+        require(appearance, (
+            "OUTFIT_VARIANTS = 32", "random.nextInt(16)", "random.nextInt(64)",
+            "outfit += 16", "headwearVariant",
+        ), "32 seed-derived civilian outfits and accessory choices")
+        require(skin_texture, (
+            "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
+            "case 31 ->", "case 30 ->",
+        ), "32 hand-authored vanilla UV clothing patterns")
+        require(coffee_item, (
+            "UseAnim.DRINK", "MobEffects.MOVEMENT_SPEED", "20*25",
+            "Huhumn.PAPER_CUP.get()", "item.huhumn.coffee.finished",
+        ), "Takeaway coffee speed boost and empty cup by-product")
+        require(newspaper_item, (
+            "READ_COOLDOWN_TICKS=60", "level.getDayTime()/24_000L",
+            "HEADLINE_COUNT=8", "item.huhumn.newspaper.headline.",
+            "item.huhumn.newspaper.story.",
+        ), "Reusable daily city newspaper")
+        require(career, (
+            'case "coffee"', 'case "newspaper"', "Huhumn.COFFEE.get()", "Huhumn.CITY_NEWSPAPER.get()",
+        ), "Server-whitelisted urban supplies")
         require(entity, (
             "this.goalSelector.addGoal(8, new SmokingGoal())",
             "this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal",
@@ -352,9 +378,11 @@ def main() -> int:
             'case "cigarette"', "new ItemStack(spec.item(), spec.count())",
         ), "Wallet rewards and stack-count-aware supplies purchases")
         require(supply_screen, (
-            'new GearPurchasePacket("cigarette")', "CIGARETTE_PRICE=22",
-            "Huhumn.CIGARETTE.get()", "gui.huhumn.supplies.buy",
-        ), "Credit-backed role-play supplies shop")
+            'new GearPurchasePacket("cigarette")', 'new GearPurchasePacket("coffee")',
+            'new GearPurchasePacket("newspaper")', "CIGARETTE_PRICE=22",
+            "COFFEE_PRICE=12", "NEWSPAPER_PRICE=5", "Huhumn.CIGARETTE.get()",
+            "Huhumn.COFFEE.get()", "Huhumn.CITY_NEWSPAPER.get()", "gui.huhumn.supplies.buy",
+        ), "Three-item server-backed urban supplies shop")
         require(gear_screen, (
             "new GearPurchasePacket(e.id())", "updateButtons()",
             "CareerProgression.progress(board.experience())",
@@ -371,6 +399,7 @@ def main() -> int:
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
             "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
             "ambient smoking, weighted street robbery rewards, supplies shop, "
+            "32 civilian wardrobe styles with headwear, takeaway coffee and daily newspaper, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 5), "
             f"{len(ru)} matching RU/EN translations."

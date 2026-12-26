@@ -45,6 +45,8 @@ import ru.huhumn.network.ContractAcceptPacket;
 import ru.huhumn.network.GearPurchasePacket;
 import ru.huhumn.item.TacticalArmorMaterial;
 import ru.huhumn.item.CigaretteItem;
+import ru.huhumn.item.CoffeeItem;
+import ru.huhumn.item.CityNewspaperItem;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.Comparator;
@@ -92,6 +94,15 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
+    public static final RegistryObject<net.minecraft.world.item.Item> COFFEE =
+            ITEMS.register("coffee", () -> new CoffeeItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(16)));
+    public static final RegistryObject<net.minecraft.world.item.Item> PAPER_CUP =
+            ITEMS.register("paper_cup", () -> new net.minecraft.world.item.Item(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(16)));
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_NEWSPAPER =
+            ITEMS.register("newspaper", () -> new CityNewspaperItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(16)));
 
     public Huhumn() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, UrbanPopulationManager.SPEC);
@@ -297,8 +308,12 @@ public class Huhumn {
             event.accept(BALLISTIC_VEST);
             event.accept(FIELD_TROUSERS);
             event.accept(COMBAT_BOOTS);
+        } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            event.accept(COFFEE);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(CIGARETTE);
+            event.accept(CITY_NEWSPAPER);
+            event.accept(PAPER_CUP);
         }
     }
 }

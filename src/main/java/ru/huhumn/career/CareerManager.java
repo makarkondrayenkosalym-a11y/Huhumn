@@ -282,6 +282,8 @@ public final class CareerManager {
             case "ballistic_vest" -> new GearSpec(Huhumn.BALLISTIC_VEST.get(), 1, 280,
                     CareerProgression.thresholdForRank(3));
             case "cigarette" -> new GearSpec(Huhumn.CIGARETTE.get(), 8, 22, 0);
+            case "coffee" -> new GearSpec(Huhumn.COFFEE.get(), 1, 12, 0);
+            case "newspaper" -> new GearSpec(Huhumn.CITY_NEWSPAPER.get(), 1, 5, 0);
             default -> null;
         };
     }
