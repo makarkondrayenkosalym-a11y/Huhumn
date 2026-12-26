@@ -294,8 +294,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.35.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.35.0")
+        if "mod_version=0.35.1" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.35.1")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -343,6 +343,10 @@ def main() -> int:
             "headwearRoll < 17", "headwearRoll < 22", "else headwear = 0",
             "headwearVariant",
         ), "48 seed-derived civilian outfits and rare deterministic hats/accessories")
+        headwear_reset = npc_hair_layer.find("for (String part : HEADWEAR_PARTS)")
+        headwear_selection = npc_hair_layer.find('setHeadwearPart("baseball_bill"')
+        if headwear_reset < 0 or headwear_selection < headwear_reset:
+            raise ValueError("Optional 3D headwear parts must be hidden before one style is selected")
         require(skin_texture, (
             "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
             "case 47 ->", "case 46 ->", "case 32 ->", "drawScarf",
@@ -499,7 +503,7 @@ def main() -> int:
             "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
         ), "All-side skin, hair and clothing UVs, independent hat palette, eyes and beard details")
         require(npc_hair_layer, (
-            "baseball_bill", "snapback_bill", "flatcap_peak",
+            "HEADWEAR_PARTS", "baseball_bill", "snapback_bill", "flatcap_peak",
             "bucket_front", "hardhat_front", "sunhat_front",
             "beanie_pompom", "headphones_left", "headwear.render",
             "texOffs(8, 0)", "setVisible(\"cap\", false)",

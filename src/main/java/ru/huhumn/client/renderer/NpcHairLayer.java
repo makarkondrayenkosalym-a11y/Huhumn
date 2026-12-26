@@ -18,6 +18,14 @@ import ru.huhumn.entity.HumanNpcEntity;
 
 /** Adds lightweight, seed-selected 3D hair shapes on top of the generated skin. */
 public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<HumanNpcEntity>> {
+    private static final String[] HEADWEAR_PARTS = {
+            "baseball_bill", "snapback_bill", "flatcap_peak",
+            "bucket_front", "bucket_back", "bucket_left", "bucket_right",
+            "hardhat_front", "hardhat_back", "hardhat_left", "hardhat_right",
+            "sunhat_front", "sunhat_back", "sunhat_left", "sunhat_right",
+            "beanie_pompom", "headphones_left", "headphones_right"
+    };
+
     private final ModelPart hair;
     private final ModelPart headwear;
 
@@ -192,6 +200,12 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
 
         this.hair.render(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(NpcSkinTexture.getTexture(entity))),
                 packedLight, OverlayTexture.NO_OVERLAY);
+
+        // ModelPart children default to visible=true. Reset all optional accessories
+        // before selecting one style, otherwise every brim/pad would be drawn together.
+        for (String part : HEADWEAR_PARTS) {
+            setHeadwearPart(part, false);
+        }
 
         // These are actual 3D accessories on top of the player head, separate from hair
         // pixels and the normal outer skin layer. Most citizens do not wear headwear.

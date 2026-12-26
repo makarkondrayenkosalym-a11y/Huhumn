@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.35.1 — Headwear render visibility hotfix
+
+- Fixed optional 3D headwear parts defaulting to `visible=true`. Before selecting a hat/accessory, the renderer now resets all 18 optional parts to hidden, then enables only the bill/brim/pom-pom/headphone parts that belong to that resident's chosen style.
+- Added a regression guard that checks the full accessory list is present and the reset loop occurs before the first accessory is enabled.
+- No appearance seed, headwear rarity, generated skin UV, NBT, network protocol or gameplay balance changes. Existing NPC identities keep their current appearance choices.
+- **Verification:** 0.35.1 Actions run and artifact will be recorded after the source commit completes. Client-side hat fit and appearance still need manual in-game inspection.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
+
 ## 0.35.0 — All-side civilian skins, rare headwear and city-life polish
 
 - Reworked the civilian skin generator against the Minecraft 64×64 UV layout. Torso back and side panels, both outer sleeves, both outer trouser legs, hands and shoe pixels now have their own shading, seams, folds, cuffs and pockets. Corrected left-leg and left-sleeve overlay coordinates so they no longer overwrite the inner skin.

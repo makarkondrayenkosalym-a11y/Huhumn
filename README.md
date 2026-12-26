@@ -1,10 +1,12 @@
 # Huhumn
 
-## Current release: 0.35.0
+## Current release: 0.35.1
 
 This release focuses on making civilians look like distinct people from every angle. The 48 outfit styles now paint the full 64×64 skin UV for front, back, sides, sleeves, hands, legs and shoes; faces vary in eye colour, nose shading, facial hair and small details. Rare hats are an independent appearance roll (14% of residents), use 12 colour palettes and have separate 3D brims/pom-poms; glasses, sunglasses, face coverings, scarves and headphones are separate rare accessories. The update also corrects the cigarette to a two-second inhale/exhale action with forward-moving smoke, improves the cigarette and tactical textures, lowers/joins benches, and reduces the placeable paper cup.
 
 All civilian skins and hat textures are original procedural pixel art; online references were used only to check the Minecraft 64×64 UV layout, not to copy other creators' skins.
+
+The 0.35.1 hotfix resets every optional 3D hat/accessory part before rendering the resident's selected headwear, preventing multiple hats and headphone pieces from appearing on the same NPC. CI now guards this visibility reset.
 
 
 > **Для продолжения разработки в другом чате:** сначала прочитай [AI_CONTINUATION.md](AI_CONTINUATION.md). В нём закреплены текущее состояние, правила работы только в `main`, архитектурные границы и следующие этапы.
@@ -27,7 +29,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Latest verified build: [GitHub Actions run #394](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51957896506), source commit `158d3f50a52de02cb0af62c4f17ab82a9fb80e93`, passed RU/EN localization (**329 matching keys**), complete PNG CRC/structure/zlib validation, updated wardrobe/career regression checks, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact `17915259872` contains `huhumn-0.35.0.jar` (**248,770 bytes**; SHA-256 `2896450cad5a3d6fb052abbe3919785844bb90a2b0376d9da563c4f54923112b`). The new skin/headwear rendering, cigarette animation, bench seating/joins and real TaCZ reactions still require manual client gameplay/visual testing; CI verifies compilation and dedicated-server loading, not how the client renders every angle.
+- Latest verified build before this hotfix: [GitHub Actions run #394](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51957896506), source commit `158d3f50a52de02cb0af62c4f17ab82a9fb80e93`, passed RU/EN localization (**329 matching keys**), complete PNG CRC/structure/zlib validation, wardrobe/career regression checks, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact `17915259872` contains `huhumn-0.35.0.jar` (**248,770 bytes**; SHA-256 `2896450cad5a3d6fb052abbe3919785844bb90a2b0376d9da563c4f54923112b`). The 0.35.1 fix adds a visibility-reset regression. Client render fit, cigarette animation, bench seating/joins and real TaCZ reactions still require manual gameplay testing.
 
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
 - Server-generated identity seed, gender, height and one of six personality archetypes.
