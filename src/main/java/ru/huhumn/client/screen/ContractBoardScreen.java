@@ -41,7 +41,7 @@ public final class ContractBoardScreen extends Screen {
         cancelButton=addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.contracts.cancel_short"),
                 b->Huhumn.NETWORK.sendToServer(new ContractCancelPacket()))
                 .bounds(start,by,bw,20).build());
-        cancelButton.active=receivedServerData&&board.activeTarget()!=null;
+        cancelButton.active = receivedServerData && board.activeTarget() != null;
         addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.contracts.armory"),
                 b->Minecraft.getInstance().setScreen(new GearShopScreen(board)))
                 .bounds(start+bw+gap,by,bw,20).build());
@@ -57,11 +57,15 @@ public final class ContractBoardScreen extends Screen {
             Huhumn.NETWORK.sendToServer(new ContractBoardRequestPacket());
         }
     }
-    public static void receive(CareerManager.Board next){
-        lastKnownBoard=next;GearShopScreen.receive(next);
-        if(Minecraft.getInstance().screen instanceof ContractBoardScreen screen){
-            screen.board=next;screen.receivedServerData=true;
-            if(screen.cancelButton!=null)screen.cancelButton.active=next.activeTarget()!=null;
+    public static void receive(CareerManager.Board board) {
+        lastKnownBoard = board;
+        GearShopScreen.receive(board);
+        if (Minecraft.getInstance().screen instanceof ContractBoardScreen screen) {
+            screen.board = board;
+            screen.receivedServerData = true;
+            if (screen.cancelButton != null) {
+                screen.cancelButton.active = screen.receivedServerData && board.activeTarget() != null;
+            }
         }
     }
 

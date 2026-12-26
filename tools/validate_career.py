@@ -192,7 +192,7 @@ def main() -> int:
             "lastKnownBoard",
             "clearCachedBoard",
             "lastKnownBoard = board",
-            "cancelButton.active = receivedServerData && board.activeTarget() != null",
+            "screen.cancelButton.active = screen.receivedServerData && board.activeTarget() != null",
         ), "Contract board client cache and cached controls")
         require(client_input, (
             "ClientPlayerNetworkEvent.LoggingOut",
@@ -287,9 +287,9 @@ def main() -> int:
             "CreativeModeTabs.COMBAT",
         ), "Tactical equipment registration")
         require(gear_packet, (
-            "buffer.writeUtf(gearId, 32)", "buffer.readUtf(32)",
+            "buffer.writeUtf(gearId,32)", "buffer.readUtf(32)",
             "ContractActionRateLimiter.allow(player)",
-            "CareerManager.purchaseGear(player, packet.gearId)",
+            "CareerManager.purchaseGear(player,packet.gearId)",
         ), "Server-authoritative equipment packet")
         require(career, (
             "public static boolean purchaseGear(ServerPlayer player, String gearId)",

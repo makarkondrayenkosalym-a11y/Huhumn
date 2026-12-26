@@ -286,13 +286,21 @@ def main() -> int:
                 raise ValueError(f"{item_id} must use the generated item model")
             if item_model.get("textures", {}).get("layer0") != f"huhumn:item/{item_id}":
                 raise ValueError(f"{item_id} item model must point to its own icon texture")
+            icon_path = ROOT / f"src/main/resources/assets/huhumn/textures/item/{item_id}.png"
+            if not icon_path.is_file():
+                raise ValueError(f"Missing item icon texture: {item_id}")
+            icon_png = icon_path.read_bytes()
+            if len(icon_png) < 24 or icon_png[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)):
+                raise ValueError(f"Invalid item icon PNG: {item_id}")
+            if (int.from_bytes(icon_png[16:20], "big"), int.from_bytes(icon_png[20:24], "big")) != (32, 32):
+                raise ValueError(f"{item_id} item icon must be 32x32")
 
         for armor_layer in ("tactical_layer_1.png", "tactical_layer_2.png"):
             armor_path = ROOT / "src/main/resources/assets/huhumn/textures/models/armor" / armor_layer
             if not armor_path.is_file():
                 raise ValueError(f"Missing tactical armor UV texture: {armor_layer}")
             raw = armor_path.read_bytes()
-            if len(raw) < 24 or raw[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+            if len(raw) < 24 or raw[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)):
                 raise ValueError(f"Invalid PNG armor texture: {armor_layer}")
             width = int.from_bytes(raw[16:20], "big")
             height = int.from_bytes(raw[20:24], "big")
