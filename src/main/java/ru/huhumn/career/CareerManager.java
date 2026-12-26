@@ -253,6 +253,28 @@ public final class CareerManager {
     }
 
     /**
+     * Claims the town's daily paper from any mailbox. The claim is per-player and
+     * saved in persistent data, so breaking/replacing a mailbox cannot reset it.
+     * A full inventory does not consume the daily claim.
+     */
+    public static boolean claimDailyNewspaper(ServerPlayer player, long gameTime) {
+        CompoundTag data = getData(player);
+        long day = Math.floorDiv(Math.max(0L, gameTime), 24_000L);
+        if (data.contains("MailboxDay") && data.getLong("MailboxDay") == day) {
+            player.sendSystemMessage(Component.translatable("city.huhumn.mailbox.already_claimed"));
+            return false;
+        }
+        ItemStack newspaper = new ItemStack(Huhumn.CITY_NEWSPAPER.get());
+        if (!player.getInventory().add(newspaper)) {
+            player.sendSystemMessage(Component.translatable("city.huhumn.mailbox.inventory_full"));
+            return false;
+        }
+        data.putLong("MailboxDay", day);
+        player.sendSystemMessage(Component.translatable("city.huhumn.mailbox.delivered"));
+        return true;
+    }
+
+    /**
      * Server-authoritative armory purchase. The client sends only a whitelisted ID;
      * price, unlock level and the item stack are selected here after inventory validation.
      */
