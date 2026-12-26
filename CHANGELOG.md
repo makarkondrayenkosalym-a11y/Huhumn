@@ -1,0 +1,321 @@
+# Changelog
+
+## 0.25.4 — Full NPC, runtime and career audit
+
+- Fixed police movement restoration: applying personality attributes after entity NBT load now preserves the officer's boosted movement speed instead of silently turning officers back into ordinary civilians.
+- Fixed lethal-hit double processing: fatal player damage no longer runs the non-lethal assault path before `LivingDeathEvent` records the murder. This prevents duplicate trust/fear loss, repeated reactions and duplicate local police reports.
+- Hardened server runtime memory: police dispatch, contract-board refresh and optional TaCZ shooter-scan caches now use strict LRU limits and are cleared when the server stops. The procedural skin cache is bounded at 512 textures and releases evicted entries from the texture manager.
+- Added server-side action throttles for NPC interaction packets and contract accept/cancel packets; the network protocol remains 4.
+- Fixed contract-board refresh UX: a server-confirmed board snapshot remains visible while refresh is rate-limited, is cleared on client logout, and restores the active-contract cancel control when reopening from cached data.
+- Tightened AI arbitration so PanicGoal cannot continue while KnockdownGoal owns movement.
+- Corrected Forge metadata to claim only Minecraft 1.20.1 and Forge 47.3.10–47.x, matching the actual build/test target instead of advertising unverified later Minecraft releases.
+- GitHub Actions run #341 (`51835442314`) passed all checks: 189 matching RU/EN keys, career/runtime regression validation (5 packet IDs, protocol 4), Java 17 `clean build`, and dedicated Forge server smoke-test (`Done (30.978s)!`). Artifact `17868197117` contains `huhumn-0.25.4.jar` (145,582 bytes; SHA-256 `9d7bf424eb5dddc6180d8460031b55b109910934530da51e6314975c81114d2d`).
+- The build verifies dedicated-server loading only. Client graphical launch, low-resolution UI, in-game contract flows, multiplayer, and runtime TaCZ/Visceral interaction still require manual Minecraft testing.
+
+## 0.24.0 — Bounded murder rumours
+
+- Direct eyewitnesses who actually identify a killer can quietly tell one nearby civilian they already know about the victim. The global incident cap is three recipients; the rumour path is not recursively invoked, so it cannot spread across the city.
+- Rumour recipients remember the named victim and use a separate localized “I heard...” conversation. Hearsay raises suspicion, fear and distrust slightly but never marks the offender as recognized or directly witnessed.
+- A recent first-hand murder memory cannot be overwritten by hearsay. Direct witnesses keep the stronger accusation, while rumours are stored in the same bounded per-player NBT memory and load safely in older worlds.
+- Kept the existing network protocol (4), optional TaCZ/Visceral boundaries, and normal LivingDeathEvent lifecycle unchanged. Added static regression checks and matching RU/EN translations.
+- Verified implementation commit: `4b90ebfc5ee40504d4e2889669a2f70592f16c9e`; localization-validator follow-up: `2c39f07d02b503f458651594e169a7f130557c5e`. GitHub Actions run #332 (`51833208781`) succeeded: 189 RU/EN keys, career/suspicion regression checks, Java 17 `clean build`, and dedicated Forge server smoke-test (`Done (23.979s)!`). Artifact `17867251617` contains `huhumn-0.24.0.jar` (143,734 bytes; SHA-256 `0abb765c37ba8fbc5cd265651e2b15d54060f35a63a7d3f1d51e7541a63a5bb5`). Client in-game, multiplayer, and Visceral interaction tests remain outstanding.
+
+## 0.23.0 — Individual routines and contract timing
+
+- Added six deterministic civilian activity profiles: early bird, day worker, late starter, night owl, wanderer and homebody. They are derived from existing appearance/personality identity, remain stable across reloads, and control the existing casual-walk/social-approach time windows without adding a new NBT field.
+- Target dossiers now show the same routine and usual Minecraft-clock hours used by the NPC AI. Completing an accepted contract while the target is inside its normal activity window grants a server-authoritative +40-credit timing bonus.
+- Contract grading now checks saved recognition/suspicion memories within 64 blocks, so a living witness who fled the scene is not silently discarded. The Clean grade still requires a nearby witness with line of sight; distant memories do not turn an unrelated scene into Clean.
+- Kept the existing network protocol (4), old-world compatibility and optional TaCZ/Visceral boundaries unchanged. Added RU/EN keys and static regression checks for all six time windows, the dossier and server reward logic.
+- Verified source commit: `6fb2aff0507682950e0ab1e1ac9705cf7913b8ff`. GitHub Actions run #329 (`51831823230`) passed all checks: 188 translation keys, career/suspicion validation, Java 17 `clean build`, and dedicated Forge server smoke-test. Server log: `Done (23.901s)! For help, type "help"`.
+- Artifact ID `17866831300`; JAR size 142,895 bytes; SHA-256 `94219cc077e62fa46a09491fbc4b0e9ab3b2faac785c8c5d27d4a6c4be09157c`.
+- Client graphical launch, actual in-game dossier/contract interactions, Visceral behavior in-game and multiplayer remain unverified and must not be described as tested.
+
+## 0.22.0 — Persistent suspicion and launch verification
+
+- Added five NPC suspicion states: unaware, watchful, suspicious, alarmed and identified. Suspicion belongs to each NPC's memory of each player, is bounded to 0–100, and naturally decays by one point per three in-game seconds without a new event.
+- Suspicion and recognition are saved to NPC NBT and restored with older-world-safe defaults; existing player memories and social memories remain intact.
+- First-hand witnessed assault, robbery, threats and murders mark the visible offender as identified. Rumours add a small suspicion amount but never reveal the player's identity by themselves.
+- Successful TaCZ gunfire adds suspicion to nearby civilians: a visible shooter is identified, while shots heard through walls only raise suspicion. NPCs at high suspicion become more wary and may avoid the player; dialogue now changes as suspicion rises.
+- Contract ratings now use witness memories created during the active contract. A witness who identified the player or whose suspicion reached the alarm threshold causes Exposed; a scene witnessed without identifying the player is Clean; no witnesses is Ghost.
+- Rate-limited contract-board refresh requests to prevent packet/UI spam.
+- Added `tools/validate_career.py` to check suspicion NBT fields, career grading, packet IDs/protocol, required translations and key configuration.
+- Extended GitHub Actions with a dedicated Forge server startup smoke test (EULA accepted in the temporary CI run directory). A JAR is published only after the server reaches its ready state.
+- Verified final source commit `83c29af4dda92272b74e9cc7e67a89bbbac20840` with GitHub Actions run #323 (`51826955998`): translation validation, career regression validation, Java 17 build and dedicated Forge server startup all passed. Server log reached `Done (18.391s)`. Artifact `17865245349`, JAR SHA-256 `44e1e70adaa7967b1275f5fff153df0adc0af218993ca41380c27f9bd5c97706`.
+- Client GUI startup and manual in-game contract/multiplayer tests remain outstanding; server smoke success does not claim those tests.
+
+## 0.21.0 — Target dossiers and contract polish
+
+- Fixed contract target selection: temporary ambient pedestrians are no longer eligible, preventing a contract target from being cleaned up when an area unloads or ambient population despawns.
+- Fixed cross-dimension completion handling: the career manager now checks all connected players, so a contract can complete or fail even when its owner is currently in another dimension.
+- Hardened server validation: clients can accept only a target currently present on their server-generated board; target identity, role, persistence type and radius are rechecked at acceptance.
+- Added server-authoritative contract abandonment with a separate abandoned counter; players can now free their active-contract slot without falsely recording a completion or failure.
+- Added target dossiers showing the real NPC's generated gender, body type, hairstyle and outfit, plus their personality and behavioural description. These values come from the same saved appearance seed as the rendered player skin.
+- Polished the contract board for smaller GUI scales: compact rows, separate dossier/accept actions, active-contract state and an always-visible cancel control.
+- Moved the career key from L to P because L is already used by vanilla Advancements; the key remains configurable in Controls.
+- Bounded stat increments and sanitized target names before writing them into network strings. Bumped the network protocol to 4 for the updated board packet and cancellation packet.
+- Added Russian and English translations for target dossiers and contract controls; the strict localization validator now checks the full key set.
+
+## 0.20.0 — Contract career foundation
+
+- Added a persistent server-side career profile with experience, credits, completed contracts, result grades and failures.
+- Added a contract board opened with **L**. The server proposes up to four living civilian NPCs in the current area and supplies their name, personality, distance and reward.
+- Added one active contract at a time; the server validates that the selected NPC is alive, is not a police officer and remains within the contract area before accepting it.
+- Added server-side completion checks on the normal NPC death event. Results distinguish Ghost (no visible witnesses), Clean (witnesses saw the incident but not the player) and Exposed (at least one witness could identify the player).
+- Rewards and career progress are written to the player's persistent data; the client cannot award itself credits or claim a contract completion.
+- This is the initial vertical slice. Advanced target routines, full suspicion/alert simulation, authored story missions, equipment planning and extended dossier details remain future work.
+
+## 0.19.0 — Lasting injuries and limp recovery
+
+- Added a persistent, synchronized post-impact injury state for non-lethal hits; severity and recovery time are based on health actually lost after vanilla armour and resistance processing.
+- Injured civilians temporarily move 12–26% slower and show a subtle, impact-side-biased limp that fades as they recover, rather than returning to a perfectly normal gait immediately after standing up.
+- Repeated impacts refresh the bounded recovery window without allowing its timer to grow indefinitely; injury state is saved in entity NBT and restored safely in old and new worlds.
+- Applied the slowdown as a transient attribute modifier so civilian personality speeds, police movement values and other base attributes are not overwritten. The modifier is reconstructed after save/reload.
+- Kept the normal living-entity death lifecycle unchanged; Huhumn still does not replace Visceral's corpse, ragdoll or dismemberment handling.
+
+## 0.18.0 — TaCZ gunfire awareness
+
+- Added optional runtime integration with TaCZ's successful server-side shot event; Huhumn has no hard TaCZ dependency and still loads normally without it.
+- Nearby civilians can hear successful shots, including shots that miss, and react according to personality: nervous/friendly people sprint away, calm people withdraw, bold people step back and watch, while lazy/curious people react more slowly.
+- Added a short, local flee-and-look response that yields to direct combat and knockdowns; repeated shots are throttled per shooter and per civilian to avoid crowd-wide chat spam and expensive scans.
+- Kept gun damage, projectiles, wounds, death and corpse handling with TaCZ, Minecraft and Visceral rather than duplicating those systems in Huhumn.
+
+## 0.17.0 — Surrender and arrests
+
+- Police now issue a direct stop warning when they identify a suspect.
+- A player can surrender by putting away both held items, crouching and staying within four blocks and line of sight of an officer for two seconds.
+- Officers hold fire during a valid surrender; the arrest briefly restrains and marks the player, then releases them automatically without deleting inventory or teleporting them.
+- Nearby officers end the pursuit after a successful arrest; disconnected, dead or expired suspects no longer leave officers stuck in an active chase.
+- Fixed a reload issue where saved police officers kept their uniform but lost their boosted movement and attack attributes.
+
+## 0.16.0 — Police dispatch and pursuit
+
+- Added an operator-controlled police system: `/huhumn police on|off|status` toggles automatic response for the current server session.
+- Witnessed assaults, robberies, threats and murders can dispatch up to two uniformed officers who pursue the identified player for up to 60 seconds.
+- Added per-suspect dispatch cooldowns and a six-officer local cap to prevent repeated hits or large crowds from generating unlimited police.
+- Added manual `/huhumn police dispatch [count]` (1–6) and `/huhumn police clear` commands for city building and scenario setup.
+- Police use the existing player-like NPC model with a separate navy uniform skin, badge, shoulder patches and service cap; their role persists through save/reload.
+
+## 0.15.0 — Local crime rumours
+
+- First-hand witnesses can share a short account with one nearby civilian they already know, using a clear line of sight and a small eight-block radius.
+- Rumours are bounded to three additional bystanders per incident, explicitly exclude the victim, and never chain from hearsay recipients, preventing city-wide instant knowledge or unbounded propagation.
+- Listeners retain the crime type and offender identity across save/reload, use distinct "I heard..." dialogue and receive smaller trust/fear penalties than eyewitnesses.
+- A recent first-hand memory is never downgraded to hearsay; older saves default safely to direct-memory behaviour.
+
+## 0.14.0 — Persistent offender recognition
+
+- Witnesses now remember what they saw (assault, robbery or provocation), not just a generic fear of the player.
+- On a later conversation, the same player receives a crime-specific accusation for up to three in-game days; this memory survives world saves and reloads.
+- Different incidents apply different trust and fear penalties. Repeated witnessed crimes can make civilians fearful enough to avoid the offender.
+- Existing NBT remains backward compatible: older player memories load with no recorded crime type.
+
+## 0.13.0 — Witnessed crime reactions
+
+- Added localized witness callouts when civilians clearly see an assault, robbery or provocation; nervous and friendly people panic, bold and calm people call out the aggressor, while curious and laid-back people react with shock.
+- Limited each witness to one recorded reaction per player every eight seconds, with a hard cap of two spoken reactions per incident so repeated hits do not flood chat.
+- Persisted the witness incident cooldown in NPC NBT, preserving the behaviour across world saves and reloads.
+- Kept the existing three-responder intervention cap and line-of-sight requirements; witnesses behind walls do not identify or react to an unseen attacker.
+
+## 0.12.0 — Controlled city population
+
+- Disabled automatic ambient NPC spawning by default. Fresh worlds no longer generate human crowds unless the server owner opts in through the common config.
+- Raised the default urban construction threshold from 18 to 48 blocks, reducing false positives around small cabins and isolated builds.
+- Clarified that spawn-egg placement is the primary way to populate a world; ambient passers-by are an optional city-server feature.
+- Updated the urban population documentation and README to explain the opt-in behaviour.
+
+## 0.11.0 — Social life, conversations and group strolls
+
+- Reworked acquaintance behaviour: familiar civilians now approach, stop face-to-face and exchange short, localized conversations instead of silently standing together.
+- Added six conversation themes (weather, the city, local news, plans, friendship and disagreement), with a second response line visible to nearby players.
+- Added persistent per-pair rapport: positive conversations strengthen bonds, disagreements create tension, and strongly negative pairs gradually stop approaching one another.
+- Added loose group strolls for two to four familiar civilians, with separate nearby waypoints to reduce entity stacking and path collisions.
+- Social activities run only during each NPC's existing active hours and yield to panic, combat, knockdowns, player-follow orders and other danger reactions.
+- Saved rapport and conversation cooldowns in NBT; old worlds safely default to neutral relationships.
+
+## 0.10.0 — Urban crowds and ambient population
+
+- Added common-config ambient NPC population for built-up, well-lit areas in the Overworld.
+- Population detection counts nearby constructed blocks rather than beds, so NPCs can populate streets, plazas and city builds without being assigned homes.
+- Added local NPC caps, staggered spawn checks, bounded candidate attempts, safe-ground/light checks and spacing from existing NPCs.
+- Ambient passers-by are marked in NBT and cleaned up after players leave; spawn-egg NPCs remain persistent and unaffected.
+- Added configuration for population enablement, spawn radius, local cap, scan interval, urban-density threshold and cleanup distance.
+
+## 0.9.2 — Clear witness identification and body variety
+
+- Witnesses can grieve for a nearby civilian without falsely identifying an attacker they cannot see; criminal memory and retaliation require a clear view of the killer.
+- Assault witnesses now need a clear view of both the player and the civilian being threatened; nearby residents no longer react to crimes through walls.
+- Acquaintance familiarity now grows only when civilians can actually see one another, preventing social bonds from accumulating through solid terrain.
+- Activated five subtle identity-based body-width presets and applied the same scale to rendering and entity dimensions, so visuals and collision bounds stay aligned.
+- Clamped persisted height scale to a finite safe range so malformed or edited NBT cannot create invalid NPC dimensions.
+
+## 0.9.1 — Witness voices and lasting murder memory
+
+- Added localized death-scene lines: witnesses can mourn a familiar resident, accuse the killer, panic or react in shock. No more than two civilians speak per fatality to keep nearby chat readable.
+- Witnesses who see a player-caused death persistently remember the victim's name, sharply lose trust and gain fear toward the killer.
+- Later conversations with the killer can reference the specific victim for up to three in-game days instead of falling back to generic fear dialogue.
+- Acquaintances now retain the deceased civilian's name beside their bounded grief value; strong grief can surface in later conversations and gradually fades with the existing in-game decay.
+- Added matching Russian and English translation validation and extended the manual witness/persistence test matrix.
+
+## 0.9.0 — Cinematic knockdowns and recovery
+
+- Added a server-authoritative knockdown response to heavier damage. Strong impacts are likely to drop a civilian; sprinting attacks, airborne strikes and axes increase the chance.
+- Civilians enter the vanilla swimming/prone pose with a reduced hitbox for about 1.7–3 seconds, stop navigating and cannot attack while down.
+- The downed timer and pose state synchronize to clients and are saved in entity NBT, preventing a reload from cancelling a knockdown.
+- Civilians stand up after the recovery window and resume the existing AI/retaliation state; water restores the normal swimming pose instead of forcing a standing pose underwater.
+- Added a restrained breathing/settling motion and aligned vanilla outer skin layers to the final arm, leg and body animation transforms.
+- Knockdown does not replace the mob, invoke death early or interfere with the normal LivingDeathEvent used by Visceral for actual deaths.
+
+## 0.8.9 — Vanilla player models and Visceral-ready compatibility
+
+- Replaced the generic humanoid render model with Minecraft's standard `PlayerModel`, including the vanilla hat, jacket, sleeve and trouser overlay geometry. NPCs now deterministically mix classic Steve-width and slim Alex-width arms.
+- Removed the separate custom 3D hair mesh from the active renderer; hair and clothing variation now live in the standard 64×64 player skin layers.
+- Kept the standard player silhouette and arm/leg proportions instead of stretching the body width; NPC height variation is now subtle.
+- Raised the minimum build/runtime Forge target to 47.3.10 to match Visceral: Ragdoll & Gore for Minecraft 1.20.1. Huhumn does not add a hard dependency on Visceral and leaves death handling to the normal living-entity lifecycle.
+- Existing appearance seeds still generate deterministic skins, so already-spawned NPCs keep their identity after world reloads.
+
+## 0.8.8 — Crowd brawls and directional hit reactions
+
+- Expanded local crowd intervention from two to three additional civilians, while keeping a hard cap so a single incident cannot recruit an endless mob.
+- Made witness intervention personality-driven: Bold civilians are most likely to fight, Calm and Curious civilians may join, and even Friendly or Nervous civilians can defend a familiar neighbour.
+- Familiarity with the victim increases the chance that a witness steps in; frightened civilians still prefer to flee.
+- Added synchronized hit direction and impact strength so the recoil pose twists away from side hits and scales with the force of the blow.
+- Applied the same capped group-response rule to fatal incidents, so nearby witnesses can join the fight without unbounded escalation.
+
+## 0.8.7 — Death witnesses and civilian grief
+
+- Added a server-side death-witness event: nearby civilians with line of sight react when another civilian is killed.
+- Familiarity changes the emotional impact. NPCs who knew the deceased build a bounded, persistent grief value tied to that acquaintance; grief fades gradually over subsequent in-game days.
+- Nervous and Friendly witnesses flee the scene at a sprint; other personalities pause and look toward the death location, while Bold civilians may confront the attacker.
+- Kept local intervention capped at two additional responders and ensured a fatal hit does not cancel a witness who had already started fighting.
+- Added a dedicated AI priority for the brief shock response so panic, avoidance and active combat always take precedence.
+
+## 0.8.6 — Trust-based civilian follow behaviour
+
+- Added a fourth configurable interaction key (K by default) to ask a familiar civilian to accompany the player; pressing it again dismisses the civilian.
+- Follow requests require prior interaction, sufficient personality-based trust and low fear; civilians can decline or report that they are already following someone.
+- Added a two-minute escort window, persistent follow state, distance limits and a dedicated follow AI goal.
+- Following yields to combat, panic, armed-player avoidance and witness escape; the NPC runs to catch up when it falls behind.
+- Added Russian and English translations and localization checks for the new action.
+
+## 0.8.5 — Corner interaction hints and sprinting escapes
+
+- Replaced the large interaction HUD panel with three compact, shadowed key/action hints in the upper-left corner; no background panel or centre-screen prompt is drawn.
+- Increased civilian escape navigation speed and distance for panic, monster avoidance and armed/threatening-player avoidance.
+- NPCs visibly sprint while fleeing, with a forward-leaning run pose and opposing arm motion; witness flight also receives a short sprint burst.
+- Renamed interaction prompts to neutral contextual action wording in Russian and English.
+
+## 0.8.4 — More consistent AI priorities and social memory decay
+
+- Prevent monster avoidance and armed-player avoidance goals from interrupting an NPC that is actively retaliating against a player.
+- Stop social-approach behaviour from starting or continuing while an NPC has a combat target or is retaliating.
+- Forget an acquaintance after seven in-game days without another meeting; the existing eight-contact cap remains in place.
+
+## 0.8.3 — Prevent queued menu key actions
+
+- Consume Talk, Provoke and Rob key clicks before checking whether a world is loaded.
+- Prevent a key press made at the title screen or while disconnected from being replayed unexpectedly after joining a world.
+
+## 0.8.2 — Bounded client texture cache
+
+- Replaced the unbounded NPC skin texture map with a 512-entry least-recently-used cache.
+- Release the evicted DynamicTexture through Minecraft's texture manager so long-running worlds do not retain every civilian skin indefinitely.
+- Kept generated appearance deterministic; a skin recreated after eviction uses the same saved appearance seed and gender.
+
+## 0.8.1 — More expressive civilian faces
+
+- Added ten deterministic face-detail styles, including neutral, friendly, tired, stern, worried, glasses, freckles and surprised looks.
+- Kept facial marks inside the standard 8×8 front-face UV; expressions derive from the existing saved appearance seed.
+
+## 0.8.0 — More distinct civilian clothing
+
+- Added 16 deterministic pixel-art clothing motifs, including shirts, zip jackets, hoodies, vests, coats, sweaters, polo shirts, utility jackets, scarves, cardigans, service uniforms and graphic tops.
+- Kept every motif inside the front torso UV face of the standard 64×64 player skin layout; no external textures or dependencies were added.
+- Clothing style is derived from the NPC's saved appearance seed, so outfits remain stable after world reloads.
+
+## 0.7.2 — Ready-to-play polish and audit fixes
+
+- Added the missing spawn egg item model and extended localization validation to check the model resource.
+- Moved the interaction HUD above the hotbar and made key/action spacing adapt to the actual bound key label.
+- Added a persistent 30-second per-player robbery cooldown per NPC to stop emerald farming by repeated key presses; both failed and successful attempts trigger it.
+- Fixed an escaped literal newline in the README feature list.
+
+## 0.7.1 — Visible hit reaction
+
+- Added a dedicated humanoid civilian model that layers a short flinch pose (torso, head and both arms) over walking and attack animations while hurtTime is active.
+- Kept the standard Minecraft hurt tint and knockback, without adding artificial vertical hopping or changing damage values.
+
+## 0.7.0 — Combat behaviour and bounded group response
+
+- Replaced the generic melee goal with a server-authoritative civilian combat loop: approach, visible wind-up, contact-time range/line-of-sight validation, strike and recovery.
+- Added personality-specific combat pacing and pursuit speed so Bold, Calm, Nervous, Friendly, Lazy and Curious civilians do not all attack identically.
+- Added a short attack telegraph with an arm swing and sound cue; hits still use Minecraft's native humanoid hurt animation and knockback handling.
+- Direct assaults can provoke a counterattack from Bold civilians and, less often, Calm or Curious civilians; other personalities retain their panic/flight tendency.
+- Prevented the panic goal from overriding an NPC's active retaliation, removing the conflicting run-away-and-attack behaviour.
+- Capped local witness intervention at two additional Bold responders per incident area, counting already-engaged responders and processing the nearest witnesses first.
+- Revalidated distance and line of sight at the actual strike moment so a player can avoid a delayed hit by stepping away or breaking sight.
+- Kept trust/fear memories bounded and persistent; no unbounded crime log or per-tick world scan was added.
+
+Build status and in-game verification are tracked separately. A successful automated build confirms compilation and packaging, not animation feel, pathfinding quality or dedicated-server runtime behaviour.
+
+# Changelog
+
+## 0.2.0 — Civilian memory and dialogue
+
+- Added six personality-specific conversation styles.
+- Added first-meeting, repeat-meeting, armed-player, trusted-player, fearful and distrustful replies.
+- Added English and Russian localization for all 27 dialogue lines, plus the civilian entity and spawn egg names.
+- Added per-NPC, per-player trust and fear memory keyed by player UUID.
+- Persisted social memory in entity NBT and capped it at 12 remembered players per NPC.
+- Limited relationship changes to one update per player every 100 game ticks.
+- NPCs are persistent world inhabitants and avoid players they have learned to fear; selected personalities also avoid visibly armed players.
+- Direct and projectile attacks are attributed to the player, where the projectile exposes its owner.
+- Improved automated build documentation and regression checklists.
+
+The automated build confirms compilation and packaging. Client rendering, pathfinding, save/reload behaviour and multiplayer interactions still require in-game verification.
+
+
+## 0.3.0 — First daily routine
+
+- Added personality-specific activity windows, from shorter routines for Lazy and Nervous civilians to longer daytime activity for Curious and Bold civilians.
+- Civilians look toward nearby residents, adding a basic social-awareness cue.
+- Casual walks stop outside each NPC's activity window; panic and threat responses remain active.
+- This lays the groundwork for later home, work, sleep and relationship schedules; those systems are not yet implemented.
+
+
+## 0.4.0 — NPC acquaintance memory
+
+- Added bounded NPC-to-NPC acquaintance records, keyed by persistent entity UUID.
+- Civilians periodically notice up to three nearest residents within ten blocks.
+- Server scans are staggered by entity UUID and run every 100 game ticks to reduce synchronized work.
+- Both sides remember familiarity and encounter count; an encounter is counted again only after at least 30 seconds apart.
+- Acquaintance memory is saved in NBT, capped at eight records per civilian, and safely defaults for older saves.
+- Existing player trust/fear memory, dialogue and personality-based schedules remain intact.
+
+The build validates translations and compiles/packages the mod. Runtime performance, social behaviour, and save/reload compatibility still require in-game testing with multiple civilians.
+
+- Added a low-frequency social approach goal: familiar civilians can walk toward remembered acquaintances during active hours.
+- Social approaches have cooldowns and deterministic pair ownership to prevent NPCs from repeatedly chasing one another.
+
+
+## 0.5.0 — Direct civilian interactions
+
+- Added an in-world interaction prompt while aiming at a civilian within six blocks.
+- Added three configurable key mappings in Controls: Talk, Provoke and Rob.
+- Added a server-validated interaction packet with entity, distance, alive-state and line-of-sight checks.
+- Provoke temporarily makes the civilian retaliate with a melee attack; civilian attack damage and knockback are explicitly configured.
+- Robbery uses personality and remembered fear to determine whether the civilian gives in. Successful intimidation yields 1–3 emeralds and makes the civilian flee; failure triggers an angry response.
+- Added Russian and English strings for all prompts, key names and outcomes.
+- The automated localization validator now checks the new interaction UI and response keys.
+
+The build can validate code and packaging, but the HUD layout, key conflicts, combat feel and server-side behaviour still require in-game testing.
+
+
+## 0.6.0 — Witness reactions
+
+- Added local witnesses for assaults, direct provocations and robberies.
+- Civilians within 12 blocks with line of sight remember the player as a threat.
+- Witnesses lose trust and gain fear; nervous and friendly personalities attempt to flee.
+- Witness reactions use the existing bounded, persistent player-memory data.
+- The witness query runs only when a crime event occurs, avoiding a continuous world scan.
+
+In-game checks still needed: confirm line-of-sight witness selection, group reactions, pathfinding around obstacles, and save/reload persistence.

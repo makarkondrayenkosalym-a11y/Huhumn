@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Static regression checks for Huhumn career, suspicion and routine integration."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(relative: str) -> str:
+    path = ROOT / relative
+    if not path.is_file():
+        raise ValueError(f"Missing required file: {relative}")
+    return path.read_text(encoding="utf-8")
+
+
+def require(source: str, tokens: tuple[str, ...], label: str) -> None:
+    missing = [token for token in tokens if token not in source]
+    if missing:
+        raise ValueError(f"{label} is missing required code markers: {', '.join(missing)}")
+
+
+def main() -> int:
+    try:
+        entity = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
+        police = read("src/main/java/ru/huhumn/police/PoliceManager.java")
+        gunfire = read("src/main/java/ru/huhumn/combat/GunfireReactionManager.java")
+        request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
+        action_packet = read("src/main/java/ru/huhumn/network/NpcActionPacket.java")
+        contract_limiter = read("src/main/java/ru/huhumn/network/ContractActionRateLimiter.java")
+        board_screen = read("src/main/java/ru/huhumn/client/screen/ContractBoardScreen.java")
+        client_input = read("src/main/java/ru/huhumn/client/HuhumnClientInput.java")
+        accept_packet = read("src/main/java/ru/huhumn/network/ContractAcceptPacket.java")
+        cancel_packet = read("src/main/java/ru/huhumn/network/ContractCancelPacket.java")
+        routine = read("src/main/java/ru/huhumn/entity/NpcRoutine.java")
+        career = read("src/main/java/ru/huhumn/career/CareerManager.java")
+        board_packet = read("src/main/java/ru/huhumn/network/ContractBoardDataPacket.java")
+        request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
+        dossier = read("src/main/java/ru/huhumn/client/screen/TargetDossierScreen.java")
+        main_class = read("src/main/java/ru/huhumn/Huhumn.java")
+        client_keys = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
+        gradle = read("gradle.properties")
+        mods_toml = read("src/main/resources/META-INF/mods.toml")
+
+        ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
+        en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
+        if ru.keys() != en.keys():
+            raise ValueError("Russian and English translation key sets differ")
+
+        profiles = re.findall(
+            r'^\s{4}[A-Z_]+\("([a-z_]+)",\s*([\d_]+)L,\s*([\d_]+)L\)[,;]$',
+            routine, re.MULTILINE)
+        if len(profiles) != 6:
+            raise ValueError(f"Expected six routine profiles, found {len(profiles)}")
+        for routine_id, start_text, end_text in profiles:
+            start = int(start_text.replace("_", ""))
+            end = int(end_text.replace("_", ""))
+            if not (0 <= start < 24000 and 0 <= end < 24000) or start == end:
+                raise ValueError(f"Invalid activity window for routine {routine_id}")
+            active_ticks = end - start if start < end else 24000 - start + end
+            if not (0 < active_ticks < 24000):
+                raise ValueError(f"Invalid active-time calculation for routine {routine_id}")
+            if routine_id == "night_owl" and start <= end:
+                raise ValueError("Night-owl schedule must cross midnight")
+            for key in (f"career.huhumn.routine.{routine_id}",
+                        f"career.huhumn.routine.hours.{routine_id}"):
+                if key not in ru or key not in en:
+                    raise ValueError(f"Missing routine translation: {key}")
+
+        for key in ("gui.huhumn.dossier.routine", "gui.huhumn.dossier.hours",
+                    "gui.huhumn.dossier.routine_bonus", "career.huhumn.routine_bonus"):
+            if key not in ru or key not in en:
+                raise ValueError(f"Missing routine/career translation: {key}")
+
+        require(routine, (
+            "EARLY_BIRD",
+            "NIGHT_OWL",
+            "fromAppearance",
+            "Math.floorMod(dayTime, 24_000L)",
+            "return time >= startTick || time < endTick",
+        ), "Routine model")
+
+        require(entity, (
+            'private static final double POLICE_MOVEMENT_SPEED = 0.29D;',
+            'double movementSpeed = isPoliceOfficer()',
+            '? POLICE_MOVEMENT_SPEED : getPersonality().movementSpeed();',
+            'if (damaged && !level().isClientSide && attacker != null && !isDeadOrDying())',
+            '!isKnockedDown() && !isRetaliating() && super.canUse()',
+            '!isKnockedDown() && !isRetaliating() && super.canContinueToUse()',
+            "spreadMurderRumor",
+            "rememberRumoredMurder",
+            "lastRumoredMurderNpcName",
+            'memoryTag.putString("LastRumoredMurderNpcName"',
+            'memoryTag.getString("LastRumoredMurderNpcName")',
+            'case "murder"',
+            "getRoutine()",
+            "NpcRoutine.fromAppearance",
+            "public boolean isWithinDailyActivityWindow()",
+            "enum SuspicionStage",
+            "recordSuspiciousActivity",
+            "getSuspicionOf",
+            "getSuspicionStage",
+            "hasIdentifiedPlayerSince",
+            "hasRecentSuspicionOf",
+            'memoryTag.putInt("Suspicion"',
+            'memoryTag.putLong("LastSuspicionUpdateTick"',
+            'memoryTag.putLong("LastSuspicionEventTick"',
+            'memoryTag.putLong("LastIdentifiedTick"',
+            'memoryTag.putBoolean("RecognizedPlayer"',
+            'memoryTag.getInt("Suspicion")',
+            'memoryTag.getLong("LastIdentifiedTick")',
+        ), "NPC suspicion and routine memory")
+
+        require(main_class, (
+            "ContractBoardRequestPacket.clearForServerStop()",
+            "GunfireReactionManager.clearForServerStop()",
+            "remainingMurderRumorSlots = 3",
+            "witness.spreadMurderRumor(deceased, identifiedAttacker)",
+            "remainingMurderRumorSlots--",
+        ), "Bounded direct-witness murder rumours")
+
+        require(ru, (
+            "dialogue.huhumn.heard_murder",
+        ), "Russian murder rumour localization")
+        require(en, (
+            "dialogue.huhumn.heard_murder",
+        ), "English murder rumour localization")
+
+        require(police, (
+            "MAX_TRACKED_SUSPECTS = 256",
+            "trimDispatchMap",
+            "while (LAST_DISPATCH_BY_PLAYER.size() > MAX_TRACKED_SUSPECTS)",
+            "LAST_DISPATCH_BY_PLAYER.clear()",
+        ), "Bounded police cooldown cache")
+
+        require(request_packet, (
+            "MAX_TRACKED_PLAYERS = 512",
+            "trimRecentRequests",
+            "while (LAST_REQUEST_BY_PLAYER.size() > MAX_TRACKED_PLAYERS)",
+            "clearForServerStop",
+        ), "Bounded board request cache")
+
+        require(gunfire, (
+            "MAX_TRACKED_SHOOTERS = 512",
+            "trimRecentShooters",
+            "while (LAST_SCAN_BY_SHOOTER.size() > MAX_TRACKED_SHOOTERS)",
+            "clearForServerStop",
+        ), "Bounded gunfire shooter cache")
+
+        require(action_packet, (
+            "ACTION_COOLDOWN_TICKS = 6L",
+            "HuhumnLastNpcActionTick",
+            "now - lastAction < ACTION_COOLDOWN_TICKS",
+        ), "NPC action packet rate limiter")
+
+        require(contract_limiter, (
+            "HuhumnLastContractActionPacketTick",
+            "ACTION_COOLDOWN_TICKS = 5L",
+            "now - lastAction < ACTION_COOLDOWN_TICKS",
+        ), "Contract action packet rate limiter")
+        require(accept_packet, (
+            "ContractActionRateLimiter.allow(player)",
+        ), "Contract acceptance rate limit")
+        require(cancel_packet, (
+            "ContractActionRateLimiter.allow(player)",
+        ), "Contract cancellation rate limit")
+        require(board_screen, (
+            "lastKnownBoard",
+            "clearCachedBoard",
+            "lastKnownBoard = board",
+            "cancelButton.active = receivedServerData && board.activeTarget() != null",
+        ), "Contract board client cache and cached controls")
+        require(client_input, (
+            "ClientPlayerNetworkEvent.LoggingOut",
+            "ContractBoardScreen.clearCachedBoard()",
+        ), "Contract board cache session cleanup")
+
+        require(career, (
+            "NpcRoutine",
+            'private static final String LEGACY_ACTIVE_DIMENSION = "ActiveDimension";',
+            "data.getUUID(ACTIVE_TARGET).equals(deceased.getUUID())",
+            "data.remove(LEGACY_ACTIVE_DIMENSION)",
+            "hasIdentifiedPlayerSince(attacker, acceptedAt)",
+            "hasRecentSuspicionOf(attacker, acceptedAt, 70)",
+            'data.getLong("AcceptedAt")',
+            "ROUTINE_CONTRACT_BONUS",
+            "routineBonusEarned",
+            "deceased.isWithinDailyActivityWindow()",
+            "memoryWitnesses",
+            "sceneObservers",
+            "syncBoard(player)",
+        ), "Career resolution and timing bonus")
+
+        require(board_packet, (
+            "offer.female()",
+            "offer.bodyType()",
+            "offer.hairStyle()",
+            "offer.outfitVariant()",
+            "board.abandoned()",
+            "buffer.readBoolean()",
+            "buffer.readVarInt()",
+        ), "Career board packet")
+
+        require(dossier, (
+            "offer.routine()",
+            "routine.hoursTranslationKey()",
+            "ROUTINE_CONTRACT_BONUS",
+            "private static final int COMPACT_CONTENT_HEIGHT",
+            "private boolean compactLayout()",
+            "graphics.enableScissor(",
+            "graphics.disableScissor()",
+            "public boolean mouseScrolled(",
+            "scrollOffset",
+            "drawCompactDetail(",
+        ), "Responsive, scrollable target dossier")
+        if "dimension.equals(data.getString(ACTIVE_DIMENSION))" in career:
+            raise ValueError("Contract resolution must follow the target UUID across dimensions")
+
+        require(request_packet, (
+            "REQUEST_COOLDOWN_TICKS",
+            "LAST_REQUEST_BY_PLAYER",
+            "context.setPacketHandled(true)",
+        ), "Career board request limiter")
+
+        packet_ids = []
+        for line in main_class.splitlines():
+            if "NETWORK.messageBuilder(" in line:
+                parts = line.split("NETWORK.messageBuilder(", 1)[1].split(",")
+                if len(parts) < 2:
+                    raise ValueError("Could not read a registered network packet ID")
+                packet_ids.append(parts[1].strip())
+        if not packet_ids:
+            raise ValueError("No registered network packet IDs found")
+        if len(packet_ids) != len(set(packet_ids)):
+            raise ValueError("Duplicate network packet IDs detected")
+
+        protocol_line = next(
+            (line for line in main_class.splitlines()
+             if "PROTOCOL_VERSION" in line and "=" in line), "")
+        protocol_parts = protocol_line.split('"')
+        if len(protocol_parts) < 2 or protocol_parts[1] != "4":
+            raise ValueError("Network protocol must remain 4 (no packet schema change)")
+
+        career_key_line = next(
+            (line for line in client_keys.splitlines()
+             if "CAREER_KEY" in line and "new KeyMapping" in line), "")
+        if "GLFW_KEY_P" not in career_key_line:
+            raise ValueError("Career key must remain P (vanilla Advancements uses L)")
+
+        if "mod_version=0.26.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.26.0")
+        if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
+            raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
+        if "forge_version_range=[47.3.10,48)" not in gradle:
+            raise ValueError("Huhumn must only claim supported Forge 47.x releases")
+        if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
+            raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
+
+        for key in ("gui.huhumn.dossier.bonus_short",):
+            if key not in ru or key not in en:
+                raise ValueError(f"Missing responsive dossier localization: {key}")
+
+        print(
+            "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
+            "six deterministic routines, responsive dossier scroll, "
+            f"{len(packet_ids)} unique network IDs (protocol 4), "
+            f"{len(ru)} matching RU/EN translations."
+        )
+        return 0
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        print(f"Career validation failed: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

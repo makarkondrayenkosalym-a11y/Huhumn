@@ -1,0 +1,272 @@
+package ru.huhumn;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+import ru.huhumn.network.NpcActionPacket;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraft.commands.Commands;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import ru.huhumn.population.UrbanPopulationManager;
+import ru.huhumn.police.PoliceManager;
+import ru.huhumn.compat.TaCZCompat;
+import ru.huhumn.combat.GunfireReactionManager;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+import ru.huhumn.entity.HumanNpcEntity;
+import ru.huhumn.career.CareerManager;
+import ru.huhumn.network.ContractBoardRequestPacket;
+import ru.huhumn.network.ContractBoardDataPacket;
+import ru.huhumn.network.ContractAcceptPacket;
+import net.minecraftforge.network.PacketDistributor;
+
+import java.util.Comparator;
+import java.util.List;
+
+@Mod(Huhumn.MOD_ID)
+public class Huhumn {
+    public static final String MOD_ID = "huhumn";
+    private static final String PROTOCOL_VERSION = "4";
+    public static final SimpleChannel NETWORK = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(MOD_ID, "main"),
+            () -> PROTOCOL_VERSION,
+            PROTOCOL_VERSION::equals,
+            PROTOCOL_VERSION::equals);
+
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    public static final DeferredRegister<net.minecraft.world.item.Item> ITEMS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+
+    public static final RegistryObject<EntityType<HumanNpcEntity>> HUMAN_NPC =
+            ENTITIES.register("human_npc", () -> EntityType.Builder
+                    .of(HumanNpcEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(10)
+                    .build("human_npc"));
+
+    public static final RegistryObject<SpawnEggItem> HUMAN_NPC_SPAWN_EGG =
+            ITEMS.register("human_npc_spawn_egg", () -> new ForgeSpawnEggItem(
+                    HUMAN_NPC, 0xB58A68, 0x4B3428,
+                    new net.minecraft.world.item.Item.Properties()));
+
+    public Huhumn() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, UrbanPopulationManager.SPEC);
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        NETWORK.messageBuilder(NpcActionPacket.class, 0, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(NpcActionPacket::encode)
+                .decoder(NpcActionPacket::decode)
+                .consumerMainThread(NpcActionPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ContractBoardRequestPacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ContractBoardRequestPacket::encode)
+                .decoder(ContractBoardRequestPacket::decode)
+                .consumerMainThread(ContractBoardRequestPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ContractBoardDataPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ContractBoardDataPacket::encode)
+                .decoder(ContractBoardDataPacket::decode)
+                .consumerMainThread(ContractBoardDataPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ContractAcceptPacket.class, 3, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ContractAcceptPacket::encode)
+                .decoder(ContractAcceptPacket::decode)
+                .consumerMainThread(ContractAcceptPacket::handle)
+                .add();
+        NETWORK.messageBuilder(ru.huhumn.network.ContractCancelPacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ru.huhumn.network.ContractCancelPacket::encode)
+                .decoder(ru.huhumn.network.ContractCancelPacket::decode)
+                .consumerMainThread(ru.huhumn.network.ContractCancelPacket::handle)
+                .add();
+        ENTITIES.register(modBus);
+        ITEMS.register(modBus);
+        modBus.addListener(this::createAttributes);
+        modBus.addListener(this::addCreativeTabItems);
+        MinecraftForge.EVENT_BUS.register(this);
+        TaCZCompat.register();
+    }
+
+    @SubscribeEvent
+    public void registerCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("huhumn")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("natural")
+                        .then(Commands.literal("on").executes(context -> {
+                            UrbanPopulationManager.setCommandOverride(true);
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal("Естественный городской спавн Huhumn включён."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(context -> {
+                            UrbanPopulationManager.setCommandOverride(false);
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal("Естественный городской спавн Huhumn выключен."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(context -> {
+                            boolean enabled = UrbanPopulationManager.isEnabled();
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal("Естественный городской спавн Huhumn: "
+                                            + (enabled ? "включён" : "выключен")
+                                            + ". Команда действует до остановки сервера."), false);
+                            return 1;
+                        })))
+                .then(Commands.literal("police")
+                        .then(Commands.literal("on").executes(context -> {
+                            PoliceManager.setEnabled(true);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_enabled"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(context -> {
+                            PoliceManager.setEnabled(false);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_disabled"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(context -> {
+                            boolean enabled = PoliceManager.isEnabled();
+                            int nearby = PoliceManager.countNear(context.getSource().getLevel(),
+                                    context.getSource().getPosition(), 48.0D);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_status",
+                                            enabled ? Component.translatable("command.huhumn.enabled")
+                                                    : Component.translatable("command.huhumn.disabled"),
+                                            nearby), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("dispatch")
+                                .executes(context -> {
+                                    int spawned = PoliceManager.dispatch(context.getSource().getLevel(),
+                                            context.getSource().getPosition(), null, 2, 6);
+                                    context.getSource().sendSuccess(
+                                            () -> Component.translatable("command.huhumn.police_spawned", spawned), true);
+                                    return spawned;
+                                })
+                                .then(Commands.argument("count", IntegerArgumentType.integer(1, 6))
+                                        .executes(context -> {
+                                            int count = IntegerArgumentType.getInteger(context, "count");
+                                            int spawned = PoliceManager.dispatch(context.getSource().getLevel(),
+                                                    context.getSource().getPosition(), null, count, 6);
+                                            context.getSource().sendSuccess(
+                                                    () -> Component.translatable("command.huhumn.police_spawned", spawned), true);
+                                            return spawned;
+                                        })))
+                        .then(Commands.literal("clear").executes(context -> {
+                            int removed = PoliceManager.clearNear(context.getSource().getLevel(),
+                                    context.getSource().getPosition(), 128.0D);
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.police_cleared", removed), true);
+                            return removed;
+                        }))));
+    }
+
+    @SubscribeEvent
+    public void onPlayerClone(PlayerEvent.Clone event) {
+        CareerManager.copyOnClone(event.getOriginal(), event.getEntity());
+    }
+
+    @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent event) {
+        UrbanPopulationManager.clearCommandOverride();
+        PoliceManager.clearOverride();
+        ContractBoardRequestPacket.clearForServerStop();
+        GunfireReactionManager.clearForServerStop();
+    }
+
+    @SubscribeEvent
+    public void onHumanNpcDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof HumanNpcEntity deceased)
+                || deceased.level().isClientSide
+                || !(deceased.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        final Player attacker;
+        if (event.getSource().getEntity() instanceof Player player) {
+            attacker = player;
+        } else if (event.getSource().getEntity() instanceof Projectile projectile
+                && projectile.getOwner() instanceof Player player) {
+            attacker = player;
+        } else {
+            attacker = null;
+        }
+
+        List<HumanNpcEntity> witnesses = level.getEntitiesOfClass(
+                HumanNpcEntity.class,
+                deceased.getBoundingBox().inflate(14.0D),
+                witness -> witness != deceased && witness.isAlive()
+                        && witness.distanceToSqr(deceased) <= 196.0D
+                        && witness.hasLineOfSight(deceased)
+        );
+        witnesses.sort(Comparator.comparingDouble((HumanNpcEntity witness) -> witness.distanceToSqr(deceased)));
+
+        int alreadyResponding = attacker == null ? 0 : level.getEntitiesOfClass(
+                HumanNpcEntity.class,
+                deceased.getBoundingBox().inflate(14.0D),
+                witness -> witness != deceased && witness.isActivelyFighting(attacker)
+        ).size();
+        int remainingResponseSlots = Math.max(0, 3 - alreadyResponding);
+        // Keep the death scene readable: no more than two NPCs shout during a single incident.
+        int remainingSpeechSlots = 2;
+        // A murder story can reach at most three existing acquaintances; hearsay never chains.
+        int remainingMurderRumorSlots = 3;
+        boolean attackerIdentifiedByWitness = false;
+
+        for (HumanNpcEntity witness : witnesses) {
+            boolean maySpeak = remainingSpeechSlots > 0;
+            // Seeing the victim is enough to grieve, but not to identify a killer who is hidden.
+            Player identifiedAttacker = attacker != null && witness.hasLineOfSight(attacker)
+                    ? attacker : null;
+            if (identifiedAttacker != null) attackerIdentifiedByWitness = true;
+            boolean joined = witness.witnessNpcDeath(
+                    deceased, identifiedAttacker,
+                    identifiedAttacker != null && remainingResponseSlots > 0, maySpeak);
+            if (joined) remainingResponseSlots--;
+            if (maySpeak) remainingSpeechSlots--;
+
+            // Only a witness who actually saw the offender may tell one known acquaintance.
+            if (identifiedAttacker != null && remainingMurderRumorSlots > 0
+                    && witness.spreadMurderRumor(deceased, identifiedAttacker)) {
+                remainingMurderRumorSlots--;
+            }
+        }
+        if (attacker != null && attackerIdentifiedByWitness) {
+            PoliceManager.reportCrime(level, attacker, deceased.position(), "murder");
+        }
+        CareerManager.onTargetDeath(level, deceased, attacker);
+    }
+
+    private void createAttributes(EntityAttributeCreationEvent event) {
+        event.put(HUMAN_NPC.get(), HumanNpcEntity.createAttributes().build());
+    }
+
+    private void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            event.accept(HUMAN_NPC_SPAWN_EGG);
+        }
+    }
+}
