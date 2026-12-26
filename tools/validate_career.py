@@ -57,6 +57,7 @@ def main() -> int:
         client_keys = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         gradle = read("gradle.properties")
         mods_toml = read("src/main/resources/META-INF/mods.toml")
+        city_block = read("src/main/java/ru/huhumn/block/CityPropBlock.java")
 
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
@@ -319,16 +320,19 @@ def main() -> int:
         require(main_class, (
             "CIGARETTE", "CigaretteItem", "CreativeModeTabs.TOOLS_AND_UTILITIES",
             "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_NEWSPAPER", "CityNewspaperItem",
-            "CreativeModeTabs.FOOD_AND_DRINKS",
-        ), "Cigarette and city item registration")
+            "CreativeModeTabs.FOOD_AND_DRINKS", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
+            "CITY_BENCH", "CITY_TRASH_BIN", "CITY_STREET_LAMP", "CITY_BUS_STOP_SIGN",
+            "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTabs.DECORATIONS",
+        ), "City block/item registration")
         require(appearance, (
-            "OUTFIT_VARIANTS = 32", "random.nextInt(16)", "random.nextInt(64)",
-            "outfit += 16", "headwearVariant",
-        ), "32 seed-derived civilian outfits and accessory choices")
+            "OUTFIT_VARIANTS = 48", "random.nextInt(16)", "random.nextInt(64)",
+            "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)", "headwear = 8 + wardrobe.nextInt(4)",
+            "headwearVariant",
+        ), "48 seed-derived civilian outfits and new accessories")
         require(skin_texture, (
             "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
-            "case 31 ->", "case 30 ->",
-        ), "32 hand-authored vanilla UV clothing patterns")
+            "case 47 ->", "case 46 ->", "case 32 ->", "drawScarf", "switch(Math.floorMod(variant,12))",
+        ), "48 vanilla UV clothing patterns and accessories")
         require(coffee_item, (
             "UseAnim.DRINK", "MobEffects.MOVEMENT_SPEED", "20*25",
             "Huhumn.PAPER_CUP.get()", "item.huhumn.coffee.finished",
@@ -376,7 +380,9 @@ def main() -> int:
         require(career, (
             "awardStreetRobberyCredits(ServerPlayer player, int requestedAmount)",
             'case "cigarette"', "new ItemStack(spec.item(), spec.count())",
-        ), "Wallet rewards and stack-count-aware supplies purchases")
+            "awardRecyclingCredit(ServerPlayer player, long gameTime)", '"RecyclingDay"', '"RecyclingCount"',
+            "final int dailyLimit = 5",
+        ), "Wallet rewards, daily recycling limit and supplies purchases")
         require(supply_screen, (
             'new GearPurchasePacket("cigarette")', 'new GearPurchasePacket("coffee")',
             'new GearPurchasePacket("newspaper")', "CIGARETTE_PRICE=22",
@@ -388,6 +394,14 @@ def main() -> int:
             "CareerProgression.progress(board.experience())",
             "g.renderItem(new ItemStack(e.item())",
         ), "Interactive armory UI with real item icons")
+        require(city_block, (
+            "Kind.TRASH_BIN", "Kind.BUS_STOP_SIGN", "Huhumn.PAPER_CUP.get()", "held.is(Items.PAPER)",
+            "CareerManager.awardRecyclingCredit", "lightLevel(state -> 14)",
+            "city.huhumn.bus_stop.day", "city.huhumn.bus_stop.night", "getShape", "rotateShape",
+        ), "Functional city props and daily recycling reward")
+        require(dossier, ('case 47 -> "polo_jacket"', 'case 32 -> "knit_sweater"'),
+                "Dossier outfit names for new wardrobe variants")
+
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 
@@ -399,7 +413,7 @@ def main() -> int:
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
             "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
             "ambient smoking, weighted street robbery rewards, supplies shop, "
-            "32 civilian wardrobe styles with headwear, takeaway coffee and daily newspaper, "
+            "48 civilian wardrobe styles, new accessories, six urban props and daily recycling, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 5), "
             f"{len(ru)} matching RU/EN translations."

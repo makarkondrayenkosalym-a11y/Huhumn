@@ -230,6 +230,28 @@ public final class CareerManager {
         return awarded;
     }
 
+    /** One small credit for recycling paper or cups, up to five times per game day. */
+    public static int awardRecyclingCredit(ServerPlayer player, long gameTime) {
+        final int dailyLimit = 5;
+        CompoundTag data = getData(player);
+        long day = Math.floorDiv(Math.max(0L, gameTime), 24_000L);
+        if (!data.contains("RecyclingDay") || data.getLong("RecyclingDay") != day) {
+            data.putLong("RecyclingDay", day);
+            data.putInt("RecyclingCount", 0);
+        }
+        int used = nonNegative(data, "RecyclingCount");
+        if (used >= dailyLimit) {
+            player.sendSystemMessage(Component.translatable("city.huhumn.recycle.limit", dailyLimit));
+            return 0;
+        }
+        used++;
+        data.putInt("RecyclingCount", used);
+        add(data, "Credits", 1);
+        player.sendSystemMessage(Component.translatable("city.huhumn.recycle.success", used, dailyLimit));
+        syncBoard(player);
+        return 1;
+    }
+
     /**
      * Server-authoritative armory purchase. The client sends only a whitelisted ID;
      * price, unlock level and the item stack are selected here after inventory validation.

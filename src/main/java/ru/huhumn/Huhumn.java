@@ -6,6 +6,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
@@ -47,6 +49,7 @@ import ru.huhumn.item.TacticalArmorMaterial;
 import ru.huhumn.item.CigaretteItem;
 import ru.huhumn.item.CoffeeItem;
 import ru.huhumn.item.CityNewspaperItem;
+import ru.huhumn.block.CityPropBlock;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.Comparator;
@@ -64,6 +67,8 @@ public class Huhumn {
 
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    public static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<net.minecraft.world.item.Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 
@@ -104,6 +109,24 @@ public class Huhumn {
             ITEMS.register("newspaper", () -> new CityNewspaperItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<CityPropBlock> CITY_BENCH = BLOCKS.register("city_bench", () -> CityPropBlock.create(CityPropBlock.Kind.BENCH));
+    public static final RegistryObject<CityPropBlock> CITY_TRASH_BIN = BLOCKS.register("city_trash_bin", () -> CityPropBlock.create(CityPropBlock.Kind.TRASH_BIN));
+    public static final RegistryObject<CityPropBlock> CITY_STREET_LAMP = BLOCKS.register("city_street_lamp", () -> CityPropBlock.create(CityPropBlock.Kind.STREET_LAMP));
+    public static final RegistryObject<CityPropBlock> CITY_BUS_STOP_SIGN = BLOCKS.register("city_bus_stop_sign", () -> CityPropBlock.create(CityPropBlock.Kind.BUS_STOP_SIGN));
+    public static final RegistryObject<CityPropBlock> CITY_TRAFFIC_CONE = BLOCKS.register("city_traffic_cone", () -> CityPropBlock.create(CityPropBlock.Kind.TRAFFIC_CONE));
+    public static final RegistryObject<CityPropBlock> CITY_MAILBOX = BLOCKS.register("city_mailbox", () -> CityPropBlock.create(CityPropBlock.Kind.MAILBOX));
+
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_BENCH_ITEM = blockItem("city_bench", CITY_BENCH);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_TRASH_BIN_ITEM = blockItem("city_trash_bin", CITY_TRASH_BIN);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_STREET_LAMP_ITEM = blockItem("city_street_lamp", CITY_STREET_LAMP);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_BUS_STOP_SIGN_ITEM = blockItem("city_bus_stop_sign", CITY_BUS_STOP_SIGN);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_TRAFFIC_CONE_ITEM = blockItem("city_traffic_cone", CITY_TRAFFIC_CONE);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_MAILBOX_ITEM = blockItem("city_mailbox", CITY_MAILBOX);
+
+    private static RegistryObject<net.minecraft.world.item.Item> blockItem(String id, RegistryObject<? extends Block> block) {
+        return ITEMS.register(id, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
+    }
+
     public Huhumn() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, UrbanPopulationManager.SPEC);
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -138,6 +161,7 @@ public class Huhumn {
                 .consumerMainThread(GearPurchasePacket::handle)
                 .add();
         ENTITIES.register(modBus);
+        BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::createAttributes);
         modBus.addListener(this::addCreativeTabItems);
@@ -314,6 +338,13 @@ public class Huhumn {
             event.accept(CIGARETTE);
             event.accept(CITY_NEWSPAPER);
             event.accept(PAPER_CUP);
+        } else if (event.getTabKey() == CreativeModeTabs.DECORATIONS) {
+            event.accept(CITY_BENCH_ITEM);
+            event.accept(CITY_TRASH_BIN_ITEM);
+            event.accept(CITY_STREET_LAMP_ITEM);
+            event.accept(CITY_BUS_STOP_SIGN_ITEM);
+            event.accept(CITY_TRAFFIC_CONE_ITEM);
+            event.accept(CITY_MAILBOX_ITEM);
         }
     }
 }

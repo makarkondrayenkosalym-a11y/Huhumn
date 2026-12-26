@@ -214,8 +214,9 @@ public final class NpcSkinTexture {
         }
         if (appearance.hairStyle()==3||appearance.hairStyle()==8||appearance.hairStyle()==9||appearance.hairStyle()==11)
             rect(img,56,8,2,8,hairShadow);
-        if (style==2||style==31) drawHood(img,shirt);
-        else drawCivilianHeadwear(img,appearance.headwearVariant(),shirt);
+        if (style == 2 || style == 31 || style == 36) drawHood(img, shirt);
+        else drawCivilianHeadwear(img, appearance.headwearVariant(), shirt);
+        if (appearance.headwearVariant() == 11) drawScarf(img, shirt);
 
         limb(img,44,36,jacketShadow); limb(img,52,52,jacketShadow);
         switch(style) {
@@ -232,18 +233,24 @@ public final class NpcSkinTexture {
             case 22 -> { rect(img,20,36,8,3,jacketShadow);rect(img,21,39,1,8,jacketLight);rect(img,26,39,1,8,jacketLight);rect(img,23,39,2,8,jacketShadow); }
             case 5,6,8,13,18,24,25,26,29 -> { rect(img,20,36,8,1,jacketLight);rect(img,20,46,8,1,jacketShadow); }
             case 7,11,15 -> { rect(img,20,36,1,12,jacketShadow);rect(img,27,36,1,12,jacketShadow);rect(img,21,37,6,1,jacketLight); }
+            case 32,35,39,43,45,47 -> { rect(img,20,36,8,1,jacketLight); rect(img,20,46,8,1,jacketShadow); }
+            case 33,34,38,42,46 -> { rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow); rect(img,23,36,2,12,shade(shirt,.62F)); }
+            case 36,40,41,44 -> { rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow); rect(img,21,37,6,2,jacketLight); rect(img,21,44,6,2,jacketShadow); }
+            case 37 -> { rect(img,20,36,2,4,jacketShadow); rect(img,26,36,2,4,jacketShadow); rect(img,22,38,4,9,jacketLight); }
             default -> { }
         }
         if(style==19||style==17){sleeveStripe(img,44,36,jacketLight);sleeveStripe(img,52,52,jacketLight);}
         else if(style==23||style==30){int[] gold=new int[]{210,190,105};sleeveStripe(img,44,36,gold);sleeveStripe(img,52,52,gold);}
-        else if(style==21){sleeveStripe(img,44,36,jacketLight);sleeveStripe(img,52,52,jacketLight);}
+        else if(style==21||style==33||style==36||style==38||style==42){sleeveStripe(img,44,36,jacketLight);sleeveStripe(img,52,52,jacketLight);}
+        else if(style==39){int[] sport=new int[]{226,224,205};sleeveStripe(img,44,36,sport);sleeveStripe(img,52,52,sport);}
+        else if(style==44){int[] trail=new int[]{202,174,107};sleeveStripe(img,44,36,trail);sleeveStripe(img,52,52,trail);}
         rect(img,4,43,4,4,pantsShadow);rect(img,4,59,4,4,pantsShadow);
         rect(img,4,46,4,1,shade(pants,.52F));rect(img,4,62,4,1,shade(pants,.52F));
     }
 
     private static void drawCivilianHeadwear(NativeImage img,int variant,int[] shirt) {
         int[] cloth=shade(shirt,.88F),dark=shade(shirt,.54F),light=shade(shirt,1.28F);
-        switch(Math.floorMod(variant,8)) {
+        switch(Math.floorMod(variant,12)) {
             case 2 -> { // baseball cap
                 rect(img,40,0,8,3,dark);rect(img,40,8,8,2,cloth);rect(img,40,10,8,1,dark);
                 rect(img,32,8,2,2,dark);rect(img,54,8,2,2,dark);rect(img,43,9,2,1,light);
@@ -268,8 +275,35 @@ public final class NpcSkinTexture {
                 rect(img,40,0,8,2,dark);rect(img,40,8,8,2,cloth);rect(img,40,10,8,1,dark);
                 rect(img,32,8,3,2,dark);rect(img,53,8,3,2,dark);
             }
+            case 8 -> { // everyday glasses
+                int[] frame = new int[]{43,47,50};
+                rect(img,40,11,3,1,frame); rect(img,40,12,1,2,frame);
+                rect(img,42,13,1,1,frame); rect(img,44,11,3,1,frame);
+                rect(img,46,12,1,2,frame); rect(img,44,13,1,1,frame);
+                rect(img,43,12,1,1,shade(frame,1.35F));
+            }
+            case 9 -> { // sunglasses with blue-grey lens highlights
+                int[] frame = new int[]{29,34,41};
+                rect(img,40,11,4,3,frame); rect(img,44,11,4,3,frame);
+                rect(img,41,12,2,1,new int[]{82,117,131});
+                rect(img,45,12,2,1,new int[]{82,117,131});
+                rect(img,43,12,2,1,frame);
+            }
+            case 10 -> { // fabric face covering
+                int[] mask = shade(shirt,1.12F), seam = shade(shirt,.58F);
+                rect(img,41,14,6,2,mask); rect(img,42,14,4,1,shade(mask,1.2F));
+                px(img,41,14,rgba(seam,255)); px(img,46,14,rgba(seam,255));
+                px(img,43,15,rgba(seam,255));
+            }
             default -> { }
         }
+    }
+
+    private static void drawScarf(NativeImage img,int[] shirt) {
+        int[] fabric=shade(shirt,1.18F),shadow=shade(shirt,.58F);
+        rect(img,20,36,8,2,shadow); rect(img,21,36,6,1,fabric);
+        rect(img,23,38,2,6,fabric); rect(img,24,39,1,4,shadow);
+        rect(img,20,44,2,2,fabric); rect(img,26,44,2,2,shadow);
     }
 
     private static void drawHood(NativeImage img,int[] shirt) {
@@ -433,6 +467,97 @@ public final class NpcSkinTexture {
                 rect(img,20,20,8,3,dark);rect(img,22,22,1,5,light);rect(img,25,22,1,5,light);
                 rect(img,21,28,6,3,dark);rect(img,22,29,4,1,mid);rect(img,20,31,8,1,accent);
             }
+            case 32 -> { // knit sweater and woven chest motif
+                rect(img,21,20,6,2,dark); rect(img,20,30,8,2,dark);
+                for(int y=23;y<=29;y+=2) for(int x=21;x<28;x+=2) px(img,x,y,rgba(light,255));
+                rect(img,23,23,2,4,accent); px(img,22,25,rgba(accent,255)); px(img,25,25,rgba(accent,255));
+            }
+            case 33 -> { // leather biker jacket and metal zip
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,21,20,2,12,mid); rect(img,25,20,2,12,dark);
+                rect(img,23,20,2,12,shade(base,.48F)); rect(img,24,20,1,12,light);
+                px(img,24,24,rgba(new int[]{195,190,174},255)); px(img,24,29,rgba(new int[]{195,190,174},255));
+            }
+            case 34 -> { // business suit and tie
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,22,20,2,4,light); rect(img,24,20,2,4,light);
+                rect(img,23,23,2,8,new int[]{112,43,47}); px(img,23,22,rgba(new int[]{112,43,47},255));
+                rect(img,21,29,6,1,dark);
+            }
+            case 35 -> { // denim shirt with stitched pockets and brass buttons
+                rect(img,23,20,2,12,dark); rect(img,24,20,1,12,light);
+                rect(img,20,23,3,3,mid); rect(img,25,23,3,3,mid);
+                rect(img,20,23,3,1,light); rect(img,25,23,3,1,light);
+                px(img,21,25,rgba(new int[]{191,157,91},255)); px(img,26,25,rgba(new int[]{191,157,91},255));
+                for(int y=22;y<=29;y+=3) px(img,24,y,rgba(light,255));
+            }
+            case 36 -> { // insulated winter parka and toggles
+                rect(img,20,20,8,2,light); rect(img,20,30,8,2,dark);
+                rect(img,22,22,4,9,mid); rect(img,23,22,2,9,dark);
+                for(int y=24;y<=29;y+=2) px(img,24,y,rgba(accent,255));
+                rect(img,20,24,2,5,light); rect(img,26,24,2,5,light);
+            }
+            case 37 -> { // café apron with pocket and straps
+                rect(img,21,20,6,2,dark); rect(img,22,22,4,9,shade(base,.72F));
+                rect(img,22,26,4,3,light); rect(img,23,27,2,1,dark);
+                rect(img,20,21,1,7,accent); rect(img,27,21,1,7,accent);
+            }
+            case 38 -> { // postal coat, shoulder strap and patch
+                rect(img,20,20,8,2,dark); rect(img,22,22,2,10,mid); rect(img,24,22,2,10,dark);
+                for(int i=0;i<6;i++) px(img,21+i,22+i,rgba(light,255));
+                rect(img,25,23,2,3,accent); px(img,26,24,rgba(light,255));
+                rect(img,20,30,8,1,dark);
+            }
+            case 39 -> { // athletic zip tracksuit
+                rect(img,20,23,8,1,light); rect(img,20,27,8,1,light);
+                rect(img,23,20,2,12,dark); rect(img,24,20,1,12,accent);
+                rect(img,20,30,8,1,dark);
+            }
+            case 40 -> { // rain poncho with draped silhouette
+                rect(img,20,20,8,3,light); rect(img,20,23,2,7,mid); rect(img,26,23,2,7,mid);
+                rect(img,22,22,4,9,dark); rect(img,23,23,2,8,light);
+                for(int y=25;y<=29;y+=2) px(img,24,y,rgba(accent,255));
+            }
+            case 41 -> { // quilted vest
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,21,20,6,2,light); rect(img,21,30,6,2,mid);
+                for(int y=23;y<=29;y+=3) rect(img,21,y,6,1,light);
+                rect(img,23,22,2,9,dark);
+            }
+            case 42 -> { // security uniform with chest insignia
+                rect(img,20,20,8,2,dark); rect(img,22,22,4,9,mid);
+                rect(img,21,23,2,3,light); rect(img,25,23,2,3,light);
+                rect(img,25,21,2,2,new int[]{190,161,78}); rect(img,20,30,8,1,dark);
+                px(img,26,22,rgba(new int[]{238,213,139},255));
+            }
+            case 43 -> { // medical scrubs and pocket
+                rect(img,22,20,4,1,dark); px(img,22,21,rgba(light,255)); px(img,25,21,rgba(light,255));
+                rect(img,23,22,2,2,dark); rect(img,20,25,3,3,light); rect(img,25,25,3,3,light);
+                px(img,21,26,rgba(accent,255));
+            }
+            case 44 -> { // hiking vest with webbing and cargo pockets
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,21,22,6,2,light); rect(img,21,27,2,4,mid); rect(img,25,27,2,4,mid);
+                rect(img,23,22,2,10,dark); px(img,24,25,rgba(accent,255));
+            }
+            case 45 -> { // reinforced work shirt with pen pocket
+                rect(img,23,20,2,12,dark); rect(img,24,20,1,12,light);
+                rect(img,20,28,2,3,mid); rect(img,26,28,2,3,mid);
+                rect(img,25,22,2,4,light); px(img,26,23,rgba(accent,255));
+                rect(img,20,20,8,1,light);
+            }
+            case 46 -> { // long cardigan and contrast buttons
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,21,20,2,12,light); rect(img,25,20,2,12,light);
+                rect(img,23,20,2,12,mid);
+                for(int y=23;y<=29;y+=3) px(img,24,y,rgba(new int[]{215,200,150},255));
+            }
+            case 47 -> { // collared casual jacket
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,21,20,2,3,light); rect(img,25,20,2,3,light);
+                rect(img,23,22,2,10,mid); rect(img,24,23,1,8,dark);
+                rect(img,20,30,8,1,dark);
+            }
         }
     }
 
@@ -442,6 +567,10 @@ public final class NpcSkinTexture {
             case 16,18,26 -> { rect(img,4,20,1,9,seam);rect(img,7,22,1,7,seam);rect(img,5,22,2,2,light);rect(img,20,52,1,9,seam);rect(img,23,54,1,7,seam);rect(img,21,54,2,2,light); }
             case 3,10,22,23,30 -> { rect(img,4,24,4,3,seam);rect(img,5,25,2,1,light);rect(img,20,56,4,3,seam);rect(img,21,57,2,1,light); }
             case 2,13,17,21,24,28,29,31 -> { rect(img,4,21,1,8,light);rect(img,20,53,1,8,light); }
+            case 32,35,39,43,45,47 -> { rect(img,4,20,1,9,seam);rect(img,20,52,1,9,seam); }
+            case 33,34,38,42,46 -> { rect(img,4,21,1,8,light);rect(img,7,21,1,8,seam);rect(img,20,53,1,8,light);rect(img,23,53,1,8,seam); }
+            case 36,37,44 -> { rect(img,4,24,4,3,seam);rect(img,5,25,2,1,light);rect(img,20,56,4,3,seam);rect(img,21,57,2,1,light); }
+            case 40,41 -> { rect(img,4,22,4,5,seam);rect(img,20,54,4,5,seam); }
             default -> { }
         }
     }

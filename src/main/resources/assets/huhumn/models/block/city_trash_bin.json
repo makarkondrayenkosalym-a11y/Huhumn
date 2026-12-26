@@ -1,0 +1,106 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bin": "huhumn:block/trash_bin",
+    "metal": "huhumn:block/city_metal",
+    "particle": "huhumn:block/trash_bin"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        13,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#bin"
+        },
+        "up": {
+          "texture": "#bin"
+        },
+        "north": {
+          "texture": "#bin"
+        },
+        "south": {
+          "texture": "#bin"
+        },
+        "west": {
+          "texture": "#bin"
+        },
+        "east": {
+          "texture": "#bin"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        13,
+        2
+      ],
+      "to": [
+        14,
+        15,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        14,
+        3
+      ],
+      "to": [
+        11,
+        15,
+        4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#bin"
+        },
+        "up": {
+          "texture": "#bin"
+        },
+        "north": {
+          "texture": "#bin"
+        },
+        "south": {
+          "texture": "#bin"
+        },
+        "west": {
+          "texture": "#bin"
+        },
+        "east": {
+          "texture": "#bin"
+        }
+      }
+    }
+  ]
+}

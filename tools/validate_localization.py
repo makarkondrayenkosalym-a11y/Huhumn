@@ -261,6 +261,16 @@ REQUIRED_KEYS.update({
     "item.huhumn.newspaper",
     "item.huhumn.newspaper.tooltip",
     "item.huhumn.newspaper.edition",
+    "career.huhumn.outfit.knit_sweater","career.huhumn.outfit.leather_jacket","career.huhumn.outfit.business_suit",
+    "career.huhumn.outfit.denim_shirt","career.huhumn.outfit.winter_parka","career.huhumn.outfit.cafe_apron",
+    "career.huhumn.outfit.postal_uniform","career.huhumn.outfit.tracksuit","career.huhumn.outfit.poncho",
+    "career.huhumn.outfit.quilted_vest","career.huhumn.outfit.security_uniform","career.huhumn.outfit.medical_scrubs",
+    "career.huhumn.outfit.hiking_vest","career.huhumn.outfit.work_shirt","career.huhumn.outfit.long_cardigan",
+    "career.huhumn.outfit.polo_jacket",
+    "block.huhumn.city_bench","block.huhumn.city_trash_bin","block.huhumn.city_street_lamp",
+    "block.huhumn.city_bus_stop_sign","block.huhumn.city_traffic_cone","block.huhumn.city_mailbox",
+    "block.huhumn.city_trash_bin.hint","city.huhumn.recycle.success","city.huhumn.recycle.limit",
+    "city.huhumn.bus_stop.day","city.huhumn.bus_stop.night",
 })
 
 for family in ("armed", "trust", "first", "repeat"):
@@ -350,6 +360,49 @@ def main() -> int:
             height = int.from_bytes(raw[20:24], "big")
             if (width, height) != (64, 32):
                 raise ValueError(f"{armor_layer} must be 64x32, found {width}x{height}")
+
+        block_ids = ("city_bench","city_trash_bin","city_street_lamp","city_bus_stop_sign","city_traffic_cone","city_mailbox")
+        facings = {"facing=north","facing=east","facing=south","facing=west"}
+        for block_id in block_ids:
+            state_path = ROOT / f"src/main/resources/assets/huhumn/blockstates/{block_id}.json"
+            model_path = ROOT / f"src/main/resources/assets/huhumn/models/block/{block_id}.json"
+            item_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{block_id}.json"
+            loot_path = ROOT / f"src/main/resources/data/huhumn/loot_tables/blocks/{block_id}.json"
+            recipe_path = ROOT / f"src/main/resources/data/huhumn/recipes/{block_id}.json"
+            for required_path in (state_path,model_path,item_path,loot_path,recipe_path):
+                if not required_path.is_file():
+                    raise ValueError(f"Missing city prop resource: {required_path.relative_to(ROOT)}")
+            with state_path.open("r",encoding="utf-8") as file:
+                state=json.load(file)
+            if set(state.get("variants",{})) != facings:
+                raise ValueError(f"{block_id} must have four horizontal blockstate variants")
+            with model_path.open("r",encoding="utf-8") as file:
+                model=json.load(file)
+            if model.get("parent")!="block/block" or not model.get("elements"):
+                raise ValueError(f"{block_id} needs a custom 3D block model")
+            with item_path.open("r",encoding="utf-8") as file:
+                item_model=json.load(file)
+            if item_model.get("parent")!=f"huhumn:block/{block_id}":
+                raise ValueError(f"{block_id} item model must point to block model")
+            with loot_path.open("r",encoding="utf-8") as file:
+                loot=json.load(file)
+            entries=loot.get("pools",[{}])[0].get("entries",[])
+            if not entries or entries[0].get("name")!=f"huhumn:{block_id}":
+                raise ValueError(f"{block_id} must drop itself")
+            with recipe_path.open("r",encoding="utf-8") as file:
+                recipe=json.load(file)
+            if recipe.get("result",{}).get("item")!=f"huhumn:{block_id}":
+                raise ValueError(f"{block_id} needs a shaped recipe")
+
+        for texture_name in ("city_metal","trash_bin","lamp_glass","bus_stop","traffic_cone","mailbox"):
+            texture_path=ROOT / f"src/main/resources/assets/huhumn/textures/block/{texture_name}.png"
+            if not texture_path.is_file():
+                raise ValueError(f"Missing city texture: {texture_name}")
+            raw=texture_path.read_bytes()
+            if len(raw)<24 or raw[:8]!=bytes((137,80,78,71,13,10,26,10)):
+                raise ValueError(f"Invalid city texture PNG: {texture_name}")
+            if (int.from_bytes(raw[16:20],"big"),int.from_bytes(raw[20:24],"big"))!=(16,16):
+                raise ValueError(f"{texture_name} must be a vanilla-sized 16x16 texture")
 
         for index in range(8):
             REQUIRED_KEYS.add(f"item.huhumn.newspaper.headline.{index}")

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "huhumn:block/city_bus_stop_sign"
+    },
+    "facing=east": {
+      "model": "huhumn:block/city_bus_stop_sign",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "huhumn:block/city_bus_stop_sign",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "huhumn:block/city_bus_stop_sign",
+      "y": 270
+    }
+  }
+}

@@ -5,7 +5,7 @@ import java.util.Random;
 /** Deterministic resident appearance choices derived from a persistent identity seed. */
 public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
                             int outfitVariant, int skinVariant, int headwearVariant) {
-    public static final int OUTFIT_VARIANTS = 32;
+    public static final int OUTFIT_VARIANTS = 48;
 
     public static NpcAppearance fromSeed(int seed) {
         Random random = new Random(seed);
@@ -20,6 +20,9 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
                 ^ (seed & 0xFFFFFFFFL) ^ 0x9E3779B97F4A7C15L);
         if (wardrobe.nextInt(100) < 44) outfit += 16;
         int headwear = wardrobe.nextInt(8);
+        // Keep the original identity/body/face/hair/skin rolls unchanged.
+        if (wardrobe.nextInt(100) < 28) outfit = 32 + wardrobe.nextInt(16);
+        if (wardrobe.nextInt(100) < 30) headwear = 8 + wardrobe.nextInt(4);
         return new NpcAppearance(body, hair, face, outfit, skin, headwear);
     }
 
