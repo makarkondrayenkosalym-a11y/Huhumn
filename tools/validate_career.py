@@ -296,8 +296,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.38.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.38.0")
+        if "mod_version=0.39.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.39.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -347,16 +347,36 @@ def main() -> int:
             "accessoryRoll < 9", "accessoryRoll < 15",
             "int extendedStyleRoll = wardrobe.nextInt(100)", "extendedStyleRoll < 20",
             "outfit = 48 + wardrobe.nextInt(8)",
-        ), "56 seed-derived civilian outfits, rare headwear, backpacks and messenger bags")
+            "HEADWEAR_VARIANTS = 24", "int extendedHeadwearRoll = wardrobe.nextInt(100)",
+            "extendedHeadwearRoll < 7", "headwear = 14 + wardrobe.nextInt(10)",
+        ), "56 seed-derived outfits and 24 deterministic headwear IDs")
+        require(npc_hair_layer, (
+            "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_left_flap",
+            "cowboy_crown", "trucker_mesh_back", "cycling_shell", "dock_beanie_cuff",
+            "sports_visor_bill", "chef_toque_crown", "police_cap_crown",
+            "headwearStyle = entity.isPoliceOfficer() ? 24",
+        ), "Ten civilian 3D hats and the dedicated OVD police peaked cap")
         headwear_reset = npc_hair_layer.find("for (String part : HEADWEAR_PARTS)")
         headwear_selection = npc_hair_layer.find('setHeadwearPart("baseball_bill"')
         if headwear_reset < 0 or headwear_selection < headwear_reset:
             raise ValueError("Optional 3D headwear parts must be hidden before one style is selected")
+        headwear_parts_start = npc_hair_layer.find("HEADWEAR_PARTS")
+        headwear_parts_end = npc_hair_layer.find("};", headwear_parts_start)
+        headwear_parts_block = npc_hair_layer[headwear_parts_start:headwear_parts_end]
+        for part in (
+            "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_crown",
+            "cowboy_crown", "trucker_crown", "cycling_shell", "dock_beanie_crown",
+            "sports_visor_band", "chef_toque_crown", "police_cap_crown",
+        ):
+            if f'"{part}"' not in headwear_parts_block:
+                raise ValueError(f"HEADWEAR_PARTS must reset {part} before selecting a hat")
         require(skin_texture, (
             "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
             "case 55 ->", "case 54 ->", "case 48 ->", "case 47 ->", "case 32 ->", "drawScarf",
             "EXTENDED_SHIRTS", "EXTENDED_PANTS", "drawExtendedOutfitFinishing",
-            "HEADWEAR_COLORS", "EYE_COLORS", "drawHairOuterLayer",
+            "HEADWEAR_COLORS", "EYE_COLORS", "case 14 ->", "case 15 ->", "case 16 ->",
+            "case 17 ->", "case 18 ->", "case 19 ->", "case 20 ->", "case 21 ->",
+            "case 22 ->", "case 23 ->", "OVD peaked service cap", "drawHairOuterLayer",
             "drawFullBodyFinishing", "limb(img,4,52,pantsMid)",
             "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
         ), "56 detailed all-side outfit styles, independent headwear palette and face details")
