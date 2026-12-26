@@ -283,8 +283,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.32.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.32.0")
+        if "mod_version=0.33.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.33.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
