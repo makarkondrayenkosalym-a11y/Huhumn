@@ -271,6 +271,8 @@ REQUIRED_KEYS.update({
     "block.huhumn.city_bus_stop_sign","block.huhumn.city_traffic_cone","block.huhumn.city_mailbox",
     "block.huhumn.city_trash_bin.hint","city.huhumn.recycle.success","city.huhumn.recycle.limit",
     "city.huhumn.bus_stop.day","city.huhumn.bus_stop.night",
+    "city.huhumn.mailbox.delivered","city.huhumn.mailbox.already_claimed",
+    "city.huhumn.mailbox.inventory_full","city.huhumn.mailbox.empty_hand",
 })
 
 for family in ("armed", "trust", "first", "repeat"):
