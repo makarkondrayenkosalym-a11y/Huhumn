@@ -1,6 +1,10 @@
 # Huhumn
 
-## Current release: 0.38.0
+## Current release: 0.39.0
+
+The headwear system now supports 24 wearable styles: the original rare hats/accessories, ten new civilian types (beret, fedora, newsboy cap, ushanka, cowboy hat, trucker cap, bicycle helmet, dockworker beanie, sports visor and chef toque) and a separate OVD police peaked cap. The new models use individual 3D crowns, brims, bands, ear flaps, mesh panels, helmet vents and badge details, with matching custom 64×64 outer-skin UV patterns. The OVD cap has its own dark-blue crown, service band, visor and raised cockade.
+
+The ten civilian styles are a separate rare outcome only among residents who were previously bare-headed. Existing 1–13 headwear outcomes, faces, hair, outfits and bag rolls remain stable.
 
 The civilian wardrobe now contains **56 deterministic outfit styles**. About 20% of residents receive one of eight new, detailed looks: a wool overcoat, fleece zip jacket, quarter-zip knit, city-graphic sweatshirt, reflective commuter shell, carpenter overshirt, quilted bomber or smart blazer. Each style has its own restrained colour palette, front detailing and matching back/side/sleeve/trouser finishing on the vanilla 64×64 player-skin UV layout. Dossier clothing names and work-role labels match the generated outfit.
 

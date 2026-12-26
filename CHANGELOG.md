@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.39.0 — Ten new detailed headwear styles and OVD service cap
+
+- Expanded the wearable headwear range to 24 styles: IDs 1–13 are unchanged; IDs 14–23 add a beret, fedora, newsboy cap, ushanka, cowboy hat, trucker cap with mesh rear, cycling helmet with ventilation, short dockworker beanie, sports visor and pleated chef toque. ID 24 is a dedicated OVD/police peaked cap.
+- Each new civilian design has its own 3D geometry and matching 64×64 outer-head UV detailing: felt/ribbon, panel stitching, checked cloth, fur lining, straw/leather band, trucker mesh, reflective helmet details, knit ribs, visor edge and chef pleats.
+- Added a fully separate police service cap model with crown, band, visor and cockade. Police do not receive civilian headwear selections.
+- A new headwear roll is appended after the existing body/face/hair/skin/outfit/headwear/backpack/messenger decisions. It only upgrades a small portion of previously bare-headed civilians; all earlier deterministic appearance choices remain stable.
+- Every optional model part is reset hidden before enabling one style. Regression checks now verify all 61 declared headwear parts have a model and are included in the reset list, plus the 3D selection logic and UV pattern cases.
+- **Verification:** GitHub Actions run #413 is checking the 0.39.0 source. The build and dedicated Forge server startup must both pass before calling the release verified. Client-side inspection of hats from front/back/left/right, head turns, Steve/Alex silhouettes and clipping remains required.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. No NBT, sync data, packet, protocol or save migration changes.
+
 ## 0.38.0 — Eight new all-side civilian outfits
 
 - Expanded the procedural civilian wardrobe from 48 to **56 deterministic styles**. A separate post-legacy roll gives 20% of residents one of eight new outfits: wool overcoat, fleece zip jacket, quarter-zip knit, city-graphic sweatshirt, reflective commuter shell, carpenter overshirt, quilted bomber and smart blazer.

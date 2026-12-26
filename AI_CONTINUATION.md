@@ -15,11 +15,19 @@
 
 ## Текущее состояние на 26 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.38.0**. Код гардероба внесён commit `1842921373aea6e664bbebfa393de9ba427650ff`; обновлённый валидатор и версия зафиксированы в commit `e73b83df1aefcd2d8c3644eebd10c81ef8fdf59d`.
-- GitHub Actions run **#406** (`51977727365`) — **success**: 337 RU/EN ключей, 23 PNG integrity checks, career/wardrobe regression validation, Java 17 Gradle build и dedicated Forge server startup smoke-test.
-- Проверенный артефакт **17923268512**: `huhumn-0.38.0.jar`, **255,720 bytes**, SHA-256 `13038a2cb8698ed608695d525cafe41b68c7033bc97247dfe25765bd048a72af`. Скачать можно со страницы [Actions run #406](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51977727365).
-- Гардероб расширен с 48 до **56 детерминированных фасонов**: восемь новых комплектов, свои палитры и all-side UV-детали; досье/профессии и обе локализации обновлены. Старые решения лица/волос/кожи/шляп/сумок не сдвигаются, новый outfit roll добавлен после них.
-- **Не подтверждено вручную:** визуальный осмотр всех новых нарядов на Steve/Alex, перед/зад/бок, движение, clipping с причёсками/шляпами/сумками. Dedicated-server smoke-test проверяет загрузку сервера, но не клиентский рендер.
+- Рабочая ветка: **только main**. Текущая версия в gradle.properties: **0.39.0**. Кодовые коммиты: dc0d078034b8aed9444f453afd8aa6c1a8a58f1f (rare headwear roll + UV headwear art), f080265cde5cb0dcafb27bc6d0ee232e1c767416 (3D hat models), 76a53119dcb5fd487116e9bfbbbf9bbb59b01e9f (headwear CI checks), 8560cf3b5dc4ad398167b7d0cf1b8da68af515b9 (version bump), 36bc34f28b86d51700a32605f9fd7e81ba7da691 (update police-cap regression marker).
+- GitHub Actions run #413 (51982471764) has passed localization, PNG integrity, career/headwear regression and Gradle build; dedicated Forge server startup smoke-test is still running.
+- The system has 24 wearable headwear IDs: original 1–13 retained; 14–23 are ten new civilian 3D hats; 24 is the separate police/OVD peaked cap. The new rare roll only upgrades some previously bare-headed civilians and is appended after the old rolls.
+- **Not yet confirmed in-game:** visual inspection of all new hats from front/back/left/right, on classic/slim arms, during head turns and walking, and clipping with hairstyle/hoods/backpacks. Dedicated-server smoke-test does not inspect client rendering.
+### 0.39.0 — новые головные уборы и фуражка ОВД
+
+- ID 1–13 сохранены; 14–23: берет, федора, кепка-восьмиклинка (newsboy), ушанка, ковбойская шляпа, trucker cap с сеткой, велосипедный шлем с вентиляцией, короткая dockworker beanie, спортивный козырёк, поварской колпак. ID 24 — отдельная форменная фуражка ОВД для NPC-полицейских.
+- У каждого типа свои 3D ModelPart с короной, полями/козырьком, околышем, клапанами, вентиляцией, помпоном или плиссировкой там, где это нужно. Части включаются одной группой стиля; reset всей HEADWEAR_PARTS обязателен до выбора.
+- У новых гражданских моделей индивидуальные детали верхней 64×64 skin UV: ленты, швы, клетки, мех, сетка, отражатели, вязка и кокарда. Фуражка ОВД использует синюю ткань и отдельную объёмную золотую кокарду.
+- Дополнительный roll выполняется только после старых headwear, backpack/messenger и outfit rolls. Он назначает новый головной убор лишь части NPC без прежнего головного убора; предыдущие deterministic seed choices не меняются.
+- Не добавлять NBT, synced entity data, packets, network protocol changes или save migration без отдельной необходимости. Тестировать оба arm model type и clipping под капюшонами; если есть hood, шляпа не должна рендериться поверх него.
+- GitHub Actions run #413 (51982471764) прошёл предварительные проверки и Gradle build; dedicated Forge server smoke-test выполняется. Artifact/final CI SHA будут добавлены после завершения.
+
 
 ### 0.38.0 — восемь новых городских комплектов одежды
 
@@ -58,7 +66,7 @@
 
 - Все 56 outfits используют корректные UV участки 64×64: спина/бока торса, обе внешние рукава, обе внешние штанины, кисти и обувь покрыты отдельными пиксельными деталями и тенями. Не допускать возврата к front-only раскраске или заполнению не тех областей UV.
 - Лица: оттенки глаз, нос/щёки, веснушки и seed-based beard/stubble. Боковые стороны головы должны оставаться skin-tone, а 3D пряди брать волосы, не текстуру лица.
-- Шляпы — независимое редкое решение: 14% жителей имеют один из 8 видов (baseball, snapback, beanie, bucket, flat cap, bobble beanie, hard hat, sun hat) и 12 самостоятельных цветовых палитр. Примерно 8% получают очки, солнцезащитные очки, маску, шарф или наушники. Козырьки/поля/помпон/наушники имеют отдельную 3D-геометрию; кепки должны быть отдельным внешним аксессуаром, не перекрашенной частью головы.
+- Шляпы — независимое редкое решение: исходные 1–13 сохранены; добавлены 14–23 и отдельная полицейская фуражка 24. Все optional 3D части сначала скрываются; каждый новый аксессуар требует ручной проверки со всех сторон. Козырьки/поля/помпоны/клапаны/кокарда имеют собственную геометрию.
 - Сигарета: 20 тиков рука у лица с UseAnim.DRINK, 20 тиков без жевательной анимации с движущимся вперёд источником дыма; расходуется ровно одна. Не возвращать UseAnim.EAT.
 - Проверки: RU/EN localisation, PNG CRC/zlib, wardrobe/career regression, Gradle Java 17 и dedicated Forge server smoke-test. Всё ещё требуется ручная проверка client render, 3D fit, Alex/Steve arms, seating и реального TaCZ.
 
