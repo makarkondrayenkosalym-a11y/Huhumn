@@ -1,6 +1,7 @@
 package ru.huhumn.entity;
 
 import net.minecraft.util.RandomSource;
+import ru.huhumn.Huhumn;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,7 +19,7 @@ public final class StreetRobberyRewards {
 
     private static final Item[] COMMON_LOOT = {
             Items.BREAD, Items.APPLE, Items.IRON_NUGGET,
-            Items.ARROW, Items.STRING, Items.LEATHER
+            Items.ARROW, Items.STRING, Items.LEATHER, Huhumn.CIGARETTE.get()
     };
 
     private StreetRobberyRewards() {}

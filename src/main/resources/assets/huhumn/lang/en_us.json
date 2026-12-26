@@ -36,7 +36,7 @@
   "hud.huhumn.provoke": "Confront",
   "hud.huhumn.rob": "Demand valuables",
   "interaction.huhumn.provoke": "%s is furious and ready to fight back!",
-  "interaction.huhumn.rob_success": "%s nervously hands over %s emerald(s).",
+  "interaction.huhumn.rob_success": "%s nervously hands over some of their belongings.",
   "interaction.huhumn.rob_fail": "%s refuses to hand anything over and gets angry!",
   "interaction.huhumn.rob_cooldown": "You need to wait %s seconds before trying that civilian again.",
   "key.huhumn.follow": "Ask civilian to follow",
