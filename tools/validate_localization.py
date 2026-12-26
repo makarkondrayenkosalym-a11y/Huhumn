@@ -90,6 +90,7 @@ REQUIRED_KEYS = {
     "gui.huhumn.dossier.temperament",
     "gui.huhumn.dossier.behaviour",
     "gui.huhumn.dossier.note",
+    "gui.huhumn.dossier.bonus_short",
     "gui.huhumn.dossier.back",
     "gui.huhumn.dossier.accept",
     "career.huhumn.no_active",
