@@ -306,5 +306,9 @@
   "city.huhumn.recycle.success": "Recycled! +1 credit. Today: %s/%s.",
   "city.huhumn.recycle.limit": "Today's recycling reward limit has been reached (%s items).",
   "city.huhumn.bus_stop.day": "Route 4: Market — Station. Day service runs approximately 06:00–22:00.",
-  "city.huhumn.bus_stop.night": "Route 4 has finished for the night. The next service starts in the morning."
+  "city.huhumn.bus_stop.night": "Route 4 has finished for the night. The next service starts in the morning.",
+  "city.huhumn.mailbox.delivered": "A fresh issue of the City Chronicle is waiting in the mailbox.",
+  "city.huhumn.mailbox.already_claimed": "You've already collected today's paper. Come back tomorrow!",
+  "city.huhumn.mailbox.inventory_full": "Make room in your inventory to collect the newspaper.",
+  "city.huhumn.mailbox.empty_hand": "Keep your hand empty to open the mailbox."
 }
