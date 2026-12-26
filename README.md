@@ -1,8 +1,8 @@
 # Huhumn
 
-## Current release: 0.31.0
+## Current release: 0.32.0
 
-The civilian wardrobe now contains 48 seed-derived vanilla-style outfits and additional glasses, sunglasses, face masks and scarves. Six craftable city props add street furniture, lighting, a bus-stop timetable and a capped paper/cup recycling loop. See the 0.31.0 changelog for details.
+The civilian wardrobe now contains 48 seed-derived vanilla-style outfits and additional glasses, sunglasses, face masks and scarves. Six craftable city props add street furniture, lighting, a bus-stop timetable, a capped paper/cup recycling loop and a mailbox that delivers one free local newspaper per in-game day. See the 0.31.0 changelog for details.
 
 
 > **Для продолжения разработки в другом чате:** сначала прочитай [AI_CONTINUATION.md](AI_CONTINUATION.md). В нём закреплены текущее состояние, правила работы только в `main`, архитектурные границы и следующие этапы.
