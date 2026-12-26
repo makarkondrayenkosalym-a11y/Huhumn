@@ -100,7 +100,7 @@ public final class CityPropBlock extends Block {
         if(kind==Kind.BUS_STOP_SIGN) {
             if(!level.isClientSide) {
                 long time=Math.floorMod(level.getDayTime(),24_000L);
-                String key=time>=18_000L?"city.huhumn.bus_stop.night":"city.huhumn.bus_stop.day";
+                String key=time>=16_000L?"city.huhumn.bus_stop.night":"city.huhumn.bus_stop.day";
                 player.displayClientMessage(Component.translatable(key),false);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
