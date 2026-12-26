@@ -7,7 +7,7 @@
 - Added a fully separate police service cap model with crown, band, visor and cockade. Police do not receive civilian headwear selections.
 - A new headwear roll is appended after the existing body/face/hair/skin/outfit/headwear/backpack/messenger decisions. It only upgrades a small portion of previously bare-headed civilians; all earlier deterministic appearance choices remain stable.
 - Every optional model part is reset hidden before enabling one style. Regression checks now verify all 61 declared headwear parts have a model and are included in the reset list, plus the 3D selection logic and UV pattern cases.
-- **Verification:** GitHub Actions run #413 is checking the 0.39.0 source. The build and dedicated Forge server startup must both pass before calling the release verified. Client-side inspection of hats from front/back/left/right, head turns, Steve/Alex silhouettes and clipping remains required.
+- **Verification:** source commit `36bc34f28b86d51700a32605f9fd7e81ba7da691`; [GitHub Actions run #413](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51982471764) — **success**. Passed 337 RU/EN localization keys, 23 PNG CRC/structure/zlib checks, career/headwear regression validation, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact ID `17925692680`: `huhumn-0.39.0.jar`, **260,470 bytes**, SHA-256 `af1e36eccaa81c5f949825fe76311d8c73193821b3df4a565aab140f2b8ceea3`. Client-side inspection of hats from front/back/left/right, head turns, Steve/Alex silhouettes and clipping remains required.
 - Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. No NBT, sync data, packet, protocol or save migration changes.
 
 ## 0.38.0 — Eight new all-side civilian outfits

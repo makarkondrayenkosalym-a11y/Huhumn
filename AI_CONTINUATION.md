@@ -15,10 +15,12 @@
 
 ## Текущее состояние на 26 декабря 2026 года
 
-- Рабочая ветка: **только main**. Текущая версия в gradle.properties: **0.39.0**. Кодовые коммиты: dc0d078034b8aed9444f453afd8aa6c1a8a58f1f (rare headwear roll + UV headwear art), f080265cde5cb0dcafb27bc6d0ee232e1c767416 (3D hat models), 76a53119dcb5fd487116e9bfbbbf9bbb59b01e9f (headwear CI checks), 8560cf3b5dc4ad398167b7d0cf1b8da68af515b9 (version bump), 36bc34f28b86d51700a32605f9fd7e81ba7da691 (update police-cap regression marker).
-- GitHub Actions run #413 (51982471764) has passed localization, PNG integrity, career/headwear regression and Gradle build; dedicated Forge server startup smoke-test is still running.
-- The system has 24 wearable headwear IDs: original 1–13 retained; 14–23 are ten new civilian 3D hats; 24 is the separate police/OVD peaked cap. The new rare roll only upgrades some previously bare-headed civilians and is appended after the old rolls.
-- **Not yet confirmed in-game:** visual inspection of all new hats from front/back/left/right, on classic/slim arms, during head turns and walking, and clipping with hairstyle/hoods/backpacks. Dedicated-server smoke-test does not inspect client rendering.
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.39.0**. Кодовые коммиты: `dc0d078034b8aed9444f453afd8aa6c1a8a58f1f` (rare headwear roll + UV headwear art), `f080265cde5cb0dcafb27bc6d0ee232e1c767416` (3D hat models), `76a53119dcb5fd487116e9bfbbbf9bbb59b01e9f` (headwear CI checks), `8560cf3b5dc4ad398167b7d0cf1b8da68af515b9` (version bump), `36bc34f28b86d51700a32605f9fd7e81ba7da691` (police-cap regression marker).
+- GitHub Actions run **#413** (`51982471764`) — **success**: 337 RU/EN translations, 23 PNG integrity checks, career/headwear regression, Java 17 Gradle build and dedicated Forge server startup smoke-test.
+- Проверенный артефакт **17925692680**: `huhumn-0.39.0.jar`, **260,470 bytes**, SHA-256 `af1e36eccaa81c5f949825fe76311d8c73193821b3df4a565aab140f2b8ceea3`. Скачать можно со страницы [Actions run #413](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51982471764).
+- Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
+- **Не подтверждено вручную:** визуальный осмотр новых моделей со всех четырёх сторон, на classic/slim вариантах, при поворотах головы и ходьбе; clipping с причёсками, капюшонами и рюкзаками. Dedicated-server smoke-test не проверяет клиентский рендер.
+
 ### 0.39.0 — новые головные уборы и фуражка ОВД
 
 - ID 1–13 сохранены; 14–23: берет, федора, кепка-восьмиклинка (newsboy), ушанка, ковбойская шляпа, trucker cap с сеткой, велосипедный шлем с вентиляцией, короткая dockworker beanie, спортивный козырёк, поварской колпак. ID 24 — отдельная форменная фуражка ОВД для NPC-полицейских.
