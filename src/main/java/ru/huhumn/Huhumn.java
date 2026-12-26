@@ -1,12 +1,14 @@
 package ru.huhumn;
 
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.resources.ResourceLocation;
@@ -17,7 +19,6 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ForgeSpawnEggItem;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraft.commands.Commands;
@@ -46,10 +47,13 @@ import ru.huhumn.network.ContractBoardDataPacket;
 import ru.huhumn.network.ContractAcceptPacket;
 import ru.huhumn.network.GearPurchasePacket;
 import ru.huhumn.item.TacticalArmorMaterial;
+import ru.huhumn.item.CityCapArmorMaterial;
 import ru.huhumn.item.CigaretteItem;
 import ru.huhumn.item.CoffeeItem;
 import ru.huhumn.item.CityNewspaperItem;
 import ru.huhumn.block.CityPropBlock;
+import ru.huhumn.block.PaperCupBlock;
+import ru.huhumn.entity.BenchSeatEntity;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.Comparator;
@@ -71,6 +75,8 @@ public class Huhumn {
             DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<net.minecraft.world.item.Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
     public static final RegistryObject<EntityType<HumanNpcEntity>> HUMAN_NPC =
             ENTITIES.register("human_npc", () -> EntityType.Builder
@@ -78,6 +84,14 @@ public class Huhumn {
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(10)
                     .build("human_npc"));
+
+    public static final RegistryObject<EntityType<BenchSeatEntity>> BENCH_SEAT =
+            ENTITIES.register("bench_seat", () -> EntityType.Builder
+                    .of(BenchSeatEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .build("bench_seat"));
 
     public static final RegistryObject<SpawnEggItem> HUMAN_NPC_SPAWN_EGG =
             ITEMS.register("human_npc_spawn_egg", () -> new ForgeSpawnEggItem(
@@ -96,14 +110,19 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> COMBAT_BOOTS =
             ITEMS.register("combat_boots", () -> new ArmorItem(TacticalArmorMaterial.INSTANCE,
                     ArmorItem.Type.BOOTS, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_CAP =
+            ITEMS.register("city_cap", () -> new ArmorItem(CityCapArmorMaterial.INSTANCE,
+                    ArmorItem.Type.HELMET, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
     public static final RegistryObject<net.minecraft.world.item.Item> COFFEE =
             ITEMS.register("coffee", () -> new CoffeeItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(16)));
+    public static final RegistryObject<PaperCupBlock> CITY_PAPER_CUP =
+            BLOCKS.register("paper_cup", PaperCupBlock::new);
     public static final RegistryObject<net.minecraft.world.item.Item> PAPER_CUP =
-            ITEMS.register("paper_cup", () -> new net.minecraft.world.item.Item(
+            ITEMS.register("paper_cup", () -> new BlockItem(CITY_PAPER_CUP.get(),
                     new net.minecraft.world.item.Item.Properties().stacksTo(16)));
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_NEWSPAPER =
             ITEMS.register("newspaper", () -> new CityNewspaperItem(
@@ -122,6 +141,35 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_BUS_STOP_SIGN_ITEM = blockItem("city_bus_stop_sign", CITY_BUS_STOP_SIGN);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_TRAFFIC_CONE_ITEM = blockItem("city_traffic_cone", CITY_TRAFFIC_CONE);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_MAILBOX_ITEM = blockItem("city_mailbox", CITY_MAILBOX);
+
+    public static final RegistryObject<CreativeModeTab> ITEMS_TAB = CREATIVE_TABS.register("items",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.huhumn.items"))
+                    .icon(() -> new ItemStack(CITY_CAP.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(HUMAN_NPC_SPAWN_EGG.get());
+                        output.accept(CITY_CAP.get());
+                        output.accept(TACTICAL_HELMET.get());
+                        output.accept(BALLISTIC_VEST.get());
+                        output.accept(FIELD_TROUSERS.get());
+                        output.accept(COMBAT_BOOTS.get());
+                        output.accept(COFFEE.get());
+                        output.accept(PAPER_CUP.get());
+                        output.accept(CITY_NEWSPAPER.get());
+                        output.accept(CIGARETTE.get());
+                        output.accept(CITY_BENCH_ITEM.get());
+                        output.accept(CITY_TRASH_BIN_ITEM.get());
+                        output.accept(CITY_STREET_LAMP_ITEM.get());
+                        output.accept(CITY_BUS_STOP_SIGN_ITEM.get());
+                        output.accept(CITY_TRAFFIC_CONE_ITEM.get());
+                        output.accept(CITY_MAILBOX_ITEM.get());
+                    }).build());
+    public static final RegistryObject<CreativeModeTab> CIGARETTE_TAB = CREATIVE_TABS.register("cigarettes",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.huhumn.cigarettes"))
+                    .icon(() -> new ItemStack(CIGARETTE.get()))
+                    .displayItems((parameters, output) -> output.accept(CIGARETTE.get()))
+                    .build());
 
     private static RegistryObject<net.minecraft.world.item.Item> blockItem(String id, RegistryObject<? extends Block> block) {
         return ITEMS.register(id, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
@@ -163,8 +211,8 @@ public class Huhumn {
         ENTITIES.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        CREATIVE_TABS.register(modBus);
         modBus.addListener(this::createAttributes);
-        modBus.addListener(this::addCreativeTabItems);
         MinecraftForge.EVENT_BUS.register(this);
         TaCZCompat.register();
     }
@@ -324,27 +372,4 @@ public class Huhumn {
         event.put(HUMAN_NPC.get(), HumanNpcEntity.createAttributes().build());
     }
 
-    private void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
-            event.accept(HUMAN_NPC_SPAWN_EGG);
-        } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(TACTICAL_HELMET);
-            event.accept(BALLISTIC_VEST);
-            event.accept(FIELD_TROUSERS);
-            event.accept(COMBAT_BOOTS);
-        } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
-            event.accept(COFFEE);
-        } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(CIGARETTE);
-            event.accept(CITY_NEWSPAPER);
-            event.accept(PAPER_CUP);
-        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(CITY_BENCH_ITEM);
-            event.accept(CITY_TRASH_BIN_ITEM);
-            event.accept(CITY_STREET_LAMP_ITEM);
-            event.accept(CITY_BUS_STOP_SIGN_ITEM);
-            event.accept(CITY_TRAFFIC_CONE_ITEM);
-            event.accept(CITY_MAILBOX_ITEM);
-        }
-    }
 }

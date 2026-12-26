@@ -14,11 +14,11 @@ import java.util.UUID;
 
 /** Converts successful TaCZ shots into short, local crowd reactions. */
 public final class GunfireReactionManager {
-    private static final double MAX_HEARD_DISTANCE = 32.0D;
-    private static final double THROUGH_WALL_DISTANCE = 18.0D;
-    private static final int MAX_REACTING_CIVILIANS = 24;
+    private static final double MAX_HEARD_DISTANCE = 40.0D;
+    private static final double THROUGH_WALL_DISTANCE = 24.0D;
+    private static final int MAX_REACTING_CIVILIANS = 32;
     private static final int MAX_SPEAKERS_PER_SHOT = 2;
-    private static final long SHOOTER_SCAN_COOLDOWN_TICKS = 4L;
+    private static final long SHOOTER_SCAN_COOLDOWN_TICKS = 2L;
     private static final int MAX_TRACKED_SHOOTERS = 512;
     private static final Map<UUID, Long> LAST_SCAN_BY_SHOOTER =
             new LinkedHashMap<>(64, 0.75F, true);

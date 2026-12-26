@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "huhumn:item/paper_cup"
-  }
+  "parent": "huhumn:block/paper_cup"
 }

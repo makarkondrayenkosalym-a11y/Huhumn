@@ -58,6 +58,9 @@ def main() -> int:
         gradle = read("gradle.properties")
         mods_toml = read("src/main/resources/META-INF/mods.toml")
         city_block = read("src/main/java/ru/huhumn/block/CityPropBlock.java")
+        city_bench = read("src/main/java/ru/huhumn/block/CityBenchBlock.java")
+        bench_seat = read("src/main/java/ru/huhumn/entity/BenchSeatEntity.java")
+        paper_cup_block = read("src/main/java/ru/huhumn/block/PaperCupBlock.java")
 
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
@@ -283,8 +286,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.33.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.33.0")
+        if "mod_version=0.34.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.34.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -293,9 +296,10 @@ def main() -> int:
         require(main_class, (
             'private static final String PROTOCOL_VERSION = "5";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
-            "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS",
-            "CreativeModeTabs.COMBAT",
-        ), "Tactical equipment registration")
+            "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
+            "CityCapArmorMaterial", "CREATIVE_TABS", "ITEMS_TAB", "CIGARETTE_TAB",
+            "itemGroup.huhumn.items", "itemGroup.huhumn.cigarettes",
+        ), "Tactical equipment and dedicated creative tabs")
         require(gear_packet, (
             "buffer.writeUtf(gearId, 32)", "buffer.readUtf(32)",
             "ContractActionRateLimiter.allow(player)",
@@ -318,12 +322,12 @@ def main() -> int:
             'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
         ), "Tactical armor material")
         require(main_class, (
-            "CIGARETTE", "CigaretteItem", "CreativeModeTabs.TOOLS_AND_UTILITIES",
-            "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_NEWSPAPER", "CityNewspaperItem",
-            "CreativeModeTabs.FOOD_AND_DRINKS", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
+            "CIGARETTE", "CigaretteItem", "ITEMS_TAB", "CIGARETTE_TAB",
+            "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_PAPER_CUP", "PaperCupBlock",
+            "CITY_NEWSPAPER", "CityNewspaperItem", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
             "CITY_BENCH", "CITY_TRASH_BIN", "CITY_STREET_LAMP", "CITY_BUS_STOP_SIGN",
-            "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTabs.FUNCTIONAL_BLOCKS",
-        ), "City block/item registration")
+            "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTab.builder()",
+        ), "All mod items and city blocks in dedicated tabs")
         require(appearance, (
             "OUTFIT_VARIANTS = 48", "random.nextInt(16)", "random.nextInt(64)",
             "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)", "headwear = 8 + wardrobe.nextInt(4)",
@@ -443,6 +447,46 @@ def main() -> int:
         for key in ("gui.huhumn.dossier.bonus_short",):
             if key not in ru or key not in en:
                 raise ValueError(f"Missing responsive dossier localization: {key}")
+
+        require(city_bench, (
+            "LEFT_CONNECTED", "RIGHT_CONNECTED", "builder.add(FACING, LEFT_CONNECTED, RIGHT_CONNECTED)",
+        ), "Connected bench blockstate model")
+        require(bench_seat, (
+            "extends Entity", "getPassengerRidingPosition", "shouldBeSaved", "NetworkHooks.getEntitySpawningPacket",
+        ), "Temporary invisible bench passenger anchor")
+        require(city_block, (
+            "BenchSeatEntity", "serverPlayer.startRiding(seat, true)",
+            "LEFT_CONNECTED", "RIGHT_CONNECTED", "isMatchingBench",
+            "interaction.huhumn.bench_occupied",
+        ), "Sit-able, connectable city benches")
+        require(paper_cup_block, (
+            "class PaperCupBlock extends Block", "private static final VoxelShape SHAPE",
+            "getShape", "noOcclusion()",
+        ), "Placeable empty takeaway cup")
+        require(client_keys, (
+            "NPC_HAIR_LAYER", "NpcHairLayer::createLayer", "BenchSeatRenderer::new",
+        ), "Registered NPC 3D hair and invisible seat renderers")
+        require(npc_renderer, (
+            "new NpcHairLayer(this, context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER))",
+        ), "3D civilian hair attached to the player model")
+        require(skin_texture, (
+            "Subtle cheek/jaw shading", "{28,24,21}", "{43,69,98}",
+        ), "Natural civilian hair/clothing palettes and shaded faces")
+        require(gunfire, (
+            "MAX_HEARD_DISTANCE = 40.0D", "THROUGH_WALL_DISTANCE = 24.0D",
+            "MAX_REACTING_CIVILIANS = 32", "SHOOTER_SCAN_COOLDOWN_TICKS = 2L",
+        ), "Reliable nearby civilian gunfire scans")
+        require(entity, (
+            "lastGunfireReactionGameTime < 24L", "gunfireFleeUntilGameTime = now + 180L",
+            "gunfireSprint = true;",
+        ), "Consistent sprinting reactions to TaCZ gunfire")
+
+        cigarette_model = json.loads(read("src/main/resources/assets/huhumn/models/item/cigarette.json"))
+        if cigarette_model.get("parent") != "minecraft:block/block" or not cigarette_model.get("elements"):
+            raise ValueError("Cigarette item must have a 3D cuboid model")
+        cup_model = json.loads(read("src/main/resources/assets/huhumn/models/block/paper_cup.json"))
+        if cup_model.get("parent") != "block/block" or len(cup_model.get("elements", [])) < 3:
+            raise ValueError("Empty paper cup must have a small 3D block model")
 
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "

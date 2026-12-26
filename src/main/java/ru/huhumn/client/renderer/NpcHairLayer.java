@@ -1,7 +1,7 @@
 package ru.huhumn.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -17,10 +17,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import ru.huhumn.entity.HumanNpcEntity;
 
 /** Adds lightweight, seed-selected 3D hair shapes on top of the generated skin. */
-public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, HumanoidModel<HumanNpcEntity>> {
+public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<HumanNpcEntity>> {
     private final ModelPart hair;
 
-    public NpcHairLayer(RenderLayerParent<HumanNpcEntity, HumanoidModel<HumanNpcEntity>> parent, ModelPart root) {
+    public NpcHairLayer(RenderLayerParent<HumanNpcEntity, PlayerModel<HumanNpcEntity>> parent, ModelPart root) {
         super(parent);
         this.hair = root.getChild("hair");
     }

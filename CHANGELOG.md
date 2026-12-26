@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.34.0 — Visual polish and usable street furniture
+
+- Added two dedicated creative tabs. **Huhumn** uses a wearable street cap as its icon and lists every mod item, block and the NPC spawn egg; **Cigarettes** is a separate themed tab.
+- Replaced the damaged tactical trouser and combat boot item PNGs, refreshed the tactical armor layer palette, and added a full PNG integrity validator (chunk CRC, IEND structure and zlib decode) to the GitHub Actions workflow.
+- Refined civilian hair/clothing palettes and face shading, and finally registered the existing 3D hair layer with the NPC renderer so hair volume is visible in game.
+- Gave the cigarette a small 3D cuboid model; the existing 80-tick eat-style smoking animation, hand raise, smoke particles and one-item consumption remain intact.
+- Converted the empty paper cup into a small placeable 3D block with a visible open rim/interior, loot table and paper recipe. Coffee still leaves a cup and the city bin still accepts it for recycling.
+- Made city benches usable as seats through a temporary invisible passenger entity. Adjacent benches with the same facing select end/middle support models and remove shared legs for a continuous row.
+- Reduced a top-rim overlap on the street bin.
+- Improved TaCZ gunfire reactions: wider hearing radius, better through-wall audibility, faster scan cooldown, more reacting civilians, a shorter per-NPC reaction cooldown and a longer sprint-away window for every non-police personality.
+- No network protocol change (still protocol 5); no migration to existing worlds is required.
+- Target: Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. Client visuals and seating need a manual in-game check; CI validates resources, compile and dedicated-server startup only.
+
 ## 0.33.0 — Resident occupations in target dossiers
 
 - Added 11 deterministic occupation labels inferred from each NPC's existing clothing style: local resident, construction worker, office worker, mechanic, athlete, café worker, courier, postal worker, security guard, medical worker and park ranger.

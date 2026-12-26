@@ -257,7 +257,7 @@
   "item.huhumn.coffee.tooltip": "При употреблении ненадолго ускоряет игрока, оставляя пустой бумажный стаканчик.",
   "item.huhumn.coffee.finished": "Кофе немного взбодрил тебя. Эффект скоро закончится.",
   "item.huhumn.paper_cup": "Пустой бумажный стаканчик",
-  "item.huhumn.paper_cup.tooltip": "Пустой стаканчик, оставшийся после кофе навынос.",
+  "item.huhumn.paper_cup.tooltip": "Пустой бумажный стаканчик. Его можно поставить на землю или сдать в урну.",
   "item.huhumn.newspaper": "Городская газета",
   "item.huhumn.newspaper.tooltip": "Нажми ПКМ, чтобы прочитать сегодняшние городские новости.",
   "item.huhumn.newspaper.edition": "ГОРОДСКАЯ ХРОНИКА · ВЫПУСК № %s",
@@ -322,5 +322,10 @@
   "career.huhumn.occupation.postal_worker": "Почтальон",
   "career.huhumn.occupation.security_guard": "Охранник",
   "career.huhumn.occupation.medical_worker": "Медицинский работник",
-  "career.huhumn.occupation.park_ranger": "Сотрудник парка"
+  "career.huhumn.occupation.park_ranger": "Сотрудник парка",
+  "item.huhumn.city_cap": "Городская кепка",
+  "itemGroup.huhumn.items": "Huhumn — город",
+  "itemGroup.huhumn.cigarettes": "Сигареты",
+  "interaction.huhumn.bench_occupied": "На этом месте уже кто-то сидит.",
+  "block.huhumn.paper_cup": "Пустой бумажный стаканчик"
 }

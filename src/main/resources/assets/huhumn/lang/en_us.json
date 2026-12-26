@@ -257,7 +257,7 @@
   "item.huhumn.coffee.tooltip": "Drink for a brief speed boost; an empty paper cup is left behind.",
   "item.huhumn.coffee.finished": "The coffee perks you up. The effect will fade shortly.",
   "item.huhumn.paper_cup": "Empty paper cup",
-  "item.huhumn.paper_cup.tooltip": "An empty cup left after takeaway coffee.",
+  "item.huhumn.paper_cup.tooltip": "An empty paper cup. Place it on the ground or recycle it in a street bin.",
   "item.huhumn.newspaper": "City newspaper",
   "item.huhumn.newspaper.tooltip": "Right-click to read today's local headlines.",
   "item.huhumn.newspaper.edition": "CITY CHRONICLE · ISSUE %s",
@@ -322,5 +322,10 @@
   "career.huhumn.occupation.postal_worker": "Postal worker",
   "career.huhumn.occupation.security_guard": "Security guard",
   "career.huhumn.occupation.medical_worker": "Medical worker",
-  "career.huhumn.occupation.park_ranger": "Park ranger"
+  "career.huhumn.occupation.park_ranger": "Park ranger",
+  "item.huhumn.city_cap": "Street cap",
+  "itemGroup.huhumn.items": "Huhumn — City",
+  "itemGroup.huhumn.cigarettes": "Cigarettes",
+  "interaction.huhumn.bench_occupied": "Someone is already sitting here.",
+  "block.huhumn.paper_cup": "Empty paper cup"
 }

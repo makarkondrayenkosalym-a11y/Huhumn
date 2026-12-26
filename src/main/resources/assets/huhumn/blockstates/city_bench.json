@@ -1,18 +1,63 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,left=false,right=false": {
       "model": "huhumn:block/city_bench"
     },
-    "facing=east": {
+    "facing=north,left=false,right=true": {
+      "model": "huhumn:block/city_bench_right"
+    },
+    "facing=north,left=true,right=false": {
+      "model": "huhumn:block/city_bench_left"
+    },
+    "facing=north,left=true,right=true": {
+      "model": "huhumn:block/city_bench_middle"
+    },
+    "facing=east,left=false,right=false": {
       "model": "huhumn:block/city_bench",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,left=false,right=true": {
+      "model": "huhumn:block/city_bench_right",
+      "y": 90
+    },
+    "facing=east,left=true,right=false": {
+      "model": "huhumn:block/city_bench_left",
+      "y": 90
+    },
+    "facing=east,left=true,right=true": {
+      "model": "huhumn:block/city_bench_middle",
+      "y": 90
+    },
+    "facing=south,left=false,right=false": {
       "model": "huhumn:block/city_bench",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,left=false,right=true": {
+      "model": "huhumn:block/city_bench_right",
+      "y": 180
+    },
+    "facing=south,left=true,right=false": {
+      "model": "huhumn:block/city_bench_left",
+      "y": 180
+    },
+    "facing=south,left=true,right=true": {
+      "model": "huhumn:block/city_bench_middle",
+      "y": 180
+    },
+    "facing=west,left=false,right=false": {
       "model": "huhumn:block/city_bench",
+      "y": 270
+    },
+    "facing=west,left=false,right=true": {
+      "model": "huhumn:block/city_bench_right",
+      "y": 270
+    },
+    "facing=west,left=true,right=false": {
+      "model": "huhumn:block/city_bench_left",
+      "y": 270
+    },
+    "facing=west,left=true,right=true": {
+      "model": "huhumn:block/city_bench_middle",
       "y": 270
     }
   }

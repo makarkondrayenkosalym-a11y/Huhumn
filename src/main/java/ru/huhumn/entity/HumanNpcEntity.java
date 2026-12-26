@@ -882,7 +882,7 @@ public class HumanNpcEntity extends PathfinderMob {
         long now = level().getGameTime();
         if (lastGunfireReactionGameTime != Long.MIN_VALUE
                 && now >= lastGunfireReactionGameTime
-                && now - lastGunfireReactionGameTime < 80L) {
+                && now - lastGunfireReactionGameTime < 24L) {
             return false;
         }
         lastGunfireReactionGameTime = now;
@@ -906,52 +906,52 @@ public class HumanNpcEntity extends PathfinderMob {
         double escapeDistance;
         switch (getPersonality()) {
             case NERVOUS -> {
-                escapeDistance = 18.0D;
-                gunfireEscapeSpeed = 1.72D;
+                escapeDistance = 22.0D;
+                gunfireEscapeSpeed = 1.82D;
                 gunfireSprint = true;
                 reactionKey = "event.huhumn.gunfire_panic";
             }
             case FRIENDLY -> {
-                escapeDistance = 15.0D;
-                gunfireEscapeSpeed = 1.58D;
+                escapeDistance = 19.0D;
+                gunfireEscapeSpeed = 1.72D;
                 gunfireSprint = true;
                 reactionKey = "event.huhumn.gunfire_panic";
             }
             case CALM -> {
-                escapeDistance = 11.0D;
-                gunfireEscapeSpeed = 1.30D;
-                gunfireSprint = false;
+                escapeDistance = 16.0D;
+                gunfireEscapeSpeed = 1.54D;
+                gunfireSprint = true;
                 reactionKey = "event.huhumn.gunfire_warning";
             }
             case BOLD -> {
-                escapeDistance = 5.5D;
-                gunfireEscapeSpeed = 1.05D;
-                gunfireSprint = false;
+                escapeDistance = 12.0D;
+                gunfireEscapeSpeed = 1.36D;
+                gunfireSprint = true;
                 reactionKey = "event.huhumn.gunfire_warning";
             }
             case LAZY -> {
-                escapeDistance = 7.0D;
-                gunfireEscapeSpeed = 0.98D;
-                gunfireSprint = false;
+                escapeDistance = 9.0D;
+                gunfireEscapeSpeed = 1.22D;
+                gunfireSprint = true;
                 reactionKey = "event.huhumn.gunfire_shock";
             }
             case CURIOUS -> {
-                escapeDistance = 8.5D;
-                gunfireEscapeSpeed = 1.14D;
-                gunfireSprint = false;
+                escapeDistance = 12.0D;
+                gunfireEscapeSpeed = 1.42D;
+                gunfireSprint = true;
                 reactionKey = "event.huhumn.gunfire_shock";
             }
             default -> {
                 escapeDistance = 10.0D;
-                gunfireEscapeSpeed = 1.15D;
-                gunfireSprint = false;
+                gunfireEscapeSpeed = 1.38D;
+                gunfireSprint = true;
                 reactionKey = "event.huhumn.gunfire_shock";
             }
         }
 
         gunfireEscapePosition = position().add(away.scale(escapeDistance)).add(side);
         gunfireLookAtPosition = shooter.position().add(0.0D, shooter.getBbHeight() * 0.65D, 0.0D);
-        gunfireFleeUntilGameTime = now + 120L;
+        gunfireFleeUntilGameTime = now + 180L;
         if (gunfireSprint) setSprinting(true);
         getNavigation().stop();
 

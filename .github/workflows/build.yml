@@ -20,6 +20,9 @@ jobs:
       - name: Validate translations
         run: python3 tools/validate_localization.py
 
+      - name: Validate PNG resource integrity
+        run: python3 tools/validate_png_assets.py
+
       - name: Validate career and suspicion integration
         run: python3 tools/validate_career.py
 

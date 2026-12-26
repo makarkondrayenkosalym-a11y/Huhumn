@@ -268,7 +268,7 @@ REQUIRED_KEYS.update({
     "career.huhumn.outfit.hiking_vest","career.huhumn.outfit.work_shirt","career.huhumn.outfit.long_cardigan",
     "career.huhumn.outfit.polo_jacket",
     "block.huhumn.city_bench","block.huhumn.city_trash_bin","block.huhumn.city_street_lamp",
-    "block.huhumn.city_bus_stop_sign","block.huhumn.city_traffic_cone","block.huhumn.city_mailbox",
+    "block.huhumn.city_bus_stop_sign","block.huhumn.city_traffic_cone","block.huhumn.city_mailbox","block.huhumn.paper_cup",
     "block.huhumn.city_trash_bin.hint","city.huhumn.recycle.success","city.huhumn.recycle.limit",
     "city.huhumn.bus_stop.day","city.huhumn.bus_stop.night",
     "city.huhumn.mailbox.delivered","city.huhumn.mailbox.already_claimed",
@@ -288,6 +288,10 @@ REQUIRED_KEYS.update({
     "career.huhumn.occupation.security_guard",
     "career.huhumn.occupation.medical_worker",
     "career.huhumn.occupation.park_ranger",
+    "item.huhumn.city_cap",
+    "itemGroup.huhumn.items",
+    "itemGroup.huhumn.cigarettes",
+    "interaction.huhumn.bench_occupied",
 })
 
 for family in ("armed", "trust", "first", "repeat"):
@@ -344,7 +348,7 @@ def main() -> int:
         if model.get("parent") != "item/template_spawn_egg":
             raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
 
-        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "cigarette", "coffee", "paper_cup", "newspaper"):
+        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "city_cap", "cigarette", "coffee", "paper_cup", "newspaper"):
             model_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{item_id}.json"
             if not model_path.is_file():
                 raise ValueError(f"Missing item model: {item_id}")
@@ -353,8 +357,17 @@ def main() -> int:
                     item_model = json.load(file)
             except json.JSONDecodeError as error:
                 raise ValueError(f"Invalid item model JSON for {item_id}: line {error.lineno}") from error
-            if item_model.get("parent") != "minecraft:item/generated":
-                raise ValueError(f"{item_id} must use the generated item model")
+            expected_parent = "minecraft:item/generated"
+            if item_id == "cigarette":
+                expected_parent = "minecraft:block/block"
+                if not item_model.get("elements") or "cigarette" not in item_model.get("textures", {}):
+                    raise ValueError("Cigarette must use a real cuboid item model")
+            elif item_id == "paper_cup":
+                expected_parent = "huhumn:block/paper_cup"
+            if item_model.get("parent") != expected_parent:
+                raise ValueError(f"{item_id} has an unexpected item model parent")
+            if item_id in ("cigarette", "paper_cup"):
+                continue
             if item_model.get("textures", {}).get("layer0") != f"huhumn:item/{item_id}":
                 raise ValueError(f"{item_id} item model must point to its own icon texture")
             icon_path = ROOT / f"src/main/resources/assets/huhumn/textures/item/{item_id}.png"
@@ -366,7 +379,7 @@ def main() -> int:
             if (int.from_bytes(icon_png[16:20], "big"), int.from_bytes(icon_png[20:24], "big")) != (32, 32):
                 raise ValueError(f"{item_id} item icon must be 32x32")
 
-        for armor_layer in ("tactical_layer_1.png", "tactical_layer_2.png"):
+        for armor_layer in ("tactical_layer_1.png", "tactical_layer_2.png", "city_cap_layer_1.png"):
             armor_path = ROOT / "src/main/resources/assets/huhumn/textures/models/armor" / armor_layer
             if not armor_path.is_file():
                 raise ValueError(f"Missing tactical armor UV texture: {armor_layer}")
@@ -391,7 +404,21 @@ def main() -> int:
                     raise ValueError(f"Missing city prop resource: {required_path.relative_to(ROOT)}")
             with state_path.open("r",encoding="utf-8") as file:
                 state=json.load(file)
-            if set(state.get("variants",{})) != facings:
+            variants = set(state.get("variants", {}))
+            if block_id == "city_bench":
+                expected_variants = {
+                    f"facing={facing},left={left},right={right}"
+                    for facing in ("north", "east", "south", "west")
+                    for left in ("true", "false")
+                    for right in ("true", "false")
+                }
+                if variants != expected_variants:
+                    raise ValueError("city_bench must define all 16 facing/connection states")
+                for variant in state["variants"].values():
+                    variant_model = ROOT / "src/main/resources/assets/huhumn/models" / (variant["model"].split(":", 1)[1] + ".json")
+                    if not variant_model.is_file():
+                        raise ValueError(f"Missing connected bench model: {variant_model.relative_to(ROOT)}")
+            elif variants != facings:
                 raise ValueError(f"{block_id} must have four horizontal blockstate variants")
             with model_path.open("r",encoding="utf-8") as file:
                 model=json.load(file)
@@ -420,6 +447,22 @@ def main() -> int:
                 raise ValueError(f"Invalid city texture PNG: {texture_name}")
             if (int.from_bytes(raw[16:20],"big"),int.from_bytes(raw[20:24],"big"))!=(16,16):
                 raise ValueError(f"{texture_name} must be a vanilla-sized 16x16 texture")
+
+        cup_state_path = ROOT / "src/main/resources/assets/huhumn/blockstates/paper_cup.json"
+        cup_model_path = ROOT / "src/main/resources/assets/huhumn/models/block/paper_cup.json"
+        cup_loot_path = ROOT / "src/main/resources/data/huhumn/loot_tables/blocks/paper_cup.json"
+        cup_recipe_path = ROOT / "src/main/resources/data/huhumn/recipes/paper_cup.json"
+        for required_path in (cup_state_path, cup_model_path, cup_loot_path, cup_recipe_path):
+            if not required_path.is_file():
+                raise ValueError(f"Missing placeable paper cup resource: {required_path.relative_to(ROOT)}")
+        with cup_state_path.open("r", encoding="utf-8") as file:
+            cup_state = json.load(file)
+        if cup_state.get("variants", {}).get("", {}).get("model") != "huhumn:block/paper_cup":
+            raise ValueError("Paper cup blockstate must point to its 3D block model")
+        with cup_model_path.open("r", encoding="utf-8") as file:
+            cup_model = json.load(file)
+        if cup_model.get("parent") != "block/block" or len(cup_model.get("elements", [])) < 3:
+            raise ValueError("Paper cup needs a stepped 3D model")
 
         for index in range(8):
             REQUIRED_KEYS.add(f"item.huhumn.newspaper.headline.{index}")

@@ -1,6 +1,188 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
   "textures": {
-    "layer0": "huhumn:item/cigarette"
+    "cigarette": "huhumn:item/cigarette",
+    "particle": "huhumn:item/cigarette"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        7,
+        2
+      ],
+      "to": [
+        9,
+        9,
+        14
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2,
+            12,
+            28,
+            20
+          ],
+          "texture": "#cigarette"
+        },
+        "up": {
+          "uv": [
+            2,
+            12,
+            28,
+            20
+          ],
+          "texture": "#cigarette"
+        },
+        "north": {
+          "uv": [
+            2,
+            12,
+            28,
+            20
+          ],
+          "texture": "#cigarette"
+        },
+        "south": {
+          "uv": [
+            2,
+            12,
+            28,
+            20
+          ],
+          "texture": "#cigarette"
+        },
+        "west": {
+          "uv": [
+            0,
+            12,
+            2,
+            20
+          ],
+          "texture": "#cigarette"
+        },
+        "east": {
+          "uv": [
+            28,
+            12,
+            30,
+            20
+          ],
+          "texture": "#cigarette"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "translation": [
+        0,
+        2.4,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        0,
+        2.4,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "translation": [
+        0,
+        1.5,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
   }
 }
