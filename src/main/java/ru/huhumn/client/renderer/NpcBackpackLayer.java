@@ -17,13 +17,15 @@ import net.minecraft.resources.ResourceLocation;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
 
-/** Adds a small seed-selected 3D backpack to a minority of civilian residents. */
+/** Adds deterministic 3D backpacks and messenger bags to a minority of civilian residents. */
 public final class NpcBackpackLayer extends RenderLayer<HumanNpcEntity, net.minecraft.client.model.PlayerModel<HumanNpcEntity>> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation("huhumn", "textures/entity/npc_backpack.png");
     private static final String[] BACKPACK_PARTS = {
             "backpack", "front_pocket", "left_strap", "right_strap",
-            "left_side_pocket", "right_side_pocket"
+            "left_side_pocket", "right_side_pocket",
+            "messenger_bag", "messenger_flap", "messenger_pocket",
+            "crossbody_strap", "strap_slider"
     };
 
     private final ModelPart gear;
@@ -40,8 +42,7 @@ public final class NpcBackpackLayer extends RenderLayer<HumanNpcEntity, net.mine
         PartDefinition gear = mesh.getRoot().addOrReplaceChild(
                 "gear", CubeListBuilder.create(), PartPose.ZERO);
 
-        // The main shell sits just behind the vanilla torso. The outer pocket overlaps
-        // the shell by a fraction of a pixel so there is no visible floating seam.
+        // Classic backpack: a compact shell, raised front pocket, shoulder straps and side pockets.
         gear.addOrReplaceChild("backpack",
                 CubeListBuilder.create().texOffs(0, 0)
                         .addBox(-3.0F, 1.8F, 2.04F, 6.0F, 7.0F, 2.0F,
@@ -53,8 +54,7 @@ public final class NpcBackpackLayer extends RenderLayer<HumanNpcEntity, net.mine
                                 CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Shoulder straps are visible from the front and follow the torso's walk,
-        // recoil, sprint and knockdown transforms rather than floating independently.
+        // Shoulder straps are visible from the front and follow all torso animations.
         gear.addOrReplaceChild("left_strap",
                 CubeListBuilder.create().texOffs(32, 0)
                         .addBox(-2.85F, 0.4F, -2.13F, 0.85F, 8.0F, 0.24F,
@@ -65,7 +65,6 @@ public final class NpcBackpackLayer extends RenderLayer<HumanNpcEntity, net.mine
                         .addBox(2.0F, 0.4F, -2.13F, 0.85F, 8.0F, 0.24F,
                                 CubeDeformation.NONE),
                 PartPose.ZERO);
-
         gear.addOrReplaceChild("left_side_pocket",
                 CubeListBuilder.create().texOffs(36, 0)
                         .addBox(-3.55F, 4.0F, 2.45F, 0.62F, 2.6F, 1.25F,
@@ -74,6 +73,36 @@ public final class NpcBackpackLayer extends RenderLayer<HumanNpcEntity, net.mine
         gear.addOrReplaceChild("right_side_pocket",
                 CubeListBuilder.create().texOffs(36, 0)
                         .addBox(2.93F, 4.0F, 2.45F, 0.62F, 2.6F, 1.25F,
+                                CubeDeformation.NONE),
+                PartPose.ZERO);
+
+        // Messenger satchel rides low on one side of the back rather than covering the whole torso.
+        gear.addOrReplaceChild("messenger_bag",
+                CubeListBuilder.create().texOffs(0, 0)
+                        .addBox(0.55F, 4.1F, 2.03F, 3.35F, 4.35F, 1.62F,
+                                new CubeDeformation(0.06F)),
+                PartPose.ZERO);
+        gear.addOrReplaceChild("messenger_flap",
+                CubeListBuilder.create().texOffs(20, 0)
+                        .addBox(0.48F, 4.0F, 3.69F, 3.50F, 1.72F, 0.28F,
+                                CubeDeformation.NONE),
+                PartPose.ZERO);
+        gear.addOrReplaceChild("messenger_pocket",
+                CubeListBuilder.create().texOffs(20, 0)
+                        .addBox(1.05F, 5.92F, 3.72F, 2.34F, 1.38F, 0.24F,
+                                CubeDeformation.NONE),
+                PartPose.ZERO);
+
+        // A diagonal chest strap links the shoulder to the opposite-hip satchel.
+        // Its rotation is local to the torso, so walking, flinching and knockdown stay aligned.
+        gear.addOrReplaceChild("crossbody_strap",
+                CubeListBuilder.create().texOffs(32, 0)
+                        .addBox(-2.30F, 0.15F, -2.14F, 0.78F, 9.25F, 0.24F,
+                                CubeDeformation.NONE),
+                PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.40F));
+        gear.addOrReplaceChild("strap_slider",
+                CubeListBuilder.create().texOffs(36, 0)
+                        .addBox(-0.54F, 3.65F, -2.28F, 1.18F, 0.92F, 0.24F,
                                 CubeDeformation.NONE),
                 PartPose.ZERO);
 
@@ -91,17 +120,26 @@ public final class NpcBackpackLayer extends RenderLayer<HumanNpcEntity, net.mine
         for (String part : BACKPACK_PARTS) {
             setVisible(part, false);
         }
-        if (entity.isPoliceOfficer() || appearance.bodyAccessoryVariant() != 1) {
+        int accessory = appearance.bodyAccessoryVariant();
+        if (entity.isPoliceOfficer() || (accessory != 1 && accessory != 2)) {
             return;
         }
 
         this.gear.copyFrom(getParentModel().body);
-        setVisible("backpack", true);
-        setVisible("front_pocket", true);
-        setVisible("left_strap", true);
-        setVisible("right_strap", true);
-        setVisible("left_side_pocket", true);
-        setVisible("right_side_pocket", true);
+        if (accessory == 1) {
+            setVisible("backpack", true);
+            setVisible("front_pocket", true);
+            setVisible("left_strap", true);
+            setVisible("right_strap", true);
+            setVisible("left_side_pocket", true);
+            setVisible("right_side_pocket", true);
+        } else {
+            setVisible("messenger_bag", true);
+            setVisible("messenger_flap", true);
+            setVisible("messenger_pocket", true);
+            setVisible("crossbody_strap", true);
+            setVisible("strap_slider", true);
+        }
 
         int palette = Math.floorMod(entity.getAppearanceSeed() ^ (entity.getAppearanceSeed() >>> 16), 8);
         float[][] tints = {

@@ -48,7 +48,8 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         // A separate post-headwear roll adds a rare bag without changing any legacy
         // body, face, hair, outfit, skin or headwear choices for existing identities.
         int accessoryRoll = wardrobe.nextInt(100);
-        int bodyAccessory = accessoryRoll < 9 ? 1 : 0;
+        // Keep the 9% classic backpack group intact and add a separate 6% messenger-bag group.
+        int bodyAccessory = accessoryRoll < 9 ? 1 : accessoryRoll < 15 ? 2 : 0;
         return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
 

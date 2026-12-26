@@ -344,8 +344,8 @@ def main() -> int:
             "wardrobe.nextInt(8);", "headwearRoll < 4", "headwearRoll < 14",
             "headwearRoll < 17", "headwearRoll < 22", "else headwear = 0",
             "headwearVariant", "int bodyAccessoryVariant", "int accessoryRoll = wardrobe.nextInt(100)",
-            "accessoryRoll < 9",
-        ), "48 seed-derived civilian outfits, rare headwear and independent backpack choice")
+            "accessoryRoll < 9", "accessoryRoll < 15",
+        ), "48 seed-derived civilian outfits, rare headwear, backpacks and messenger bags")
         headwear_reset = npc_hair_layer.find("for (String part : HEADWEAR_PARTS)")
         headwear_selection = npc_hair_layer.find('setHeadwearPart("baseball_bill"')
         if headwear_reset < 0 or headwear_selection < headwear_reset:
@@ -412,14 +412,17 @@ def main() -> int:
         ), "Registered backpack model layer")
         require(npc_backpack_layer, (
             "BACKPACK_PARTS", "for (String part : BACKPACK_PARTS)",
-            "setVisible(part, false)", "appearance.bodyAccessoryVariant() != 1",
+            "setVisible(part, false)", "accessory != 1 && accessory != 2",
             "entity.isPoliceOfficer()", "copyFrom(getParentModel().body)",
+            "messenger_bag", "messenger_flap", "messenger_pocket",
+            "crossbody_strap", "strap_slider", "PartPose.offsetAndRotation",
             "npc_backpack.png", "new CubeDeformation(0.06F)",
         ), "Deterministic, police-excluded 3D civilian backpack")
         backpack_reset = npc_backpack_layer.find("for (String part : BACKPACK_PARTS)")
         backpack_selection = npc_backpack_layer.find('setVisible("backpack", true)')
-        if backpack_reset < 0 or backpack_selection < backpack_reset:
-            raise ValueError("Optional backpack parts must be hidden before selected parts are enabled")
+        messenger_selection = npc_backpack_layer.find('setVisible("messenger_bag", true)')
+        if backpack_reset < 0 or min(backpack_selection, messenger_selection) < backpack_reset:
+            raise ValueError("Optional bag parts must be hidden before one bag style is enabled")
         require(robbery_rewards, (
             "if (roll < 40)", "if (roll < 65)", "if (roll < 95)",
             "Items.GOLD_INGOT", "Reward.credits(6 + random.nextInt(13))",
