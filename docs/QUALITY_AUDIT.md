@@ -9,9 +9,9 @@ This is a source-level audit backed by automated CI. It is not a proof that ever
 - Common entity logic: `HumanNpcEntity`, identity and NBT persistence, relationships, suspicion, crime witnesses, damage/injury/knockdown, police role and follow state.
 - Event lifecycle and server initialization: `Huhumn`, living-death handling, server-stop cleanup, entity registration and dedicated-server classloading boundaries.
 - AI arbitration: panic, monster/armed-player avoidance, gunfire flight, melee, death shock, follow, knockdown and daily social routines.
-- Server systems and packets: career manager, police dispatch, urban population, optional TaCZ bridge, NPC actions, board refresh, contract accept/cancel and board-data handling.
-- Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, contract board and target dossier UI.
-- Resources and packaging: RU/EN translation parity, spawn egg model, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
+- Server systems and packets: career manager, server-authoritative equipment/supplies purchases, street robbery reward table, police dispatch, urban population, optional TaCZ bridge, NPC actions, board refresh, contract accept/cancel and board-data handling.
+- Client systems: key mappings, HUD hints, vanilla PlayerModel renderer, procedural skin texture cache, NPC held-item layer, contract board, target dossier, armory and supplies screens.
+- Resources and packaging: RU/EN translation parity, spawn egg and cigarette item models, tactical/cigarette icon PNGs, armor UV textures, Forge/Minecraft dependency ranges, Java/Gradle CI and dedicated-server smoke test.
 
 ## New source changes in 0.29.0 (automated CI passed; client visuals pending)
 
