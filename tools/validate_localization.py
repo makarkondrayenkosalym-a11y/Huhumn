@@ -219,6 +219,23 @@ REQUIRED_KEYS.update({
     "career.huhumn.shop.unknown",
 })
 
+REQUIRED_KEYS.update({
+    "item.huhumn.cigarette",
+    "item.huhumn.cigarette.tooltip",
+    "item.huhumn.cigarette.finished",
+    "interaction.huhumn.rob_reward_cash",
+    "interaction.huhumn.rob_reward_item",
+    "gui.huhumn.gear.supplies",
+    "gui.huhumn.supplies.title",
+    "gui.huhumn.supplies.subtitle",
+    "gui.huhumn.supplies.buy",
+    "gui.huhumn.supplies.back",
+    "gui.huhumn.supplies.description",
+    "gui.huhumn.supplies.pack_size",
+    "gui.huhumn.supplies.price",
+    "gui.huhumn.supplies.ready",
+})
+
 for family in ("armed", "trust", "first", "repeat"):
     REQUIRED_KEYS.update(
         f"dialogue.huhumn.{family}.{personality}"
@@ -273,7 +290,7 @@ def main() -> int:
         if model.get("parent") != "item/template_spawn_egg":
             raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
 
-        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots"):
+        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "cigarette"):
             model_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{item_id}.json"
             if not model_path.is_file():
                 raise ValueError(f"Missing tactical equipment item model: {item_id}")

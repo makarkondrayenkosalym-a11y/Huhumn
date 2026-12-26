@@ -45,6 +45,11 @@ def main() -> int:
         progression = read("src/main/java/ru/huhumn/career/CareerProgression.java")
         gear_screen = read("src/main/java/ru/huhumn/client/screen/GearShopScreen.java")
         armor_material = read("src/main/java/ru/huhumn/item/TacticalArmorMaterial.java")
+        smoking_item = read("src/main/java/ru/huhumn/item/CigaretteItem.java")
+        robbery_rewards = read("src/main/java/ru/huhumn/entity/StreetRobberyRewards.java")
+        supply_screen = read("src/main/java/ru/huhumn/client/screen/SupplyShopScreen.java")
+        npc_model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
+        npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
         client_keys = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         gradle = read("gradle.properties")
         mods_toml = read("src/main/resources/META-INF/mods.toml")
@@ -273,8 +278,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.28.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.28.0")
+        if "mod_version=0.29.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.29.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -307,6 +312,43 @@ def main() -> int:
             "implements ArmorMaterial", "getDurabilityForType", "getDefenseForType",
             'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
         ), "Tactical armor material")
+        require(main_class, (
+            "CIGARETTE", "CigaretteItem", "CreativeModeTabs.TOOLS_AND_UTILITIES",
+        ), "Cigarette item registration")
+        require(entity, (
+            "new SmokingGoal()",
+            "Math.floorMod(getAppearanceSeed(), 100) < 14",
+            "public boolean isSmoking()",
+            "entityData.define(SMOKING, false)",
+            "ParticleTypes.CAMPFIRE_COSY_SMOKE",
+            "setItemSlot(EquipmentSlot.MAINHAND",
+            "boolean wasSmoking = isSmoking()",
+            "temporaryCigarette",
+        ), "Deterministic ambient civilian smoking and save-safe hand restoration")
+        require(smoking_item, (
+            "getUseDuration(ItemStack stack)",
+            "UseAnim.EAT",
+            "onUseTick(Level level, LivingEntity entity",
+            "finishUsingItem(ItemStack stack",
+            "stack.shrink(1)",
+            "ParticleTypes.CAMPFIRE_COSY_SMOKE",
+        ), "Cosmetic player cigarette use and consumption")
+        require(npc_model, ("entity.isSmoking()", "this.rightArm.xRot = -1.28F"),
+                "NPC hand-to-face smoking pose")
+        require(npc_renderer, ("new ItemInHandLayer<>(this, context.getItemInHandRenderer())",),
+                "NPC held-item rendering for cigarettes")
+        require(robbery_rewards, (
+            "if (roll < 40)", "if (roll < 65)", "if (roll < 95)",
+            "Items.GOLD_INGOT", "Reward.credits(6 + random.nextInt(13))",
+        ), "Weighted server-side street robbery loot table")
+        require(career, (
+            "awardStreetRobberyCredits(ServerPlayer player, int requestedAmount)",
+            'case "cigarette"', "new ItemStack(spec.item(), spec.count())",
+        ), "Wallet rewards and stack-count-aware supplies purchases")
+        require(supply_screen, (
+            'new GearPurchasePacket("cigarette")', "CIGARETTE_PRICE=22",
+            "Huhumn.CIGARETTE.get()", "gui.huhumn.supplies.buy",
+        ), "Credit-backed role-play supplies shop")
         require(gear_screen, (
             "new GearPurchasePacket(e.id())", "updateButtons()",
             "CareerProgression.progress(board.experience())",
@@ -322,6 +364,7 @@ def main() -> int:
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
             "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
+            "ambient smoking, weighted street robbery rewards, supplies shop, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 5), "
             f"{len(ru)} matching RU/EN translations."

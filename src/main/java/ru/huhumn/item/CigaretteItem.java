@@ -26,7 +26,7 @@ public final class CigaretteItem extends Item {
     public int getUseDuration(ItemStack stack) { return SMOKE_TICKS; }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
+    public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.EAT; }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

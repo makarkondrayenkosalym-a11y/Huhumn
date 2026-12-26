@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -1890,7 +1891,17 @@ public class HumanNpcEntity extends PathfinderMob {
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
+        // The smoking cigarette is only a temporary visual prop. Persist the original hand item instead.
+        boolean wasSmoking = isSmoking();
+        ItemStack temporaryCigarette = ItemStack.EMPTY;
+        if (wasSmoking) {
+            temporaryCigarette = getItemBySlot(EquipmentSlot.MAINHAND).copy();
+            setItemSlot(EquipmentSlot.MAINHAND, mainHandBeforeSmoking.copy());
+        }
         super.addAdditionalSaveData(tag);
+        if (wasSmoking && !temporaryCigarette.isEmpty()) {
+            setItemSlot(EquipmentSlot.MAINHAND, temporaryCigarette);
+        }
         tag.putFloat("HeightScale", getHeightScale());
         tag.putInt("AppearanceSeed", getAppearanceSeed());
         tag.putInt("Gender", this.entityData.get(GENDER));

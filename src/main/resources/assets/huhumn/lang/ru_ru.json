@@ -222,5 +222,19 @@
   "career.huhumn.shop.not_enough": "Не хватает кредитов. Нужно: %s, у тебя: %s.",
   "career.huhumn.shop.locked": "Снаряжение ещё закрыто. Нужно %s XP.",
   "career.huhumn.shop.full": "Нет свободного места в инвентаре.",
-  "career.huhumn.shop.unknown": "Неизвестный предмет снаряжения."
+  "career.huhumn.shop.unknown": "Неизвестный предмет снаряжения.",
+  "item.huhumn.cigarette": "Сигарета",
+  "item.huhumn.cigarette.tooltip": "Косметический предмет. Правый клик — перекур; одна сигарета расходуется.",
+  "item.huhumn.cigarette.finished": "Перекур окончен.",
+  "interaction.huhumn.rob_reward_cash": "Добыча: %s карьерных кредитов.",
+  "interaction.huhumn.rob_reward_item": "Добыча: %s × %s.",
+  "gui.huhumn.gear.supplies": "Расходники",
+  "gui.huhumn.supplies.title": "УЛИЧНЫЕ ПРИПАСЫ",
+  "gui.huhumn.supplies.subtitle": "Небольшие покупки для паузы между выходами.",
+  "gui.huhumn.supplies.buy": "Купить",
+  "gui.huhumn.supplies.back": "Назад",
+  "gui.huhumn.supplies.description": "Одна сигарета — короткая анимация и дым, без боевых бонусов.",
+  "gui.huhumn.supplies.pack_size": "В наборе: 8 сигарет",
+  "gui.huhumn.supplies.price": "Цена набора: %s кредитов",
+  "gui.huhumn.supplies.ready": "Можно приобрести."
 }

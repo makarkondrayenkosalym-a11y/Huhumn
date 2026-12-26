@@ -222,5 +222,19 @@
   "career.huhumn.shop.not_enough": "Not enough credits. Required: %s, available: %s.",
   "career.huhumn.shop.locked": "This equipment is locked. Required: %s XP.",
   "career.huhumn.shop.full": "Your inventory has no free slot.",
-  "career.huhumn.shop.unknown": "Unknown equipment item."
+  "career.huhumn.shop.unknown": "Unknown equipment item.",
+  "item.huhumn.cigarette": "Cigarette",
+  "item.huhumn.cigarette.tooltip": "A cosmetic item. Right-click to take a puff; one cigarette is consumed.",
+  "item.huhumn.cigarette.finished": "You finish your cigarette.",
+  "interaction.huhumn.rob_reward_cash": "Loot: %s career credits.",
+  "interaction.huhumn.rob_reward_item": "Loot: %s × %s.",
+  "gui.huhumn.gear.supplies": "Supplies",
+  "gui.huhumn.supplies.title": "STREET SUPPLIES",
+  "gui.huhumn.supplies.subtitle": "Small comforts between jobs.",
+  "gui.huhumn.supplies.buy": "Buy",
+  "gui.huhumn.supplies.back": "Back",
+  "gui.huhumn.supplies.description": "A short smoking animation with smoke particles; no combat bonuses.",
+  "gui.huhumn.supplies.pack_size": "Pack contains: 8 cigarettes",
+  "gui.huhumn.supplies.price": "Pack price: %s credits",
+  "gui.huhumn.supplies.ready": "Available to purchase."
 }
