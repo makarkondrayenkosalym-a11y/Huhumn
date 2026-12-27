@@ -47,6 +47,7 @@ def main() -> int:
         board_packet = read("src/main/java/ru/huhumn/network/ContractBoardDataPacket.java")
         request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
         dossier = read("src/main/java/ru/huhumn/client/screen/TargetDossierScreen.java")
+        portrait = read("src/main/java/ru/huhumn/client/renderer/NpcPortraitTexture.java")
         main_class = read("src/main/java/ru/huhumn/Huhumn.java")
         gear_packet = read("src/main/java/ru/huhumn/network/GearPurchasePacket.java")
         progression = read("src/main/java/ru/huhumn/career/CareerProgression.java")
@@ -302,8 +303,8 @@ def main() -> int:
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "7":
-            raise ValueError("Network protocol must be 7 after adding dossier headwear data")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "8":
+            raise ValueError("Network protocol must be 8 after transmitting the target appearance seed")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -666,6 +667,30 @@ def main() -> int:
             'case 48 -> "wool_overcoat"', 'case 55 -> "smart_blazer"',
         ), "Dossier outfit names for new wardrobe variants")
 
+        require(career, (
+            "int headwearVariant, int appearanceSeed",
+            "appearance.headwearVariant(), npc.getAppearanceSeed()",
+        ), "Contract offers carry the exact deterministic appearance seed")
+        require(board_packet, (
+            "buffer.writeInt(offer.appearanceSeed())",
+            "int appearanceSeed = buffer.readInt()",
+            "headwearVariant, appearanceSeed",
+        ), "Contract packet serializes the portrait identity seed")
+        require(main_class, ('private static final String PROTOCOL_VERSION = "8";',),
+                "Portrait packet protocol compatibility")
+        require(dossier, (
+            "NpcPortraitTexture.getTexture(offer.appearanceSeed(), offer.female())",
+            "drawPortrait(graphics, left + 18, cardTop + 4, 48)",
+            "drawPortrait(graphics, left + 12, cardTop + 4, 32)",
+            "int panelHeight = Math.min(360, this.height - 12)",
+            "return 78;",
+        ), "Responsive target portraits in the full and compact dossier")
+        require(portrait, (
+            "NpcAppearance.fromSeed(seed)", "new NativeImage(64, 64, true)",
+            "drawHair(", "drawFace(", "drawHeadwear(", "drawClothing(",
+            "MAX_CACHED_TEXTURES", "textureManager().release",
+        ), "Deterministic pixel-art portrait generator and bounded texture cache")
+
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
 
@@ -797,7 +822,7 @@ def main() -> int:
             "60 civilian wardrobe styles, 27 headwear IDs, richer material grain, six urban props and daily recycling, "
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
-            f"{len(packet_ids)} unique network IDs (protocol 7), "
+            f"{len(packet_ids)} unique network IDs (protocol 8), "
             f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases."
         )
         return 0

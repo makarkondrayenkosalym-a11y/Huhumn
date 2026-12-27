@@ -50,7 +50,8 @@ public final class CareerManager {
     private CareerManager() {}
 
     public record Offer(UUID id, String name, int personality, int distance, int reward,
-                        boolean female, int bodyType, int hairStyle, int outfitVariant, int headwearVariant) {
+                        boolean female, int bodyType, int hairStyle, int outfitVariant,
+                        int headwearVariant, int appearanceSeed) {
         public NpcRoutine routine() {
             return NpcRoutine.fromAppearance(bodyType, hairStyle, outfitVariant, personality, female);
         }
@@ -106,7 +107,7 @@ public final class CareerManager {
         return new Offer(npc.getUUID(), safeName(npc.getNpcName()),
                 npc.getPersonality().ordinal(), distance, reward, npc.isFemale(),
                 appearance.bodyType().ordinal(), appearance.hairStyle(), appearance.outfitVariant(),
-                appearance.headwearVariant());
+                appearance.headwearVariant(), npc.getAppearanceSeed());
     }
 
     public static boolean accept(ServerPlayer player, UUID targetId) {

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import ru.huhumn.Huhumn;
+import ru.huhumn.client.renderer.NpcPortraitTexture;
 import ru.huhumn.career.CareerManager;
 import ru.huhumn.entity.NpcRoutine;
 import ru.huhumn.network.ContractAcceptPacket;
@@ -27,11 +28,11 @@ public final class TargetDossierScreen extends Screen {
     }
 
     private boolean compactLayout() {
-        return this.height < 320 || panelWidth() < 350;
+        return this.height < 372 || panelWidth() < 350;
     }
 
     private int compactViewportTop() {
-        return 67;
+        return 78;
     }
 
     private int compactViewportBottom() {
@@ -82,7 +83,7 @@ public final class TargetDossierScreen extends Screen {
             super.render(graphics, mouseX, mouseY, partialTick);
             return;
         }
-        int panelHeight = Math.min(320, this.height - 12);
+        int panelHeight = Math.min(360, this.height - 12);
         int top = (this.height - panelHeight) / 2;
 
         graphics.fill(left, top, left + panelWidth, top + panelHeight, PANEL);
@@ -92,12 +93,13 @@ public final class TargetDossierScreen extends Screen {
                 this.width / 2, top + 24, 0xFFAEB5BE);
 
         int cardTop = top + 38;
-        graphics.fill(left + 12, cardTop, left + panelWidth - 12, cardTop + 34, INSET);
-        graphics.drawString(font, offer.name(), left + 24, cardTop + 6, 0xFFF3F0EA, false);
+        graphics.fill(left + 12, cardTop, left + panelWidth - 12, cardTop + 56, INSET);
+        drawPortrait(graphics, left + 18, cardTop + 4, 48);
+        graphics.drawString(font, offer.name(), left + 78, cardTop + 15, 0xFFF3F0EA, false);
         graphics.drawString(font, Component.translatable(
-                "gui.huhumn.dossier.distance", offer.distance()), left + 24, cardTop + 20, 0xFFC9B58F, false);
+                "gui.huhumn.dossier.distance", offer.distance()), left + 78, cardTop + 31, 0xFFC9B58F, false);
 
-        int y = cardTop + 43;
+        int y = cardTop + 65;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.gender",
                 Component.translatable(offer.female()
                         ? "career.huhumn.gender.female" : "career.huhumn.gender.male"));
@@ -166,12 +168,15 @@ public final class TargetDossierScreen extends Screen {
                 this.width / 2, top + 17, 0xFFAEB5BE);
 
         int cardTop = top + 30;
-        graphics.fill(left + 8, cardTop, left + panelWidth - 8, cardTop + 28, INSET);
-        drawWrappedText(graphics, Component.literal(offer.name()), left + 14, cardTop + 4,
-                panelWidth - 28, 0xFFF3F0EA);
+        graphics.fill(left + 8, cardTop, left + panelWidth - 8, cardTop + 40, INSET);
+        drawPortrait(graphics, left + 12, cardTop + 4, 32);
+        int portraitTextX = left + 52;
+        int portraitTextWidth = Math.max(1, panelWidth - 66);
+        graphics.drawString(font, font.plainSubstrByWidth(offer.name(), portraitTextWidth),
+                portraitTextX, cardTop + 7, 0xFFF3F0EA, false);
         drawWrappedText(graphics, Component.translatable(
-                "gui.huhumn.dossier.distance", offer.distance()), left + 14, cardTop + 15,
-                panelWidth - 28, 0xFFC9B58F);
+                "gui.huhumn.dossier.distance", offer.distance()), portraitTextX, cardTop + 21,
+                portraitTextWidth, 0xFFC9B58F);
 
         int viewportTop = compactViewportTop();
         int viewportBottom = compactViewportBottom();
@@ -298,6 +303,13 @@ public final class TargetDossierScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    private void drawPortrait(GuiGraphics graphics, int x, int y, int size) {
+        graphics.fill(x - 2, y - 2, x + size + 2, y + size + 2, 0xFF0D1116);
+        graphics.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFFB08A55);
+        graphics.blit(NpcPortraitTexture.getTexture(offer.appearanceSeed(), offer.female()),
+                x, y, size, size, 0.0F, 0.0F, 64, 64, 64, 64);
     }
 
     private void drawDetail(GuiGraphics graphics, int x, int y, String labelKey, Component value) {

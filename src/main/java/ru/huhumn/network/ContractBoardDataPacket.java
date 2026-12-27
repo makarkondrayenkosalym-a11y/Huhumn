@@ -33,6 +33,7 @@ public final class ContractBoardDataPacket {
             buffer.writeVarInt(offer.hairStyle());
             buffer.writeVarInt(offer.outfitVariant());
             buffer.writeVarInt(offer.headwearVariant());
+            buffer.writeInt(offer.appearanceSeed());
         }
         buffer.writeBoolean(board.activeTarget() != null);
         if (board.activeTarget() != null) buffer.writeUUID(board.activeTarget());
@@ -63,8 +64,9 @@ public final class ContractBoardDataPacket {
             int hairStyle = clamp(buffer.readVarInt(), 0, 17);
             int outfitVariant = clamp(buffer.readVarInt(), 0, 59);
             int headwearVariant = clamp(buffer.readVarInt(), 0, 27);
+            int appearanceSeed = buffer.readInt();
             offers.add(new CareerManager.Offer(id, name, personality, distance, reward,
-                    female, bodyType, hairStyle, outfitVariant, headwearVariant));
+                    female, bodyType, hairStyle, outfitVariant, headwearVariant, appearanceSeed));
         }
         UUID active = buffer.readBoolean() ? buffer.readUUID() : null;
         String activeName = buffer.readUtf(64);
