@@ -209,6 +209,13 @@ REQUIRED_KEYS.update({
     "item.huhumn.ballistic_vest",
     "item.huhumn.field_trousers",
     "item.huhumn.combat_boots",
+    "item.huhumn.first_aid_kit",
+    "item.huhumn.first_aid_kit.tooltip",
+    "item.huhumn.first_aid_kit.used",
+    "item.huhumn.adrenaline_injector",
+    "item.huhumn.adrenaline_injector.tooltip",
+    "item.huhumn.adrenaline_injector.used",
+    "item.huhumn.adrenaline_injector.aftereffect",
     "gui.huhumn.contracts.armory",
     "gui.huhumn.contracts.cancel_short",
     "gui.huhumn.contracts.rank",
@@ -228,6 +235,9 @@ REQUIRED_KEYS.update({
     "gui.huhumn.gear.description.ballistic_vest",
     "gui.huhumn.gear.description.field_trousers",
     "gui.huhumn.gear.description.combat_boots",
+    "gui.huhumn.gear.description.first_aid_kit",
+    "gui.huhumn.gear.description.adrenaline_injector",
+    "gui.huhumn.gear.scroll_hint",
     "gui.huhumn.gear.low_credits",
     "career.huhumn.rank.recruit",
     "career.huhumn.rank.runner",
@@ -316,6 +326,20 @@ for family in ("armed", "trust", "first", "repeat"):
     )
 
 
+REQUIRED_KEYS.update({
+    "career.huhumn.perk.recruit",
+    "career.huhumn.perk.runner",
+    "career.huhumn.perk.contractor",
+    "career.huhumn.perk.operator",
+    "career.huhumn.perk.specialist",
+    "career.huhumn.perk.phantom",
+    "career.huhumn.perk.legend",
+    "career.huhumn.perk_reward",
+    "dialogue.huhumn.npc_surrender",
+    "event.huhumn.npc_surrender",
+})
+
+
 def load_language(language: str) -> dict[str, str]:
     path = LANG_DIR / f"{language}.json"
     try:
@@ -363,7 +387,7 @@ def main() -> int:
         if model.get("parent") != "item/template_spawn_egg":
             raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
 
-        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "city_cap", "cigarette", "coffee", "paper_cup", "newspaper"):
+        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "city_cap", "cigarette", "coffee", "paper_cup", "newspaper", "first_aid_kit", "adrenaline_injector"):
             model_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{item_id}.json"
             if not model_path.is_file():
                 raise ValueError(f"Missing item model: {item_id}")

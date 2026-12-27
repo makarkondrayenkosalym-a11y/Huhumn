@@ -208,6 +208,9 @@ public final class CareerManager {
             if (routineBonusEarned) {
                 reward = Math.min(100_000, reward + ROUTINE_CONTRACT_BONUS);
             }
+            int careerBonusPercent = CareerProgression.contractBonusPercent(nonNegative(data, "Experience"));
+            int careerBonus = (int) Math.floor(reward * careerBonusPercent / 100.0D);
+            reward = Math.min(100_000, reward + careerBonus);
 
             increment(data, "Completed");
             add(data, "Credits", reward);
@@ -219,10 +222,21 @@ public final class CareerManager {
                 player.sendSystemMessage(Component.translatable(
                         "career.huhumn.routine_bonus", ROUTINE_CONTRACT_BONUS));
             }
+            if (careerBonus > 0) {
+                player.sendSystemMessage(Component.translatable("career.huhumn.perk_reward", careerBonus));
+            }
             syncBoard(player);
         }
     }
 
+
+    /** Read career XP without creating a new career record for players who have not opened the board. */
+    public static int getExperience(Player player) {
+        if (player == null) return 0;
+        CompoundTag root = player.getPersistentData();
+        if (!root.contains(ROOT_KEY, Tag.TAG_COMPOUND)) return 0;
+        return nonNegative(root.getCompound(ROOT_KEY), "Experience");
+    }
 
     /** Adds robbery cash to the persistent career wallet without treating it as contract XP. */
     public static int awardStreetRobberyCredits(ServerPlayer player, int requestedAmount) {
@@ -330,6 +344,10 @@ public final class CareerManager {
                     CareerProgression.thresholdForRank(2));
             case "ballistic_vest" -> new GearSpec(Huhumn.BALLISTIC_VEST.get(), 1, 280,
                     CareerProgression.thresholdForRank(3));
+            case "first_aid_kit" -> new GearSpec(Huhumn.FIRST_AID_KIT.get(), 1, 45,
+                    CareerProgression.thresholdForRank(2));
+            case "adrenaline_injector" -> new GearSpec(Huhumn.ADRENALINE_INJECTOR.get(), 1, 90,
+                    CareerProgression.thresholdForRank(4));
             case "cigarette" -> new GearSpec(Huhumn.CIGARETTE.get(), 8, 22, 0);
             case "coffee" -> new GearSpec(Huhumn.COFFEE.get(), 1, 12, 0);
             case "newspaper" -> new GearSpec(Huhumn.CITY_NEWSPAPER.get(), 1, 5, 0);

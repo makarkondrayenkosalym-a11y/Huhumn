@@ -53,6 +53,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import ru.huhumn.Huhumn;
 import ru.huhumn.career.CareerManager;
+import ru.huhumn.career.CareerProgression;
 import ru.huhumn.population.UrbanPopulationManager;
 import ru.huhumn.police.PoliceManager;
 
@@ -106,8 +107,11 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SMOKING =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> SURRENDER_TICKS =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
+    private static final int MAX_SURRENDER_TICKS = 160;
     private static final int MAX_INJURY_TICKS = 400;
     private static final double POLICE_MOVEMENT_SPEED = 0.29D;
     private static final UUID INJURY_SPEED_MODIFIER_ID =
@@ -133,6 +137,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private long panicFleeUntilGameTime = Long.MIN_VALUE;
     private Vec3 panicEscapePosition = Vec3.ZERO;
     private Vec3 panicLookAtPosition = Vec3.ZERO;
+    private Vec3 surrenderLookAtPosition = Vec3.ZERO;
     private double panicEscapeSpeed = 1.0D;
     private boolean panicSprint;
     private Vec3 deathShockPosition = Vec3.ZERO;
@@ -169,17 +174,19 @@ public class HumanNpcEntity extends PathfinderMob {
     protected void registerGoals() {
         // A knockdown temporarily owns movement before panic, avoidance or combat can resume.
         this.goalSelector.addGoal(0, new KnockdownGoal());
+        // A badly frightened civilian may stop fighting and visibly surrender instead.
+        this.goalSelector.addGoal(0, new SurrenderGoal());
         // Civilians normally panic when hurt. A deliberate counterattack interrupts panic instead of
         // making the NPC run away and attack at the same time.
         this.goalSelector.addGoal(0, new PanicGoal(this, 1.50D) {
             @Override
             public boolean canUse() {
-                return !isKnockedDown() && !isRetaliating() && super.canUse();
+                return !isKnockedDown() && !isSurrendering() && !isRetaliating() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return !isKnockedDown() && !isRetaliating() && super.canContinueToUse();
+                return !isKnockedDown() && !isSurrendering() && !isRetaliating() && super.canContinueToUse();
             }
 
             @Override
@@ -203,12 +210,12 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(1, new AvoidEntityGoal<Monster>(this, Monster.class, 8.0F, 1.25D, 1.55D) {
             @Override
             public boolean canUse() {
-                return !isRetaliating() && getPersonality().avoidsMonsters() && super.canUse();
+                return !isSurrendering() && !isRetaliating() && getPersonality().avoidsMonsters() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return !isRetaliating() && getPersonality().avoidsMonsters() && super.canContinueToUse();
+                return !isSurrendering() && !isRetaliating() && getPersonality().avoidsMonsters() && super.canContinueToUse();
             }
 
             @Override
@@ -241,12 +248,12 @@ public class HumanNpcEntity extends PathfinderMob {
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)) {
             @Override
             public boolean canUse() {
-                return !isRetaliating() && super.canUse();
+                return !isSurrendering() && !isRetaliating() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return !isRetaliating() && super.canContinueToUse();
+                return !isSurrendering() && !isRetaliating() && super.canContinueToUse();
             }
 
             @Override
@@ -323,6 +330,17 @@ public class HumanNpcEntity extends PathfinderMob {
 
         // A prone civilian cannot move, sprint or keep running its social scans. Knockdown time is
         // synchronized so clients render the same recovery window without predicting it locally.
+        int surrenderTicks = entityData.get(SURRENDER_TICKS);
+        if (surrenderTicks > 0) {
+            int remainingSurrender = surrenderTicks - 1;
+            entityData.set(SURRENDER_TICKS, remainingSurrender);
+            if (remainingSurrender <= 0) {
+                setPose(isInWaterOrBubble() ? Pose.SWIMMING : Pose.STANDING);
+            } else if (getPose() != Pose.CROUCHING) {
+                setPose(Pose.CROUCHING);
+            }
+        }
+
         int downedTicks = entityData.get(KNOCKDOWN_TICKS);
         if (downedTicks > 0) {
             int remaining = downedTicks - 1;
@@ -1095,6 +1113,12 @@ public class HumanNpcEntity extends PathfinderMob {
             return InteractionResult.CONSUME;
         }
 
+        if (isSurrendering()) {
+            player.sendSystemMessage(Component.literal(getNpcName() + ": ")
+                    .append(Component.translatable("dialogue.huhumn.npc_surrender")));
+            return InteractionResult.CONSUME;
+        }
+
         PlayerMemory memory = memoryFor(player.getUUID());
         boolean firstMeeting = memory.encounters == 0;
         boolean armed = isPlayerArmed(player);
@@ -1124,10 +1148,14 @@ public class HumanNpcEntity extends PathfinderMob {
         float healthBeforeImpact = getHealth();
         boolean damaged = super.hurt(source, amount);
         Player attacker = getPlayerAttacker(source);
+        float appliedDamage = damaged && !level().isClientSide
+                ? Math.max(0.0F, healthBeforeImpact - getHealth()) : 0.0F;
+        boolean interruptedSurrender = damaged && !level().isClientSide
+                && appliedDamage > 0.0F && isSurrendering();
+        if (interruptedSurrender) clearSurrender();
         if (damaged && !level().isClientSide) {
             // Use health actually lost after vanilla armour/resistance processing. Raw incoming
             // damage would make protected NPCs limp or fall as if they took the full hit.
-            float appliedDamage = Math.max(0.0F, healthBeforeImpact - getHealth());
             if (appliedDamage >= 1.0F && !isDeadOrDying()) {
                 applyImpactInjury(appliedDamage);
                 tryKnockDown(appliedDamage, attacker);
@@ -1149,17 +1177,20 @@ public class HumanNpcEntity extends PathfinderMob {
             memory.fear = clamp(memory.fear + Math.max(20, (int) Math.ceil(amount * 7.0F)), 0, 100);
             memory.encounters = Math.max(1, memory.encounters);
 
-            // Bold civilians sometimes fight back when directly assaulted; most still flee or panic.
-            float counterattackChance = switch (getPersonality()) {
-                case BOLD -> 0.75F;
-                case CALM -> 0.18F;
-                case CURIOUS -> 0.12F;
-                default -> 0.0F;
-            };
-            if (counterattackChance > 0.0F && random.nextFloat() < counterattackChance) {
-                angryUntilGameTime = level().getGameTime() + 160L;
-                setTarget(attacker);
-                setLastHurtByPlayer(attacker);
+            // A frightened, critically hurt civilian may surrender instead of counterattacking.
+            // Witnesses still remember the assault even when the victim gives up.
+            if (interruptedSurrender || !tryStartSurrender(attacker, appliedDamage, memory)) {
+                float counterattackChance = switch (getPersonality()) {
+                    case BOLD -> 0.75F;
+                    case CALM -> 0.18F;
+                    case CURIOUS -> 0.12F;
+                    default -> 0.0F;
+                };
+                if (counterattackChance > 0.0F && random.nextFloat() < counterattackChance) {
+                    angryUntilGameTime = level().getGameTime() + 160L;
+                    setTarget(attacker);
+                    setLastHurtByPlayer(attacker);
+                }
             }
             notifyNearbyWitnesses(attacker, "assault");
         }
@@ -1246,6 +1277,7 @@ public class HumanNpcEntity extends PathfinderMob {
         // Once down, another heavy hit can extend the recovery window slightly, never indefinitely.
         if (random.nextFloat() < Math.min(0.98F, chance)) {
             int duration = 34 + random.nextInt(25);
+            clearSurrender();
             int current = entityData.get(KNOCKDOWN_TICKS);
             entityData.set(KNOCKDOWN_TICKS, Math.min(MAX_KNOCKDOWN_TICKS, Math.max(current, duration)));
             setPose(Pose.SWIMMING);
@@ -1257,6 +1289,68 @@ public class HumanNpcEntity extends PathfinderMob {
 
     public boolean isKnockedDown() {
         return entityData.get(KNOCKDOWN_TICKS) > 0;
+    }
+
+    /** Whether the civilian is currently holding a visible hands-up surrender pose. */
+    public boolean isSurrendering() {
+        return entityData.get(SURRENDER_TICKS) > 0;
+    }
+
+    private boolean tryStartSurrender(Player attacker, float appliedDamage, PlayerMemory memory) {
+        if (attacker == null || !attacker.isAlive() || isPoliceOfficer()
+                || isKnockedDown() || isDeadOrDying()) {
+            return false;
+        }
+        float healthRatio = getHealth() / Math.max(1.0F, getMaxHealth());
+        if (healthRatio > 0.52F && memory.fear < 65 && appliedDamage < 6.0F) {
+            return false;
+        }
+
+        float temperament = switch (getPersonality()) {
+            case NERVOUS -> 0.28F;
+            case FRIENDLY -> 0.22F;
+            case LAZY -> 0.17F;
+            case CALM -> 0.12F;
+            case CURIOUS -> 0.08F;
+            case BOLD -> 0.025F;
+        };
+        float chance = temperament + memory.fear * 0.0035F
+                + (1.0F - healthRatio) * 0.42F + (appliedDamage >= 6.0F ? 0.10F : 0.0F);
+        if (random.nextFloat() >= Mth.clamp(chance, 0.04F, 0.92F)) {
+            return false;
+        }
+
+        beginSurrender(attacker);
+        return true;
+    }
+
+    private void beginSurrender(Player threat) {
+        entityData.set(SURRENDER_TICKS, 100 + random.nextInt(61));
+        surrenderLookAtPosition = threat.position().add(0.0D, threat.getBbHeight() * 0.65D, 0.0D);
+        angryUntilGameTime = 0L;
+        panicFleeUntilGameTime = Long.MIN_VALUE;
+        witnessSprintUntilGameTime = Long.MIN_VALUE;
+        followingPlayer = null;
+        followUntilGameTime = Long.MIN_VALUE;
+        setTarget(null);
+        getNavigation().stop();
+        setSprinting(false);
+        setPose(Pose.CROUCHING);
+        playSound(SoundEvents.VILLAGER_NO, 0.85F, 0.82F + random.nextFloat() * 0.12F);
+
+        Component plea = Component.translatable("event.huhumn.npc_surrender", getNpcName());
+        for (Player nearby : level().players()) {
+            if (nearby.distanceToSqr(this) <= 24.0D * 24.0D) {
+                nearby.sendSystemMessage(plea);
+            }
+        }
+    }
+
+    private void clearSurrender() {
+        entityData.set(SURRENDER_TICKS, 0);
+        if (!isKnockedDown()) {
+            setPose(isInWaterOrBubble() ? Pose.SWIMMING : Pose.STANDING);
+        }
     }
 
     /** Remaining get-up time, synchronized to the client for a stable prone pose. */
@@ -1448,7 +1542,17 @@ public class HumanNpcEntity extends PathfinderMob {
     public void recordSuspiciousActivity(Player player, int amount, boolean clearlyIdentified) {
         if (level().isClientSide || player == null || !player.isAlive()
                 || player.level() != level() || isPoliceOfficer()) return;
-        recordSuspicion(memoryFor(player.getUUID()), amount, clearlyIdentified, level().getGameTime());
+
+        int adjustedAmount = Math.max(0, amount);
+        int rank = CareerProgression.rankIndex(CareerManager.getExperience(player));
+        if (!clearlyIdentified && player.isShiftKeyDown() && rank >= 1) {
+            adjustedAmount = Math.round(adjustedAmount * 0.75F);
+        }
+        if (!clearlyIdentified && rank >= 4) {
+            adjustedAmount = Math.round(adjustedAmount * 0.90F);
+        }
+        recordSuspicion(memoryFor(player.getUUID()), adjustedAmount,
+                clearlyIdentified, level().getGameTime());
     }
 
     private void recordSuspicion(PlayerMemory memory, int amount, boolean clearlyIdentified, long now) {
@@ -1549,6 +1653,7 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(INJURY_SEVERITY, 0.0F);
         this.entityData.define(POLICE_OFFICER, false);
         this.entityData.define(SMOKING, false);
+        this.entityData.define(SURRENDER_TICKS, 0);
     }
 
     private void generateIdentity() {
@@ -1672,7 +1777,7 @@ public class HumanNpcEntity extends PathfinderMob {
         public boolean canUse() {
             return panicFleeUntilGameTime > level().getGameTime()
                     && isAlive() && !isPoliceOfficer() && !isRetaliating()
-                    && entityData.get(KNOCKDOWN_TICKS) <= 0;
+                    && !isSurrendering() && entityData.get(KNOCKDOWN_TICKS) <= 0;
         }
 
         @Override
@@ -1727,7 +1832,8 @@ public class HumanNpcEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (!isRetaliating() || !(HumanNpcEntity.this.getTarget() instanceof Player player)
+            if (isSurrendering() || !isRetaliating()
+                    || !(HumanNpcEntity.this.getTarget() instanceof Player player)
                     || !player.isAlive() || player.isSpectator()) {
                 target = null;
                 return false;
@@ -1738,7 +1844,7 @@ public class HumanNpcEntity extends PathfinderMob {
 
         @Override
         public boolean canContinueToUse() {
-            return target != null && target.isAlive() && !target.isSpectator()
+            return !isSurrendering() && target != null && target.isAlive() && !target.isSpectator()
                     && HumanNpcEntity.this.getTarget() == target
                     && level().getGameTime() < angryUntilGameTime;
         }
@@ -1915,6 +2021,12 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putInt("Gender", this.entityData.get(GENDER));
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
         tag.putInt("KnockdownTicks", entityData.get(KNOCKDOWN_TICKS));
+        tag.putInt("SurrenderTicks", entityData.get(SURRENDER_TICKS));
+        if (isSurrendering()) {
+            tag.putDouble("SurrenderLookX", surrenderLookAtPosition.x);
+            tag.putDouble("SurrenderLookY", surrenderLookAtPosition.y);
+            tag.putDouble("SurrenderLookZ", surrenderLookAtPosition.z);
+        }
         tag.putInt("InjuryTicks", entityData.get(INJURY_TICKS));
         tag.putFloat("InjurySeverity", entityData.get(INJURY_SEVERITY));
         tag.putBoolean("AmbientPopulation", ambientPopulation);
@@ -1987,7 +2099,24 @@ public class HumanNpcEntity extends PathfinderMob {
         int savedKnockdown = tag.contains("KnockdownTicks")
                 ? clamp(tag.getInt("KnockdownTicks"), 0, MAX_KNOCKDOWN_TICKS) : 0;
         this.entityData.set(KNOCKDOWN_TICKS, savedKnockdown);
+        int savedSurrender = savedKnockdown > 0 ? 0 : (tag.contains("SurrenderTicks")
+                ? clamp(tag.getInt("SurrenderTicks"), 0, MAX_SURRENDER_TICKS) : 0);
+        this.entityData.set(SURRENDER_TICKS, savedSurrender);
+        if (savedSurrender > 0 && tag.contains("SurrenderLookX")
+                && tag.contains("SurrenderLookY") && tag.contains("SurrenderLookZ")) {
+            double lookX = tag.getDouble("SurrenderLookX");
+            double lookY = tag.getDouble("SurrenderLookY");
+            double lookZ = tag.getDouble("SurrenderLookZ");
+            if (Double.isFinite(lookX) && Double.isFinite(lookY) && Double.isFinite(lookZ)) {
+                surrenderLookAtPosition = new Vec3(lookX, lookY, lookZ);
+            } else {
+                surrenderLookAtPosition = position().add(getLookAngle().scale(3.0D));
+            }
+        } else {
+            surrenderLookAtPosition = position().add(getLookAngle().scale(3.0D));
+        }
         if (savedKnockdown > 0) setPose(Pose.SWIMMING);
+        else if (savedSurrender > 0) setPose(Pose.CROUCHING);
         int savedInjuryTicks = tag.contains("InjuryTicks")
                 ? clamp(tag.getInt("InjuryTicks"), 0, MAX_INJURY_TICKS) : 0;
         float savedInjurySeverity = tag.contains("InjurySeverity")
@@ -2332,6 +2461,45 @@ public class HumanNpcEntity extends PathfinderMob {
      * Holds movement and combat while the civilian is visibly down. The vanilla swimming pose
      * supplies the low player-like silhouette and reduced hitbox until recovery.
      */
+    private final class SurrenderGoal extends Goal {
+        private SurrenderGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return isSurrendering() && !isKnockedDown() && isAlive();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public void start() {
+            getNavigation().stop();
+            setTarget(null);
+            setSprinting(false);
+        }
+
+        @Override
+        public void tick() {
+            getNavigation().stop();
+            setSprinting(false);
+            getLookControl().setLookAt(surrenderLookAtPosition.x,
+                    surrenderLookAtPosition.y, surrenderLookAtPosition.z, 12.0F, 12.0F);
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+            if (!isKnockedDown() && !isSurrendering() && getPose() == Pose.CROUCHING) {
+                setPose(isInWaterOrBubble() ? Pose.SWIMMING : Pose.STANDING);
+            }
+        }
+    }
+
     private final class KnockdownGoal extends Goal {
         private KnockdownGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));

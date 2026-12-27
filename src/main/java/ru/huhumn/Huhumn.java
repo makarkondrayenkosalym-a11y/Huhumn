@@ -50,6 +50,8 @@ import ru.huhumn.item.TacticalArmorMaterial;
 import ru.huhumn.item.CityCapArmorMaterial;
 import ru.huhumn.item.CityCapArmorItem;
 import ru.huhumn.item.CigaretteItem;
+import ru.huhumn.item.FirstAidKitItem;
+import ru.huhumn.item.AdrenalineInjectorItem;
 import ru.huhumn.item.CoffeeItem;
 import ru.huhumn.item.CityNewspaperItem;
 import ru.huhumn.block.CityPropBlock;
@@ -117,6 +119,12 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
+    public static final RegistryObject<net.minecraft.world.item.Item> FIRST_AID_KIT =
+            ITEMS.register("first_aid_kit", () -> new FirstAidKitItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(8)));
+    public static final RegistryObject<net.minecraft.world.item.Item> ADRENALINE_INJECTOR =
+            ITEMS.register("adrenaline_injector", () -> new AdrenalineInjectorItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(8)));
     public static final RegistryObject<net.minecraft.world.item.Item> COFFEE =
             ITEMS.register("coffee", () -> new CoffeeItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(16)));
@@ -158,6 +166,8 @@ public class Huhumn {
                         output.accept(PAPER_CUP.get());
                         output.accept(CITY_NEWSPAPER.get());
                         output.accept(CIGARETTE.get());
+                        output.accept(FIRST_AID_KIT.get());
+                        output.accept(ADRENALINE_INJECTOR.get());
                         output.accept(CITY_BENCH_ITEM.get());
                         output.accept(CITY_TRASH_BIN_ITEM.get());
                         output.accept(CITY_STREET_LAMP_ITEM.get());

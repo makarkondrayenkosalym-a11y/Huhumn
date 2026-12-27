@@ -55,6 +55,8 @@ def main() -> int:
         city_cap_model = read("src/main/java/ru/huhumn/client/renderer/CityCapArmorModel.java")
         armor_material = read("src/main/java/ru/huhumn/item/TacticalArmorMaterial.java")
         smoking_item = read("src/main/java/ru/huhumn/item/CigaretteItem.java")
+        first_aid_item = read("src/main/java/ru/huhumn/item/FirstAidKitItem.java")
+        adrenaline_item = read("src/main/java/ru/huhumn/item/AdrenalineInjectorItem.java")
         robbery_rewards = read("src/main/java/ru/huhumn/entity/StreetRobberyRewards.java")
         supply_screen = read("src/main/java/ru/huhumn/client/screen/SupplyShopScreen.java")
         npc_model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
@@ -300,8 +302,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.42.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.42.0")
+        if "mod_version=0.43.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.43.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -313,6 +315,7 @@ def main() -> int:
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
             "CityCapArmorMaterial", "CityCapArmorItem", "CREATIVE_TABS", "ITEMS_TAB",
             "itemGroup.huhumn.items", "output.accept(CIGARETTE.get())",
+            "FIRST_AID_KIT", "ADRENALINE_INJECTOR", "FirstAidKitItem", "AdrenalineInjectorItem",
         ), "Tactical equipment and consolidated main creative tab")
         if "CIGARETTE_TAB" in main_class or "itemGroup.huhumn.cigarettes" in ru or "itemGroup.huhumn.cigarettes" in en:
             raise ValueError("The duplicate cigarette creative tab must remain removed")
@@ -326,13 +329,45 @@ def main() -> int:
             "private static GearSpec gearSpec(String id)",
             'case "tactical_helmet"', 'case "city_cap"', 'case "combat_boots"',
             'case "field_trousers"', 'case "ballistic_vest"',
-            "CareerProgression.thresholdForRank", "player.getInventory().add(stack)",
+            'case "first_aid_kit"', 'case "adrenaline_injector"',
+            "CareerProgression.thresholdForRank", "getExperience(Player player)",
+            "contractBonusPercent", "player.getInventory().add(stack)",
             'data.putInt("Credits", credits - paid)',
         ), "Whitelisted credit/XP gear shop")
         require(progression, (
             "RANK_THRESHOLDS={0,60,150,300,600,1100,1800}",
             "rankIndex", "xpToNext", "progress", "rankTranslationKey",
+            "CONTRACT_BONUS_PERCENT", "contractBonusPercent", "perkTranslationKey",
         ), "Career rank progression")
+        require(entity, (
+            "SURRENDER_TICKS", "isSurrendering()", "tryStartSurrender",
+            "beginSurrender(Player threat)", "class SurrenderGoal extends Goal",
+            'tag.putInt("SurrenderTicks"', 'tag.contains("SurrenderTicks")',
+            'tag.putDouble("SurrenderLookX"', 'tag.putDouble("SurrenderLookY"',
+            'tag.putDouble("SurrenderLookZ"', 'Double.isFinite(lookX)'
+        ), "Damage-driven surrender, persistence and hands-up AI state")
+        require(npc_model, (
+            "entity.isSurrendering()", "this.rightArm.xRot = -2.72F",
+            "this.leftArm.xRot = -2.72F",
+        ), "Visible surrender animation on the humanoid NPC model")
+        require(first_aid_item, (
+            "HEAL_AMOUNT = 7.0F", "MobEffects.MOVEMENT_SLOWDOWN",
+            "MobEffects.WEAKNESS", "MobEffects.REGENERATION",
+        ), "Field medical kit and treatment effects")
+        require(adrenaline_item, (
+            "BOOST_TICKS = 180", "MobEffects.MOVEMENT_SPEED", "MobEffects.JUMP",
+            "MobEffects.DIG_SPEED", "AFTEREFFECT_TIMER", "MobEffects.WEAKNESS",
+            "tickAftereffect(TickEvent.PlayerTickEvent event)",
+        ), "Adrenaline burst and delayed weakness after-effect")
+        require(gear_screen, (
+            '"first_aid_kit"', '"adrenaline_injector"', "scrollOffset",
+            "mouseScrolled(double mouseX, double mouseY, double delta)",
+            "graphics.enableScissor", "gui.huhumn.gear.scroll_hint",
+        ), "Eight-entry armory with compact-screen scrolling")
+        require(board_screen, (
+            "CareerProgression.perkTranslationKey(xp)", "career.huhumn.perk",
+            "int first=top+104",
+        ), "Visible career perk and updated contract-board layout")
         require(armor_material, (
             "implements ArmorMaterial", "getDurabilityForType", "getDefenseForType",
             'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
@@ -699,6 +734,7 @@ def main() -> int:
             "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
             "ambient smoking, weighted street robbery rewards, supplies shop, "
             "56 civilian wardrobe styles, new accessories, six urban props and daily recycling, "
+            "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 5), "
             f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases."

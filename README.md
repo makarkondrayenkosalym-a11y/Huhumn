@@ -1,6 +1,8 @@
 # Huhumn
 
-## Current release: 0.42.0
+## Current release: 0.43.0
+
+The 0.43.0 gameplay update adds a damage-driven civilian surrender state with a synced hands-up pose, a personality/health/fear-based decision and persistent timer. It introduces a first-aid kit (7 health, treatment of Slowness/Weakness, brief Regeneration) and an adrenaline injector (Speed II, Jump Boost I and Haste I for 9 seconds, followed by Weakness I). Both appear in the main creative tab and the armory; the kit unlocks at 150 XP for 45 credits, the injector at 600 XP for 90 credits. Compact armory layouts now scroll instead of hiding later items. Career ranks also grant real contract-payout bonuses from +5% to +20%; Runner unlocks a stealth benefit while sneaking.
 
 The 0.42.0 city-life polish adds a dedicated low-profile 3D city cap with a shaped crown, three-piece visor, dark underside and small front badge instead of the default cubic armor helmet. Cigarettes are now bought directly from the main armory alongside clothing and equipment; the duplicate creative cigarette tab and the separate supplies offer were removed. Smoking grants Speed I for 8 seconds, then Weakness I for 4 seconds. The cigarette's in-hand rotations were reversed so the lit/ash end points away from the mouth. The supplies counter is now only coffee and newspapers.
 

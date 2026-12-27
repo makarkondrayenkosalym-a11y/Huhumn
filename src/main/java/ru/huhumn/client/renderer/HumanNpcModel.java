@@ -39,6 +39,22 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             return;
         }
 
+        if (entity.isSurrendering()) {
+            float breath = Mth.sin(ageInTicks * 0.16F) * 0.025F;
+            this.body.xRot += 0.10F + breath;
+            this.head.xRot -= 0.08F;
+            this.rightArm.xRot = -2.72F;
+            this.leftArm.xRot = -2.72F;
+            this.rightArm.yRot = -0.10F;
+            this.leftArm.yRot = 0.10F;
+            this.rightArm.zRot = -0.16F;
+            this.leftArm.zRot = 0.16F;
+            this.rightLeg.xRot += 0.16F;
+            this.leftLeg.xRot += 0.16F;
+            syncOuterLayers();
+            return;
+        }
+
         float injury = entity.getInjuryBlend();
         if (injury > 0.01F) {
             float side = Mth.sin(entity.getHitDirection() * ((float) Math.PI / 180.0F));

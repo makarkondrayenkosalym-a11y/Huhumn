@@ -28,12 +28,15 @@ public final class GearShopScreen extends Screen {
             new GearEntry("combat_boots", Huhumn.COMBAT_BOOTS.get(), 110, CareerProgression.thresholdForRank(1)),
             new GearEntry("field_trousers", Huhumn.FIELD_TROUSERS.get(), 150, CareerProgression.thresholdForRank(2)),
             new GearEntry("ballistic_vest", Huhumn.BALLISTIC_VEST.get(), 280, CareerProgression.thresholdForRank(3)),
+            new GearEntry("first_aid_kit", Huhumn.FIRST_AID_KIT.get(), 45, CareerProgression.thresholdForRank(2)),
+            new GearEntry("adrenaline_injector", Huhumn.ADRENALINE_INJECTOR.get(), 90, CareerProgression.thresholdForRank(4)),
             new GearEntry("cigarette", Huhumn.CIGARETTE.get(), 22, 0));
 
     private static CareerManager.Board cachedBoard;
     private CareerManager.Board board;
     private boolean receivedServerData;
     private final List<Button> buyButtons = new ArrayList<>();
+    private int scrollOffset;
 
     public GearShopScreen(CareerManager.Board initial) {
         super(Component.translatable("gui.huhumn.gear.title"));
@@ -60,7 +63,7 @@ public final class GearShopScreen extends Screen {
     private int panelWidth() { return Math.max(1, Math.min(540, width - 16)); }
     private int panelHeight() { return Math.max(120, Math.min(360, height - 12)); }
     private boolean compactLayout() { return panelWidth() < 390; }
-    private int cardHeight() { return compactLayout() ? 38 : 76; }
+    private int cardHeight() { return compactLayout() ? 38 : 56; }
     private int cardGap() { return compactLayout() ? 4 : 7; }
 
     @Override
@@ -76,14 +79,15 @@ public final class GearShopScreen extends Screen {
         int ch = cardHeight();
         int grid = top + 76;
         int buttonWidth = Math.max(52, Math.min(72, cw / 3));
+        scrollOffset = Math.min(scrollOffset, maxScroll());
 
         for (int i = 0; i < GEAR.size(); i++) {
             GearEntry entry = GEAR.get(i);
             int col = i % columns;
             int row = i / columns;
             int x = left + 12 + col * (cw + gap);
-            int y = grid + row * (ch + gap);
-            int buttonY = compact ? y + 10 : y + 51;
+            int y = grid + row * (ch + gap) - scrollOffset;
+            int buttonY = compact ? y + 10 : y + 35;
             buyButtons.add(addRenderableWidget(Button.builder(
                     Component.translatable("gui.huhumn.gear.buy"),
                     button -> Huhumn.NETWORK.sendToServer(new GearPurchasePacket(entry.id())))
@@ -112,14 +116,58 @@ public final class GearShopScreen extends Screen {
         }
     }
 
+    private int gridTop() {
+        return (height - panelHeight()) / 2 + 76;
+    }
+
+    private int gridBottom() {
+        return (height - panelHeight()) / 2 + panelHeight() - 34;
+    }
+
+    private int maxScroll() {
+        int columns = compactLayout() ? 1 : 2;
+        int rows = (GEAR.size() + columns - 1) / columns;
+        int contentHeight = rows * cardHeight() + Math.max(0, rows - 1) * cardGap();
+        return Math.max(0, contentHeight - Math.max(1, gridBottom() - gridTop()));
+    }
+
     private void updateButtons() {
         boolean creative = Minecraft.getInstance().player != null
                 && Minecraft.getInstance().player.getAbilities().instabuild;
+        int pw = panelWidth();
+        int left = (width - pw) / 2;
+        int columns = compactLayout() ? 1 : 2;
+        int gap = cardGap();
+        int cw = (pw - 24 - gap * (columns - 1)) / columns;
+        int ch = cardHeight();
         for (int i = 0; i < buyButtons.size() && i < GEAR.size(); i++) {
             GearEntry entry = GEAR.get(i);
-            buyButtons.get(i).active = receivedServerData && (creative
+            int col = i % columns;
+            int row = i / columns;
+            int x = left + 12 + col * (cw + gap);
+            int y = gridTop() + row * (ch + gap) - scrollOffset;
+            int buttonWidth = Math.max(52, Math.min(72, cw / 3));
+            int buttonY = y + (compactLayout() ? 10 : 35);
+            Button button = buyButtons.get(i);
+            button.setX(x + cw - buttonWidth - 7);
+            button.setY(buttonY);
+            button.visible = buttonY >= gridTop() && buttonY + 18 <= gridBottom();
+            button.active = receivedServerData && (creative
                     || (board.experience() >= entry.requiredXp() && board.credits() >= entry.price()));
         }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (compactLayout() && mouseX >= 0 && mouseX < width
+                && mouseY >= gridTop() && mouseY <= gridBottom() && delta != 0.0D) {
+            int step = cardHeight() + cardGap();
+            scrollOffset = Math.max(0, Math.min(maxScroll(),
+                    scrollOffset + (delta < 0.0D ? step : -step)));
+            updateButtons();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     @Override
@@ -158,29 +206,35 @@ public final class GearShopScreen extends Screen {
         int cw = (pw - 24 - gap * (columns - 1)) / columns;
         int ch = cardHeight();
         int grid = top + 76;
+        int viewportBottom = top + ph - 34;
+        if (compact) {
+            String hint = Component.translatable("gui.huhumn.gear.scroll_hint").getString();
+            graphics.drawString(font, hint, right - 14 - font.width(hint), top + 66, MUTED, false);
+        }
+        graphics.enableScissor(left + 8, grid, right - 8, viewportBottom);
 
         for (int i = 0; i < GEAR.size(); i++) {
             GearEntry entry = GEAR.get(i);
             int col = i % columns;
             int row = i / columns;
             int x = left + 12 + col * (cw + gap);
-            int y = grid + row * (ch + gap);
-            if (y + ch > top + ph - 34) continue;
+            int y = grid + row * (ch + gap) - scrollOffset;
+            if (y + ch <= grid || y >= viewportBottom) continue;
 
             boolean hovered = mouseX >= x && mouseX <= x + cw && mouseY >= y && mouseY <= y + ch;
             graphics.fill(x, y, x + cw, y + ch, hovered ? HOVER : CARD);
             graphics.fill(x, y, x + 2, y + ch, 0xFF65764E);
 
-            int iconY = compact ? y + 10 : y + 28;
+            int iconY = compact ? y + 10 : y + 18;
             graphics.renderItem(new ItemStack(entry.item()), x + 8, iconY);
             int textX = x + 36;
             int textWidth = Math.max(1, cw - 112);
             String name = Component.translatable("item.huhumn." + entry.id()).getString();
             String description = Component.translatable("gui.huhumn.gear.description." + entry.id()).getString();
             graphics.drawString(font, font.plainSubstrByWidth(name, textWidth),
-                    textX, y + (compact ? 3 : 7), 0xFFF3F0EA, false);
+                    textX, y + (compact ? 3 : 5), 0xFFF3F0EA, false);
             graphics.drawString(font, font.plainSubstrByWidth(description, textWidth),
-                    textX, y + (compact ? 14 : 22), MUTED, false);
+                    textX, y + (compact ? 14 : 18), MUTED, false);
 
             boolean creative = Minecraft.getInstance().player != null
                     && Minecraft.getInstance().player.getAbilities().instabuild;
@@ -194,9 +248,10 @@ public final class GearShopScreen extends Screen {
                     ? Component.translatable("gui.huhumn.gear.low_credits").getString()
                     : Component.translatable("gui.huhumn.gear.price", entry.price()).getString();
             graphics.drawString(font, font.plainSubstrByWidth(state, textWidth),
-                    textX, y + (compact ? 26 : 40),
+                    textX, y + (compact ? 26 : 34),
                     unlocked && affordable ? 0xFFD9C18F : 0xFFD07E70, false);
         }
+        graphics.disableScissor();
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

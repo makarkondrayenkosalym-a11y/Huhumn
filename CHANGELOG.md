@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.43.0 — Surrender reactions, career perks and field consumables
+
+- Added a server-authoritative surrender reaction for badly frightened or heavily injured civilians. Personality, remaining health, fear and impact strength influence whether the resident gives up rather than counterattacking. The civilian stops moving, looks toward the threat, crouches with both arms raised, speaks a localized plea and can be approached for surrender-specific dialogue. A new synced timer and NBT field preserve the pose during reload; a fresh hit interrupts the surrender.
+- Added a 32×32 pixel-art first-aid pouch. Using it takes 1.8 seconds, restores 7 health, removes Slowness and Weakness, and grants Regeneration I for 3 seconds. It is unlocked at 150 XP and costs 45 credits.
+- Added a 32×32 pixel-art adrenaline injector. Using it takes 1.2 seconds and grants Speed II, Jump Boost I and Haste I for 9 seconds, then Weakness I for 4 seconds. It has a short cooldown, unlocks at 600 XP and costs 90 credits.
+- Both field items are registered in the main creative tab and server-whitelisted armory. The armory now displays all eight entries; compact screens have a clipped scrollable list so late-game unlocks remain reachable.
+- Added real rank perks: sneaking at Runner rank reduces indirect suspicion by 25%; Specialist and above reduce it further, while Contractor+ ranks add 5–20% to contract payouts. The active perk description is shown on the contract board, and payout bonus is itemized in the completion message.
+- Extended RU/EN localization and regression validators for the new items, textures, models, gear unlocks, perk effects, surrender persistence and animation. Target remains Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
+- **Verification:** pending. The automated build checks common-side loading and packaging; manually test surrender chances/pose/recovery, both item use animations/effects, armory scrolling at compact GUI sizes and rank bonus calculations in a real client.
+
 ## 0.42.0 — Fitted city cap, consolidated cigarette shop and render optimization
 
 - Replaced the default cubic city-cap armor look with a dedicated low-profile humanoid armor model: shaped crown, three-piece visor, dark underside, top button and front badge. The tactical helmet model was not changed.
