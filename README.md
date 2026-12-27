@@ -1,3 +1,5 @@
+# Huhumn
+
 ## Current release: 0.48.0
 
 The 0.48.0 dossier update adds a real identity portrait to each contract target. The portrait is generated deterministically from the resident's saved appearance seed, with matching skin tone, facial details, hairstyle, clothing style and headwear. A wide dossier uses a 48×48 portrait; compact mode uses 32×32. It is generated as a 64×64 pixel-art texture without creating a fake preview entity or invoking the shared NPC renderer.
