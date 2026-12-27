@@ -48,10 +48,12 @@ public final class NpcSkinTexture {
     // New palettes are isolated to the expanded wardrobe; legacy style colours remain unchanged.
     private static final int[][] EXTENDED_SHIRTS = {
         {67,82,91},{115,78,60},{82,101,77},{132,65,72},
-        {165,146,117},{49,56,67},{73,111,112},{143,105,75}
+        {165,146,117},{49,56,67},{73,111,112},{143,105,75},
+        {70,91,117},{94,72,61},{109,125,93},{177,115,67}
     };
     private static final int[][] EXTENDED_PANTS = {
-        {39,45,54},{72,66,58},{55,67,72},{91,77,61},{43,54,48},{92,91,86}
+        {39,45,54},{72,66,58},{55,67,72},{91,77,61},{43,54,48},{92,91,86},
+        {51,56,68},{80,67,55},{54,73,71},{104,89,67}
     };
     private static final int[][] HEADWEAR_COLORS = {
         {37,54,78}, {150,55,48}, {47,82,61}, {181,143,91},
@@ -156,6 +158,9 @@ public final class NpcSkinTexture {
         else if (variant == 18) cloth = new int[]{185, 145, 86};
         else if (variant == 20) cloth = new int[]{205, 75, 54};
         else if (variant == 23) cloth = new int[]{228, 224, 210};
+        else if (variant == 25) cloth = new int[]{48, 37, 34};
+        else if (variant == 26) cloth = new int[]{132, 91, 61};
+        else if (variant == 27) cloth = new int[]{43, 45, 50};
         else if (variant == 24) cloth = new int[]{31, 45, 68};
 
         NativeImage image = new NativeImage(128, 128, true);
@@ -174,10 +179,11 @@ public final class NpcSkinTexture {
         }
         if (variant == 24) {
             drawPoliceCapHeadwear(image);
-        } else if ((variant >= 1 && variant <= 8) || variant == 13 || (variant >= 14 && variant <= 23)) {
-            // Preserve the existing authored pixel-art headwear details in the first UV panel.
+        } else if ((variant >= 1 && variant <= 8) || variant == 13
+                || (variant >= 14 && variant <= 23) || (variant >= 25 && variant <= 27)) {
             drawCivilianHeadwear(image, variant, seed);
         }
+        if (variant >= 25 && variant <= 27) drawNewHeadwearAtlas(image, variant, seed, cloth);
         // Wide crown boxes reach U=64..76. Continue the rear panel rather than sampling
         // neighbouring player-skin UVs, face pixels or transparent atlas edges.
         for (int y = 0; y < 32; y++) {
@@ -187,6 +193,30 @@ public final class NpcSkinTexture {
         }
         DynamicTexture texture = new DynamicTexture(image);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_headwear_" + key, texture);
+    }
+
+    private static void drawNewHeadwearAtlas(NativeImage img, int variant, int seed, int[] cloth) {
+        int[] highlight=shade(cloth,1.28F), shadow=shade(cloth,.52F);
+        if (variant == 25) {
+            int[] wine={112,39,48}, brim={31,26,26};
+            rect128(img,80,0,32,20,cloth); rect128(img,80,12,32,5,shadow);
+            rect128(img,96,0,24,17,wine); rect128(img,80,20,24,8,brim);
+            rect128(img,80,32,24,16,brim); rect128(img,112,48,16,8,new int[]{133,78,48});
+            rect128(img,112,56,16,8,highlight);
+            rect128(img,86,5,2,3,new int[]{221,184,105}); rect128(img,89,5,2,3,new int[]{221,184,105});
+            rect128(img,87,7,3,2,wine);
+            for(int x=82;x<108;x+=5) px(img,x,15,rgba(highlight,255));
+        } else if (variant == 26) {
+            int[] band={66,43,37};
+            rect128(img,80,64,32,20,cloth); rect128(img,96,64,24,17,band);
+            rect128(img,80,88,24,8,shadow); rect128(img,82,66,1,14,highlight);
+            rect128(img,90,66,1,14,shadow); rect128(img,99,67,2,2,new int[]{205,173,116});
+        } else if (variant == 27) {
+            int[] satin={27,29,34};
+            rect128(img,80,96,32,20,cloth); rect128(img,96,96,24,17,satin);
+            rect128(img,80,104,24,8,shadow); rect128(img,82,98,1,14,highlight);
+            rect128(img,91,98,1,14,shadow); rect128(img,100,98,2,2,new int[]{170,145,111});
+        }
     }
 
     private static void drawPoliceCapHeadwear(NativeImage img) {
@@ -490,7 +520,7 @@ public final class NpcSkinTexture {
 
     /** Adds matching rear, side and sleeve detail to the eight new civilian outfits. */
     private static void drawExtendedOutfitFinishing(NativeImage img, int style, int[] shirt) {
-        if (style < 48 || style > 55) return;
+        if (style < 48 || style > 59) return;
         int[] light=shade(shirt,1.22F), mid=shade(shirt,.84F), dark=shade(shirt,.58F);
         switch(style) {
             case 48,55 -> {
@@ -530,6 +560,10 @@ public final class NpcSkinTexture {
                 rect(img,16,36,1,12,light); rect(img,19,37,1,10,dark);
                 rect(img,28,36,1,12,mid); rect(img,31,37,1,10,dark);
             }
+            case 56 -> { rect(img,32,36,8,2,light); rect(img,33,38,1,8,dark); rect(img,38,38,1,8,dark); rect(img,34,40,4,3,mid); }
+            case 57 -> { rect(img,32,36,8,2,light); rect(img,32,40,8,1,mid); rect(img,32,44,8,1,light); }
+            case 58 -> { rect(img,32,36,8,2,light); rect(img,33,38,1,8,dark); rect(img,38,38,1,8,dark); rect(img,34,41,4,3,dark); }
+            case 59 -> { rect(img,32,36,8,1,light); rect(img,34,39,1,5,dark); rect(img,37,41,2,2,mid); }
         }
         if(style==52) {
             int[] reflective=new int[]{218,207,159};
@@ -615,7 +649,7 @@ public final class NpcSkinTexture {
         int style = Math.floorMod(appearance.outfitVariant(), NpcAppearance.OUTFIT_VARIANTS);
         int[] hairShadow = shade(hair, 0.78F), jacketShadow = shade(shirt, 0.84F);
         int[] jacketLight = shade(shirt, 1.16F), pantsShadow = shade(pants, 0.72F);
-        boolean hood = style == 2 || style == 31 || style == 36;
+        boolean hood = style == 2 || style == 31 || style == 36 || style == 56;
         if (policeOfficer) {
             drawHairOuterLayer(img, hair, appearance.hairStyle());
         } else if (hood) {
@@ -625,7 +659,7 @@ public final class NpcSkinTexture {
         } else {
             // New styles use their independent 128x128 3D atlas, not a second square skin hat.
             drawHairOuterLayer(img, hair, appearance.hairStyle());
-            if (appearance.headwearVariant() < 14 || appearance.headwearVariant() > 23) {
+            if (appearance.headwearVariant() < 14 || appearance.headwearVariant() > 27) {
                 drawCivilianHeadwear(img, appearance.headwearVariant(), seed);
             }
         }
@@ -682,6 +716,10 @@ public final class NpcSkinTexture {
                 rect(img,21,37,6,2,jacketLight); rect(img,21,40,2,4,jacketShadow);
                 rect(img,25,40,2,4,jacketShadow); rect(img,23,36,2,12,shade(shirt,.62F));
             }
+            case 56 -> { rect(img,18,36,2,3,jacketShadow); rect(img,28,36,2,3,jacketShadow); rect(img,20,36,8,2,jacketShadow); rect(img,23,38,2,8,jacketLight); }
+            case 57 -> { rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow); rect(img,21,38,6,1,jacketLight); rect(img,21,42,6,1,jacketLight); }
+            case 58 -> { rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow); rect(img,21,37,1,10,jacketLight); rect(img,26,37,1,10,jacketLight); rect(img,22,43,4,3,jacketShadow); }
+            case 59 -> { rect(img,20,36,8,1,jacketLight); rect(img,20,46,8,1,jacketShadow); rect(img,22,39,1,2,jacketLight); rect(img,26,42,1,2,jacketLight); }
             default -> { }
         }
         if(style==19||style==17){sleeveStripe(img,44,36,jacketLight);sleeveStripe(img,52,52,jacketLight);}
@@ -970,6 +1008,29 @@ public final class NpcSkinTexture {
                     rect(img,x,8,1,3,shade(linen,1.12F));
                 }
                 rect(img,42,12,4,1,white);
+            }
+            case 25 -> {
+                int[] felt={48,37,34}, ribbon={112,39,48};
+                rect(img,40,0,8,8,shade(felt,1.25F)); rect(img,40,8,8,3,felt);
+                rect(img,40,11,8,3,ribbon); rect(img,40,14,8,2,shade(felt,.58F));
+                rect(img,32,8,8,8,shade(felt,.72F)); rect(img,48,8,8,8,shade(felt,.84F));
+                rect(img,56,8,8,8,shade(felt,.56F));
+                rect(img,42,9,4,1,new int[]{217,180,102});
+                px(img,43,10,rgba(217,180,102,255)); px(img,44,10,rgba(217,180,102,255));
+            }
+            case 26 -> {
+                int[] felt={132,91,61};
+                rect(img,40,0,8,8,shade(felt,1.24F)); rect(img,40,8,8,3,felt);
+                rect(img,40,11,8,2,new int[]{63,43,38}); rect(img,40,13,8,3,shade(felt,.62F));
+                rect(img,32,8,8,8,shade(felt,.76F)); rect(img,48,8,8,8,shade(felt,.88F));
+                rect(img,56,8,8,8,shade(felt,.60F)); rect(img,44,10,2,2,new int[]{192,157,99});
+            }
+            case 27 -> {
+                int[] felt={43,45,50};
+                rect(img,40,0,8,8,shade(felt,1.3F)); rect(img,40,8,8,3,felt);
+                rect(img,40,11,8,2,new int[]{27,29,34}); rect(img,40,13,8,3,shade(felt,.58F));
+                rect(img,32,8,8,8,shade(felt,.78F)); rect(img,48,8,8,8,shade(felt,.90F));
+                rect(img,56,8,8,8,shade(felt,.62F));
             }
             default -> { }
         }
@@ -1305,6 +1366,33 @@ public final class NpcSkinTexture {
                 rect(img,25,25,3,1,light); px(img,27,25,rgba(dark,255));
                 rect(img,20,30,8,2,dark);
             }
+            case 56 -> {
+                rect(img,20,20,8,2,dark); rect(img,21,22,6,1,light);
+                rect(img,22,23,4,7,mid); rect(img,21,28,6,3,dark);
+                rect(img,22,29,4,1,light); px(img,22,21,rgba(accent,255)); px(img,26,21,rgba(accent,255));
+                rect(img,20,31,8,1,dark);
+            }
+            case 57 -> {
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,21,21,6,2,light); rect(img,21,25,6,2,light); rect(img,21,29,6,2,light);
+                rect(img,23,20,2,12,mid); rect(img,24,20,1,12,light);
+                for(int y=23;y<=29;y+=3) px(img,24,y,rgba(dark,255));
+            }
+            case 58 -> {
+                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
+                rect(img,21,22,2,9,light); rect(img,25,22,2,9,light);
+                rect(img,22,25,4,4,dark); rect(img,23,26,2,2,mid);
+                rect(img,23,20,2,12,dark); rect(img,24,20,1,12,light);
+                px(img,25,22,rgba(new int[]{227,210,157},255)); rect(img,20,30,8,1,dark);
+            }
+            case 59 -> {
+                rect(img,23,20,2,12,dark); rect(img,24,20,1,12,light);
+                for(int y=22;y<=29;y+=3) {
+                    px(img,21,y,rgba(accent,255)); px(img,22,y+1,rgba(dark,255));
+                    px(img,26,y,rgba(light,255)); px(img,25,y+1,rgba(accent,255));
+                }
+                rect(img,20,30,8,1,dark);
+            }
         }
     }
 
@@ -1339,6 +1427,8 @@ public final class NpcSkinTexture {
                 rect(img,4,23,4,4,seam); rect(img,5,24,2,2,light);
                 rect(img,20,55,4,4,seam); rect(img,21,56,2,2,light);
             }
+            case 56,57,59 -> { rect(img,4,20,1,9,seam); rect(img,20,52,1,9,seam); rect(img,7,22,1,6,light); rect(img,23,54,1,6,light); }
+            case 58 -> { rect(img,4,24,4,3,seam); rect(img,5,25,2,1,light); rect(img,20,56,4,3,seam); rect(img,21,57,2,1,light); }
             default -> { }
         }
     }
