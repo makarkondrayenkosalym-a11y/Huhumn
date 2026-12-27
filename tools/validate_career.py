@@ -303,7 +303,7 @@ def main() -> int:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
         if "mod_version=0.45.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.44.0")
+            raise ValueError("gradle.properties must declare mod_version=0.45.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -717,7 +717,7 @@ def main() -> int:
             "witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak)",
             "witness.hasLineOfSight(deceased)",
             "boolean sceneObservedByCivilian = false;",
-            "PoliceManager.reportUnidentifiedCrime(level, deceased.position(), \\"murder\\");",
+            'PoliceManager.reportUnidentifiedCrime(level, deceased.position(), "murder");',
         ), "Crowd-wide fatality reactions, direct identification and anonymous scene reports")
         require(police, (
             "UNIDENTIFIED_SCENE_COOLDOWN_TICKS = 1200L",
