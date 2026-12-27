@@ -496,7 +496,7 @@ def main() -> int:
             "case 58 -> { // courier field jacket", "case 59 -> { // summer shirt",
             "limb(img,4,52,pantsMid)", "limb(img,52,52,shirtMid)",
             "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
-        ), "56 detailed all-side outfit styles, independent headwear palette and face details")
+        ), "60 detailed all-side outfit styles, independent headwear palette and face details")
         require(coffee_item, (
             "UseAnim.DRINK", "MobEffects.MOVEMENT_SPEED", "20*25",
             "Huhumn.PAPER_CUP.get()", "item.huhumn.coffee.finished",
@@ -653,13 +653,13 @@ def main() -> int:
         ), "Derived occupation accessor without packet fields")
         require(dossier, (
             "offer.occupation().translationKey()",
-            "COMPACT_CONTENT_HEIGHT = 180",
-            "int behaviourTop = contentTop + 129",
+            "compactContentHeight()", "compactBehaviourHeight(contentWidth)",
+            "drawCompactDetail(", "font.split(component",
             'case 47 -> "polo_jacket"',
             'case 32 -> "knit_sweater"',
             'case 48 -> "wool_overcoat"',
             'case 55 -> "smart_blazer"',
-        ), "Full and compact occupation dossier")
+        ), "Full and compact occupation dossier with dynamic wrapping")
         require(dossier, (
             'case 47 -> "polo_jacket"', 'case 32 -> "knit_sweater"',
             'case 48 -> "wool_overcoat"', 'case 55 -> "smart_blazer"',
