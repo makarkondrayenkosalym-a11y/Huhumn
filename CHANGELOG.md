@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.47.0 — Readable dossier/armory UI and polished resident materials
+
+- Reworked the target dossier's compact layout to show every detail as wrapped text rather than clipping values to a single line. The scroll range is now computed from the current screen width and actual translated text heights; all fields remain available, including headwear, occupation, routine, behaviour and stakeout details.
+- The larger dossier dynamically measures and draws the behaviour panel from wrapped lines. Increased the full panel height while retaining the compact layout on smaller screens.
+- Expanded career-armory cards and added wrapped names/descriptions. Repositioned buy buttons to the new card dimensions and placed price/unlock state below the wrapped description so text and controls do not overlap.
+- Added restrained deterministic fabric microtexture to clothing UV regions. Improved the four latest outfits on front, rear and sleeves: hoodie drawcords/pouch, cardigan buttons/pockets, courier strap/ID/cargo pockets, and the summer shirt collar/placket/leaf pattern.
+- Added seed-selected felt and ribbon colour combinations to the gambler hat, trilby and bowler. Replaced the wearable Gambler Hat's stripe-heavy 64×32 armour texture with a detailed felt/ribbon/buckle/brim/feather texture.
+- Kept the existing network protocol at 7; no new dependency or packet field was introduced.
+- **Verification:** [GitHub Actions run #472](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52087011067), source commit `2f8512919f0cf655ae7adc71610c4dcc77c1719d` — **success**. RU/EN localization, PNG integrity, career/appearance/UI regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed. Artifact `17966388646`: `huhumn-0.47.0.jar`, **301,452 bytes**, SHA-256 `a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc`.
+- **Still needs manual client verification:** inspect dossier and shop at narrow/wide resolutions with long RU/EN strings; exercise compact dossier scrolling; inspect the hat and new garments from all sides on slim/classic NPCs and the player; verify hair/hood/backpack intersections. Dedicated-server startup does not test client rendering.
 ## 0.46.0 — New city headwear, player gambler hat and expanded outfits
 
 - Added three deterministic civilian headwear variants: a dark wide-brim gambler hat with a burgundy ribbon and feather, a compact trilby and a rounded bowler. Each style has a separate multi-part 3D model; the wide brims are split into front/back/left/right pieces to keep their silhouette readable from all sides.

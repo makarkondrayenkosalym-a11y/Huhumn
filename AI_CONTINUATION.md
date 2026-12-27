@@ -15,8 +15,11 @@
 
 ## Текущее состояние на 27 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.46.0**. Проверенный HEAD / source commit релиза: `5ea4979fa6f2dfb8222695f19a89629281d7bf67`.
-- GitHub Actions #465 (`52084363878`) — **success**: RU/EN localization, PNG integrity, career/appearance regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17966315594`: `huhumn-0.46.0.jar`, 297,296 bytes, SHA-256 `7243d64f36f278ade9d719dd8440d52fe6a9a13e8253289195d10c66c4fcdfe2`.
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.47.0**. Проверенный source commit релиза: `2f8512919f0cf655ae7adc71610c4dcc77c1719d`.
+- GitHub Actions #472 (`52087011067`) — **success**: RU/EN localization, PNG integrity, career/appearance/UI regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17966388646`: `huhumn-0.47.0.jar`, 301,452 bytes, SHA-256 `a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc`.
+- 0.47.0 fixes text clipping in the target dossier and career armory: compact dossier entries use wrapped translations and dynamic scrolling, the full behaviour panel sizes itself to the wrapped text, and armory item descriptions wrap inside taller cards. Buy buttons/status no longer sit on top of descriptions.
+- Textures: added deterministic fine fabric weave, improved front/rear/sleeve details for outfits 56–59, seed-selected felt/ribbon colour combinations for the three latest hats, and a redesigned 64×32 wearable Gambler Hat armour texture. Protocol remains 7.
+- **Не проверено вручную в клиенте:** узкие/широкие окна, RU/EN длинные строки, прокрутка досье, магазин при разных разрешениях, осмотр ткани/шляп с четырёх сторон на classic/slim NPC и игроке, пересечения с волосами/капюшонами/рюкзаками. Dedicated-server smoke-test не проверяет client rendering.
 - 0.45.0 добавляет расследование убийства без опознания: если гражданский свидетель видит место смерти, но не распознаёт нападавшего, полиция получает координаты сцены без личности подозреваемого и направляет офицеров к месту; преследование включается только по старому прямому пути опознания. Cooldown — 1,200 тиков на чанк/измерение, кэш ограничен 256 областями.
 - **Не проверено вручную в клиенте:** видимость свидетеля, различие anonymous investigation / identified pursuit, cooldown, multiplayer и совместимость поведения с Visceral. Dedicated-server smoke-test в CI прошёл, но не заменяет эти проверки.
 - Релиз 0.43.0: GitHub Actions #435 (`52074666019`) — **success**. Пройдены 364 RU/EN keys, 25 PNG, career/surrender/gear regression, Gradle build на Java 17, dedicated Forge server startup и JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, 282,972 bytes; SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`. Client-side pose/UI/effect inspection remains outstanding.
@@ -24,6 +27,18 @@
 - GitHub Actions #431 (`52071457847`) проверил точный HEAD `d6dd4080e239c7370714c0cef87811a64b95f3aa`; артефакт 17960567980 проверен локально: JAR целый, `mods.toml` подтверждает версию 0.42.0, новые классы кепки/сигарет и ресурс кепки внутри.
 - Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
 - **Не подтверждено вручную:** визуальный осмотр новых моделей со всех четырёх сторон, на classic/slim вариантах, при поворотах головы и ходьбе; clipping с причёсками, капюшонами и рюкзаками. Dedicated-server smoke-test не проверяет клиентский рендер.
+
+### 0.47.0 — полный текст в интерфейсе, аккуратный гардероб и обновлённая текстура шляпы
+
+- `TargetDossierScreen`: удалена фиксированная высота контента. Compact layout теперь рендерит label/value как переносимые компоненты, вычисляет реальную высоту по `font.split`, учитывает заголовок поведения и бонус разведки, прокручивает всю область. `init()` также ограничивает scrollOffset через динамический `compactContentHeight()`.
+- Full dossier: блок поведения динамически рассчитывает высоту по перенесённым строкам; панель увеличена до 320 px. Поля пола/телосложения/причёски/головного убора/одежды/профессии/распорядка видимы без фиксированного overflow.
+- `GearShopScreen`: compact/normal card height теперь 60/74 px. Название и описание переносятся по ширине текстовой области; кнопка покупки расположена в нижней части карточки, цена/требование ранга — ниже описания.
+- `NpcSkinTexture`: добавлен `drawFabricMicrotexture` со стабильным per-seed зерном только на cloth UV; усилили передние/задние/рукавные детали 56–59: шнурки/карман hoodie, пуговицы/карманы cardigan, webbing/ID/cargo courier, воротник/листовой узор summer shirt.
+- Felt/ribbon/band для новых головных уборов окрашиваются по seed; wearable `gambler_hat_layer_1.png` заменён на детальную 64×32 текстуру felt, ribbon, buckle, seams и feather. PNG checker подтверждает CRC.
+- Network protocol остаётся 7; нет новых пакетов/обязательных зависимостей.
+- **CI:** #472 success, run ID `52087011067`, source commit `2f8512919f0cf655ae7adc71610c4dcc77c1719d`; artifact `17966388646`, 301,452 bytes; SHA-256 `a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc`. Прошли localization, PNG integrity, career/appearance/UI regression, Gradle build, dedicated Forge server startup, artifact upload.
+- Нужна ручная проверка client-side: узкие и wide экраны, длинные русские/английские строки, прокрутка досье, armory карточки, текстуры шляпы/одежды со всех сторон, classic/slim, player armor fit, intersections с hair/hood/backpack. Не считать dedicated server smoke-test проверкой рендера.
+- Следующий шаг: после ручного визуального осмотра улучшить портрет/визуальную карточку цели в досье и расширить вариативность аксессуаров/оттенков без изменения seed-stability.
 
 ### 0.46.0 — новые городские шляпы, расширенный гардероб и носимая шляпа игрока
 
