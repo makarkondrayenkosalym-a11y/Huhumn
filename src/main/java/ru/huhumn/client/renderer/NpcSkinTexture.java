@@ -158,9 +158,14 @@ public final class NpcSkinTexture {
         else if (variant == 18) cloth = new int[]{185, 145, 86};
         else if (variant == 20) cloth = new int[]{205, 75, 54};
         else if (variant == 23) cloth = new int[]{228, 224, 210};
-        else if (variant == 25) cloth = new int[]{48, 37, 34};
-        else if (variant == 26) cloth = new int[]{132, 91, 61};
-        else if (variant == 27) cloth = new int[]{43, 45, 50};
+        else if (variant == 25) cloth = mix(new int[]{48, 37, 34}, HEADWEAR_COLORS[colorIndex], 0.18F);
+        else if (variant == 26) {
+            int[][] trilbyFelt = {{132,91,61},{111,77,53},{154,115,74},{91,65,48}};
+            cloth = trilbyFelt[colorIndex % trilbyFelt.length];
+        } else if (variant == 27) {
+            int[][] bowlerFelt = {{43,45,50},{38,44,58},{63,52,48},{52,55,57}};
+            cloth = bowlerFelt[colorIndex % bowlerFelt.length];
+        }
         else if (variant == 24) cloth = new int[]{31, 45, 68};
 
         NativeImage image = new NativeImage(128, 128, true);
@@ -196,26 +201,44 @@ public final class NpcSkinTexture {
     }
 
     private static void drawNewHeadwearAtlas(NativeImage img, int variant, int seed, int[] cloth) {
-        int[] highlight=shade(cloth,1.28F), shadow=shade(cloth,.52F);
+        int[] highlight = shade(cloth, 1.28F);
+        int[] shadow = shade(cloth, .52F);
+        int[][] ribbonPalette = {{112,39,48}, {47,65,112}, {44,86,64}, {151,113,48}};
+        int[] ribbon = ribbonPalette[Math.floorMod(seed >>> 3, ribbonPalette.length)];
         if (variant == 25) {
-            int[] wine={112,39,48}, brim={31,26,26};
-            rect128(img,80,0,32,20,cloth); rect128(img,80,12,32,5,shadow);
-            rect128(img,96,0,24,17,wine); rect128(img,80,20,24,8,brim);
-            rect128(img,80,32,24,16,brim); rect128(img,112,48,16,8,new int[]{133,78,48});
+            int[] brim = shade(cloth, .62F);
+            rect128(img,80,0,32,20,cloth);
+            rect128(img,80,12,32,5,shadow);
+            rect128(img,96,0,24,17,ribbon);
+            rect128(img,80,20,24,8,brim);
+            rect128(img,80,32,24,16,brim);
+            rect128(img,112,48,16,8,new int[]{133,78,48});
             rect128(img,112,56,16,8,highlight);
-            rect128(img,86,5,2,3,new int[]{221,184,105}); rect128(img,89,5,2,3,new int[]{221,184,105});
-            rect128(img,87,7,3,2,wine);
-            for(int x=82;x<108;x+=5) px(img,x,15,rgba(highlight,255));
+            rect128(img,86,5,5,3,new int[]{221,184,105});
+            rect128(img,87,6,3,1,ribbon);
+            rect128(img,96,15,24,1,shade(ribbon,.64F));
+            for (int x=82;x<108;x+=4) px(img,x,15,rgba(highlight,255));
+            for (int x=82;x<104;x+=4) px(img,x,25,rgba(highlight,255));
         } else if (variant == 26) {
-            int[] band={66,43,37};
-            rect128(img,80,64,32,20,cloth); rect128(img,96,64,24,17,band);
-            rect128(img,80,88,24,8,shadow); rect128(img,82,66,1,14,highlight);
-            rect128(img,90,66,1,14,shadow); rect128(img,99,67,2,2,new int[]{205,173,116});
+            int[][] bands = {{66,43,37},{73,49,39},{54,43,35},{87,64,45}};
+            int[] band = bands[Math.floorMod(seed >>> 6, bands.length)];
+            rect128(img,80,64,32,20,cloth);
+            rect128(img,96,64,24,17,band);
+            rect128(img,80,88,24,8,shadow);
+            rect128(img,82,66,1,14,highlight);
+            rect128(img,90,66,1,14,shadow);
+            rect128(img,99,67,2,2,new int[]{205,173,116});
+            for (int x=82;x<108;x+=6) px(img,x,79,rgba(highlight,255));
         } else if (variant == 27) {
-            int[] satin={27,29,34};
-            rect128(img,80,96,32,20,cloth); rect128(img,96,96,24,17,satin);
-            rect128(img,80,104,24,8,shadow); rect128(img,82,98,1,14,highlight);
-            rect128(img,91,98,1,14,shadow); rect128(img,100,98,2,2,new int[]{170,145,111});
+            int[][] satinPalette = {{27,29,34},{33,42,55},{47,35,34},{45,47,50}};
+            int[] satin = satinPalette[Math.floorMod(seed >>> 7, satinPalette.length)];
+            rect128(img,80,96,32,20,cloth);
+            rect128(img,96,96,24,17,satin);
+            rect128(img,80,104,24,8,shadow);
+            rect128(img,82,98,1,14,highlight);
+            rect128(img,91,98,1,14,shadow);
+            rect128(img,100,98,2,2,new int[]{170,145,111});
+            for (int x=82;x<108;x+=6) px(img,x,111,rgba(highlight,255));
         }
     }
 
@@ -380,6 +403,7 @@ public final class NpcSkinTexture {
         if (entity.isPoliceOfficer()) {
             drawPoliceUniform(img, shirt);
         }
+        drawFabricMicrotexture(img, seed);
 
         DynamicTexture texture = new DynamicTexture(img);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
@@ -560,16 +584,71 @@ public final class NpcSkinTexture {
                 rect(img,16,36,1,12,light); rect(img,19,37,1,10,dark);
                 rect(img,28,36,1,12,mid); rect(img,31,37,1,10,dark);
             }
-            case 56 -> { rect(img,32,36,8,2,light); rect(img,33,38,1,8,dark); rect(img,38,38,1,8,dark); rect(img,34,40,4,3,mid); }
-            case 57 -> { rect(img,32,36,8,2,light); rect(img,32,40,8,1,mid); rect(img,32,44,8,1,light); }
-            case 58 -> { rect(img,32,36,8,2,light); rect(img,33,38,1,8,dark); rect(img,38,38,1,8,dark); rect(img,34,41,4,3,dark); }
-            case 59 -> { rect(img,32,36,8,1,light); rect(img,34,39,1,5,dark); rect(img,37,41,2,2,mid); }
+            case 56 -> { // hoodie hood seam and broad rear pocket topstitch
+                rect(img,32,20,8,2,dark); rect(img,33,22,6,2,mid);
+                rect(img,34,22,4,1,light); rect(img,35,24,2,2,dark);
+                rect(img,33,27,6,1,light); rect(img,33,28,1,2,dark); rect(img,38,28,1,2,dark);
+                rect(img,32,30,8,1,dark);
+                sleeveStripe(img,44,36,light); sleeveStripe(img,52,52,light);
+            }
+            case 57 -> { // cardigan rear: three knitted bands and a straight centre seam
+                rect(img,32,20,8,2,light); rect(img,32,24,8,1,mid);
+                rect(img,32,28,8,1,light); rect(img,35,22,1,8,dark);
+                rect(img,33,25,2,1,dark); rect(img,37,25,2,1,dark);
+                sleeveStripe(img,44,36,light); sleeveStripe(img,52,52,light);
+            }
+            case 58 -> { // courier rear webbing strap, radio tab and utility pocket
+                for(int p=0;p<7;p++) {
+                    int x=32+p, y=22+p/2;
+                    px(img,x,y,rgba(dark,255));
+                    if(y+1<32) px(img,x,y+1,rgba(light,255));
+                }
+                rect(img,34,22,3,2,new int[]{227,210,157});
+                rect(img,36,27,3,3,dark); rect(img,37,27,1,1,light);
+                sleeveStripe(img,44,36,new int[]{218,207,159});
+                sleeveStripe(img,52,52,new int[]{218,207,159});
+            }
+            case 59 -> { // scattered low-contrast leaf print continues across the back
+                rect(img,32,20,8,1,light); rect(img,32,30,8,1,dark);
+                for(int y=23;y<=29;y+=3) {
+                    px(img,33,y,rgba(light,255)); px(img,34,y+1,rgba(dark,255));
+                    px(img,38,y,rgba(mid,255)); px(img,37,y+1,rgba(light,255));
+                }
+                sleeveStripe(img,44,36,mid); sleeveStripe(img,52,52,mid);
+            }
         }
         if(style==52) {
             int[] reflective=new int[]{218,207,159};
             sleeveStripe(img,44,36,reflective); sleeveStripe(img,52,52,reflective);
         } else if(style==53) {
             sleeveStripe(img,44,36,light); sleeveStripe(img,52,52,light);
+        }
+    }
+
+    /** Adds a restrained deterministic weave to cloth UVs without touching skin, hair or badges. */
+    private static void drawFabricMicrotexture(NativeImage img, int seed) {
+        int[][] regions = {
+                {16,20,24,12}, {16,36,24,12},
+                {40,20,24,12}, {40,36,24,12},
+                {32,52,16,9}
+        };
+        for (int[] region : regions) {
+            int right = Math.min(64, region[0] + region[2]);
+            int bottom = Math.min(64, region[1] + region[3]);
+            for (int y = region[1]; y < bottom; y++) {
+                for (int x = region[0]; x < right; x++) {
+                    int pixel = img.getPixelRGBA(x, y);
+                    int alpha = FastColor.ABGR32.alpha(pixel);
+                    if (alpha < 245) continue;
+                    int pattern = (x * 17 + y * 29 + seed) & 31;
+                    if (pattern > 1) continue;
+                    int delta = pattern == 0 ? 6 : -5;
+                    int red = Math.max(0, Math.min(255, FastColor.ABGR32.red(pixel) + delta));
+                    int green = Math.max(0, Math.min(255, FastColor.ABGR32.green(pixel) + delta));
+                    int blue = Math.max(0, Math.min(255, FastColor.ABGR32.blue(pixel) + delta));
+                    img.setPixelRGBA(x, y, rgba(red, green, blue, alpha));
+                }
+            }
         }
     }
 
@@ -1366,31 +1445,49 @@ public final class NpcSkinTexture {
                 rect(img,25,25,3,1,light); px(img,27,25,rgba(dark,255));
                 rect(img,20,30,8,2,dark);
             }
-            case 56 -> {
-                rect(img,20,20,8,2,dark); rect(img,21,22,6,1,light);
-                rect(img,22,23,4,7,mid); rect(img,21,28,6,3,dark);
-                rect(img,22,29,4,1,light); px(img,22,21,rgba(accent,255)); px(img,26,21,rgba(accent,255));
+            case 56 -> { // denim hoodie: drawcords, reinforced kangaroo pocket and stitched hem
+                rect(img,20,20,8,2,dark);
+                rect(img,21,21,6,1,light);
+                rect(img,22,22,1,3,light); rect(img,25,22,1,3,light);
+                px(img,22,25,rgba(new int[]{205,190,157},255));
+                px(img,25,25,rgba(new int[]{205,190,157},255));
+                rect(img,23,22,2,6,mid);
+                rect(img,21,27,6,1,light);
+                rect(img,21,28,1,3,dark); rect(img,26,28,1,3,dark);
+                rect(img,22,30,4,1,light);
                 rect(img,20,31,8,1,dark);
             }
-            case 57 -> {
+            case 57 -> { // cardigan: woven bands, ribbed placket, buttons and twin pockets
                 rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
                 rect(img,21,21,6,2,light); rect(img,21,25,6,2,light); rect(img,21,29,6,2,light);
                 rect(img,23,20,2,12,mid); rect(img,24,20,1,12,light);
-                for(int y=23;y<=29;y+=3) px(img,24,y,rgba(dark,255));
+                for(int y=23;y<=29;y+=3) px(img,24,y,rgba(new int[]{226,213,180},255));
+                rect(img,21,27,2,3,dark); rect(img,25,27,2,3,dark);
+                rect(img,21,27,2,1,light); rect(img,25,27,2,1,light);
             }
-            case 58 -> {
-                rect(img,20,20,2,12,dark); rect(img,26,20,2,12,dark);
-                rect(img,21,22,2,9,light); rect(img,25,22,2,9,light);
-                rect(img,22,25,4,4,dark); rect(img,23,26,2,2,mid);
-                rect(img,23,20,2,12,dark); rect(img,24,20,1,12,light);
-                px(img,25,22,rgba(new int[]{227,210,157},255)); rect(img,20,30,8,1,dark);
+            case 58 -> { // courier field jacket: cross-body webbing, ID patch and cargo pockets
+                rect(img,20,20,8,1,dark);
+                for(int p=0;p<7;p++) {
+                    int x=21+(p/2), y=21+p;
+                    px(img,x,y,rgba(dark,255));
+                    if(x+1<28) px(img,x+1,y,rgba(light,255));
+                }
+                rect(img,25,21,2,3,new int[]{227,210,157});
+                px(img,25,22,rgba(dark,255));
+                rect(img,21,26,2,4,dark); rect(img,25,27,2,4,dark);
+                rect(img,21,26,2,1,light); rect(img,25,27,2,1,light);
+                rect(img,20,31,8,1,dark);
             }
-            case 59 -> {
-                rect(img,23,20,2,12,dark); rect(img,24,20,1,12,light);
-                for(int y=22;y<=29;y+=3) {
+            case 59 -> { // summer shirt: collar, placket and small alternating leaf print
+                rect(img,22,20,4,2,dark);
+                rect(img,23,20,2,2,light);
+                rect(img,23,22,2,9,dark); rect(img,24,22,1,9,light);
+                for(int y=23;y<=29;y+=3) {
                     px(img,21,y,rgba(accent,255)); px(img,22,y+1,rgba(dark,255));
                     px(img,26,y,rgba(light,255)); px(img,25,y+1,rgba(accent,255));
                 }
+                px(img,23,24,rgba(new int[]{224,207,166},255));
+                px(img,23,28,rgba(new int[]{224,207,166},255));
                 rect(img,20,30,8,1,dark);
             }
         }
