@@ -353,6 +353,18 @@ REQUIRED_KEYS.update({
 })
 
 
+REQUIRED_KEYS.update({
+    "career.huhumn.outfit.urban_biker",
+    "career.huhumn.outfit.urban_corduroy",
+    "career.huhumn.outfit.urban_winter_parka",
+    "career.huhumn.outfit.urban_waistcoat",
+    "block.huhumn.city_fire_hydrant",
+    "block.huhumn.city_parking_meter",
+    "city.huhumn.fire_hydrant.info",
+    "city.huhumn.parking_meter.info",
+})
+
+
 def load_language(language: str) -> dict[str, str]:
     path = LANG_DIR / f"{language}.json"
     try:
@@ -443,7 +455,7 @@ def main() -> int:
             if (width, height) != (64, 32):
                 raise ValueError(f"{armor_layer} must be 64x32, found {width}x{height}")
 
-        block_ids = ("city_bench","city_trash_bin","city_street_lamp","city_bus_stop_sign","city_traffic_cone","city_mailbox")
+        block_ids = ("city_bench","city_trash_bin","city_street_lamp","city_bus_stop_sign","city_traffic_cone","city_mailbox","city_fire_hydrant","city_parking_meter")
         facings = {"facing=north","facing=east","facing=south","facing=west"}
         for block_id in block_ids:
             state_path = ROOT / f"src/main/resources/assets/huhumn/blockstates/{block_id}.json"
