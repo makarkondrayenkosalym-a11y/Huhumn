@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.41.0 — Six new 3D hairstyles and a dedicated hair atlas
+
+- Expanded the deterministic hairstyle catalogue from 12 to 18. The previous 12-way random choice remains untouched; a new 24% post-headwear roll selects a high ponytail, tied bun, voluminous curls, twin braids, long bob or textured crop.
+- Added 35 optional 3D model parts for the six new silhouettes. Every optional part is hidden at the start of each render before the selected look is enabled, preventing geometry from leaking between styles.
+- Added a dedicated 64×64 3D-hair material atlas with seed-matched hair colour, restrained strand highlights and low-contrast pixel grain. This prevents larger hair boxes from sampling skin, eye, face or clothing regions from the vanilla player-skin atlas. Its texture cache is LRU-bounded to 512 entries and releases evicted GPU textures.
+- Improved headwear/hood fit: the high-volume curls, bun, bob and textured crop are suppressed under hats; long styles are hidden by hoods. Ponytail and braids can remain below suitable headwear.
+- Added matching base/outer-head hairline pixels, dossier labels and RU/EN translations. Regression checks cover all 44 hair geometry UV bounds, all 35 optional parts and the existing 61-part 128×128 headwear atlas.
+- CI pending. Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. No NBT, packets, network protocol or save migration changes. In-game visual review on classic/slim models, all angles and movement remains required.
+
 ## 0.40.0 — Dedicated headwear atlas and UV-bound fix
 
 - Split the render geometry into independent layers: hair stays on the vanilla 64×64 player skin, while 3D headwear uses a dedicated 128×128 atlas. This fixes wide crown/side/back UVs extending past U=64 and sampling neighbouring face/clothing pixels.

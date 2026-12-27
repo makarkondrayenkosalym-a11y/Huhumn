@@ -1,6 +1,8 @@
 # Huhumn
 
-## Current release: 0.40.0
+## Current release: 0.41.0
+
+The 0.41.0 hairstyle update expands the catalogue from 12 to 18 seed-selected 3D looks: high ponytail, tied bun, voluminous curls, twin braids, long bob and textured crop. New geometry is reset before every render; headwear and hood rules prevent high-volume styles from clipping through accessories. A dedicated 64×64 hair-only material atlas keeps enlarged hair boxes away from face and clothing UVs, with seed-specific highlights and subtle diagonal strands. Existing appearance rolls are retained by appending the new hairstyle roll after the previous identity choices.
 
 The 0.40.0 rendering fix gives all 3D headwear a dedicated 128×128 texture atlas and model layer, while keeping hair on the vanilla 64×64 skin. Wide hat crowns and side/back faces no longer sample beyond the skin edge or pull in face/clothing pixels. UV-bound regression checks cover all 61 headwear parts.
 
@@ -37,7 +39,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Latest verified 0.40.0 build: [GitHub Actions run #418](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51997108483), source commit d3a99205db0a81e7892c6393123c99670544a3c7 (verified on CI head 0123a17ebd70beb8117e4d7eca9bbb15b8082273). Passed 337 RU/EN localization keys, 23 PNG integrity checks, 61-part headwear UV bounds, 64×64 hair UV bounds, Java 17 Gradle build and dedicated Forge server startup smoke-test. Artifact 17931555491 contains huhumn-0.40.0.jar (261,708 bytes; SHA-256 fb0936d659753d0ec2aecafdfe1d543524adc803b5c07d52232d7391fe2e3bb7). Manual graphical inspection in the Minecraft client remains outstanding.
+- Previous verified 0.40.0 build: [GitHub Actions run #418](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51997108483), artifact 17931555491. The 0.41.0 hairstyle build is pending.
 
 - In 0.36.0, a post-headwear seed roll gave about 9% of civilians a 3D backpack. In 0.37.0, a second outcome adds a messenger bag to a separate 6% group while keeping the original backpack group unchanged. Both use the same deterministic wardrobe seed stream; police are excluded, no NBT or packet fields were added, and all optional geometry is reset hidden before rendering.
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.
