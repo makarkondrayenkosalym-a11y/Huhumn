@@ -93,7 +93,7 @@ public final class NpcSkinTexture {
         String key = Integer.toUnsignedString(seed);
         ResourceLocation cached = HAIR_CACHE.get(key);
         if (cached != null) return cached;
-        ResourceLocation created = createHairTexture(seed, key);
+        ResourceLocation created = createHairTexture(entity, key);
         HAIR_CACHE.put(key, created);
         if (HAIR_CACHE.size() > MAX_CACHED_TEXTURES) {
             Iterator<Map.Entry<String, ResourceLocation>> iterator = HAIR_CACHE.entrySet().iterator();
@@ -104,8 +104,9 @@ public final class NpcSkinTexture {
         return created;
     }
 
-    private static ResourceLocation createHairTexture(int seed, String key) {
-        NpcAppearance appearance = NpcAppearance.fromSeed(seed);
+    private static ResourceLocation createHairTexture(HumanNpcEntity entity, String key) {
+        int seed = entity.getAppearanceSeed();
+        NpcAppearance appearance = entity.getAppearance();
         int[] base = HAIR[Math.floorMod(appearance.hairStyle() + seed / 17, HAIR.length)];
         int[] highlight = shade(base, 1.16F);
         int[] mid = shade(base, 0.91F);
@@ -146,7 +147,7 @@ public final class NpcSkinTexture {
 
     private static ResourceLocation createHeadwearTexture(HumanNpcEntity entity, String key) {
         int seed = entity.getAppearanceSeed();
-        int variant = entity.isPoliceOfficer() ? 24 : NpcAppearance.fromSeed(seed).headwearVariant();
+        int variant = entity.isPoliceOfficer() ? 24 : entity.getAppearance().headwearVariant();
         int colorIndex = Math.floorMod(seed ^ (seed >>> 16), HEADWEAR_COLORS.length);
         int[] cloth = HEADWEAR_COLORS[colorIndex];
         if (variant == 7) cloth = new int[]{211, 174, 55};
@@ -209,7 +210,7 @@ public final class NpcSkinTexture {
 
     private static ResourceLocation create(HumanNpcEntity entity, String key) {
         int seed = entity.getAppearanceSeed();
-        NpcAppearance a = NpcAppearance.fromSeed(seed);
+        NpcAppearance a = entity.getAppearance();
         int[] skin = SKIN[Math.floorMod(a.skinVariant(), SKIN.length)];
         int[] hair = HAIR[Math.floorMod(a.hairStyle() + seed / 17, HAIR.length)];
         int[] shirt = entity.isPoliceOfficer()

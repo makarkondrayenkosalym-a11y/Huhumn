@@ -40,6 +40,25 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
             "police_cap_crown", "police_cap_band", "police_cap_peak", "police_cap_badge"
     };
 
+    private static final String[] PONYTAIL_PARTS = {
+            "ponytail_knot", "ponytail_upper", "ponytail_middle", "ponytail_lower", "ponytail_tie"
+    };
+    private static final String[] BUN_PARTS = {"bun_core", "bun_wrap", "bun_pin_left", "bun_pin_right"};
+    private static final String[] CURL_PARTS = {
+            "afro_base", "afro_curl_front_left", "afro_curl_front_inner", "afro_curl_front_inner_right",
+            "afro_curl_front_right", "afro_curl_side_left", "afro_curl_side_left_back",
+            "afro_curl_side_right", "afro_curl_side_right_back"
+    };
+    private static final String[] BRAID_PARTS = {
+            "braid_left_upper", "braid_left_middle", "braid_left_lower", "braid_right_upper",
+            "braid_right_middle", "braid_right_lower", "braid_tie_left", "braid_tie_right"
+    };
+    private static final String[] BOB_PARTS = {"bob_back", "bob_left", "bob_right"};
+    private static final String[] CROP_PARTS = {
+            "spike_front_left", "spike_front_center", "spike_front_right",
+            "spike_back_left", "spike_back_center", "spike_back_right"
+    };
+
     private static final String[] EXTENDED_HAIR_PARTS = {
             "ponytail_knot", "ponytail_upper", "ponytail_middle", "ponytail_lower", "ponytail_tie", "bun_core", "bun_wrap", "bun_pin_left", "bun_pin_right", "afro_base", "afro_curl_front_left", "afro_curl_front_inner", "afro_curl_front_inner_right", "afro_curl_front_right", "afro_curl_side_left", "afro_curl_side_left_back", "afro_curl_side_right", "afro_curl_side_right_back", "braid_left_upper", "braid_left_middle", "braid_left_lower", "braid_right_upper", "braid_right_middle", "braid_right_lower", "braid_tie_left", "braid_tie_right", "bob_back", "bob_left", "bob_right", "spike_front_left", "spike_front_center", "spike_front_right", "spike_back_left", "spike_back_center", "spike_back_right"
     };
@@ -427,8 +446,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, HumanNpcEntity entity,
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
-        ru.huhumn.entity.NpcAppearance appearance =
-                ru.huhumn.entity.NpcAppearance.fromSeed(entity.getAppearanceSeed());
+        ru.huhumn.entity.NpcAppearance appearance = entity.getAppearance();
         int hairStyle = Math.floorMod(appearance.hairStyle(), ru.huhumn.entity.NpcAppearance.HAIR_STYLES);
         // Police use their own OVD peaked cap; civilians use only their seed-selected look.
         int headwearStyle = entity.isPoliceOfficer() ? 24 : appearance.headwearVariant();
@@ -465,38 +483,36 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
             case 12 -> {
                 setVisible("fringe_left", !wearingHat && !hood);
                 setSides(!hood && !wearingHat);
-                for (String part : new String[]{"ponytail_knot","ponytail_upper","ponytail_middle","ponytail_lower","ponytail_tie"}) {
+                for (String part : PONYTAIL_PARTS) {
                     setHairPart(part, !hood && headwearStyle != 23);
                 }
             }
             case 13 -> {
                 setVisible("fringe_center", !wearingHat && !hood);
                 setSides(!hood && !wearingHat);
-                for (String part : new String[]{"bun_core","bun_wrap","bun_pin_left","bun_pin_right"}) {
+                for (String part : BUN_PARTS) {
                     setHairPart(part, !wearingHat && !hood);
                 }
             }
             case 14 -> {
                 boolean curlsVisible = !wearingHat && !hood;
-                for (String part : new String[]{"afro_base","afro_curl_front_left","afro_curl_front_inner","afro_curl_front_inner_right",
-                        "afro_curl_front_right","afro_curl_side_left","afro_curl_side_left_back","afro_curl_side_right","afro_curl_side_right_back"}) setHairPart(part,curlsVisible);
+                for (String part : CURL_PARTS) setHairPart(part,curlsVisible);
             }
             case 15 -> {
                 setVisible("fringe_center", !wearingHat && !hood);
                 setSides(!hood && !wearingHat);
-                for (String part : new String[]{"braid_left_upper","braid_left_middle","braid_left_lower","braid_right_upper",
-                        "braid_right_middle","braid_right_lower","braid_tie_left","braid_tie_right"}) setHairPart(part,!hood);
+                for (String part : BRAID_PARTS) setHairPart(part,!hood);
             }
             case 16 -> {
                 setVisible("fringe_left", !wearingHat && !hood);
                 boolean bobVisible = !hood && !wearingHat;
                 setSides(bobVisible);
-                for (String part : new String[]{"bob_back","bob_left","bob_right"}) setHairPart(part,bobVisible);
+                for (String part : BOB_PARTS) setHairPart(part,bobVisible);
             }
             case 17 -> {
                 setVisible("fringe_full", !wearingHat && !hood);
                 boolean cropVisible = !wearingHat && !hood;
-                for (String part : new String[]{"spike_front_left","spike_front_center","spike_front_right","spike_back_left","spike_back_center","spike_back_right"}) setHairPart(part,cropVisible);
+                for (String part : CROP_PARTS) setHairPart(part,cropVisible);
             }
             default -> { }
         }

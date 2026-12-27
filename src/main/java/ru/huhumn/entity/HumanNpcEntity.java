@@ -139,6 +139,9 @@ public class HumanNpcEntity extends PathfinderMob {
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
     private ItemStack mainHandBeforeSmoking = ItemStack.EMPTY;
+    // Appearance is immutable for a saved identity; reuse it instead of rebuilding Random streams in render hooks.
+    private transient NpcAppearance cachedAppearance;
+    private transient int cachedAppearanceSeed = Integer.MIN_VALUE;
 
     private static final long FOLLOW_DURATION_TICKS = 2400L;
     private static final double FOLLOW_MAX_DISTANCE_SQR = 4096.0D;
@@ -1551,6 +1554,8 @@ public class HumanNpcEntity extends PathfinderMob {
     private void generateIdentity() {
         this.entityData.set(HEIGHT_SCALE, 0.96F + this.random.nextFloat() * 0.08F);
         this.entityData.set(APPEARANCE_SEED, this.random.nextInt());
+        cachedAppearance = null;
+        cachedAppearanceSeed = Integer.MIN_VALUE;
         this.entityData.set(GENDER, this.random.nextInt(2));
         this.entityData.set(PERSONALITY, (byte) this.random.nextInt(NpcPersonality.values().length));
         setCustomName(Component.literal(NpcNameGenerator.generate(getAppearanceSeed(), isFemale())));
@@ -1560,9 +1565,19 @@ public class HumanNpcEntity extends PathfinderMob {
         return this.entityData.get(HEIGHT_SCALE);
     }
 
+    /** Returns the immutable seed-derived appearance, cached for this entity instance. */
+    public NpcAppearance getAppearance() {
+        int seed = getAppearanceSeed();
+        if (cachedAppearance == null || cachedAppearanceSeed != seed) {
+            cachedAppearance = NpcAppearance.fromSeed(seed);
+            cachedAppearanceSeed = seed;
+        }
+        return cachedAppearance;
+    }
+
     /** Deterministic, subtle body-width variation kept consistent with the rendered model. */
     public float getBodyWidthScale() {
-        return NpcAppearance.fromSeed(getAppearanceSeed()).bodyType().widthScale();
+        return getAppearance().bodyType().widthScale();
     }
 
     public int getAppearanceSeed() {
@@ -1584,7 +1599,7 @@ public class HumanNpcEntity extends PathfinderMob {
 
     /** Stable daily schedule derived from the NPC's saved look and personality. */
     public NpcRoutine getRoutine() {
-        NpcAppearance appearance = NpcAppearance.fromSeed(getAppearanceSeed());
+        NpcAppearance appearance = getAppearance();
         return NpcRoutine.fromAppearance(appearance.bodyType().ordinal(),
                 appearance.hairStyle(), appearance.outfitVariant(),
                 getPersonality().ordinal(), isFemale());
@@ -1873,6 +1888,10 @@ public class HumanNpcEntity extends PathfinderMob {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
+        if (APPEARANCE_SEED.equals(key)) {
+            cachedAppearance = null;
+            cachedAppearanceSeed = Integer.MIN_VALUE;
+        }
         if (HEIGHT_SCALE.equals(key) || APPEARANCE_SEED.equals(key)) {
             this.refreshDimensions();
         }
@@ -1949,6 +1968,8 @@ public class HumanNpcEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        cachedAppearance = null;
+        cachedAppearanceSeed = Integer.MIN_VALUE;
         if (tag.contains("HeightScale")) {
             float savedHeightScale = tag.getFloat("HeightScale");
             if (!Float.isFinite(savedHeightScale)) savedHeightScale = 1.0F;
