@@ -447,8 +447,8 @@ def main() -> int:
         headwear_boxes = re.findall(
             r'headwear\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
             npc_hair_layer)
-        if len(headwear_boxes) != 78:
-            raise ValueError(f"Expected 78 headwear geometry parts, found {len(headwear_boxes)}")
+        if len(headwear_boxes) != 88:
+            raise ValueError(f"Expected 88 headwear geometry parts, found {len(headwear_boxes)}")
         headwear_uv_extents = [
             (name, int(u) + 2 * (float(width) + float(depth)),
              int(v) + 2 * (float(height) + float(depth)))
