@@ -15,11 +15,11 @@ import ru.huhumn.network.GearPurchasePacket;
 /** Small, responsive side-counter for non-combat city-life supplies. */
 public final class SupplyShopScreen extends Screen {
     private static final int PANEL=0xF0171B20, CARD=0xFF252C33, GOLD=0xFFB08A55, MUTED=0xFF9FA8B2;
-    private static final int CIGARETTE_PRICE=22, COFFEE_PRICE=12, NEWSPAPER_PRICE=5;
+    private static final int COFFEE_PRICE=12, NEWSPAPER_PRICE=5;
     private static CareerManager.Board cachedBoard;
     private CareerManager.Board board;
     private boolean receivedServerData;
-    private Button cigaretteButton, coffeeButton, newspaperButton;
+    private Button coffeeButton, newspaperButton;
 
     public SupplyShopScreen(CareerManager.Board initial) {
         super(Component.translatable("gui.huhumn.supplies.title"));
@@ -42,15 +42,12 @@ public final class SupplyShopScreen extends Screen {
         int panelWidth=Math.max(300,Math.min(420,width-16)),left=(width-panelWidth)/2;
         int panelHeight=Math.max(186,Math.min(228,height-12)),top=(height-panelHeight)/2;
         int cardTop=top+55,buttonX=left+panelWidth-70;
-        cigaretteButton=addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.supplies.buy"),
-                b->Huhumn.NETWORK.sendToServer(new GearPurchasePacket("cigarette")))
-                .bounds(buttonX,cardTop+10,58,18).build());
         coffeeButton=addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.supplies.buy"),
                 b->Huhumn.NETWORK.sendToServer(new GearPurchasePacket("coffee")))
-                .bounds(buttonX,cardTop+52,58,18).build());
+                .bounds(buttonX,cardTop+10,58,18).build());
         newspaperButton=addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.supplies.buy"),
                 b->Huhumn.NETWORK.sendToServer(new GearPurchasePacket("newspaper")))
-                .bounds(buttonX,cardTop+94,58,18).build());
+                .bounds(buttonX,cardTop+56,58,18).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.huhumn.supplies.back"),
                 b->Minecraft.getInstance().setScreen(new GearShopScreen(board)))
                 .bounds(left+12,height-29,96,20).build());
@@ -61,7 +58,6 @@ public final class SupplyShopScreen extends Screen {
 
     private void updateButtons() {
         boolean creative=Minecraft.getInstance().player!=null&&Minecraft.getInstance().player.getAbilities().instabuild;
-        if(cigaretteButton!=null)cigaretteButton.active=receivedServerData&&(creative||board.credits()>=CIGARETTE_PRICE);
         if(coffeeButton!=null)coffeeButton.active=receivedServerData&&(creative||board.credits()>=COFFEE_PRICE);
         if(newspaperButton!=null)newspaperButton.active=receivedServerData&&(creative||board.credits()>=NEWSPAPER_PRICE);
     }
@@ -86,12 +82,11 @@ public final class SupplyShopScreen extends Screen {
         String balance=Component.translatable("gui.huhumn.gear.balance",board.credits()).getString();
         g.drawString(font,balance,right-14-font.width(balance),top+38,0xFFE0C28A,false);
         int y=top+55;
-        drawOffer(g,left,right,y,Huhumn.CIGARETTE.get(),"item.huhumn.cigarette","gui.huhumn.supplies.cigarette_desc",CIGARETTE_PRICE);
-        drawOffer(g,left,right,y+42,Huhumn.COFFEE.get(),"item.huhumn.coffee","gui.huhumn.supplies.coffee_desc",COFFEE_PRICE);
-        drawOffer(g,left,right,y+84,Huhumn.CITY_NEWSPAPER.get(),"item.huhumn.newspaper","gui.huhumn.supplies.newspaper_desc",NEWSPAPER_PRICE);
+        drawOffer(g,left,right,y,Huhumn.COFFEE.get(),"item.huhumn.coffee","gui.huhumn.supplies.coffee_desc",COFFEE_PRICE);
+        drawOffer(g,left,right,y+46,Huhumn.CITY_NEWSPAPER.get(),"item.huhumn.newspaper","gui.huhumn.supplies.newspaper_desc",NEWSPAPER_PRICE);
         String status=!receivedServerData?Component.translatable("gui.huhumn.contracts.loading").getString()
                 :Component.translatable("gui.huhumn.supplies.ready").getString();
-        g.drawString(font,status,left+22,top+185,receivedServerData?0xFF9EBB87:0xFFD0B178,false);
+        g.drawString(font,status,left+22,top+151,receivedServerData?0xFF9EBB87:0xFFD0B178,false);
         super.render(g,mouseX,mouseY,partialTick);
     }
     @Override public void onClose(){Minecraft.getInstance().setScreen(new GearShopScreen(board));}

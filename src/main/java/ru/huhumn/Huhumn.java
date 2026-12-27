@@ -165,13 +165,6 @@ public class Huhumn {
                         output.accept(CITY_TRAFFIC_CONE_ITEM.get());
                         output.accept(CITY_MAILBOX_ITEM.get());
                     }).build());
-    public static final RegistryObject<CreativeModeTab> CIGARETTE_TAB = CREATIVE_TABS.register("cigarettes",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.huhumn.cigarettes"))
-                    .icon(() -> new ItemStack(CIGARETTE.get()))
-                    .displayItems((parameters, output) -> output.accept(CIGARETTE.get()))
-                    .build());
-
     private static RegistryObject<net.minecraft.world.item.Item> blockItem(String id, RegistryObject<? extends Block> block) {
         return ITEMS.register(id, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
     }
