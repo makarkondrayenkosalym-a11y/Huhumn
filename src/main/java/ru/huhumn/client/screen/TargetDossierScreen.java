@@ -264,6 +264,12 @@ public final class TargetDossierScreen extends Screen {
             case 9 -> "shoulder_length";
             case 10 -> "top_part";
             case 11 -> "long_fringe";
+            case 12 -> "ponytail";
+            case 13 -> "bun";
+            case 14 -> "curly";
+            case 15 -> "braids";
+            case 16 -> "bob";
+            case 17 -> "textured_crop";
             default -> "short";
         };
     }

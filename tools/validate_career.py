@@ -249,6 +249,8 @@ def main() -> int:
         ), "Career board packet")
 
         require(dossier, (
+            'case 12 -> "ponytail"', 'case 13 -> "bun"', 'case 14 -> "curly"',
+            'case 15 -> "braids"', 'case 16 -> "bob"', 'case 17 -> "textured_crop"',
             "offer.routine()",
             "routine.hoursTranslationKey()",
             "ROUTINE_CONTRACT_BONUS",
@@ -296,8 +298,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.40.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.40.0")
+        if "mod_version=0.41.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.41.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -349,6 +351,8 @@ def main() -> int:
             "outfit = 48 + wardrobe.nextInt(8)",
             "HEADWEAR_VARIANTS = 24", "int extendedHeadwearRoll = wardrobe.nextInt(100)",
             "extendedHeadwearRoll < 7", "headwear = 14 + wardrobe.nextInt(10)",
+            "HAIR_STYLES = 18", "int extendedHairRoll = wardrobe.nextInt(100)",
+            "extendedHairRoll < 24", "hair = 12 + wardrobe.nextInt(6)",
         ), "56 seed-derived outfits and 24 deterministic headwear IDs")
         require(npc_hair_layer, (
             "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_left_flap",
@@ -386,9 +390,19 @@ def main() -> int:
         hair_boxes = re.findall(
             r'hair\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
             npc_hair_layer)
+        if len(hair_boxes) != 44:
+            raise ValueError(f"Expected 44 hair geometry parts, found {len(hair_boxes)}")
         for name, u, v, width, height, depth in hair_boxes:
             if int(u) + 2 * (float(width) + float(depth)) > 64 or int(v) + 2 * (float(height) + float(depth)) > 64:
-                raise ValueError(f"Hair UVs exceed the 64x64 skin atlas: {name}")
+                raise ValueError(f"Hair UVs exceed the 64x64 hair atlas: {name}")
+        extended_hair_start = npc_hair_layer.find("EXTENDED_HAIR_PARTS")
+        extended_hair_end = npc_hair_layer.find("};", extended_hair_start)
+        extended_hair_names = re.findall(r'"([^"]+)"', npc_hair_layer[extended_hair_start:extended_hair_end])
+        if len(extended_hair_names) != 35 or len(extended_hair_names) != len(set(extended_hair_names)):
+            raise ValueError("Extended hair part list must contain 35 unique names")
+        for part in extended_hair_names:
+            if f'hair.addOrReplaceChild("{part}"' not in npc_hair_layer:
+                raise ValueError(f"Extended hair part {part} has no model geometry")
         for part in (
             "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_crown",
             "cowboy_crown", "trucker_crown", "cycling_shell", "dock_beanie_crown",
@@ -401,6 +415,8 @@ def main() -> int:
             "case 55 ->", "case 54 ->", "case 48 ->", "case 47 ->", "case 32 ->", "drawScarf",
             "EXTENDED_SHIRTS", "EXTENDED_PANTS", "drawExtendedOutfitFinishing",
             "HEADWEAR_COLORS", "EYE_COLORS", "HEADWEAR_CACHE", "getHeadwearTexture",
+            "HAIR_CACHE", "getHairTexture", "createHairTexture", "HAIR_STYLES",
+            "case 12 ->", "case 13 ->", "case 14 ->", "case 15 ->", "case 16 ->", "case 17 ->",
             "new NativeImage(128, 128, true)", "drawPoliceCapHeadwear", "rect128",
             "case 14 ->", "case 15 ->", "case 16 ->",
             "case 17 ->", "case 18 ->", "case 19 ->", "case 20 ->", "case 21 ->",
@@ -586,6 +602,10 @@ def main() -> int:
             "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
         ), "All-side skin, hair and clothing UVs, independent hat palette, eyes and beard details")
         require(npc_hair_layer, (
+            "EXTENDED_HAIR_PARTS", "setHairPart(part, false)",
+            "ponytail_knot", "ponytail_lower", "bun_core", "afro_base",
+            "afro_curl_front_left", "braid_left_middle", "braid_right_lower",
+            "bob_back", "spike_front_center", "getHairTexture(entity)",
             "HEADWEAR_PARTS", "baseball_bill", "snapback_bill", "flatcap_peak",
             "bucket_front", "hardhat_front", "sunhat_front",
             "beanie_pompom", "headphones_left", "headwear.render",
