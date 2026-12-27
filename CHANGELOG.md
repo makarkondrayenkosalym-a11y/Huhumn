@@ -8,7 +8,8 @@
 - Both field items are registered in the main creative tab and server-whitelisted armory. The armory now displays all eight entries; compact screens have a clipped scrollable list so late-game unlocks remain reachable.
 - Added real rank perks: sneaking at Runner rank reduces indirect suspicion by 25%; Specialist and above reduce it further, while Contractor+ ranks add 5–20% to contract payouts. The active perk description is shown on the contract board, and payout bonus is itemized in the completion message.
 - Extended RU/EN localization and regression validators for the new items, textures, models, gear unlocks, perk effects, surrender persistence and animation. Target remains Minecraft 1.20.1 / Forge 47.3.10+ / Java 17.
-- **Verification:** pending. The automated build checks common-side loading and packaging; manually test surrender chances/pose/recovery, both item use animations/effects, armory scrolling at compact GUI sizes and rank bonus calculations in a real client.
+- **Verification:** [GitHub Actions run #435](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52074666019), source commit `2472a92ae07b2a59e8c687cacc15f925ade7f524` — **success**. Passed 364 matching RU/EN keys, 25 PNG integrity checks, career/surrender/gear regression tests, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, **282,972 bytes**, SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`.
+- Client-side animations, compact-screen armory layout, item use animations/effects and surrender behaviour still require a real Minecraft client test. Dedicated-server startup does not verify client rendering.
 
 ## 0.42.0 — Fitted city cap, consolidated cigarette shop and render optimization
 

@@ -15,7 +15,8 @@
 
 ## Текущее состояние на 27 декабря 2026 года
 
-- Рабочая ветка: **только main**. Текущая версия в gradle.properties: **0.43.0**. Кодовая база расширена surrender-реакцией, карьерными бонусами и расходниками; точные детали ниже. `d0086c50dcbe687b481438d9db7f8f34a8720471` (кэш внешности NPC и оптимизация выделений в рендер-слоях).
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.43.0**. Текущий кодовый HEAD, проверенный CI: `2472a92ae07b2a59e8c687cacc15f925ade7f524` (предшествующий релизный коммит 0.42.0: `d6dd4080e239c7370714c0cef87811a64b95f3aa`).
+- Релиз 0.43.0: GitHub Actions #435 (`52074666019`) — **success**. Пройдены 364 RU/EN keys, 25 PNG, career/surrender/gear regression, Gradle build на Java 17, dedicated Forge server startup и JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, 282,972 bytes; SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`. Client-side pose/UI/effect inspection remains outstanding.
 - Релиз 0.42.0 полностью проверен workflow #431 (`52071457847`): 344 RU/EN localization keys, 23 PNG assets, career/cap/cigarette/cache regression, Java 17 Gradle build, dedicated-server startup и загрузка JAR — success. Artifact 17960567980, `huhumn-0.42.0.jar`, 270,188 bytes, SHA-256 `6fb1d97efa1e611fe8049c10910c2d561eb5b35c0f80af18c5d183324110786d`.
 - GitHub Actions #431 (`52071457847`) проверил точный HEAD `d6dd4080e239c7370714c0cef87811a64b95f3aa`; артефакт 17960567980 проверен локально: JAR целый, `mods.toml` подтверждает версию 0.42.0, новые классы кепки/сигарет и ресурс кепки внутри.
 - Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
@@ -28,7 +29,7 @@
 - Новый адреналиновый инъектор: Speed II, Jump Boost I и Haste I на 9 секунд, затем Weakness I на 4 секунды; cooldown 12 секунд, цена 90 кредитов, открывается на 600 XP.
 - Все восемь предметов арсенала доступны; на компактном экране магазин прокручивается колёсиком мыши и обрезает карточки по viewport.
 - Карьерные преимущества стали механическими: Runner получает -25% к непрямым подозрениям во время крадущегося движения; Specialist и выше — ещё -10% к непрямым подозрениям. Ранги Contractor/Operator/Specialist/Phantom/Legend дают соответственно +5/+8/+12/+16/+20% к контрактным выплатам. Текущий perk показывается на доске.
-- **CI:** pending; нужен клиентский тест анимации сдачи, поведения во время удара/перезагрузки, предметов и compact scrolling. Не считать dedicated-server smoke-test проверкой рендера.
+- **CI:** #435 success; artifact and SHA-256 are recorded above. Manual in-game checks remain: surrender timing, look direction after reload, NPC reaction to follow-up hits, field-item use/effect timing, compact armory scrolling and career bonus progression. Dedicated-server startup does not confirm client rendering.
 
 ### 0.42.0 — городская кепка, сигареты в главном магазине и оптимизация рендера
 
