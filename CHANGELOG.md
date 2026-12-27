@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.49.0 — Face details, resident accessories and corrected gambler hat
+
+- Reworked the wearable Gambler Hat player model: a continuous wide brim, a properly covered 128×64 armour UV atlas and a separate raised brass clasp. The ribbon, crown and brim textures now cover their full UV surfaces instead of leaving dark/mismatched areas on the sides and rear.
+- Rebuilt the resident Gambler Hat's UV islands so the crown, ribbon and single brim no longer overlap. The NPC hat now uses one continuous brim surface instead of four disconnected pieces.
+- Expanded live NPC face details: nine iris colours and six seed-stable eye shapes, with brows, eyelids, expression accents and subtle identity details such as freckles, moles and rare nose studs.
+- Added real 3D eyewear geometry for clear-lens glasses and sunglasses, including rims, bridge and side temples. Added rare metal earrings with gold, silver, copper and pale-metal variations.
+- Updated the dossier portrait face renderer to use the same seed-selected iris palette and eye-style roll as the live NPC skin. Existing appearance seed choices stay stable; no network packet change or new dependency was introduced. Protocol remains 8.
+- Extended regression validation for the player hat UV dimensions, the 88-part NPC headwear model, 3D glasses/earrings and matching in-world/portrait eye variation.
+- **Verification:** [GitHub Actions run #485](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52101386826), source commit 8a590f5f4297ffa1afba8136ae91a41eae15a35d — **success**. Passed 408 RU/EN localization keys, 27 CRC-correct PNG assets and hat UV dimension checks, career/appearance regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact 17972623247: huhumn-0.49.0.jar, **312,385 bytes**, SHA-256 b460b478400ca65aa12068b2b0fdbb364264696b50843cc2d8f0ac2e6051ec23. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
+- **Still needs manual client verification:** inspect the player hat from all sides and during movement; test clear glasses/sunglasses and earrings on classic/slim NPCs; compare portrait eyes to live faces. Dedicated-server startup does not test client rendering.
+
+
 ## 0.48.0 — Deterministic target portraits in the dossier
 
 - Added `appearanceSeed` to server-generated `CareerManager.Offer`, sourced directly from the target NPC's saved seed. The contract-board packet encodes and decodes that exact identity seed.

@@ -15,20 +15,26 @@
 
 ## Текущее состояние на 27 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.48.0**. Проверенный source commit релиза: `10ff6492a5e2901a1eda9137068309715e0322d4`.
-- GitHub Actions #478 (`52089001077`) — **success**: 408 RU/EN localization keys, PNG integrity (27 resources), career/appearance/UI regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17966969382`: `huhumn-0.48.0.jar`, **309,682 bytes**, SHA-256 `a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927`.
-- 0.48.0 добавляет портрет цели в досье: 64×64 pixel-art texture генерируется из сохранённого NPC appearance seed, с учётом кожи, черт лица, глаз, причёски, бороды, одежды и головного убора. В wide layout изображение 48×48, в compact — 32×32.
-- Для точного совпадения портрета контрактный `CareerManager.Offer` переносит `appearanceSeed`, пакет кодирует/декодирует seed. **Protocol = 8**: клиент и сервер обязательно должны быть обновлены одновременно.
-- `NpcPortraitTexture` не создаёт фальшивых preview entities. Динамические портреты кешируются максимум по 256; при вытеснении старейшая GPU texture освобождается.
-- **Не проверено вручную в клиенте:** совпадение портрета с живым NPC для разных seed, сочетания волос/шляп/лиц, compact/full dossier при разных разрешениях, визуальные наложения и обновлённый packet в multiplayer. CI подтвердил Java compilation и dedicated-server startup, но не client GUI rendering.
-- Релиз 0.47.0: CI #472 (`52087011067`) — success, source `2f8512919f0cf655ae7adc71610c4dcc77c1719d`; artifact `17966388646`, 301,452 bytes; SHA-256 `a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc`. 0.47.0 исправил переносы текста/прокрутку досье и карточки магазина, улучшил микротекстуру ткани и варианты шляп.
-- 0.45.0 добавляет расследование убийства без опознания: если гражданский свидетель видит место смерти, но не распознаёт нападавшего, полиция получает координаты сцены без личности подозреваемого и направляет офицеров к месту; преследование включается только по старому прямому пути опознания. Cooldown — 1,200 тиков на чанк/измерение, кэш ограничен 256 областями.
-- **Не проверено вручную в клиенте:** видимость свидетеля, различие anonymous investigation / identified pursuit, cooldown, multiplayer и совместимость поведения с Visceral. Dedicated-server smoke-test в CI прошёл, но не заменяет эти проверки.
-- Релиз 0.43.0: GitHub Actions #435 (`52074666019`) — **success**. Пройдены 364 RU/EN keys, 25 PNG, career/surrender/gear regression, Gradle build на Java 17, dedicated Forge server startup и JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, 282,972 bytes; SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`. Client-side pose/UI/effect inspection remains outstanding.
-- Релиз 0.42.0 полностью проверен workflow #431 (`52071457847`): 344 RU/EN localization keys, 23 PNG assets, career/cap/cigarette/cache regression, Java 17 Gradle build, dedicated-server startup и загрузка JAR — success. Artifact 17960567980, `huhumn-0.42.0.jar`, 270,188 bytes, SHA-256 `6fb1d97efa1e611fe8049c10910c2d561eb5b35c0f80af18c5d183324110786d`.
-- GitHub Actions #431 (`52071457847`) проверил точный HEAD `d6dd4080e239c7370714c0cef87811a64b95f3aa`; артефакт 17960567980 проверен локально: JAR целый, `mods.toml` подтверждает версию 0.42.0, новые классы кепки/сигарет и ресурс кепки внутри.
-- Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
-- **Не подтверждено вручную:** визуальный осмотр новых моделей со всех четырёх сторон, на classic/slim вариантах, при поворотах головы и ходьбе; clipping с причёсками, капюшонами и рюкзаками. Dedicated-server smoke-test не проверяет клиентский рендер.
+- Рабочая ветка: **только main**. Текущая версия в gradle.properties: **0.49.0**. Последний проверенный кодовый commit: 8a590f5f4297ffa1afba8136ae91a41eae15a35d.
+- GitHub Actions #485 (52101386826) — **success**: 408 RU/EN localization keys, 27 CRC-correct PNG assets and hat texture dimension checks, career/appearance regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact 17972623247: huhumn-0.49.0.jar, **312,385 bytes**, SHA-256 b460b478400ca65aa12068b2b0fdbb364264696b50843cc2d8f0ac2e6051ec23.
+- 0.49.0 исправляет носимую игроком шляпу: единый широкий козырёк вместо раздельных секций, полный 128×64 armour UV atlas, корректная окраска сторон/затылка и отдельная объёмная латунная застёжка. NPC gambler hat использует непересекающиеся UV для тульи/ленты/козырька и единую геометрию brim.
+- Лица NPC стали разнообразнее, не меняя существующие identity seed: девять оттенков радужки, шесть форм глаз, брови/веки, выражения, веснушки/родинки и редкий nose stud. Портрет досье использует тот же выбор формы/цвета глаз.
+- Добавлены объёмные оправы очков: прозрачные линзы или тёмные солнцезащитные, перемычка и дужки; редкие серьги с золотым/серебряным/медным/светлым металлом. Все аксессуары выбираются детерминированно по старому seed.
+- Протокол остаётся **8**; сетевой формат не менялся, новые зависимости не добавлялись.
+- **Не проверено вручную в игровом клиенте:** посадка игроковой шляпы при движении/поворотах, вид шляпы со всех сторон, classic/slim NPC и пересечения с волосами/капюшонами, читаемость глаз на обычной дистанции, соответствие портрета живому NPC. CI проверяет компиляцию и dedicated-server startup, но не клиентский рендер.
+- Релиз 0.48.0: CI #478 (52089001077) — success, source 10ff6492a5e2901a1eda9137068309715e0322d4; artifact 17966969382, 309,682 bytes; SHA-256 a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927. Добавил детерминированные портреты целей в досье по сохранённому appearance seed. Протокол поднят до 8.
+- Релиз 0.47.0: CI #472 (52087011067) — success, source 2f8512919f0cf655ae7adc71610c4dcc77c1719d; artifact 17966388646, 301,452 bytes; SHA-256 a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc. Исправил переносы текста/прокрутку интерфейса и улучшил одежду/текстуры.
+
+### 0.49.0 — лица, аксессуары и исправление шляпы
+
+- GamblerHatArmorModel: player hat перешла на цельный brim и отдельную brass clasp geometry; PNG armour atlas теперь **128×64**. Все поверхности brim/crown/ribbon покрыты согласованным материалом; тулья, лента и feather не делят один UV-квадрат.
+- NpcHairLayer: NPC gambler hat получила единый brim mesh и непересекающиеся UV острова (crown U80/V0, band U80/V48, brim U80/V72); добавлены объёмные eyeglasses rims/bridge/temples и маленькие earrings.
+- NpcSkinTexture: face UV остаётся vanilla 8×8, но глаза больше не один изолированный пиксель: 6 seed-stable стилей с белком/радужкой/зрачком/веком и 9 оттенками iris. Добавлены детали бровей/выражений, редкие веснушки/родинки и nose stud.
+- NpcPortraitTexture: те же 9 оттенков радужки и 6 eye styles выводятся в 64×64 портрете, чтобы лицо в досье визуально соответствовало live NPC.
+- tools/validate_png_assets.py проверяет 128×64 шляпу и целостность PNG; tools/validate_career.py проверяет 88 headwear geometry parts, UV islands, glasses/earrings seed rolls и связку глаз в live texture/portrait.
+- Существующие roll внешности и protocol 8 сохранены. Новых зависимостей нет.
+- **CI:** #485 success, run ID 52101386826, source commit 8a590f5f4297ffa1afba8136ae91a41eae15a35d; artifact 17972623247, huhumn-0.49.0.jar, **312,385 bytes**, SHA-256 b460b478400ca65aa12068b2b0fdbb364264696b50843cc2d8f0ac2e6051ec23. Прошли localization (408 keys), PNG integrity (27), career/appearance regression, Gradle Java 17 build, dedicated-server startup и загрузка JAR.
+- **Нужно вручную проверить в клиенте:** модель player hat со всех сторон и в движении, clear glasses vs sunglasses, серьги, classic/slim NPC, читаемость глаз на дистанции и соответствие dossier portrait живому NPC.
 
 ### 0.48.0 — портреты целей по реальной внешности NPC
 

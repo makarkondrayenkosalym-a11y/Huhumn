@@ -1,14 +1,22 @@
 # Huhumn
 
-## Current release: 0.48.0
+## Current release: 0.49.0
 
-The 0.48.0 dossier update adds a real identity portrait to each contract target. The portrait is generated deterministically from the resident's saved appearance seed, with matching skin tone, facial details, hairstyle, clothing style and headwear. A wide dossier uses a 48×48 portrait; compact mode uses 32×32. It is generated as a 64×64 pixel-art texture without creating a fake preview entity or invoking the shared NPC renderer.
+The 0.49.0 appearance update fixes the wearable Gambler Hat's texture layout and silhouette. The player model now uses one continuous brim instead of disconnected brim segments, a complete 128×64 armour texture atlas with matching felt/ribbon on every side, and a separate raised brass clasp. NPC Gambler Hats also use non-overlapping crown, band and brim UV islands.
 
-The exact appearance seed is now part of each server-created contract offer and is serialized to the client. The packet format changed, so the network protocol is now **8**: update the client and server together. The portrait texture cache is bounded at 256 entries and releases evicted GPU textures.
+Resident faces are more varied without changing the saved appearance rolls: nine iris colours and six seed-selected eye shapes, plus clearer brows/lids, expression details, freckles, moles and rare nose studs. The dossier portrait uses the same seed-derived eye colour/shape as the corresponding resident. Clear-lens glasses and sunglasses now have separate 3D frames/bridges/temples, and rare residents can wear small metal earrings with varied metal colours.
 
-**Verified:** [GitHub Actions run #478](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52089001077), source commit `10ff6492a5e2901a1eda9137068309715e0322d4` — **success**. Passed 408 matching RU/EN localization keys, 27 PNG integrity checks, career/appearance/UI regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17966969382`: `huhumn-0.48.0.jar`, **309,682 bytes**, SHA-256 `a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927`. The JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10. Manual client-side rendering checks remain necessary.
+The appearance changes are deterministic from the existing identity seed. No new packet fields or required dependencies were added; network protocol remains **8**. The update also expands regression checks for the 88-part headwear geometry, eye/portrait variants, accessory seed rolls and the wearable hat's UV dimensions.
 
-**Still requires manual client testing:** verify portrait accuracy beside live NPCs, hair/hat overlap, compact and full dossier layouts at several resolutions, and multiplayer packet compatibility. CI proves compilation and dedicated-server startup, not the appearance of the client GUI.
+**Verified:** [GitHub Actions run #485](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52101386826), source commit 8a590f5f4297ffa1afba8136ae91a41eae15a35d — **success**. Passed 408 matching RU/EN localisation keys, 27 CRC-correct PNG assets and hat UV dimension checks, career/appearance regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact 17972623247: huhumn-0.49.0.jar, **312,385 bytes**, SHA-256 b460b478400ca65aa12068b2b0fdbb364264696b50843cc2d8f0ac2e6051ec23. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
+
+**Still requires manual client testing:** inspect the wearable hat from front/back/left/right on a player, check its fit while walking and turning, and inspect civilian hats/glasses/earrings on classic and slim NPCs. Confirm that the eyes remain distinct at normal game distance and that the portrait matches live faces. CI confirms compilation and dedicated-server startup, not client-side rendering.
+
+### Previous release: 0.48.0
+
+The 0.48.0 dossier update added deterministic 64×64 target portraits from each NPC's saved appearance seed. Wide dossiers show a 48×48 portrait and compact dossiers a 32×32 portrait. The portrait uses matching skin tone, facial details, hairstyle, clothing and headwear without creating a fake preview entity. The appearance seed was added to the contract-board packet, so protocol 8 requires the client and server to run the same release.
+
+**Verified:** [GitHub Actions run #478](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52089001077), source commit 10ff6492a5e2901a1eda9137068309715e0322d4 — success. Artifact 17966969382: huhumn-0.48.0.jar, 309,682 bytes, SHA-256 a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927. Manual portrait and multiplayer checks remain necessary.
 
 ### Previous release: 0.47.0
 
