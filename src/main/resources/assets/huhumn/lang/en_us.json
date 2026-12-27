@@ -230,7 +230,7 @@
   "career.huhumn.shop.full": "Your inventory has no free slot.",
   "career.huhumn.shop.unknown": "Unknown equipment item.",
   "item.huhumn.cigarette": "Cigarette",
-  "item.huhumn.cigarette.tooltip": "A cosmetic item. Right-click to take a puff; one cigarette is consumed.",
+  "item.huhumn.cigarette.tooltip": "Smoke for Speed I for 8 seconds, followed by Weakness I for 4 seconds.",
   "item.huhumn.cigarette.finished": "You finish your cigarette.",
   "interaction.huhumn.rob_reward_cash": "Loot: %s career credits.",
   "interaction.huhumn.rob_reward_item": "Loot: %s × %s.",
@@ -341,5 +341,7 @@
   "career.huhumn.outfit.commuter_shell": "Reflective commuter jacket",
   "career.huhumn.outfit.carpenter_overshirt": "Carpenter overshirt",
   "career.huhumn.outfit.quilted_bomber": "Quilted bomber",
-  "career.huhumn.outfit.smart_blazer": "Smart casual blazer"
+  "career.huhumn.outfit.smart_blazer": "Smart casual blazer",
+  "gui.huhumn.gear.description.city_cap": "Low-profile street cap with a visor",
+  "gui.huhumn.gear.description.cigarette": "Brief speed boost, followed by weakness"
 }

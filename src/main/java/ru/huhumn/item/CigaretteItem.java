@@ -10,17 +10,27 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import ru.huhumn.Huhumn;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 
-/** A cosmetic short-use cigarette item. It intentionally grants no combat or health bonus. */
+/** Brief focus boost followed by a short weakness after-effect. */
+@Mod.EventBusSubscriber(modid = Huhumn.MOD_ID)
 public final class CigaretteItem extends Item {
     private static final int INHALE_TICKS = 20;
     private static final int EXHALE_TICKS = 20;
     private static final String EXHALING_TAG = "HuhumnExhaling";
+    private static final String AFTERTASTE_TICKS_KEY = "HuhumnCigaretteAftertasteTicks";
+    private static final int FOCUS_TICKS = 160;
+    private static final int WEAKNESS_TICKS = 80;
 
     public CigaretteItem(Properties properties) { super(properties); }
 
@@ -77,9 +87,33 @@ public final class CigaretteItem extends Item {
         if (stack.hasTag()) stack.removeTagKey(EXHALING_TAG);
         if (entity instanceof Player player) {
             if (!player.getAbilities().instabuild) stack.shrink(1);
+            if (!level.isClientSide) {
+                // A short movement-speed boost is the temporary focus benefit.
+                player.addEffect(new MobEffectInstance(
+                        MobEffects.MOVEMENT_SPEED, FOCUS_TICKS, 0, false, true, true));
+                // Schedule the drawback only after the positive effect finishes.
+                player.getPersistentData().putInt(AFTERTASTE_TICKS_KEY, FOCUS_TICKS);
+            }
             player.displayClientMessage(Component.translatable("item.huhumn.cigarette.finished"), true);
         }
         return stack;
+    }
+
+    @SubscribeEvent
+    public static void tickAftertaste(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
+        Player player = event.player;
+        CompoundTag persistent = player.getPersistentData();
+        if (!persistent.contains(AFTERTASTE_TICKS_KEY)) return;
+
+        int remaining = persistent.getInt(AFTERTASTE_TICKS_KEY);
+        if (remaining > 1) {
+            persistent.putInt(AFTERTASTE_TICKS_KEY, remaining - 1);
+        } else {
+            persistent.remove(AFTERTASTE_TICKS_KEY);
+            player.addEffect(new MobEffectInstance(
+                    MobEffects.WEAKNESS, WEAKNESS_TICKS, 0, false, true, true));
+        }
     }
 
     @Override

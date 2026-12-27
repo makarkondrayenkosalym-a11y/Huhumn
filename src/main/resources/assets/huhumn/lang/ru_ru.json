@@ -230,7 +230,7 @@
   "career.huhumn.shop.full": "Нет свободного места в инвентаре.",
   "career.huhumn.shop.unknown": "Неизвестный предмет снаряжения.",
   "item.huhumn.cigarette": "Сигарета",
-  "item.huhumn.cigarette.tooltip": "Косметический предмет. Правый клик — перекур; одна сигарета расходуется.",
+  "item.huhumn.cigarette.tooltip": "Используй, чтобы затянуться: скорость I на 8 секунд, затем слабость I на 4 секунды.",
   "item.huhumn.cigarette.finished": "Перекур окончен.",
   "interaction.huhumn.rob_reward_cash": "Добыча: %s карьерных кредитов.",
   "interaction.huhumn.rob_reward_item": "Добыча: %s × %s.",
@@ -341,5 +341,7 @@
   "career.huhumn.outfit.commuter_shell": "Городская куртка с отражателями",
   "career.huhumn.outfit.carpenter_overshirt": "Плотная рабочая рубашка",
   "career.huhumn.outfit.quilted_bomber": "Стёганый бомбер",
-  "career.huhumn.outfit.smart_blazer": "Повседневный пиджак"
+  "career.huhumn.outfit.smart_blazer": "Повседневный пиджак",
+  "gui.huhumn.gear.description.city_cap": "Лёгкая городская кепка с козырьком",
+  "gui.huhumn.gear.description.cigarette": "Короткий прилив скорости, затем слабость"
 }
