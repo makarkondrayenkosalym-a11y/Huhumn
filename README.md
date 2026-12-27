@@ -1,6 +1,10 @@
 # Huhumn
 
-## Current release: 0.41.0
+## Current release: 0.42.0
+
+The 0.42.0 city-life polish adds a dedicated low-profile 3D city cap with a shaped crown, three-piece visor, dark underside and small front badge instead of the default cubic armor helmet. Cigarettes are now bought directly from the main armory alongside clothing and equipment; the duplicate creative cigarette tab and the separate supplies offer were removed. Smoking grants Speed I for 8 seconds, then Weakness I for 4 seconds. The cigarette's in-hand rotations were reversed so the lit/ash end points away from the mouth. The supplies counter is now only coffee and newspapers.
+
+The appearance renderer also caches each NPC's immutable seed-derived appearance and reuses static hairstyle-part/palette arrays, avoiding repeated random generation and temporary array allocations per frame without reducing model detail, crowd size or render distance.
 
 The 0.41.0 hairstyle update expands the catalogue from 12 to 18 seed-selected 3D looks: high ponytail, tied bun, voluminous curls, twin braids, long bob and textured crop. New geometry is reset before every render; headwear and hood rules prevent high-volume styles from clipping through accessories. A dedicated 64×64 hair-only material atlas keeps enlarged hair boxes away from face and clothing UVs, with seed-specific highlights and subtle diagonal strands. Existing appearance rolls are retained by appending the new hairstyle roll after the previous identity choices.
 

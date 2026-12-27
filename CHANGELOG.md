@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.42.0 — Fitted city cap, consolidated cigarette shop and render optimization
+
+- Replaced the default cubic city-cap armor look with a dedicated low-profile humanoid armor model: shaped crown, three-piece visor, dark underside, top button and front badge. The tactical helmet model was not changed.
+- Cigarettes can now be purchased in the main equipment/armory screen alongside clothing and protective gear. Removed the duplicate separate creative-mode cigarette tab. The supplies counter now contains only coffee and newspapers. Added the city cap to career purchases for 40 credits.
+- Reversed first-/third-person cigarette hand transforms so the lit end is intended to face away from the mouth; this requires a manual first-person and third-person client check. Smoking gives Speed I for 8 seconds and then Weakness I for 4 seconds.
+- Cached each NPC's immutable seed-derived appearance on the entity, invalidating it only when the synced appearance seed changes or NBT is reloaded. Hair and skin render layers now reuse the cached result. Moved optional hairstyle part lists and backpack tint palette into static arrays to reduce allocations each frame without removing NPCs, geometry or detail.
+- Extended career and localization regression validators for the custom cap model/item, main-shop cigarette placement, removal from the supplies screen/duplicate tab, sequential smoking effects, cached appearance and new gear descriptions. RU/EN locales now have 344 matching keys.
+- CI pending. Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. Dedicated-server startup validates common-side loading, not in-game visuals. Manually check the cap from all angles, cigarette tip direction/hand animation and FPS after loading a city crowd.
+
 ## 0.41.0 — Six new 3D hairstyles and a dedicated hair atlas
 
 - Expanded the deterministic hairstyle catalogue from 12 to 18. The previous 12-way random choice remains untouched; a new 24% post-headwear roll selects a high ponytail, tied bun, voluminous curls, twin braids, long bob or textured crop.
