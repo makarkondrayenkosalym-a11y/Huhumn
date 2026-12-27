@@ -13,7 +13,7 @@ import ru.huhumn.network.ContractAcceptPacket;
 public final class TargetDossierScreen extends Screen {
     private static final int PANEL = 0xE91A1D23;
     private static final int INSET = 0xFF282D35;
-    private static final int COMPACT_CONTENT_HEIGHT = 180;
+    private static final int COMPACT_LINE_HEIGHT = 9;
     private int scrollOffset;
     private final CareerManager.Offer offer;
 
@@ -82,7 +82,7 @@ public final class TargetDossierScreen extends Screen {
             super.render(graphics, mouseX, mouseY, partialTick);
             return;
         }
-        int panelHeight = Math.min(280, this.height - 12);
+        int panelHeight = Math.min(320, this.height - 12);
         int top = (this.height - panelHeight) / 2;
 
         graphics.fill(left, top, left + panelWidth, top + panelHeight, PANEL);
@@ -128,18 +128,30 @@ public final class TargetDossierScreen extends Screen {
                 Component.translatable(routine.hoursTranslationKey()));
         y += 20;
 
-        graphics.fill(left + 12, y - 4, left + panelWidth - 12, y + 60, 0xFF242A32);
-        graphics.drawString(font, Component.translatable("gui.huhumn.dossier.behaviour"),
-                left + 22, y + 2, 0xFFD8C39C, false);
-        graphics.drawString(font, Component.translatable(
-                "career.huhumn.personality.description." + personalityKey(offer.personality())),
-                left + 22, y + 17, 0xFFBEC5CE, false);
-        graphics.drawString(font, Component.translatable("gui.huhumn.dossier.routine_bonus",
-                CareerManager.ROUTINE_CONTRACT_BONUS), left + 22, y + 36, 0xFFD7C18F, false);
-        String stakeoutBonus=Component.translatable("gui.huhumn.dossier.stakeout_bonus",
-                CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP).getString();
-        graphics.drawString(font,font.plainSubstrByWidth(stakeoutBonus,panelWidth-44),
-                left+22,y+49,0xFF9EBB87,false);
+        int behaviourWidth = Math.max(1, panelWidth - 44);
+        Component[] behaviourLines = new Component[]{
+                Component.translatable("gui.huhumn.dossier.behaviour"),
+                Component.translatable("career.huhumn.personality.description." + personalityKey(offer.personality())),
+                Component.translatable("gui.huhumn.dossier.routine_bonus", CareerManager.ROUTINE_CONTRACT_BONUS),
+                Component.translatable("gui.huhumn.dossier.stakeout_note"),
+                Component.translatable("gui.huhumn.dossier.stakeout_bonus",
+                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP)
+        };
+        int behaviourHeight = 8;
+        for (int i = 0; i < behaviourLines.length; i++) {
+            behaviourHeight += wrappedTextHeight(behaviourLines[i], behaviourWidth);
+            if (i + 1 < behaviourLines.length) behaviourHeight += 3;
+        }
+        int behaviourTop = y - 4;
+        graphics.fill(left + 12, behaviourTop, left + panelWidth - 12,
+                behaviourTop + behaviourHeight, 0xFF242A32);
+        int behaviourY = behaviourTop + 4;
+        int[] behaviourColours = new int[]{0xFFD8C39C, 0xFFBEC5CE, 0xFFD7C18F, 0xFFBEC5CE, 0xFF9EBB87};
+        for (int i = 0; i < behaviourLines.length; i++) {
+            behaviourY = drawWrappedText(graphics, behaviourLines[i], left + 22,
+                    behaviourY, behaviourWidth, behaviourColours[i]);
+            if (i + 1 < behaviourLines.length) behaviourY += 3;
+        }
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -155,9 +167,9 @@ public final class TargetDossierScreen extends Screen {
 
         int cardTop = top + 30;
         graphics.fill(left + 8, cardTop, left + panelWidth - 8, cardTop + 28, INSET);
-        drawCompactText(graphics, Component.literal(offer.name()), left + 14, cardTop + 4,
+        drawWrappedText(graphics, Component.literal(offer.name()), left + 14, cardTop + 4,
                 panelWidth - 28, 0xFFF3F0EA);
-        drawCompactText(graphics, Component.translatable(
+        drawWrappedText(graphics, Component.translatable(
                 "gui.huhumn.dossier.distance", offer.distance()), left + 14, cardTop + 15,
                 panelWidth - 28, 0xFFC9B58F);
 
@@ -167,81 +179,120 @@ public final class TargetDossierScreen extends Screen {
         int scissorRight = Math.max(scissorLeft + 1, left + panelWidth - 8);
         graphics.enableScissor(scissorLeft, viewportTop, scissorRight, viewportBottom);
 
-        int columnWidth = Math.max(1, (panelWidth - 36) / 2);
-        int leftColumn = left + 12;
-        int rightColumn = left + 20 + columnWidth;
-        int contentTop = viewportTop + 4 - scrollOffset;
-        NpcRoutine routine = offer.routine();
+        int contentWidth = Math.max(1, panelWidth - 28);
+        int maxScroll = Math.max(0, compactContentHeight() - Math.max(1, viewportBottom - viewportTop));
+        scrollOffset = Math.min(scrollOffset, maxScroll);
+        int y = viewportTop + 4 - scrollOffset;
+        for (Component[] detail : compactDetails()) {
+            y = drawCompactDetail(graphics, left + 14, y, contentWidth, detail[0], detail[1]);
+        }
 
-        drawCompactDetail(graphics, leftColumn, contentTop, columnWidth,
-                "gui.huhumn.dossier.gender",
-                Component.translatable(offer.female()
-                        ? "career.huhumn.gender.female" : "career.huhumn.gender.male"));
-        drawCompactDetail(graphics, rightColumn, contentTop, columnWidth,
-                "gui.huhumn.dossier.build",
-                Component.translatable("career.huhumn.body." + bodyKey(offer.bodyType())));
-
-        drawCompactDetail(graphics, leftColumn, contentTop + 25, columnWidth,
-                "gui.huhumn.dossier.hair",
-                Component.translatable("career.huhumn.hair." + hairKey(offer.hairStyle())));
-        drawCompactDetail(graphics, rightColumn, contentTop + 25, columnWidth,
-                "gui.huhumn.dossier.clothing",
-                Component.translatable("career.huhumn.outfit." + outfitKey(offer.outfitVariant())));
-
-        drawCompactDetail(graphics, leftColumn, contentTop + 50, columnWidth,
-                "gui.huhumn.dossier.temperament",
-                Component.translatable("career.huhumn.personality." + personalityKey(offer.personality())));
-        drawCompactDetail(graphics, rightColumn, contentTop + 50, columnWidth,
-                "gui.huhumn.dossier.routine", Component.translatable(routine.translationKey()));
-
-        drawCompactDetail(graphics, leftColumn, contentTop + 75, columnWidth,
-                "gui.huhumn.dossier.hours",
-                Component.translatable(routine.hoursTranslationKey()));
-        drawCompactDetail(graphics, rightColumn, contentTop + 75, columnWidth,
-                "gui.huhumn.dossier.bonus_short",
-                Component.translatable("gui.huhumn.dossier.routine_bonus",
-                        CareerManager.ROUTINE_CONTRACT_BONUS));
-        drawCompactDetail(graphics, leftColumn, contentTop + 100, columnWidth,
-                "gui.huhumn.dossier.occupation",
-                Component.translatable(offer.occupation().translationKey()));
-        drawCompactDetail(graphics, rightColumn, contentTop + 100, columnWidth,
-                "gui.huhumn.dossier.headwear",
-                Component.translatable("career.huhumn.headwear." + headwearKey(offer.headwearVariant())));
-
-        int behaviourTop = contentTop + 129;
-        graphics.fill(left + 8, behaviourTop, left + panelWidth - 8, behaviourTop + 44, 0xFF242A32);
-        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.behaviour"),
-                left + 14, behaviourTop + 2, panelWidth - 28, 0xFFD8C39C);
-        drawCompactText(graphics, Component.translatable(
-                "career.huhumn.personality.description." + personalityKey(offer.personality())),
-                left + 14, behaviourTop + 13, panelWidth - 28, 0xFFBEC5CE);
-        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.stakeout_note"),
-                left + 14, behaviourTop + 23, panelWidth - 28, 0xFFBEC5CE);
-        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.stakeout_bonus",
-                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP),
-                left + 14, behaviourTop + 33, panelWidth - 28, 0xFF9EBB87);
+        Component[] behaviour = compactBehaviourComponents();
+        int behaviourHeight = compactBehaviourHeight(contentWidth);
+        int behaviourTop = y + 2;
+        graphics.fill(left + 8, behaviourTop, left + panelWidth - 8,
+                behaviourTop + behaviourHeight, 0xFF242A32);
+        int behaviourY = behaviourTop + 4;
+        int[] behaviourColours = new int[]{0xFFD8C39C, 0xFFBEC5CE, 0xFFBEC5CE, 0xFF9EBB87};
+        for (int i = 0; i < behaviour.length; i++) {
+            behaviourY = drawWrappedText(graphics, behaviour[i], left + 14,
+                    behaviourY, contentWidth, behaviourColours[i]);
+            if (i + 1 < behaviour.length) behaviourY += 3;
+        }
         graphics.disableScissor();
     }
 
-    private void drawCompactDetail(GuiGraphics graphics, int x, int y, int width,
-                                   String labelKey, Component value) {
-        drawCompactText(graphics, Component.translatable(labelKey), x, y,
-                width, 0xFF929AA5);
-        drawCompactText(graphics, value, x, y + 10, width, 0xFFF0EDE7);
+    private Component[][] compactDetails() {
+        NpcRoutine routine = offer.routine();
+        return new Component[][]{
+                {Component.translatable("gui.huhumn.dossier.gender"),
+                        Component.translatable(offer.female() ? "career.huhumn.gender.female" : "career.huhumn.gender.male")},
+                {Component.translatable("gui.huhumn.dossier.build"),
+                        Component.translatable("career.huhumn.body." + bodyKey(offer.bodyType()))},
+                {Component.translatable("gui.huhumn.dossier.hair"),
+                        Component.translatable("career.huhumn.hair." + hairKey(offer.hairStyle()))},
+                {Component.translatable("gui.huhumn.dossier.headwear"),
+                        Component.translatable("career.huhumn.headwear." + headwearKey(offer.headwearVariant()))},
+                {Component.translatable("gui.huhumn.dossier.clothing"),
+                        Component.translatable("career.huhumn.outfit." + outfitKey(offer.outfitVariant()))},
+                {Component.translatable("gui.huhumn.dossier.occupation"),
+                        Component.translatable(offer.occupation().translationKey())},
+                {Component.translatable("gui.huhumn.dossier.temperament"),
+                        Component.translatable("career.huhumn.personality." + personalityKey(offer.personality()))},
+                {Component.translatable("gui.huhumn.dossier.routine"),
+                        Component.translatable(routine.translationKey())},
+                {Component.translatable("gui.huhumn.dossier.hours"),
+                        Component.translatable(routine.hoursTranslationKey())},
+                {Component.translatable("gui.huhumn.dossier.bonus_short"),
+                        Component.translatable("gui.huhumn.dossier.routine_bonus", CareerManager.ROUTINE_CONTRACT_BONUS)}
+        };
     }
 
-    private void drawCompactText(GuiGraphics graphics, Component component, int x, int y,
-                                 int maxWidth, int color) {
-        String clipped = font.plainSubstrByWidth(component.getString(), Math.max(1, maxWidth));
-        graphics.drawString(font, clipped, x, y, color, false);
+    private Component[] compactBehaviourComponents() {
+        return new Component[]{
+                Component.translatable("gui.huhumn.dossier.behaviour"),
+                Component.translatable("career.huhumn.personality.description." + personalityKey(offer.personality())),
+                Component.translatable("gui.huhumn.dossier.stakeout_note"),
+                Component.translatable("gui.huhumn.dossier.stakeout_bonus",
+                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP)
+        };
+    }
+
+    private int compactContentHeight() {
+        int width = Math.max(1, panelWidth() - 28);
+        int height = 4;
+        for (Component[] detail : compactDetails()) {
+            height += compactDetailHeight(detail[0], detail[1], width);
+        }
+        return height + 2 + compactBehaviourHeight(width);
+    }
+
+    private int compactDetailHeight(Component label, Component value, int width) {
+        return wrappedTextHeight(label, width) + 2 + wrappedTextHeight(value, width) + 5;
+    }
+
+    private int compactBehaviourHeight(int width) {
+        int height = 8;
+        Component[] components = compactBehaviourComponents();
+        for (int i = 0; i < components.length; i++) {
+            height += wrappedTextHeight(components[i], width);
+            if (i + 1 < components.length) height += 3;
+        }
+        return height;
+    }
+
+    private int drawCompactDetail(GuiGraphics graphics, int x, int y, int width,
+                                  Component label, Component value) {
+        y = drawWrappedText(graphics, label, x, y, width, 0xFF929AA5);
+        y += 2;
+        y = drawWrappedText(graphics, value, x, y, width, 0xFFF0EDE7);
+        return y + 5;
+    }
+
+    private int wrappedTextHeight(Component component, int maxWidth) {
+        return Math.max(1, font.split(component, Math.max(1, maxWidth)).size()) * COMPACT_LINE_HEIGHT;
+    }
+
+    private int drawWrappedText(GuiGraphics graphics, Component component, int x, int y,
+                                int maxWidth, int color) {
+        var lines = font.split(component, Math.max(1, maxWidth));
+        if (lines.isEmpty()) {
+            graphics.drawString(font, Component.empty(), x, y, color, false);
+            return y + COMPACT_LINE_HEIGHT;
+        }
+        for (var line : lines) {
+            graphics.drawString(font, line, x, y, color, false);
+            y += COMPACT_LINE_HEIGHT;
+        }
+        return y;
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (compactLayout() && mouseX >= 0.0D && mouseX < this.width
-                && mouseY >= compactViewportTop() && mouseY < compactViewportBottom()) {
+                && mouseY >= compactViewportTop() && mouseY < compactViewportBottom() && delta != 0.0D) {
             int viewportHeight = compactViewportBottom() - compactViewportTop();
-            int maxScroll = Math.max(0, COMPACT_CONTENT_HEIGHT - viewportHeight);
+            int maxScroll = Math.max(0, compactContentHeight() - viewportHeight);
             int nextOffset = scrollOffset - (int) Math.round(delta * 12.0D);
             scrollOffset = Math.max(0, Math.min(maxScroll, nextOffset));
             return true;
