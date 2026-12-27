@@ -255,7 +255,7 @@ def main() -> int:
             "board.abandoned()",
             "buffer.readBoolean()",
             "clamp(buffer.readVarInt(), 0, 17)",
-            "clamp(buffer.readVarInt(), 0, 59)",
+            "clamp(buffer.readVarInt(), 0, 63)",
             "clamp(buffer.readVarInt(), 0, 27)",
             "offer.headwearVariant()",
         ), "Career board packet with full bounded appearance payload")
