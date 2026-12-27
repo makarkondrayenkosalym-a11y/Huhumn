@@ -29,7 +29,11 @@ public final class PoliceManager {
     private static final long DISPATCH_COOLDOWN_TICKS = 1200L;
     private static final int MAX_OFFICERS_NEAR_SCENE = 6;
     private static final int MAX_TRACKED_SUSPECTS = 256;
+    private static final long UNIDENTIFIED_SCENE_COOLDOWN_TICKS = 1200L;
+    private static final int MAX_TRACKED_UNIDENTIFIED_AREAS = 256;
     private static final Map<UUID, Long> LAST_DISPATCH_BY_PLAYER =
+            new LinkedHashMap<>(32, 0.75F, true);
+    private static final Map<String, Long> LAST_UNIDENTIFIED_REPORT_BY_AREA =
             new LinkedHashMap<>(32, 0.75F, true);
     private static volatile Boolean commandOverride;
 
@@ -49,6 +53,7 @@ public final class PoliceManager {
     public static void clearOverride() {
         commandOverride = null;
         LAST_DISPATCH_BY_PLAYER.clear();
+        LAST_UNIDENTIFIED_REPORT_BY_AREA.clear();
     }
 
     private static void trimDispatchMap() {
@@ -60,8 +65,50 @@ public final class PoliceManager {
         }
     }
 
+    private static void trimUnidentifiedReports() {
+        while (LAST_UNIDENTIFIED_REPORT_BY_AREA.size() > MAX_TRACKED_UNIDENTIFIED_AREAS) {
+            java.util.Iterator<String> iterator = LAST_UNIDENTIFIED_REPORT_BY_AREA.keySet().iterator();
+            if (!iterator.hasNext()) return;
+            iterator.next();
+            iterator.remove();
+        }
+    }
+
     /**
-     * Called only after a civilian has actually witnessed a crime. A per-player cooldown
+     * A civilian saw the death scene but could not identify the offender.
+     * Officers investigate the location without receiving a suspect target.
+     * The per-chunk cooldown keeps crowds and repeated incidents from spawning endless patrols.
+     */
+    public static int reportUnidentifiedCrime(ServerLevel level, Vec3 scene, String crimeType) {
+        if (!isEnabled() || scene == null) return 0;
+
+        long now = level.getGameTime();
+        BlockPos sceneBlock = BlockPos.containing(scene);
+        String areaKey = level.dimension().location() + ":"
+                + (sceneBlock.getX() >> 4) + ":" + (sceneBlock.getZ() >> 4);
+        Long lastReport = LAST_UNIDENTIFIED_REPORT_BY_AREA.get(areaKey);
+        if (lastReport != null && now >= lastReport
+                && now - lastReport < UNIDENTIFIED_SCENE_COOLDOWN_TICKS) {
+            return 0;
+        }
+
+        LAST_UNIDENTIFIED_REPORT_BY_AREA.put(areaKey, now);
+        trimUnidentifiedReports();
+        int spawned = dispatch(level, scene, null, 2, MAX_OFFICERS_NEAR_SCENE);
+        if (spawned > 0) {
+            Component crime = Component.translatable("crime.huhumn." + safeCrimeKey(crimeType));
+            Component message = Component.translatable("event.huhumn.police_investigating", crime);
+            for (Player nearby : level.players()) {
+                if (nearby.distanceToSqr(scene) <= 48.0D * 48.0D) {
+                    nearby.sendSystemMessage(message);
+                }
+            }
+        }
+        return spawned;
+    }
+
+    /**
+     * Called only after a civilian has actually identified the offender. A per-player cooldown
      * prevents a crowd or repeated damage ticks from summoning an endless police force.
      */
     public static int reportCrime(ServerLevel level, Player suspect, Vec3 scene, String crimeType) {
@@ -168,6 +215,9 @@ public final class PoliceManager {
 
             if (level.noCollision(officer) && level.addFreshEntity(officer)) {
                 spawned++;
+                if (suspect == null) {
+                    officer.getNavigation().moveTo(origin.x, origin.y, origin.z, 1.05D);
+                }
             } else {
                 officer.discard();
             }

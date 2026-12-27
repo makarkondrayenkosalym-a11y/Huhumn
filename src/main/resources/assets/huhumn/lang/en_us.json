@@ -62,6 +62,7 @@
   "event.huhumn.crime_panic": "%1$s: Help! They're attacking someone! Stay back!",
   "event.huhumn.crime_shock": "%1$s: What's going on here?! Somebody do something!",
   "event.huhumn.police_dispatched": "Witnesses called the police for %s. A patrol is on its way.",
+  "event.huhumn.police_investigating": "Police received a homicide report, but no suspect was identified. Officers are checking the scene.",
   "crime.huhumn.assault": "an assault",
   "crime.huhumn.robbery": "a robbery",
   "crime.huhumn.threat": "a threat",

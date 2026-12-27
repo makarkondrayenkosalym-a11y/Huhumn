@@ -62,6 +62,7 @@
   "event.huhumn.crime_panic": "%1$s: Помогите! На него напали! Держитесь подальше!",
   "event.huhumn.crime_shock": "%1$s: Что здесь происходит?! Кто-нибудь, вмешайтесь!",
   "event.huhumn.police_dispatched": "Очевидцы вызвали полицию: %s. Патруль уже направляется сюда.",
+  "event.huhumn.police_investigating": "Полиция получила сообщение об убийстве, но подозреваемого не опознали. Офицеры проверяют место происшествия.",
   "crime.huhumn.assault": "нападение",
   "crime.huhumn.robbery": "ограбление",
   "crime.huhumn.threat": "угроза",

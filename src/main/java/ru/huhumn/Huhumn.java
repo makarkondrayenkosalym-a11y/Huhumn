@@ -343,10 +343,14 @@ public class Huhumn {
         // A murder story can reach at most three existing acquaintances; hearsay never chains.
         int remainingMurderRumorSlots = 3;
         boolean attackerIdentifiedByWitness = false;
+        boolean sceneObservedByCivilian = false;
 
         for (HumanNpcEntity witness : witnesses) {
             boolean maySpeak = remainingSpeechSlots > 0;
             boolean seesVictim = witness.hasLineOfSight(deceased);
+            if (seesVictim && !witness.isPoliceOfficer()) {
+                sceneObservedByCivilian = true;
+            }
             // Seeing both victim and offender is required to identify the killer.
             Player identifiedAttacker = attacker != null && seesVictim
                     && witness.hasLineOfSight(attacker) ? attacker : null;
@@ -362,6 +366,10 @@ public class Huhumn {
         }
         if (attacker != null && attackerIdentifiedByWitness) {
             PoliceManager.reportCrime(level, attacker, deceased.position(), "murder");
+        } else if (attacker != null && sceneObservedByCivilian) {
+            // The death was witnessed, but no civilian had a clear view of the offender.
+            // Send officers to the scene without leaking the killer's identity to the police.
+            PoliceManager.reportUnidentifiedCrime(level, deceased.position(), "murder");
         }
         CareerManager.onTargetDeath(level, deceased, attacker);
     }

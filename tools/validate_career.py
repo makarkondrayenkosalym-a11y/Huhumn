@@ -302,7 +302,7 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.44.0" not in gradle:
+        if "mod_version=0.45.0" not in gradle:
             raise ValueError("gradle.properties must declare mod_version=0.44.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
@@ -716,7 +716,18 @@ def main() -> int:
             "inflate(22.0D)", "witnesses.size() > 64",
             "witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak)",
             "witness.hasLineOfSight(deceased)",
-        ), "Crowd-wide fatality reactions with direct-visibility offender recognition")
+            "boolean sceneObservedByCivilian = false;",
+            "PoliceManager.reportUnidentifiedCrime(level, deceased.position(), \\"murder\\");",
+        ), "Crowd-wide fatality reactions, direct identification and anonymous scene reports")
+        require(police, (
+            "UNIDENTIFIED_SCENE_COOLDOWN_TICKS = 1200L",
+            "MAX_TRACKED_UNIDENTIFIED_AREAS = 256",
+            "LAST_UNIDENTIFIED_REPORT_BY_AREA",
+            "reportUnidentifiedCrime(ServerLevel level, Vec3 scene, String crimeType)",
+            "officer.getNavigation().moveTo(origin.x, origin.y, origin.z, 1.05D);",
+        ), "Bounded, suspect-free police scene investigations")
+        require(ru, ("event.huhumn.police_investigating",), "Russian unidentified-scene police response")
+        require(en, ("event.huhumn.police_investigating",), "English unidentified-scene police response")
 
         cigarette_model = json.loads(read("src/main/resources/assets/huhumn/models/item/cigarette.json"))
         if cigarette_model.get("parent") != "minecraft:block/block" or not cigarette_model.get("elements"):
