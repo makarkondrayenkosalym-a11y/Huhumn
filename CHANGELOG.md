@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.45.0 — Unidentified murder-scene investigations
+
+- Added a separate civilian-witness path for deaths where a resident sees the victim/death scene but no civilian obtains a direct view of the offender. The existing identified-suspect route is unchanged.
+- When automatic police response is enabled, an unidentified homicide report dispatches up to two officers to the scene with no suspect target. Officers navigate toward the reported location instead of automatically pursuing the player.
+- Rate-limited unidentified reports per dimension/chunk to one dispatch per 1,200 game ticks (60 seconds), with a bounded 256-entry cache to prevent repeated crowd reports from creating endless police spawns.
+- Added matching Russian and English investigation messages and extended the localization/career regression validators.
+- Kept the NPC death event non-cancelling: Huhumn only handles witness memory, panic and police response; Minecraft/Visceral retain their ordinary death, ragdoll and gore lifecycle. No new required dependency or network protocol change.
+- **Verification:** [GitHub Actions run #442](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52080452625), source commit `60a44ef54dc17057d8c0bc7f3a00af15a9fde975` — **success**. Passed RU/EN localization, PNG integrity, career/crime regression validation, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17964701573`: `huhumn-0.45.0.jar`, **286,441 bytes**, SHA-256 `bc7b6b5c7bbfb4f839db7ac6724680d02a8cef433f2d71f884625e4e7c406e7e`.
+- Client-side testing is still required: verify a witness who sees only the victim triggers an investigation but no pursuit; a witness who sees both victim and offender triggers the existing suspect path; test the same-chunk cooldown, separate chunks/dimensions, multiplayer and Visceral compatibility. The dedicated-server smoke test confirms server startup, not visual or in-world behaviour.
+
 ## 0.44.0 — Spyglass stakeouts and contract preparation
 
 - Added an optional target-surveillance objective to an accepted contract. Buy the vanilla spyglass from the career armory for 65 credits after reaching Runner rank (60 XP); the native spyglass zoom and animation remain intact.

@@ -1,6 +1,10 @@
 # Huhumn
 
-## Current release: 0.44.0
+## Current release: 0.45.0
+
+The 0.45.0 stealth-crime update adds a separate response for an **unidentified murder scene**. When a civilian has a clear view of the victim but cannot identify the player responsible, the report sends officers to investigate the location without assigning the player as their target. This avoids giving police knowledge they could not have obtained from a witness; a direct eyewitness identification still uses the existing suspect-dispatch and pursuit path. Anonymous scene reports are rate-limited per dimension and chunk (1,200 ticks), with a bounded 256-entry cache. The existing LivingDeathEvent and Visceral ragdoll/gore lifecycle remain untouched.
+
+**Verified:** [GitHub Actions run #442](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52080452625) passed RU/EN localization, PNG integrity, career/crime regression checks, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17964701573`: `huhumn-0.45.0.jar`, 286,441 bytes, SHA-256 `bc7b6b5c7bbfb4f839db7ac6724680d02a8cef433f2d71f884625e4e7c406e7e`. Manual Minecraft-client checks remain necessary for witness line-of-sight scenarios, anonymous investigation versus identified pursuit, cooldown behaviour, multiplayer and Visceral compatibility.
 
 The 0.44.0 contract-preparation update adds an optional stakeout objective: buy a vanilla spyglass from the career armory (65 credits, Runner rank / 60 XP), crouch, aim at the accepted target from 12–48 blocks and observe them during their ordinary daily activity while their suspicion remains low. The cumulative 5-second progress is saved with the player and displayed on the active contract board. Completing the contract after a successful stakeout grants +35 credits and +10 XP. The target dossier explains the objective; the career board packet was extended and the network protocol is now 6. The armory scroll wheel also works in either column layout whenever its cards exceed the visible area.
 

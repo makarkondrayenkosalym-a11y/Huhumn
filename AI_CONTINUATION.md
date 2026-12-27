@@ -15,13 +15,25 @@
 
 ## Текущее состояние на 27 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.44.0**. Кодовый коммит 0.44.0, проверенный CI: `528d573e34e021ebe6913e42c2036b26fcf5a307`.
-- GitHub Actions #438 (`52078207872`) — **success**: 372 RU/EN keys, 25 PNG, career/stakeout regression tests, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17963692261`: `huhumn-0.44.0.jar`, 285,529 bytes, SHA-256 `87992b216c3bdc61ac3ee9c4d0aba7df3fb107e701ebd8d00abe9c338fce9269`.
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.45.0**. Кодовый коммит 0.45.0: `60a44ef54dc17057d8c0bc7f3a00af15a9fde975`.
+- GitHub Actions #442 (`52080452625`) — **success**: RU/EN localization, PNG integrity, career/crime regression checks, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17964701573`: `huhumn-0.45.0.jar`, 286,441 bytes, SHA-256 `bc7b6b5c7bbfb4f839db7ac6724680d02a8cef433f2d71f884625e4e7c406e7e`.
+- 0.45.0 добавляет расследование убийства без опознания: если гражданский свидетель видит место смерти, но не распознаёт нападавшего, полиция получает координаты сцены без личности подозреваемого и направляет офицеров к месту; преследование включается только по старому прямому пути опознания. Cooldown — 1,200 тиков на чанк/измерение, кэш ограничен 256 областями.
+- **Не проверено вручную в клиенте:** видимость свидетеля, различие anonymous investigation / identified pursuit, cooldown, multiplayer и совместимость поведения с Visceral. Dedicated-server smoke-test в CI прошёл, но не заменяет эти проверки.
 - Релиз 0.43.0: GitHub Actions #435 (`52074666019`) — **success**. Пройдены 364 RU/EN keys, 25 PNG, career/surrender/gear regression, Gradle build на Java 17, dedicated Forge server startup и JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, 282,972 bytes; SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`. Client-side pose/UI/effect inspection remains outstanding.
 - Релиз 0.42.0 полностью проверен workflow #431 (`52071457847`): 344 RU/EN localization keys, 23 PNG assets, career/cap/cigarette/cache regression, Java 17 Gradle build, dedicated-server startup и загрузка JAR — success. Artifact 17960567980, `huhumn-0.42.0.jar`, 270,188 bytes, SHA-256 `6fb1d97efa1e611fe8049c10910c2d561eb5b35c0f80af18c5d183324110786d`.
 - GitHub Actions #431 (`52071457847`) проверил точный HEAD `d6dd4080e239c7370714c0cef87811a64b95f3aa`; артефакт 17960567980 проверен локально: JAR целый, `mods.toml` подтверждает версию 0.42.0, новые классы кепки/сигарет и ресурс кепки внутри.
 - Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
 - **Не подтверждено вручную:** визуальный осмотр новых моделей со всех четырёх сторон, на classic/slim вариантах, при поворотах головы и ходьбе; clipping с причёсками, капюшонами и рюкзаками. Dedicated-server smoke-test не проверяет клиентский рендер.
+
+### 0.45.0 — расследование места убийства без опознания нападавшего
+
+- В `Huhumn.onHumanNpcDeath` фиксируется, видел ли хотя бы один гражданский свидетель погибшего напрямую. Если игрок является источником смерти, но ни один свидетель не видел и не опознал игрока, вызывается `PoliceManager.reportUnidentifiedCrime`.
+- Новый путь не передаёт полиции UUID подозреваемого. До двух офицеров появляются на безопасных уличных позициях и получают маршрут к месту происшествия; существующий путь `reportCrime` для прямо опознанного нападавшего остаётся без изменений.
+- Повторные анонимные сообщения ограничены cooldown 1,200 тиков на измерение/чанк. Кэш ограничен 256 ключами и очищается при остановке сервера.
+- Добавлены RU/EN строки и регрессионные проверки в `validate_localization.py` / `validate_career.py`. Нет новых пакетов, обязательных зависимостей или изменений контракта сетевого протокола.
+- Жизненный цикл смерти не отменяется и не подменяется: кровь, ragdoll и расчленение остаются ответственностью Minecraft/Visceral. Huhumn только обрабатывает реакции свидетелей и полицейскую диспетчеризацию.
+- **CI:** #442 success; source commit `60a44ef54dc17057d8c0bc7f3a00af15a9fde975`; artifact `17964701573`, `huhumn-0.45.0.jar`, 286,441 bytes, SHA-256 `bc7b6b5c7bbfb4f839db7ac6724680d02a8cef433f2d71f884625e4e7c406e7e`. Localization, PNG, career regression, Gradle build и dedicated server startup прошли.
+- Нужна ручная проверка в клиенте: опознанный / неопознанный убийца, свидетели за стеной и с прямой видимостью, cooldown в одном/разных чанках и измерениях, multiplayer, совместимость с Visceral. Не считать dedicated smoke-test доказательством работы рендера или поведения в реальном мире.
 
 ### 0.44.0 — разведка цели и бонус за подготовку
 
