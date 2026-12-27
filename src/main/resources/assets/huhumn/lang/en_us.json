@@ -414,5 +414,11 @@
   "block.huhumn.city_fire_hydrant": "Fire Hydrant",
   "block.huhumn.city_parking_meter": "Parking Meter",
   "city.huhumn.fire_hydrant.info": "Fire hydrant. Keep the access area clear.",
-  "city.huhumn.parking_meter.info": "Parking meter · paid parking zone."
+  "city.huhumn.parking_meter.info": "Parking meter · paid parking zone.",
+  "item.huhumn.urban_mask": "Urban face mask",
+  "item.huhumn.urban_mask.tooltip": "Covers your face. Worn with the dark hoodie, it prevents direct witness identification during a murder.",
+  "item.huhumn.urban_hoodie": "Dark hoodie",
+  "item.huhumn.urban_hoodie.tooltip": "The second part of the disguise. Wear it together with the urban face mask.",
+  "gui.huhumn.gear.description.urban_mask": "Covers your face at a murder scene · pair with the dark hoodie",
+  "gui.huhumn.gear.description.urban_hoodie": "Dark street clothing · pair with the urban face mask"
 }

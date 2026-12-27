@@ -414,5 +414,11 @@
   "block.huhumn.city_fire_hydrant": "Пожарный гидрант",
   "block.huhumn.city_parking_meter": "Паркомат",
   "city.huhumn.fire_hydrant.info": "Пожарный гидрант. Не загромождайте доступ к нему.",
-  "city.huhumn.parking_meter.info": "Паркомат · зона платной парковки."
+  "city.huhumn.parking_meter.info": "Паркомат · зона платной парковки.",
+  "item.huhumn.urban_mask": "Городская маска",
+  "item.huhumn.urban_mask.tooltip": "Закрывает лицо. Вместе с тёмным худи мешает свидетелям напрямую опознать тебя при убийстве.",
+  "item.huhumn.urban_hoodie": "Тёмное худи",
+  "item.huhumn.urban_hoodie.tooltip": "Второй элемент маскировки. Надень вместе с городской маской.",
+  "gui.huhumn.gear.description.urban_mask": "Закрывает лицо при убийстве · нужна пара с тёмным худи",
+  "gui.huhumn.gear.description.urban_hoodie": "Тёмная верхняя одежда · нужна пара с городской маской"
 }

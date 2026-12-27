@@ -81,10 +81,13 @@ def main() -> int:
 
         for relative, expected in (
                 ("textures/models/armor/gambler_hat_layer_1.png", (128, 64)),
-                ("textures/item/gambler_hat.png", (16, 16))):
+                ("textures/item/gambler_hat.png", (16, 16)),
+                ("textures/models/armor/streetwear_layer_1.png", (64, 32)),
+                ("textures/item/urban_mask.png", (32, 32)),
+                ("textures/item/urban_hoodie.png", (32, 32))):
             path = ASSET_ROOT / relative
             if not path.is_file():
-                raise ValueError(f"Missing corrected gambler hat texture: {relative}")
+                raise ValueError(f"Missing required clothing texture: {relative}")
             raw = path.read_bytes()
             if len(raw) < 24 or raw[:8] != PNG_SIGNATURE:
                 raise ValueError(f"{relative}: invalid PNG header")
@@ -93,7 +96,7 @@ def main() -> int:
                 raise ValueError(
                     f"{relative}: expected {expected[0]}x{expected[1]}, got {dimensions[0]}x{dimensions[1]}")
 
-        print(f"PNG validation OK: {len(files)} complete, CRC-correct and decodable textures; hat UV assets have expected dimensions.")
+        print(f"PNG validation OK: {len(files)} complete, CRC-correct and decodable textures; hat and streetwear UV assets have expected dimensions.")
         return 0
     except (OSError, ValueError, struct.error) as error:
         print(f"PNG validation failed: {error}", file=sys.stderr)

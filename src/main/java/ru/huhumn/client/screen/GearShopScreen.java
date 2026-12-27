@@ -27,6 +27,8 @@ public final class GearShopScreen extends Screen {
             new GearEntry("tactical_helmet", Huhumn.TACTICAL_HELMET.get(), 75, 0),
             new GearEntry("city_cap", Huhumn.CITY_CAP.get(), 40, 0),
             new GearEntry("gambler_hat", Huhumn.GAMBLER_HAT.get(), 65, 0),
+            new GearEntry("urban_mask", Huhumn.URBAN_MASK.get(), 75, 0),
+            new GearEntry("urban_hoodie", Huhumn.URBAN_HOODIE.get(), 125, 0),
             new GearEntry("combat_boots", Huhumn.COMBAT_BOOTS.get(), 110, CareerProgression.thresholdForRank(1)),
             new GearEntry("field_trousers", Huhumn.FIELD_TROUSERS.get(), 150, CareerProgression.thresholdForRank(2)),
             new GearEntry("ballistic_vest", Huhumn.BALLISTIC_VEST.get(), 280, CareerProgression.thresholdForRank(3)),

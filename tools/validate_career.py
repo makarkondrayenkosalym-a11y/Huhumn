@@ -59,6 +59,7 @@ def main() -> int:
         gambler_hat_model = read("src/main/java/ru/huhumn/client/renderer/GamblerHatArmorModel.java")
         gambler_hat_model_json = json.loads(read("src/main/resources/assets/huhumn/models/item/gambler_hat.json"))
         armor_material = read("src/main/java/ru/huhumn/item/TacticalArmorMaterial.java")
+        streetwear_material = read("src/main/java/ru/huhumn/item/StreetwearArmorMaterial.java")
         smoking_item = read("src/main/java/ru/huhumn/item/CigaretteItem.java")
         first_aid_item = read("src/main/java/ru/huhumn/item/FirstAidKitItem.java")
         adrenaline_item = read("src/main/java/ru/huhumn/item/AdrenalineInjectorItem.java")
@@ -313,8 +314,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.51.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.51.0")
+        if "mod_version=0.52.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.52.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -324,7 +325,8 @@ def main() -> int:
             'private static final String PROTOCOL_VERSION = "8";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
-            "CityCapArmorMaterial", "CityCapArmorItem", "GAMBLER_HAT", "GamblerHatArmorItem", "CREATIVE_TABS", "ITEMS_TAB",
+            "CityCapArmorMaterial", "CityCapArmorItem", "GAMBLER_HAT", "GamblerHatArmorItem",
+            "URBAN_MASK", "URBAN_HOODIE", "StreetwearArmorMaterial", "CREATIVE_TABS", "ITEMS_TAB",
             "itemGroup.huhumn.items", "output.accept(CIGARETTE.get())", "output.accept(GAMBLER_HAT.get())",
             "FIRST_AID_KIT", "ADRENALINE_INJECTOR", "FirstAidKitItem", "AdrenalineInjectorItem",
         ), "Tactical equipment and consolidated main creative tab")
@@ -338,7 +340,7 @@ def main() -> int:
         require(career, (
             "public static boolean purchaseGear(ServerPlayer player, String gearId)",
             "private static GearSpec gearSpec(String id)",
-            'case "tactical_helmet"', 'case "city_cap"', 'case "combat_boots"',
+            'case "tactical_helmet"', 'case "city_cap"', 'case "urban_mask"', 'case "urban_hoodie"', 'case "combat_boots"',
             'case "field_trousers"', 'case "ballistic_vest"',
             'case "first_aid_kit"', 'case "adrenaline_injector"', 'case "spyglass"', 'case "gambler_hat"',
             "Items.SPYGLASS", "STAKEOUT_REQUIRED_TICKS", "isStakeoutObservationValid",
@@ -387,7 +389,9 @@ def main() -> int:
             "cardHeight() { return compactLayout() ? 60 : 74; }",
             "drawWrappedText(graphics, description", "font.split(component",
             "cw - 36 - buttonWidth - 14", "y + (ch - 23)",
-        ), "Nine-entry armory with compact-screen scrolling")
+            "new GearPurchasePacket(entry.id())", "updateButtons()", "scrollOffset",
+            '"urban_mask"', '"urban_hoodie"',
+        ), "Twelve-entry armory with player streetwear disguise and compact-screen scrolling")
         require(board_screen, (
             "CareerProgression.perkTranslationKey(xp)", "String perk=",
             "board.stakeoutComplete()", "board.stakeoutTicks()",
@@ -403,8 +407,15 @@ def main() -> int:
             "implements ArmorMaterial", "getDurabilityForType", "getDefenseForType",
             'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
         ), "Tactical armor material")
+        require(streetwear_material, (
+            "implements ArmorMaterial", "getDurabilityForType", "getDefenseForType",
+            'return "huhumn:streetwear";', "SoundEvents.ARMOR_EQUIP_LEATHER",
+            "Ingredient.of(Items.LEATHER)",
+        ), "Cosmetic streetwear armor material")
         require(main_class, (
             "CIGARETTE", "CigaretteItem", "ITEMS_TAB", "output.accept(CIGARETTE.get())",
+            "isWearingStreetDisguise(Player player)", "EquipmentSlot.HEAD", "EquipmentSlot.CHEST",
+            "!isWearingStreetDisguise(attacker)",
             "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_PAPER_CUP", "PaperCupBlock",
             "CITY_NEWSPAPER", "CityNewspaperItem", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
             "CITY_BENCH", "CITY_TRASH_BIN", "CITY_STREET_LAMP", "CITY_BUS_STOP_SIGN",

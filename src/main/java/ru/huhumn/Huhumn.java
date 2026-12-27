@@ -11,6 +11,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
@@ -51,6 +52,7 @@ import ru.huhumn.item.CityCapArmorMaterial;
 import ru.huhumn.item.CityCapArmorItem;
 import ru.huhumn.item.GamblerHatArmorItem;
 import ru.huhumn.item.GamblerHatArmorMaterial;
+import ru.huhumn.item.StreetwearArmorMaterial;
 import ru.huhumn.item.CigaretteItem;
 import ru.huhumn.item.FirstAidKitItem;
 import ru.huhumn.item.AdrenalineInjectorItem;
@@ -121,6 +123,14 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> GAMBLER_HAT =
             ITEMS.register("gambler_hat", () -> new GamblerHatArmorItem(GamblerHatArmorMaterial.INSTANCE,
                     new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+
+    /** Player clothing used together to obscure direct facial identification at a crime scene. */
+    public static final RegistryObject<net.minecraft.world.item.Item> URBAN_MASK =
+            ITEMS.register("urban_mask", () -> new ArmorItem(StreetwearArmorMaterial.INSTANCE,
+                    ArmorItem.Type.HELMET, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> URBAN_HOODIE =
+            ITEMS.register("urban_hoodie", () -> new ArmorItem(StreetwearArmorMaterial.INSTANCE,
+                    ArmorItem.Type.CHESTPLATE, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
@@ -168,6 +178,8 @@ public class Huhumn {
                         output.accept(HUMAN_NPC_SPAWN_EGG.get());
                         output.accept(CITY_CAP.get());
                         output.accept(GAMBLER_HAT.get());
+                        output.accept(URBAN_MASK.get());
+                        output.accept(URBAN_HOODIE.get());
                         output.accept(TACTICAL_HELMET.get());
                         output.accept(BALLISTIC_VEST.get());
                         output.accept(FIELD_TROUSERS.get());
@@ -321,6 +333,16 @@ public class Huhumn {
         GunfireReactionManager.clearForServerStop();
     }
 
+    /**
+     * A mask and hood reduce direct identification from one fatal incident. They do not erase
+     * prior witness memory, remove existing suspicion or conceal gunfire and other crimes.
+     */
+    private boolean isWearingStreetDisguise(Player player) {
+        return player != null
+                && player.getItemBySlot(EquipmentSlot.HEAD).is(URBAN_MASK.get())
+                && player.getItemBySlot(EquipmentSlot.CHEST).is(URBAN_HOODIE.get());
+    }
+
     @SubscribeEvent
     public void onHumanNpcDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof HumanNpcEntity deceased)
@@ -364,8 +386,8 @@ public class Huhumn {
                 sceneObservedByCivilian = true;
             }
             // Seeing both victim and offender is required to identify the killer.
-            Player identifiedAttacker = attacker != null && seesVictim
-                    && witness.hasLineOfSight(attacker) ? attacker : null;
+            Player identifiedAttacker = attacker != null && !isWearingStreetDisguise(attacker)
+                    && seesVictim && witness.hasLineOfSight(attacker) ? attacker : null;
             if (identifiedAttacker != null) attackerIdentifiedByWitness = true;
             witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak);
             if (maySpeak) remainingSpeechSlots--;
