@@ -50,6 +50,7 @@ REQUIRED_KEYS = {
     "event.huhumn.crime_panic",
     "event.huhumn.crime_shock",
     "event.huhumn.police_dispatched",
+    "event.huhumn.police_investigating",
     "event.huhumn.police_ordered_stop",
     "event.huhumn.police_arrested_you",
     "event.huhumn.police_arrested",
