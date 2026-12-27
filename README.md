@@ -43,7 +43,7 @@ A Forge mod for Minecraft 1.20.1 focused on living, varied human NPCs.
 ## Current implementation
 
 - Persistent NPC suspicion stages (unaware, watchful, suspicious, alarmed, identified) with decay, first-hand recognition and server-side contract grading. Suspicion memory is saved with each NPC; visible gunfire/violent incidents can identify the player, while rumours and shots heard through walls only raise suspicion.
-- Previous verified 0.40.0 build: [GitHub Actions run #418](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/51997108483), artifact 17931555491. The 0.41.0 hairstyle build is pending.
+- Verified release 0.42.0: [GitHub Actions run #431](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52071457847) — all validators, Java 17 Gradle build, dedicated-server startup and JAR upload passed. Artifact 17960567980; `huhumn-0.42.0.jar`, 270,188 bytes; SHA-256 `6fb1d97efa1e611fe8049c10910c2d561eb5b35c0f80af18c5d183324110786d`. Manual client-side render inspection remains outstanding.
 
 - In 0.36.0, a post-headwear seed roll gave about 9% of civilians a 3D backpack. In 0.37.0, a second outcome adds a messenger bag to a separate 6% group while keeping the original backpack group unchanged. Both use the same deterministic wardrobe seed stream; police are excluded, no NBT or packet fields were added, and all optional geometry is reset hidden before rendering.
 - Forge entity registration, attributes and a single universal spawn egg. Spawned civilians are persistent world inhabitants and do not naturally despawn.

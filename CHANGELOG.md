@@ -7,7 +7,8 @@
 - Reversed first-/third-person cigarette hand transforms so the lit end is intended to face away from the mouth; this requires a manual first-person and third-person client check. Smoking gives Speed I for 8 seconds and then Weakness I for 4 seconds.
 - Cached each NPC's immutable seed-derived appearance on the entity, invalidating it only when the synced appearance seed changes or NBT is reloaded. Hair and skin render layers now reuse the cached result. Moved optional hairstyle part lists and backpack tint palette into static arrays to reduce allocations each frame without removing NPCs, geometry or detail.
 - Extended career and localization regression validators for the custom cap model/item, main-shop cigarette placement, removal from the supplies screen/duplicate tab, sequential smoking effects, cached appearance and new gear descriptions. RU/EN locales now have 344 matching keys.
-- CI pending. Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. Dedicated-server startup validates common-side loading, not in-game visuals. Manually check the cap from all angles, cigarette tip direction/hand animation and FPS after loading a city crowd.
+- **Verification:** [GitHub Actions run #431](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52071457847), source commit `d6dd4080e239c7370714c0cef87811a64b95f3aa` — **success**. Passed 344 matching RU/EN keys, 23 PNG integrity checks, career/cap/cigarette/cache regression validation, Java 17 Gradle build and dedicated Forge server startup. Artifact `17960567980`: `huhumn-0.42.0.jar`, **270,188 bytes**, SHA-256 `6fb1d97efa1e611fe8049c10910c2d561eb5b35c0f80af18c5d183324110786d`.
+- Target Minecraft 1.20.1 / Forge 47.3.10+ / Java 17. Dedicated-server startup validates common-side loading, not in-game visuals. Manually check the cap from all angles, cigarette tip direction/hand animation and FPS after loading a city crowd.
 
 ## 0.41.0 — Six new 3D hairstyles and a dedicated hair atlas
 
