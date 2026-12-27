@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.46.0 — New city headwear, player gambler hat and expanded outfits
+
+- Added three deterministic civilian headwear variants: a dark wide-brim gambler hat with a burgundy ribbon and feather, a compact trilby and a rounded bowler. Each style has a separate multi-part 3D model; the wide brims are split into front/back/left/right pieces to keep their silhouette readable from all sides.
+- Added four seed-selected clothing looks: denim hoodie, striped cardigan, courier field jacket and patterned summer shirt. Increased the civilian outfit catalogue from 56 to 60 variants and the resident headwear catalogue from 24 to 27 choices. New decisions are appended after earlier appearance rolls.
+- Added a player-wearable Gambler Hat with its own item icon, armour texture and shaped 3D model. It appears in the main creative tab and career armory for 65 credits.
+- Expanded the target dossier with the exact headwear style. CareerManager.Offer and ContractBoardDataPacket now carry the headwear variant; packet decoding bounds hair 0–17, outfit 0–59 and headwear 0–27. Network protocol raised from 6 to 7; clients and servers must use the same release.
+- Added matching Russian and English translations and extended localization, PNG-integrity and appearance/career regression validation. No new required dependency.
+- **Verification:** [GitHub Actions run #465](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52084363878), source commit `5ea4979fa6f2dfb8222695f19a89629281d7bf67` — **success**. RU/EN localization, PNG integrity, career/appearance regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed. Artifact `17966315594`: `huhumn-0.46.0.jar`, **297,296 bytes**, SHA-256 `7243d64f36f278ade9d719dd8440d52fe6a9a13e8253289195d10c66c4fcdfe2`.
+- **Still needs manual client verification:** inspect each hat from front/back/left/right on slim/classic body models; check feather/hat/hair/hood clipping, player armour fit, armory purchase/equip and multiplayer dossier headwear. CI's dedicated-server startup confirms server loading, not client-side rendering.
 ## 0.45.0 — Unidentified murder-scene investigations
 
 - Added a separate civilian-witness path for deaths where a resident sees the victim/death scene but no civilian obtains a direct view of the offender. The existing identified-suspect route is unchanged.

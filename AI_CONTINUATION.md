@@ -15,8 +15,8 @@
 
 ## Текущее состояние на 27 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.45.0**. Кодовый коммит 0.45.0: `60a44ef54dc17057d8c0bc7f3a00af15a9fde975`.
-- GitHub Actions #442 (`52080452625`) — **success**: RU/EN localization, PNG integrity, career/crime regression checks, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17964701573`: `huhumn-0.45.0.jar`, 286,441 bytes, SHA-256 `bc7b6b5c7bbfb4f839db7ac6724680d02a8cef433f2d71f884625e4e7c406e7e`.
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.46.0**. Проверенный HEAD / source commit релиза: `5ea4979fa6f2dfb8222695f19a89629281d7bf67`.
+- GitHub Actions #465 (`52084363878`) — **success**: RU/EN localization, PNG integrity, career/appearance regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17966315594`: `huhumn-0.46.0.jar`, 297,296 bytes, SHA-256 `7243d64f36f278ade9d719dd8440d52fe6a9a13e8253289195d10c66c4fcdfe2`.
 - 0.45.0 добавляет расследование убийства без опознания: если гражданский свидетель видит место смерти, но не распознаёт нападавшего, полиция получает координаты сцены без личности подозреваемого и направляет офицеров к месту; преследование включается только по старому прямому пути опознания. Cooldown — 1,200 тиков на чанк/измерение, кэш ограничен 256 областями.
 - **Не проверено вручную в клиенте:** видимость свидетеля, различие anonymous investigation / identified pursuit, cooldown, multiplayer и совместимость поведения с Visceral. Dedicated-server smoke-test в CI прошёл, но не заменяет эти проверки.
 - Релиз 0.43.0: GitHub Actions #435 (`52074666019`) — **success**. Пройдены 364 RU/EN keys, 25 PNG, career/surrender/gear regression, Gradle build на Java 17, dedicated Forge server startup и JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, 282,972 bytes; SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`. Client-side pose/UI/effect inspection remains outstanding.
@@ -24,6 +24,17 @@
 - GitHub Actions #431 (`52071457847`) проверил точный HEAD `d6dd4080e239c7370714c0cef87811a64b95f3aa`; артефакт 17960567980 проверен локально: JAR целый, `mods.toml` подтверждает версию 0.42.0, новые классы кепки/сигарет и ресурс кепки внутри.
 - Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
 - **Не подтверждено вручную:** визуальный осмотр новых моделей со всех четырёх сторон, на classic/slim вариантах, при поворотах головы и ходьбе; clipping с причёсками, капюшонами и рюкзаками. Dedicated-server smoke-test не проверяет клиентский рендер.
+
+### 0.46.0 — новые городские шляпы, расширенный гардероб и носимая шляпа игрока
+
+- Добавлены три редких 3D-головных убора жителей: широкополая карточная шляпа с бордовой лентой и пером (ID 25), трилби (26), котелок (27). Поля разделены на отдельные геометрические части; новые UV-зоны входят в отдельную 128×128 headwear atlas.
+- Добавлены seed-selected варианты одежды 56–59: джинсовое худи, полосатый кардиган, курьерская полевая куртка и летняя рубашка с узором. Каталог увеличен до 60 outfit styles и 27 resident headwear choices; новые решения appended after legacy rolls.
+- Новый предмет Gambler Hat: отдельные GamblerHatArmorItem, GamblerHatArmorMaterial, GamblerHatArmorModel, item icon 16×16 и armor texture 64×32. В main creative tab и карьерном арсенале; цена 65 кредитов без XP lock.
+- Target dossier отображает головной убор. CareerManager.Offer / ContractBoardDataPacket переносят headwear variant; protocol = 7; decoder bounds: hair 0–17, outfit 0–59, headwear 0–27. Клиент/сервер только на одной версии.
+- RU/EN: +35 обязательных ключей в каждой локали. PNG checker подтверждает CRC новых item/armor PNG.
+- **CI:** #465 success, run ID `52084363878`, source commit `5ea4979fa6f2dfb8222695f19a89629281d7bf67`; artifact `17966315594`, 297,296 bytes; SHA-256 `7243d64f36f278ade9d719dd8440d52fe6a9a13e8253289195d10c66c4fcdfe2`. Прошли localization, PNG integrity, career regression, Gradle build, dedicated Forge server startup, artifact upload.
+- Нужна ручная проверка client-side: 3 новых шляпы с четырёх сторон, classic/slim, hair/hood/backpack clipping, новая armor model на игроке, gear shop purchase/equip, contract dossier headwear в multiplayer. Не считать dedicated server smoke-test проверкой рендера.
+- Следующий шаг: осмотреть модели в клиенте и после проверки расширить цветовые варианты шляп/лент, значки и дополнительные виды одежды без потери seed-стабильности NPC.
 
 ### 0.45.0 — расследование места убийства без опознания нападавшего
 
