@@ -148,6 +148,8 @@ public class Huhumn {
     public static final RegistryObject<CityPropBlock> CITY_BUS_STOP_SIGN = BLOCKS.register("city_bus_stop_sign", () -> CityPropBlock.create(CityPropBlock.Kind.BUS_STOP_SIGN));
     public static final RegistryObject<CityPropBlock> CITY_TRAFFIC_CONE = BLOCKS.register("city_traffic_cone", () -> CityPropBlock.create(CityPropBlock.Kind.TRAFFIC_CONE));
     public static final RegistryObject<CityPropBlock> CITY_MAILBOX = BLOCKS.register("city_mailbox", () -> CityPropBlock.create(CityPropBlock.Kind.MAILBOX));
+    public static final RegistryObject<CityPropBlock> CITY_FIRE_HYDRANT = BLOCKS.register("city_fire_hydrant", () -> CityPropBlock.create(CityPropBlock.Kind.FIRE_HYDRANT));
+    public static final RegistryObject<CityPropBlock> CITY_PARKING_METER = BLOCKS.register("city_parking_meter", () -> CityPropBlock.create(CityPropBlock.Kind.PARKING_METER));
 
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_BENCH_ITEM = blockItem("city_bench", CITY_BENCH);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_TRASH_BIN_ITEM = blockItem("city_trash_bin", CITY_TRASH_BIN);
@@ -155,6 +157,8 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_BUS_STOP_SIGN_ITEM = blockItem("city_bus_stop_sign", CITY_BUS_STOP_SIGN);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_TRAFFIC_CONE_ITEM = blockItem("city_traffic_cone", CITY_TRAFFIC_CONE);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_MAILBOX_ITEM = blockItem("city_mailbox", CITY_MAILBOX);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_FIRE_HYDRANT_ITEM = blockItem("city_fire_hydrant", CITY_FIRE_HYDRANT);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_PARKING_METER_ITEM = blockItem("city_parking_meter", CITY_PARKING_METER);
 
     public static final RegistryObject<CreativeModeTab> ITEMS_TAB = CREATIVE_TABS.register("items",
             () -> CreativeModeTab.builder()
@@ -180,6 +184,8 @@ public class Huhumn {
                         output.accept(CITY_BUS_STOP_SIGN_ITEM.get());
                         output.accept(CITY_TRAFFIC_CONE_ITEM.get());
                         output.accept(CITY_MAILBOX_ITEM.get());
+                        output.accept(CITY_FIRE_HYDRANT_ITEM.get());
+                        output.accept(CITY_PARKING_METER_ITEM.get());
                     }).build());
     private static RegistryObject<net.minecraft.world.item.Item> blockItem(String id, RegistryObject<? extends Block> block) {
         return ITEMS.register(id, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));

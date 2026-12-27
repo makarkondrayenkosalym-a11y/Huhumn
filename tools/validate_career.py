@@ -313,8 +313,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.50.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.50.0")
+        if "mod_version=0.51.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.51.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -408,16 +408,19 @@ def main() -> int:
             "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_PAPER_CUP", "PaperCupBlock",
             "CITY_NEWSPAPER", "CityNewspaperItem", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
             "CITY_BENCH", "CITY_TRASH_BIN", "CITY_STREET_LAMP", "CITY_BUS_STOP_SIGN",
-            "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTab.builder()",
+            "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CITY_FIRE_HYDRANT", "CITY_PARKING_METER",
+            "CITY_FIRE_HYDRANT_ITEM", "CITY_PARKING_METER_ITEM", "CreativeModeTab.builder()",
         ), "All mod items and city blocks in dedicated tabs")
         require(appearance, (
-            "OUTFIT_VARIANTS = 60", "random.nextInt(16)", "random.nextInt(64)",
+            "OUTFIT_VARIANTS = 64", "random.nextInt(16)", "random.nextInt(64)",
             "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)",
             "wardrobe.nextInt(8);", "headwearRoll < 4", "headwearRoll < 14",
             "headwearRoll < 17", "headwearRoll < 22", "else headwear = 0",
             "headwearVariant", "int bodyAccessoryVariant", "int accessoryRoll = wardrobe.nextInt(100)",
             "int lateHeadwearRoll = wardrobe.nextInt(100)", "headwear = 25 + wardrobe.nextInt(3)",
             "int lateWardrobeRoll = wardrobe.nextInt(100)", "outfit = 56 + wardrobe.nextInt(4)",
+            "int lateTailoredRoll = wardrobe.nextInt(100)", "outfit = 60 + wardrobe.nextInt(4)",
+            "int lateAccessoryRoll = wardrobe.nextInt(100)", "bodyAccessory = 3;", "bodyAccessory = 4;", "bodyAccessory = 5;",
             "accessoryRoll < 9", "accessoryRoll < 15",
             "int extendedStyleRoll = wardrobe.nextInt(100)", "extendedStyleRoll < 20",
             "outfit = 48 + wardrobe.nextInt(8)",
@@ -425,7 +428,7 @@ def main() -> int:
             "extendedHeadwearRoll < 7", "headwear = 14 + wardrobe.nextInt(10)",
             "HAIR_STYLES = 18", "int extendedHairRoll = wardrobe.nextInt(100)",
             "extendedHairRoll < 24", "hair = 12 + wardrobe.nextInt(6)",
-        ), "60 seed-derived outfits and 27 deterministic headwear IDs")
+        ), "64 seed-derived outfits and 27 deterministic headwear IDs")
         require(npc_hair_layer, (
             "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_left_flap",
             "cowboy_crown", "trucker_mesh_back", "cycling_shell", "dock_beanie_cuff",
@@ -487,6 +490,8 @@ def main() -> int:
             "entity.getAppearance()", "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
             "case 55 ->", "case 54 ->", "case 48 ->", "case 47 ->", "case 32 ->", "drawScarf",
             "EXTENDED_SHIRTS", "EXTENDED_PANTS", "drawExtendedOutfitFinishing",
+            "drawLatestOutfitDetails", "drawLatestOutfitFinishing", "drawBodyAccessories",
+            "case 60 ->", "case 61 ->", "case 62 ->", "case 63 ->",
             "HEADWEAR_COLORS", "EYE_COLORS", "HEADWEAR_CACHE", "getHeadwearTexture",
             "HAIR_CACHE", "getHairTexture", "createHairTexture", "HAIR_STYLES",
             "case 12 ->", "case 13 ->", "case 14 ->", "case 15 ->", "case 16 ->", "case 17 ->",
@@ -499,7 +504,7 @@ def main() -> int:
             "case 58 -> { // courier field jacket", "case 59 -> { // summer shirt",
             "limb(img,4,52,pantsMid)", "limb(img,52,52,shirtMid)",
             "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
-        ), "60 detailed all-side outfit styles, independent headwear palette and face details")
+        ), "64 detailed all-side outfit styles, independent headwear palette and face details")
         require(coffee_item, (
             "UseAnim.DRINK", "MobEffects.MOVEMENT_SPEED", "20*25",
             "Huhumn.PAPER_CUP.get()", "item.huhumn.coffee.finished",
@@ -647,13 +652,15 @@ def main() -> int:
         ), "Usable city mailbox")
 
         require(city_block, (
-            "Kind.TRASH_BIN", "Kind.BUS_STOP_SIGN", "Huhumn.PAPER_CUP.get()", "held.is(Items.PAPER)",
+            "Kind.TRASH_BIN", "Kind.BUS_STOP_SIGN", "Kind.FIRE_HYDRANT", "Kind.PARKING_METER",
+            "Huhumn.PAPER_CUP.get()", "held.is(Items.PAPER)",
             "CareerManager.awardRecyclingCredit", "lightLevel(state -> 14)",
             "city.huhumn.bus_stop.day", "city.huhumn.bus_stop.night", "getShape", "rotateShape",
         ), "Functional city props and daily recycling reward")
         occupation = read("src/main/java/ru/huhumn/entity/NpcOccupation.java")
         require(occupation, (
             "fromOutfitVariant(int outfitVariant)",
+            "case 60 -> MECHANIC", "case 61, 63 -> OFFICE_WORKER",
             "case 3, 23 -> CONSTRUCTION_WORKER",
             "case 9, 34 -> OFFICE_WORKER",
             "case 10, 22, 45 -> MECHANIC",
@@ -693,6 +700,7 @@ def main() -> int:
         ), "Contract offers carry the exact deterministic appearance seed")
         require(board_packet, (
             "buffer.writeInt(offer.appearanceSeed())",
+            "int outfitVariant = clamp(buffer.readVarInt(), 0, 63)",
             "int appearanceSeed = buffer.readInt()",
             "headwearVariant, appearanceSeed",
         ), "Contract packet serializes the portrait identity seed")
@@ -708,6 +716,9 @@ def main() -> int:
         require(portrait, (
             "NpcAppearance.fromSeed(seed)", "new NativeImage(64, 64, true)",
             "drawHair(", "drawFace(", "drawHeadwear(", "drawClothing(",
+            "style==60", "style==61", "style==62", "style==63",
+            "appearance.bodyAccessoryVariant()==3", "appearance.bodyAccessoryVariant()==4",
+            "appearance.bodyAccessoryVariant()==5",
             "MAX_CACHED_TEXTURES", "getTextureManager().release",
         ), "Deterministic pixel-art portrait generator and bounded texture cache")
         require(facial_hair, (
@@ -852,7 +863,7 @@ def main() -> int:
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
             "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
             "ambient smoking, weighted street robbery rewards, supplies shop, "
-            "60 civilian wardrobe styles, 27 headwear IDs, richer material grain, six urban props and daily recycling, "
+            "64 civilian wardrobe styles, 27 headwear IDs, richer material grain, eight urban props and daily recycling, "
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 8), "

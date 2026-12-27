@@ -122,6 +122,22 @@ public final class NpcPortraitTexture {
         } else if(style==59) {
             fill(img,22,46,42,48,light);
             for(int x=20;x<44;x+=5) pixel(img,x,54+Math.floorMod(x+seed,7),rgba(light,255));
+        } else if(style==60) {
+            fill(img,20,49,26,61,dark);fill(img,38,49,44,61,dark);
+            for(int y=49;y<62;y+=3){pixel(img,27,y,rgba(light,255));pixel(img,37,y,rgba(light,255));}
+            fill(img,29,49,35,53,light);fill(img,30,54,34,63,dark);
+        } else if(style==61) {
+            fill(img,16,53,20,62,dark);fill(img,44,53,48,62,dark);
+            for(int x=16;x<49;x+=3)fill(img,x,54,x+1,62,light);
+            fill(img,20,54,44,57,mid);fill(img,22,57,29,61,dark);fill(img,35,57,42,61,dark);
+        } else if(style==62) {
+            fill(img,15,49,19,63,dark);fill(img,45,49,49,63,dark);
+            for(int y=50;y<63;y+=3)fill(img,15,y,49,y+1,light);
+            fill(img,25,49,39,63,dark);fill(img,27,51,37,61,mid);
+        } else if(style==63) {
+            fill(img,17,50,24,63,dark);fill(img,40,50,47,63,dark);
+            fill(img,23,48,41,63,mid);fill(img,29,48,35,55,new int[]{224,218,198});
+            fill(img,30,53,34,63,new int[]{104,39,48});
         } else if(style%2==0) {
             for(int y=53;y<62;y+=4) pixel(img,32,y,rgba(light,255));
         } else {
@@ -386,6 +402,16 @@ public final class NpcPortraitTexture {
     }
 
     private static void drawSmallAccessories(NativeImage img,NpcAppearance appearance,int seed) {
+        if(appearance.bodyAccessoryVariant()==3) {
+            fill(img,29,43,31,53,new int[]{43,48,53});fill(img,33,43,35,53,new int[]{43,48,53});
+            fill(img,29,51,35,59,new int[]{192,207,204});fill(img,30,52,34,54,new int[]{43,48,53});
+            pixel(img,32,56,rgba(new int[]{207,176,102},255));
+        } else if(appearance.bodyAccessoryVariant()==4) {
+            fill(img,12,53,17,56,new int[]{43,48,53});fill(img,47,53,52,56,new int[]{43,48,53});
+            fill(img,13,52,16,56,new int[]{190,190,179});fill(img,48,52,51,56,new int[]{190,190,179});
+        } else if(appearance.bodyAccessoryVariant()==5) {
+            fill(img,26,43,38,45,new int[]{190,190,179});fill(img,29,44,35,48,new int[]{207,176,102});
+        }
         if(Math.floorMod(seed>>>24,100)<8) {
             int[][] metalPalette={{212,178,102},{194,198,203},{184,116,75},{220,207,167}};
             int[] metal=metalPalette[Math.floorMod(seed>>>18,metalPalette.length)];

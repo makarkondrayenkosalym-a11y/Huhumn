@@ -62,7 +62,7 @@ public final class ContractBoardDataPacket {
             boolean female = buffer.readBoolean();
             int bodyType = clamp(buffer.readVarInt(), 0, 4);
             int hairStyle = clamp(buffer.readVarInt(), 0, 17);
-            int outfitVariant = clamp(buffer.readVarInt(), 0, 59);
+            int outfitVariant = clamp(buffer.readVarInt(), 0, 63);
             int headwearVariant = clamp(buffer.readVarInt(), 0, 27);
             int appearanceSeed = buffer.readInt();
             offers.add(new CareerManager.Offer(id, name, personality, distance, reward,

@@ -406,5 +406,13 @@
   "career.huhumn.headwear.trilby": "Trilby",
   "career.huhumn.headwear.bowler": "Bowler hat",
   "item.huhumn.gambler_hat": "Gambler Hat",
-  "gui.huhumn.gear.description.gambler_hat": "Wearable wide-brim felt hat with a contrasting ribbon"
+  "gui.huhumn.gear.description.gambler_hat": "Wearable wide-brim felt hat with a contrasting ribbon",
+  "career.huhumn.outfit.urban_biker": "Leather biker jacket",
+  "career.huhumn.outfit.urban_corduroy": "Corduroy jacket",
+  "career.huhumn.outfit.urban_winter_parka": "Winter parka",
+  "career.huhumn.outfit.urban_waistcoat": "Shirt and waistcoat",
+  "block.huhumn.city_fire_hydrant": "Fire Hydrant",
+  "block.huhumn.city_parking_meter": "Parking Meter",
+  "city.huhumn.fire_hydrant.info": "Fire hydrant. Keep the access area clear.",
+  "city.huhumn.parking_meter.info": "Parking meter · paid parking zone."
 }

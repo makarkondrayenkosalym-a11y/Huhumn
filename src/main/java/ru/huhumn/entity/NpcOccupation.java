@@ -40,6 +40,8 @@ public enum NpcOccupation {
             case 52, 58 -> COURIER;
             case 59 -> CAFE_WORKER;
             case 53 -> CONSTRUCTION_WORKER;
+            case 60 -> MECHANIC;
+            case 61, 63 -> OFFICE_WORKER;
             default -> RESIDENT;
         };
     }

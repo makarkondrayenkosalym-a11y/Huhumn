@@ -33,7 +33,7 @@ import java.util.List;
 
 /** Vanilla-scale city furniture with small, useful interactions. */
 public class CityPropBlock extends Block {
-    public enum Kind { BENCH, TRASH_BIN, STREET_LAMP, BUS_STOP_SIGN, TRAFFIC_CONE, MAILBOX }
+    public enum Kind { BENCH, TRASH_BIN, STREET_LAMP, BUS_STOP_SIGN, TRAFFIC_CONE, MAILBOX, FIRE_HYDRANT, PARKING_METER }
     static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private final Kind kind;
 
@@ -55,7 +55,8 @@ public class CityPropBlock extends Block {
             case TRASH_BIN -> new CityPropBlock(kind, properties.strength(2.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
             case STREET_LAMP -> new CityPropBlock(kind, properties.strength(2.0F, 3.0F)
                     .sound(SoundType.METAL).noOcclusion().lightLevel(state -> 14));
-            case BUS_STOP_SIGN, MAILBOX -> new CityPropBlock(kind, properties.sound(SoundType.METAL).noOcclusion());
+            case BUS_STOP_SIGN, MAILBOX, FIRE_HYDRANT, PARKING_METER ->
+                    new CityPropBlock(kind, properties.strength(2.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
             case TRAFFIC_CONE -> new CityPropBlock(kind, properties.sound(SoundType.WOOL).noOcclusion());
         };
     }
@@ -138,6 +139,16 @@ public class CityPropBlock extends Block {
                     Shapes.box(.39D, .40D, .39D, .61D, .72D, .61D));
             case MAILBOX -> Shapes.or(Shapes.box(.43D, 0, .43D, .57D, .42D, .57D),
                     Shapes.box(.18D, .34D, .25D, .82D, .86D, .75D));
+            case FIRE_HYDRANT -> Shapes.or(
+                    Shapes.box(.24D,0,.24D,.76D,.18D,.76D),
+                    Shapes.box(.34D,.18D,.34D,.66D,.78D,.66D),
+                    Shapes.box(.28D,.70D,.28D,.72D,.92D,.72D),
+                    Shapes.box(.25D,.42D,.08D,.75D,.60D,.35D),
+                    Shapes.box(.25D,.42D,.65D,.75D,.60D,.92D));
+            case PARKING_METER -> Shapes.or(
+                    Shapes.box(.36D,0,.36D,.64D,.08D,.64D),
+                    Shapes.box(.44D,.08D,.44D,.56D,.67D,.56D),
+                    Shapes.box(.20D,.60D,.25D,.80D,.97D,.75D));
         };
         return rotateShape(shape, state.getValue(FACING));
     }
@@ -197,6 +208,14 @@ public class CityPropBlock extends Block {
                 } else {
                     CareerManager.claimDailyNewspaper(serverPlayer, level.getDayTime());
                 }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (kind == Kind.PARKING_METER || kind == Kind.FIRE_HYDRANT) {
+            if (!level.isClientSide) {
+                String key = kind == Kind.PARKING_METER
+                        ? "city.huhumn.parking_meter.info" : "city.huhumn.fire_hydrant.info";
+                player.displayClientMessage(Component.translatable(key), true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

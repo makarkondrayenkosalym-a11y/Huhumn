@@ -6,7 +6,7 @@ import java.util.Random;
 public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
                             int outfitVariant, int skinVariant, int headwearVariant,
                             int bodyAccessoryVariant) {
-    public static final int OUTFIT_VARIANTS = 60;
+    public static final int OUTFIT_VARIANTS = 64;
     public static final int HEADWEAR_VARIANTS = 27;
     public static final int HAIR_STYLES = 18;
 
@@ -77,6 +77,16 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         if (headwear == 0 && lateHeadwearRoll < 6) headwear = 25 + wardrobe.nextInt(3);
         int lateWardrobeRoll = wardrobe.nextInt(100);
         if (lateWardrobeRoll < 18) outfit = 56 + wardrobe.nextInt(4);
+
+        // These decisions are appended: every previous appearance roll remains unchanged.
+        int lateTailoredRoll = wardrobe.nextInt(100);
+        if (lateTailoredRoll < 12) outfit = 60 + wardrobe.nextInt(4);
+        int lateAccessoryRoll = wardrobe.nextInt(100);
+        if (bodyAccessory == 0) {
+            if (lateAccessoryRoll < 4) bodyAccessory = 3;       // resident ID lanyard
+            else if (lateAccessoryRoll < 8) bodyAccessory = 4;  // wristwatch
+            else if (lateAccessoryRoll < 11) bodyAccessory = 5; // pendant necklace
+        }
         return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
 

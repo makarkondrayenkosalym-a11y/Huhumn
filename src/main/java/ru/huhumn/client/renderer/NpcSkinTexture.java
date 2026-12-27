@@ -420,11 +420,14 @@ public final class NpcSkinTexture {
         else rect(img,25,23,1,5,accent);
         if (a.outfitVariant()%4==1) rect(img,20,29,8,1,shade(shirt,.68F));
         drawOutfitDetails(img, renderAppearance.outfitVariant(), shirt, accent);
+        drawLatestOutfitDetails(img, renderAppearance.outfitVariant(), shirt, accent);
         drawTrouserDetails(img, renderAppearance.outfitVariant(), pants);
         drawOuterPlayerLayers(img, renderAppearance, hair, shirt, pants, seed, entity.isPoliceOfficer());
         drawFullBodyFinishing(img, renderAppearance, shirt, pants, skin);
         if (!entity.isPoliceOfficer()) {
             drawExtendedOutfitFinishing(img, renderAppearance.outfitVariant(), shirt);
+            drawLatestOutfitFinishing(img, renderAppearance.outfitVariant(), shirt);
+            drawBodyAccessories(img, renderAppearance, seed);
         }
         if (entity.isPoliceOfficer()) {
             drawPoliceUniform(img, shirt);
@@ -570,7 +573,7 @@ public final class NpcSkinTexture {
 
     /** Adds matching rear, side and sleeve detail to the eight new civilian outfits. */
     private static void drawExtendedOutfitFinishing(NativeImage img, int style, int[] shirt) {
-        if (style < 48 || style > 59) return;
+        if (style < 48 || style > 63) return;
         int[] light=shade(shirt,1.22F), mid=shade(shirt,.84F), dark=shade(shirt,.58F);
         switch(style) {
             case 48,55 -> {
@@ -642,12 +645,47 @@ public final class NpcSkinTexture {
                 }
                 sleeveStripe(img,44,36,mid); sleeveStripe(img,52,52,mid);
             }
+            case 60 -> {
+                rect(img,32,20,8,2,light); rect(img,32,22,8,1,mid);
+                rect(img,35,23,1,7,dark); rect(img,33,28,2,2,mid); rect(img,37,28,2,2,mid);
+                rect(img,32,30,8,2,dark); sleeveStripe(img,44,36,dark); sleeveStripe(img,52,52,dark);
+            }
+            case 61 -> {
+                rect(img,32,20,8,2,light); rect(img,32,30,8,2,dark);
+                for(int x=33;x<40;x+=2) rect(img,x,23,1,6,mid);
+                rect(img,33,26,2,2,dark); rect(img,37,26,2,2,dark);
+                sleeveStripe(img,44,36,light); sleeveStripe(img,52,52,light);
+            }
+            case 62 -> {
+                rect(img,32,20,8,2,dark); rect(img,32,22,8,7,mid);
+                for(int y=24;y<=28;y+=2) rect(img,32,y,8,1,light);
+                rect(img,34,29,4,1,dark); rect(img,32,30,8,2,dark);
+                sleeveStripe(img,44,36,light); sleeveStripe(img,52,52,light);
+            }
+            case 63 -> {
+                rect(img,32,20,2,10,dark); rect(img,38,20,2,10,dark);
+                rect(img,34,21,4,1,light); rect(img,35,22,1,7,mid);
+                rect(img,32,30,8,2,dark); sleeveStripe(img,44,36,mid); sleeveStripe(img,52,52,mid);
+            }
         }
         if(style==52) {
             int[] reflective=new int[]{218,207,159};
             sleeveStripe(img,44,36,reflective); sleeveStripe(img,52,52,reflective);
         } else if(style==53) {
             sleeveStripe(img,44,36,light); sleeveStripe(img,52,52,light);
+        }
+    }
+
+
+    /** Back yokes, hems and sleeve cuffs for the latest four civilian looks. */
+    private static void drawLatestOutfitFinishing(NativeImage img,int style,int[] shirt) {
+        if(style<60||style>63)return;
+        int[] light=shade(shirt,1.22F),mid=shade(shirt,.84F),dark=shade(shirt,.56F);
+        switch(style) {
+            case 60 -> {rect(img,32,20,8,2,light);rect(img,33,22,6,1,mid);rect(img,35,23,1,7,dark);rect(img,32,30,8,2,dark);sleeveStripe(img,44,36,dark);sleeveStripe(img,52,52,dark);}
+            case 61 -> {rect(img,32,20,8,2,light);rect(img,32,30,8,2,dark);for(int x=33;x<40;x+=2)rect(img,x,23,1,6,mid);sleeveStripe(img,44,36,light);sleeveStripe(img,52,52,light);}
+            case 62 -> {rect(img,32,20,8,2,dark);rect(img,32,22,8,7,mid);for(int y=24;y<=28;y+=2)rect(img,32,y,8,1,light);rect(img,32,30,8,2,dark);sleeveStripe(img,44,36,light);sleeveStripe(img,52,52,light);}
+            case 63 -> {rect(img,32,20,2,10,dark);rect(img,38,20,2,10,dark);rect(img,34,21,4,1,light);rect(img,35,22,1,7,mid);rect(img,32,30,8,2,dark);sleeveStripe(img,44,36,mid);sleeveStripe(img,52,52,mid);}
         }
     }
 
@@ -754,7 +792,7 @@ public final class NpcSkinTexture {
         int style = Math.floorMod(appearance.outfitVariant(), NpcAppearance.OUTFIT_VARIANTS);
         int[] hairShadow = shade(hair, 0.78F), jacketShadow = shade(shirt, 0.84F);
         int[] jacketLight = shade(shirt, 1.16F), pantsShadow = shade(pants, 0.72F);
-        boolean hood = style == 2 || style == 31 || style == 36 || style == 56;
+        boolean hood = style == 2 || style == 31 || style == 36 || style == 56 || style == 62;
         if (policeOfficer) {
             drawHairOuterLayer(img, hair, appearance.hairStyle());
         } else if (hood) {
@@ -825,6 +863,26 @@ public final class NpcSkinTexture {
             case 57 -> { rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow); rect(img,21,38,6,1,jacketLight); rect(img,21,42,6,1,jacketLight); }
             case 58 -> { rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow); rect(img,21,37,1,10,jacketLight); rect(img,26,37,1,10,jacketLight); rect(img,22,43,4,3,jacketShadow); }
             case 59 -> { rect(img,20,36,8,1,jacketLight); rect(img,20,46,8,1,jacketShadow); rect(img,22,39,1,2,jacketLight); rect(img,26,42,1,2,jacketLight); }
+            case 60 -> {
+                rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow);
+                rect(img,21,36,6,2,jacketLight); rect(img,21,45,6,2,jacketShadow);
+                rect(img,23,38,2,8,jacketLight); rect(img,24,39,1,6,jacketShadow);
+            }
+            case 61 -> {
+                rect(img,20,36,8,2,jacketLight); rect(img,20,46,8,2,jacketShadow);
+                for(int y=38;y<=44;y+=2) rect(img,20,y,8,1,jacketShadow);
+                rect(img,21,38,1,8,jacketLight); rect(img,26,38,1,8,jacketLight);
+            }
+            case 62 -> {
+                rect(img,20,36,8,2,jacketShadow); rect(img,20,46,8,2,jacketShadow);
+                for(int y=39;y<=44;y+=2) rect(img,20,y,8,1,jacketLight);
+                rect(img,22,38,4,8,jacketShadow);
+            }
+            case 63 -> {
+                rect(img,20,36,2,12,jacketShadow); rect(img,26,36,2,12,jacketShadow);
+                rect(img,21,37,6,2,jacketLight); rect(img,23,38,2,8,jacketShadow);
+                rect(img,21,45,6,1,jacketLight);
+            }
             default -> { }
         }
         if(style==19||style==17){sleeveStripe(img,44,36,jacketLight);sleeveStripe(img,52,52,jacketLight);}
@@ -1534,6 +1592,68 @@ public final class NpcSkinTexture {
         }
     }
 
+
+    /** Four new city looks with distinct lapels, hardware, quilting and stitched panels. */
+    private static void drawLatestOutfitDetails(NativeImage img,int style,int[] base,int[] accent) {
+        if(style<60||style>63)return;
+        int[] dark=shade(base,.54F),light=shade(base,1.34F),mid=shade(base,.82F),metal={194,177,139};
+        switch(style) {
+            case 60 -> {
+                rect(img,20,20,2,12,dark);rect(img,26,20,2,12,dark);
+                for(int i=0;i<8;i++)px(img,21+i/2,20+i,rgba(i%2==0?light:dark,255));
+                rect(img,22,20,2,3,light);rect(img,24,20,2,3,mid);
+                px(img,22,23,rgba(metal,255));px(img,25,23,rgba(metal,255));
+                rect(img,25,25,2,1,metal);rect(img,24,28,1,1,metal);
+                rect(img,20,29,2,2,mid);rect(img,26,29,2,2,mid);
+            }
+            case 61 -> {
+                rect(img,20,20,2,12,dark);rect(img,26,20,2,12,dark);
+                rect(img,21,20,2,3,light);rect(img,25,20,2,3,light);rect(img,22,23,4,8,mid);
+                for(int x=21;x<28;x+=2)rect(img,x,24,1,6,light);
+                rect(img,21,26,2,3,dark);rect(img,25,26,2,3,dark);
+                rect(img,21,26,2,1,light);rect(img,25,26,2,1,light);
+                for(int y=23;y<=29;y+=3)px(img,24,y,rgba(metal,255));
+            }
+            case 62 -> {
+                rect(img,20,20,8,2,dark);rect(img,21,21,6,1,light);
+                rect(img,20,23,2,7,dark);rect(img,26,23,2,7,dark);
+                for(int y=23;y<=29;y+=3){rect(img,21,y,6,1,light);rect(img,21,y+1,6,1,mid);}
+                rect(img,23,22,2,9,dark);rect(img,24,22,1,9,light);
+                for(int y=25;y<=29;y+=2)px(img,22,y,rgba(metal,255));
+                rect(img,20,30,8,2,dark);px(img,22,25,rgba(accent,255));
+            }
+            case 63 -> {
+                rect(img,20,20,2,12,dark);rect(img,26,20,2,12,dark);
+                rect(img,21,20,2,3,light);rect(img,25,20,2,3,light);rect(img,22,20,4,2,accent);
+                rect(img,23,22,2,8,dark);rect(img,24,22,1,8,light);
+                for(int y=23;y<=29;y+=3)px(img,24,y,rgba(metal,255));
+                rect(img,21,27,2,1,light);rect(img,25,27,2,1,light);rect(img,20,30,8,2,dark);
+            }
+        }
+    }
+
+    /** Rare resident ID lanyard, wristwatch or necklace on the vanilla skin UV. */
+    private static void drawBodyAccessories(NativeImage img,NpcAppearance appearance,int seed) {
+        int accessory=appearance.bodyAccessoryVariant();
+        int[] dark={43,48,53},silver={190,190,179},gold={207,176,102};
+        if(accessory==3) {
+            px(img,21,20,rgba(gold,255));px(img,22,21,rgba(dark,255));px(img,23,22,rgba(dark,255));
+            px(img,24,23,rgba(gold,255));px(img,24,24,rgba(dark,255));
+            rect(img,22,25,4,4,new int[]{192,207,204});rect(img,22,25,4,1,dark);
+            px(img,23,27,rgba(gold,255));rect(img,23,28,2,1,new int[]{87,119,124});
+        } else if(accessory==4) {
+            int[] strap=Math.floorMod(seed>>>12,3)==0?new int[]{111,65,46}:dark;
+            rect(img,44,27,4,2,strap);rect(img,45,26,2,2,silver);
+            px(img,45,27,rgba(gold,255));px(img,46,27,rgba(dark,255));
+            rect(img,36,59,4,2,strap);rect(img,37,58,2,2,silver);
+            px(img,37,59,rgba(gold,255));px(img,38,59,rgba(dark,255));
+        } else if(accessory==5) {
+            px(img,21,20,rgba(gold,255));px(img,22,21,rgba(silver,255));px(img,23,22,rgba(gold,255));
+            px(img,24,22,rgba(gold,255));px(img,25,21,rgba(silver,255));px(img,26,20,rgba(gold,255));
+            rect(img,23,23,2,2,gold);px(img,24,24,rgba(new int[]{248,226,164},255));
+        }
+    }
+
     private static void drawTrouserDetails(NativeImage img,int style,int[] pants) {
         int[] seam=shade(pants,.62F),light=shade(pants,1.24F);
         switch(Math.floorMod(style,NpcAppearance.OUTFIT_VARIANTS)) {
@@ -1567,6 +1687,15 @@ public final class NpcSkinTexture {
             }
             case 56,57,59 -> { rect(img,4,20,1,9,seam); rect(img,20,52,1,9,seam); rect(img,7,22,1,6,light); rect(img,23,54,1,6,light); }
             case 58 -> { rect(img,4,24,4,3,seam); rect(img,5,25,2,1,light); rect(img,20,56,4,3,seam); rect(img,21,57,2,1,light); }
+            case 60,61,63 -> {
+                rect(img,4,20,1,9,seam); rect(img,7,20,1,9,light);
+                rect(img,20,52,1,9,seam); rect(img,23,52,1,9,light);
+            }
+            case 62 -> {
+                rect(img,4,21,1,8,light); rect(img,7,21,1,8,seam);
+                rect(img,20,53,1,8,light); rect(img,23,53,1,8,seam);
+                rect(img,5,25,2,3,seam); rect(img,21,57,2,3,seam);
+            }
             default -> { }
         }
     }
