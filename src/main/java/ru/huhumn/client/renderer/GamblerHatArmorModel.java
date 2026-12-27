@@ -33,41 +33,31 @@ public final class GamblerHatArmorModel extends HumanoidModel<LivingEntity> {
         root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.ZERO);
         root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.ZERO);
 
-        head.addOrReplaceChild("gambler_crown",
+        // A single, continuous brim replaces the four disconnected pieces.
+        head.addOrReplaceChild("gambler_brim",
                 CubeListBuilder.create().texOffs(0, 0)
-                        .addBox(-3.7F, -8.65F, -3.7F, 7.4F, 2.15F, 7.4F,
-                                new CubeDeformation(0.10F)), PartPose.ZERO);
+                        .addBox(-5.3F, -6.92F, -5.3F, 10.6F, 0.32F, 10.6F,
+                                new CubeDeformation(0.04F)), PartPose.ZERO);
+        head.addOrReplaceChild("gambler_crown",
+                CubeListBuilder.create().texOffs(44, 0)
+                        .addBox(-3.65F, -8.62F, -3.65F, 7.3F, 2.32F, 7.3F,
+                                new CubeDeformation(0.08F)), PartPose.ZERO);
         head.addOrReplaceChild("gambler_band",
-                CubeListBuilder.create().texOffs(32, 0)
-                        .addBox(-3.9F, -7.08F, -3.9F, 7.8F, 0.52F, 7.8F,
+                CubeListBuilder.create().texOffs(74, 0)
+                        .addBox(-3.79F, -7.16F, -3.79F, 7.58F, 0.58F, 7.58F,
                                 CubeDeformation.NONE), PartPose.ZERO);
-        head.addOrReplaceChild("brim_front",
-                CubeListBuilder.create().texOffs(0, 20)
-                        .addBox(-4.9F, -6.92F, -5.72F, 9.8F, 0.30F, 2.4F,
-                                new CubeDeformation(0.06F)), PartPose.ZERO);
-        head.addOrReplaceChild("brim_back",
-                CubeListBuilder.create().texOffs(0, 20)
-                        .addBox(-4.9F, -6.92F, 3.32F, 9.8F, 0.30F, 2.4F,
-                                new CubeDeformation(0.06F)), PartPose.ZERO);
-        head.addOrReplaceChild("brim_left",
-                CubeListBuilder.create().texOffs(40, 18)
-                        .addBox(-5.72F, -6.92F, -3.32F, 2.4F, 0.30F, 6.64F,
-                                new CubeDeformation(0.05F)), PartPose.ZERO);
-        head.addOrReplaceChild("brim_right",
-                CubeListBuilder.create().texOffs(40, 18)
-                        .addBox(3.32F, -6.92F, -3.32F, 2.4F, 0.30F, 6.64F,
-                                new CubeDeformation(0.05F)), PartPose.ZERO);
         head.addOrReplaceChild("feather_stem",
-                CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-0.28F, -9.45F, 0.45F, 0.28F, 1.35F, 0.30F, CubeDeformation.NONE),
-                PartPose.offsetAndRotation(0, 0, 0, 0, 0, -0.22F));
+                CubeListBuilder.create().texOffs(108, 0)
+                        .addBox(2.15F, -9.05F, -0.75F, 0.24F, 1.55F, 0.22F,
+                                CubeDeformation.NONE),
+                PartPose.offsetAndRotation(0, 0, 0, 0.0F, 0.0F, -0.30F));
         head.addOrReplaceChild("feather_tip",
-                CubeListBuilder.create().texOffs(52, 20)
-                        .addBox(-0.12F, -10.18F, 0.43F, 0.72F, 0.82F, 0.32F,
-                                new CubeDeformation(0.06F)),
-                PartPose.offsetAndRotation(0, 0, 0, 0, 0, -0.25F));
+                CubeListBuilder.create().texOffs(112, 0)
+                        .addBox(1.95F, -10.16F, -0.80F, 0.82F, 1.22F, 0.28F,
+                                new CubeDeformation(0.04F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0.0F, 0.0F, -0.30F));
 
-        return LayerDefinition.create(mesh, 64, 32);
+        return LayerDefinition.create(mesh, 128, 64);
     }
 
     @Override

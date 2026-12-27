@@ -38,8 +38,10 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
             "sports_visor_band", "sports_visor_bill",
             "chef_toque_crown", "chef_toque_band", "chef_toque_pleat_left", "chef_toque_pleat_right",
             "police_cap_crown", "police_cap_band", "police_cap_peak", "police_cap_badge",
-            "gambler_crown", "gambler_band", "gambler_brim_front", "gambler_brim_back",
-            "gambler_brim_left", "gambler_brim_right", "gambler_feather_stem", "gambler_feather_tip",
+            "gambler_crown", "gambler_band", "gambler_brim", "gambler_feather_stem", "gambler_feather_tip",
+            "glasses_left_top", "glasses_left_bottom", "glasses_left_outer", "glasses_left_inner",
+            "glasses_right_top", "glasses_right_bottom", "glasses_right_outer", "glasses_right_inner",
+            "glasses_bridge", "glasses_temple_left", "glasses_temple_right", "earring_left", "earring_right",
             "trilby_crown", "trilby_band", "trilby_peak",
             "bowler_crown", "bowler_band", "bowler_brim_front", "bowler_brim_back",
             "bowler_brim_left", "bowler_brim_right"
@@ -447,37 +449,54 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         // Gambler's wide-brim hat: tapered crown, ribbon, four-part brim and feather.
         headwear.addOrReplaceChild("gambler_crown",
                 CubeListBuilder.create().texOffs(80, 0)
-                        .addBox(-3.7F, -8.65F, -3.7F, 7.4F, 2.15F, 7.4F, new CubeDeformation(0.10F)),
-                PartPose.ZERO);
+                        .addBox(-3.7F, -8.62F, -3.7F, 7.4F, 2.25F, 7.4F,
+                                new CubeDeformation(0.08F)), PartPose.ZERO);
         headwear.addOrReplaceChild("gambler_band",
-                CubeListBuilder.create().texOffs(96, 0)
-                        .addBox(-3.9F, -7.08F, -3.9F, 7.8F, 0.52F, 7.8F, CubeDeformation.NONE),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("gambler_brim_front",
-                CubeListBuilder.create().texOffs(80, 20)
-                        .addBox(-4.9F, -6.92F, -5.72F, 9.8F, 0.30F, 2.4F, new CubeDeformation(0.06F)),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("gambler_brim_back",
-                CubeListBuilder.create().texOffs(80, 20)
-                        .addBox(-4.9F, -6.92F, 3.32F, 9.8F, 0.30F, 2.4F, new CubeDeformation(0.06F)),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("gambler_brim_left",
-                CubeListBuilder.create().texOffs(80, 32)
-                        .addBox(-5.72F, -6.92F, -3.32F, 2.4F, 0.30F, 6.64F, new CubeDeformation(0.05F)),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("gambler_brim_right",
-                CubeListBuilder.create().texOffs(80, 32)
-                        .addBox(3.32F, -6.92F, -3.32F, 2.4F, 0.30F, 6.64F, new CubeDeformation(0.05F)),
-                PartPose.ZERO);
+                CubeListBuilder.create().texOffs(80, 48)
+                        .addBox(-3.82F, -7.15F, -3.82F, 7.64F, 0.56F, 7.64F,
+                                CubeDeformation.NONE), PartPose.ZERO);
+        headwear.addOrReplaceChild("gambler_brim",
+                CubeListBuilder.create().texOffs(80, 72)
+                        .addBox(-5.12F, -6.92F, -5.12F, 10.24F, 0.30F, 10.24F,
+                                new CubeDeformation(0.04F)), PartPose.ZERO);
         headwear.addOrReplaceChild("gambler_feather_stem",
                 CubeListBuilder.create().texOffs(112, 48)
-                        .addBox(-0.28F, -9.45F, 0.45F, 0.28F, 1.35F, 0.30F, CubeDeformation.NONE),
+                        .addBox(-0.25F, -9.45F, 0.50F, 0.24F, 1.45F, 0.28F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(0, 0, 0, 0.0F, 0.0F, -0.22F));
         headwear.addOrReplaceChild("gambler_feather_tip",
                 CubeListBuilder.create().texOffs(112, 56)
-                        .addBox(-0.12F, -10.18F, 0.43F, 0.72F, 0.82F, 0.32F,
-                                new CubeDeformation(0.06F)),
+                        .addBox(-0.10F, -10.14F, 0.45F, 0.72F, 0.90F, 0.30F,
+                                new CubeDeformation(0.04F)),
                 PartPose.offsetAndRotation(0, 0, 0, 0.0F, 0.0F, -0.25F));
+
+        // Thin real geometry for eyeglass rims; lens tint remains on the face overlay.
+        headwear.addOrReplaceChild("glasses_left_top", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(-3.55F,-5.05F,-4.30F,3.05F,0.20F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_left_bottom", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(-3.55F,-3.55F,-4.30F,3.05F,0.20F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_left_outer", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(-3.55F,-4.88F,-4.30F,0.20F,1.50F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_left_inner", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(-0.70F,-4.88F,-4.30F,0.20F,1.50F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_right_top", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(0.50F,-5.05F,-4.30F,3.05F,0.20F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_right_bottom", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(0.50F,-3.55F,-4.30F,3.05F,0.20F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_right_outer", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(3.35F,-4.88F,-4.30F,0.20F,1.50F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_right_inner", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(0.50F,-4.88F,-4.30F,0.20F,1.50F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_bridge", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(-0.35F,-4.82F,-4.30F,0.70F,0.18F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_temple_left", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(-4.15F,-4.84F,-3.95F,0.18F,0.20F,4.65F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("glasses_temple_right", CubeListBuilder.create().texOffs(112, 0)
+                .addBox(3.97F,-4.84F,-3.95F,0.18F,0.20F,4.65F,CubeDeformation.NONE),PartPose.ZERO);
+
+        headwear.addOrReplaceChild("earring_left", CubeListBuilder.create().texOffs(112, 16)
+                .addBox(-4.22F,-2.35F,-0.48F,0.30F,0.48F,0.32F,CubeDeformation.NONE),PartPose.ZERO);
+        headwear.addOrReplaceChild("earring_right", CubeListBuilder.create().texOffs(112, 16)
+                .addBox(3.92F,-2.35F,-0.48F,0.30F,0.48F,0.32F,CubeDeformation.NONE),PartPose.ZERO);
 
         // Trilby: compact pinched crown with a short, sharply defined front brim.
         headwear.addOrReplaceChild("trilby_crown",
@@ -648,8 +667,18 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         boolean chefToque = wearingHat && headwearStyle == 23;
         for (String part : new String[]{"chef_toque_crown","chef_toque_band","chef_toque_pleat_left","chef_toque_pleat_right"}) setHeadwearPart(part, chefToque);
         boolean gamblerHat = wearingHat && headwearStyle == 25;
-        for (String part : new String[]{"gambler_crown","gambler_band","gambler_brim_front","gambler_brim_back",
-                "gambler_brim_left","gambler_brim_right","gambler_feather_stem","gambler_feather_tip"}) setHeadwearPart(part, gamblerHat);
+        for (String part : new String[]{"gambler_crown","gambler_band","gambler_brim",
+                "gambler_feather_stem","gambler_feather_tip"}) setHeadwearPart(part, gamblerHat);
+
+        boolean glasses = !hood && (headwearStyle == 9 || headwearStyle == 10);
+        for (String part : new String[]{"glasses_left_top","glasses_left_bottom","glasses_left_outer","glasses_left_inner",
+                "glasses_right_top","glasses_right_bottom","glasses_right_outer","glasses_right_inner",
+                "glasses_bridge","glasses_temple_left","glasses_temple_right"}) setHeadwearPart(part, glasses);
+
+        boolean earrings = !entity.isPoliceOfficer()
+                && Math.floorMod(entity.getAppearanceSeed() >>> 12, 100) < 8;
+        setHeadwearPart("earring_left", earrings);
+        setHeadwearPart("earring_right", earrings && Math.floorMod(entity.getAppearanceSeed() >>> 20, 3) != 0);
         boolean trilby = wearingHat && headwearStyle == 26;
         for (String part : new String[]{"trilby_crown","trilby_band","trilby_peak"}) setHeadwearPart(part, trilby);
         boolean bowler = wearingHat && headwearStyle == 27;
