@@ -108,6 +108,9 @@ public final class TargetDossierScreen extends Screen {
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.hair",
                 Component.translatable("career.huhumn.hair." + hairKey(offer.hairStyle())));
         y += 16;
+        drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.headwear",
+                Component.translatable("career.huhumn.headwear." + headwearKey(offer.headwearVariant())));
+        y += 16;
         drawDetail(graphics, left + 20, y, "gui.huhumn.dossier.clothing",
                 Component.translatable("career.huhumn.outfit." + outfitKey(offer.outfitVariant())));
         y += 16;
@@ -201,6 +204,9 @@ public final class TargetDossierScreen extends Screen {
         drawCompactDetail(graphics, leftColumn, contentTop + 100, columnWidth,
                 "gui.huhumn.dossier.occupation",
                 Component.translatable(offer.occupation().translationKey()));
+        drawCompactDetail(graphics, rightColumn, contentTop + 100, columnWidth,
+                "gui.huhumn.dossier.headwear",
+                Component.translatable("career.huhumn.headwear." + headwearKey(offer.headwearVariant())));
 
         int behaviourTop = contentTop + 129;
         graphics.fill(left + 8, behaviourTop, left + panelWidth - 8, behaviourTop + 44, 0xFF242A32);
@@ -281,6 +287,21 @@ public final class TargetDossierScreen extends Screen {
         };
     }
 
+    private static String headwearKey(int id) {
+        return switch (id) {
+            case 1 -> "baseball_cap"; case 2 -> "snapback"; case 3 -> "beanie";
+            case 4 -> "bucket_hat"; case 5 -> "flat_cap"; case 6 -> "pom_beanie";
+            case 7 -> "hard_hat"; case 8 -> "sun_hat"; case 9 -> "glasses";
+            case 10 -> "sunglasses"; case 11 -> "face_covering"; case 12 -> "scarf";
+            case 13 -> "headphones"; case 14 -> "beret"; case 15 -> "fedora";
+            case 16 -> "newsboy_cap"; case 17 -> "ushanka"; case 18 -> "cowboy_hat";
+            case 19 -> "trucker_cap"; case 20 -> "cycling_helmet"; case 21 -> "dock_beanie";
+            case 22 -> "sports_visor"; case 23 -> "chef_hat"; case 24 -> "police_cap";
+            case 25 -> "gambler_hat"; case 26 -> "trilby"; case 27 -> "bowler";
+            default -> "none";
+        };
+    }
+
     private static String outfitKey(int id) {
         return switch (id) {
             case 1 -> "zip_jacket";
@@ -338,6 +359,8 @@ public final class TargetDossierScreen extends Screen {
             case 53 -> "carpenter_overshirt";
             case 54 -> "quilted_bomber";
             case 55 -> "smart_blazer";
+            case 56 -> "denim_hoodie"; case 57 -> "striped_cardigan";
+            case 58 -> "courier_field_jacket"; case 59 -> "summer_shirt";
             default -> "casual_shirt";
         };
     }
