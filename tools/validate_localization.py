@@ -536,10 +536,6 @@ def main() -> int:
         print(f"Localization validation failed: {error}", file=sys.stderr)
         return 1
 
-
-if __name__ == "__main__":
-    raise SystemExit(main())
-
 REQUIRED_KEYS.update({
     "gui.huhumn.dossier.headwear",
     "item.huhumn.gambler_hat",
@@ -577,6 +573,9 @@ REQUIRED_KEYS.update({
     "career.huhumn.headwear.trilby",
     "career.huhumn.headwear.bowler",
 })
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 
 REQUIRED_KEYS.update({
     "gui.huhumn.dossier.headwear",
