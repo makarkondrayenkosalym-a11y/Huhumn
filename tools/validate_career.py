@@ -632,8 +632,9 @@ def main() -> int:
             "case 42 -> SECURITY_GUARD",
             "case 43 -> MEDICAL_WORKER",
             "case 44 -> PARK_RANGER",
-            "case 48, 50, 55 -> OFFICE_WORKER",
-            "case 52 -> COURIER",
+            "case 48, 50, 55, 57 -> OFFICE_WORKER",
+            "case 52, 58 -> COURIER",
+            "case 59 -> CAFE_WORKER",
             "case 53 -> CONSTRUCTION_WORKER",
             "default -> RESIDENT",
         ), "Deterministic clothing-based resident occupations")
