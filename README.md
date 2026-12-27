@@ -1,6 +1,6 @@
 # Huhumn
 
-## Current development version: 0.52.0 (verification pending)
+## Current release: 0.52.0
 
 The 0.52.0 player-disguise update adds two wearable street-clothing pieces to the city armory: an urban face mask for the head slot and a dark hoodie for the chest slot. Both items use custom inventory icons and a shared cosmetic streetwear armour material with zero defence.
 
@@ -8,7 +8,7 @@ When both pieces are equipped at the moment a civilian is killed, nearby witness
 
 The mask costs 75 career credits and the hoodie costs 125. The items are registered in the main creative tab and are available through the existing server-authoritative armory purchase flow. The network protocol remains **8**; no packet layout or saved-data fields were changed.
 
-**Verification status:** [GitHub Actions run #496](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52145656877), code commit `522f96cc9e3e9a8f55e591c967c72de9a217ce59`. RU/EN localisation, PNG integrity, career/suspicion regression checks and Java 17 Gradle build passed. At the last check, the dedicated Forge server startup smoke-test was still in progress, so the workflow had not completed and no JAR artifact had been uploaded. Do not treat 0.52.0 as a verified release yet.
+**Verified:** [GitHub Actions run #496](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52145656877), code commit `522f96cc9e3e9a8f55e591c967c72de9a217ce59` — **success**. Passed RU/EN localisation, PNG integrity, career/suspicion regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact **17990827122** contains `huhumn-0.52.0.jar`, **325,921 bytes**, SHA-256 `376e514a2638cdac0589410725adfa40f8b34408c1ceb7814536b091d85c798a`. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
 
 **Still requires manual client testing:** inspect mask/hoodie fit and texture placement on the player from all directions, confirm helmet/chestplate rendering and inventory icons in-game, and test the witness flow with both items equipped and with only one item equipped. Dedicated-server startup does not validate client rendering.
 
