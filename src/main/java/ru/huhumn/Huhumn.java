@@ -48,6 +48,7 @@ import ru.huhumn.network.ContractAcceptPacket;
 import ru.huhumn.network.GearPurchasePacket;
 import ru.huhumn.item.TacticalArmorMaterial;
 import ru.huhumn.item.CityCapArmorMaterial;
+import ru.huhumn.item.CityCapArmorItem;
 import ru.huhumn.item.CigaretteItem;
 import ru.huhumn.item.CoffeeItem;
 import ru.huhumn.item.CityNewspaperItem;
@@ -111,8 +112,8 @@ public class Huhumn {
             ITEMS.register("combat_boots", () -> new ArmorItem(TacticalArmorMaterial.INSTANCE,
                     ArmorItem.Type.BOOTS, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_CAP =
-            ITEMS.register("city_cap", () -> new ArmorItem(CityCapArmorMaterial.INSTANCE,
-                    ArmorItem.Type.HELMET, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+            ITEMS.register("city_cap", () -> new CityCapArmorItem(CityCapArmorMaterial.INSTANCE,
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
