@@ -365,7 +365,7 @@ def main() -> int:
             "graphics.enableScissor", "gui.huhumn.gear.scroll_hint",
         ), "Eight-entry armory with compact-screen scrolling")
         require(board_screen, (
-            "CareerProgression.perkTranslationKey(xp)", "career.huhumn.perk",
+            "CareerProgression.perkTranslationKey(xp)", "String perk=",
             "int first=top+104",
         ), "Visible career perk and updated contract-board layout")
         require(armor_material, (
