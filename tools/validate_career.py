@@ -267,6 +267,7 @@ def main() -> int:
             "private static final int COMPACT_LINE_HEIGHT = 9",
             "private boolean compactLayout()", "compactDetails()", "compactContentHeight()",
             "compactBehaviourComponents()", "font.split(component", "drawWrappedText(",
+            "Math.max(0, compactContentHeight() - viewportHeight)",
             "private int wrappedTextHeight(",
             "graphics.enableScissor(",
             "graphics.disableScissor()",

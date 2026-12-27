@@ -66,7 +66,7 @@ public final class TargetDossierScreen extends Screen {
         if (compact) {
             int viewportHeight = compactViewportBottom() - compactViewportTop();
             scrollOffset = Math.max(0, Math.min(scrollOffset,
-                    Math.max(0, COMPACT_CONTENT_HEIGHT - viewportHeight)));
+                    Math.max(0, compactContentHeight() - viewportHeight)));
         } else {
             scrollOffset = 0;
         }
