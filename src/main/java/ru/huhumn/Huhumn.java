@@ -49,6 +49,8 @@ import ru.huhumn.network.GearPurchasePacket;
 import ru.huhumn.item.TacticalArmorMaterial;
 import ru.huhumn.item.CityCapArmorMaterial;
 import ru.huhumn.item.CityCapArmorItem;
+import ru.huhumn.item.GamblerHatArmorItem;
+import ru.huhumn.item.GamblerHatArmorMaterial;
 import ru.huhumn.item.CigaretteItem;
 import ru.huhumn.item.FirstAidKitItem;
 import ru.huhumn.item.AdrenalineInjectorItem;
@@ -116,6 +118,9 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_CAP =
             ITEMS.register("city_cap", () -> new CityCapArmorItem(CityCapArmorMaterial.INSTANCE,
                     new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> GAMBLER_HAT =
+            ITEMS.register("gambler_hat", () -> new GamblerHatArmorItem(GamblerHatArmorMaterial.INSTANCE,
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
@@ -158,6 +163,7 @@ public class Huhumn {
                     .displayItems((parameters, output) -> {
                         output.accept(HUMAN_NPC_SPAWN_EGG.get());
                         output.accept(CITY_CAP.get());
+                        output.accept(GAMBLER_HAT.get());
                         output.accept(TACTICAL_HELMET.get());
                         output.accept(BALLISTIC_VEST.get());
                         output.accept(FIELD_TROUSERS.get());
