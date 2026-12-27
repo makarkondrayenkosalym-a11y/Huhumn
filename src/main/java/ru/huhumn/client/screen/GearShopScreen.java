@@ -66,7 +66,7 @@ public final class GearShopScreen extends Screen {
     private int panelWidth() { return Math.max(1, Math.min(540, width - 16)); }
     private int panelHeight() { return Math.max(120, Math.min(360, height - 12)); }
     private boolean compactLayout() { return panelWidth() < 390; }
-    private int cardHeight() { return compactLayout() ? 38 : 56; }
+    private int cardHeight() { return compactLayout() ? 60 : 74; }
     private int cardGap() { return compactLayout() ? 4 : 7; }
 
     @Override
@@ -90,7 +90,7 @@ public final class GearShopScreen extends Screen {
             int row = i / columns;
             int x = left + 12 + col * (cw + gap);
             int y = grid + row * (ch + gap) - scrollOffset;
-            int buttonY = compact ? y + 10 : y + 35;
+            int buttonY = y + (ch - 23);
             buyButtons.add(addRenderableWidget(Button.builder(
                     Component.translatable("gui.huhumn.gear.buy"),
                     button -> Huhumn.NETWORK.sendToServer(new GearPurchasePacket(entry.id())))
@@ -150,7 +150,7 @@ public final class GearShopScreen extends Screen {
             int x = left + 12 + col * (cw + gap);
             int y = gridTop() + row * (ch + gap) - scrollOffset;
             int buttonWidth = Math.max(52, Math.min(72, cw / 3));
-            int buttonY = y + (compactLayout() ? 10 : 35);
+            int buttonY = y + (cardHeight() - 23);
             Button button = buyButtons.get(i);
             button.setX(x + cw - buttonWidth - 7);
             button.setY(buttonY);
@@ -171,6 +171,16 @@ public final class GearShopScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    private int drawWrappedText(GuiGraphics graphics, Component component, int x, int y,
+                                int maxWidth, int color) {
+        var lines = font.split(component, Math.max(1, maxWidth));
+        for (var line : lines) {
+            graphics.drawString(font, line, x, y, color, false);
+            y += 9;
+        }
+        return y;
     }
 
     @Override
@@ -228,16 +238,16 @@ public final class GearShopScreen extends Screen {
             graphics.fill(x, y, x + cw, y + ch, hovered ? HOVER : CARD);
             graphics.fill(x, y, x + 2, y + ch, 0xFF65764E);
 
-            int iconY = compact ? y + 10 : y + 18;
+            int iconY = y + (ch - 16) / 2;
             graphics.renderItem(new ItemStack(entry.item()), x + 8, iconY);
+            int buttonWidth = Math.max(52, Math.min(72, cw / 3));
             int textX = x + 36;
-            int textWidth = Math.max(1, cw - 112);
-            String name = Component.translatable("item.huhumn." + entry.id()).getString();
-            String description = Component.translatable("gui.huhumn.gear.description." + entry.id()).getString();
-            graphics.drawString(font, font.plainSubstrByWidth(name, textWidth),
-                    textX, y + (compact ? 3 : 5), 0xFFF3F0EA, false);
-            graphics.drawString(font, font.plainSubstrByWidth(description, textWidth),
-                    textX, y + (compact ? 14 : 18), MUTED, false);
+            int textWidth = Math.max(1, cw - 36 - buttonWidth - 14);
+            Component name = Component.translatable("item.huhumn." + entry.id());
+            Component description = Component.translatable("gui.huhumn.gear.description." + entry.id());
+            drawWrappedText(graphics, name, textX, y + 4, textWidth, 0xFFF3F0EA);
+            int descriptionEnd = drawWrappedText(graphics, description, textX,
+                    y + 16, textWidth, MUTED);
 
             boolean creative = Minecraft.getInstance().player != null
                     && Minecraft.getInstance().player.getAbilities().instabuild;
@@ -250,9 +260,9 @@ public final class GearShopScreen extends Screen {
                     : !affordable
                     ? Component.translatable("gui.huhumn.gear.low_credits").getString()
                     : Component.translatable("gui.huhumn.gear.price", entry.price()).getString();
+            int stateY = Math.max(y + ch - 18, descriptionEnd + 2);
             graphics.drawString(font, font.plainSubstrByWidth(state, textWidth),
-                    textX, y + (compact ? 26 : 34),
-                    unlocked && affordable ? 0xFFD9C18F : 0xFFD07E70, false);
+                    textX, stateY, unlocked && affordable ? 0xFFD9C18F : 0xFFD07E70, false);
         }
         graphics.disableScissor();
         super.render(graphics, mouseX, mouseY, partialTick);
