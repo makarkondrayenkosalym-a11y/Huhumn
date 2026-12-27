@@ -264,8 +264,10 @@ def main() -> int:
             "offer.routine()", "headwearKey(offer.headwearVariant())",
             "routine.hoursTranslationKey()",
             "ROUTINE_CONTRACT_BONUS",
-            "private static final int COMPACT_CONTENT_HEIGHT",
-            "private boolean compactLayout()",
+            "private static final int COMPACT_LINE_HEIGHT = 9",
+            "private boolean compactLayout()", "compactDetails()", "compactContentHeight()",
+            "compactBehaviourComponents()", "font.split(component", "drawWrappedText(",
+            "private int wrappedTextHeight(",
             "graphics.enableScissor(",
             "graphics.disableScissor()",
             "public boolean mouseScrolled(",
@@ -308,8 +310,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.46.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.46.0")
+        if "mod_version=0.47.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.47.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -379,6 +381,9 @@ def main() -> int:
             '"first_aid_kit"', '"adrenaline_injector"', '"spyglass"', '"gambler_hat"', "Items.SPYGLASS", "scrollOffset",
             "mouseScrolled(double mouseX, double mouseY, double delta)",
             "graphics.enableScissor", "gui.huhumn.gear.scroll_hint",
+            "cardHeight() { return compactLayout() ? 60 : 74; }",
+            "drawWrappedText(graphics, description", "font.split(component",
+            "cw - 36 - buttonWidth - 14", "y + (ch - 23)",
         ), "Nine-entry armory with compact-screen scrolling")
         require(board_screen, (
             "CareerProgression.perkTranslationKey(xp)", "String perk=",
@@ -388,8 +393,9 @@ def main() -> int:
         ), "Visible career perks, stakeout progress and updated contract-board layout")
         require(dossier, (
             "gui.huhumn.dossier.stakeout_note", "CareerManager.STAKEOUT_REWARD_CREDITS",
-            "COMPACT_CONTENT_HEIGHT = 180",
-        ), "Dossier explains the optional stakeout objective and reward")
+            "compactContentHeight()", "compactBehaviourHeight(contentWidth)",
+            "private int drawCompactDetail(", "font.split(component",
+        ), "Dossier explains optional stakeout objective with dynamic responsive layout")
         require(armor_material, (
             "implements ArmorMaterial", "getDurabilityForType", "getDefenseForType",
             'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
@@ -485,8 +491,11 @@ def main() -> int:
             "case 14 ->", "case 15 ->", "case 16 ->",
             "case 17 ->", "case 18 ->", "case 19 ->", "case 20 ->", "case 21 ->",
             "case 22 ->", "case 23 ->", "drawPoliceCapHeadwear", "drawHairOuterLayer",
-            "drawFullBodyFinishing", "limb(img,4,52,pantsMid)",
-            "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
+            "drawFullBodyFinishing", "drawFabricMicrotexture(img, seed)",
+            "ribbonPalette", "case 56 -> { // denim hoodie", "case 57 -> { // cardigan",
+            "case 58 -> { // courier field jacket", "case 59 -> { // summer shirt",
+            "limb(img,4,52,pantsMid)", "limb(img,52,52,shirtMid)",
+            "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
         ), "56 detailed all-side outfit styles, independent headwear palette and face details")
         require(coffee_item, (
             "UseAnim.DRINK", "MobEffects.MOVEMENT_SPEED", "20*25",
@@ -693,8 +702,11 @@ def main() -> int:
         require(skin_texture, (
             "Subtle cheek/jaw shading", "{28,24,21}", "{43,69,98}",
             "HEADWEAR_COLORS", "EYE_COLORS", "drawHairOuterLayer",
-            "drawFullBodyFinishing", "limb(img,4,52,pantsMid)",
-            "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
+            "drawFullBodyFinishing", "drawFabricMicrotexture(img, seed)",
+            "ribbonPalette", "case 56 -> { // denim hoodie", "case 57 -> { // cardigan",
+            "case 58 -> { // courier field jacket", "case 59 -> { // summer shirt",
+            "limb(img,4,52,pantsMid)", "limb(img,52,52,shirtMid)",
+            "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
         ), "All-side skin, hair and clothing UVs, independent hat palette, eyes and beard details")
         require(npc_hair_layer, (
             "entity.getAppearance()", "PONYTAIL_PARTS", "BUN_PARTS", "CURL_PARTS",
@@ -781,10 +793,10 @@ def main() -> int:
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
             "six deterministic routines, bounded daily POI destinations, XP ranks, tactical armory, "
             "ambient smoking, weighted street robbery rewards, supplies shop, "
-            "56 civilian wardrobe styles, new accessories, six urban props and daily recycling, "
+            "60 civilian wardrobe styles, 27 headwear IDs, richer material grain, six urban props and daily recycling, "
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
-            f"{len(packet_ids)} unique network IDs (protocol 6), "
+            f"{len(packet_ids)} unique network IDs (protocol 7), "
             f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases."
         )
         return 0
