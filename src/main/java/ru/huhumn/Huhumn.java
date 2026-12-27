@@ -65,7 +65,7 @@ import java.util.List;
 @Mod(Huhumn.MOD_ID)
 public class Huhumn {
     public static final String MOD_ID = "huhumn";
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "7";
     public static final SimpleChannel NETWORK = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MOD_ID, "main"),
             () -> PROTOCOL_VERSION,
