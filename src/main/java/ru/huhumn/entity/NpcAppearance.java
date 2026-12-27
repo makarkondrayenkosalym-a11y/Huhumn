@@ -8,6 +8,7 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
                             int bodyAccessoryVariant) {
     public static final int OUTFIT_VARIANTS = 56;
     public static final int HEADWEAR_VARIANTS = 24;
+    public static final int HAIR_STYLES = 18;
 
     public static NpcAppearance fromSeed(int seed) {
         Random random = new Random(seed);
@@ -66,6 +67,9 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         if (headwear == 0 && extendedHeadwearRoll < 7) {
             headwear = 14 + wardrobe.nextInt(10);
         }
+        // Keep all old identity rolls untouched; six new styles use one late roll.
+        int extendedHairRoll = wardrobe.nextInt(100);
+        if (extendedHairRoll < 24) hair = 12 + wardrobe.nextInt(6);
         return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
 

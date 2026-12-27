@@ -22,6 +22,8 @@ public final class NpcSkinTexture {
     // Wide 3D hats need UV space beyond the standard 64x64 skin.
     private static final Map<String, ResourceLocation> HEADWEAR_CACHE =
             new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
+    private static final Map<String, ResourceLocation> HAIR_CACHE =
+            new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
     private static final int[][] SKIN = {
         {238,190,150},{214,160,116},{185,125,83},{139,88,59},
         {245,211,178},{170,119,88},{112,75,58},{224,177,139},
@@ -83,6 +85,46 @@ public final class NpcSkinTexture {
         return created;
     }
 
+
+
+    /** Independent 64x64 material atlas for all 3D hairstyle components. */
+    public static synchronized ResourceLocation getHairTexture(HumanNpcEntity entity) {
+        int seed = entity.getAppearanceSeed();
+        String key = Integer.toUnsignedString(seed);
+        ResourceLocation cached = HAIR_CACHE.get(key);
+        if (cached != null) return cached;
+        ResourceLocation created = createHairTexture(seed, key);
+        HAIR_CACHE.put(key, created);
+        if (HAIR_CACHE.size() > MAX_CACHED_TEXTURES) {
+            Iterator<Map.Entry<String, ResourceLocation>> iterator = HAIR_CACHE.entrySet().iterator();
+            ResourceLocation evicted = iterator.next().getValue();
+            iterator.remove();
+            Minecraft.getInstance().getTextureManager().release(evicted);
+        }
+        return created;
+    }
+
+    private static ResourceLocation createHairTexture(int seed, String key) {
+        NpcAppearance appearance = NpcAppearance.fromSeed(seed);
+        int[] base = HAIR[Math.floorMod(appearance.hairStyle() + seed / 17, HAIR.length)];
+        int[] highlight = shade(base, 1.16F);
+        int[] mid = shade(base, 0.91F);
+        int[] shadow = shade(base, 0.68F);
+        NativeImage image = new NativeImage(64, 64, true);
+        for (int y = 0; y < 64; y++) {
+            for (int x = 0; x < 64; x++) {
+                int strand = Math.floorMod(x + y / 3 + (seed >>> 4), 17);
+                int grain = (x * 13 + y * 7 + (seed >>> 2)) & 15;
+                int[] color = base;
+                if (strand == 0 || grain == 0) color = highlight;
+                else if (strand == 1 || strand == 2 || grain == 1) color = shadow;
+                else if (grain == 2 || grain == 3) color = mid;
+                image.setPixelRGBA(x, y, rgba(color, 255));
+            }
+        }
+        DynamicTexture texture = new DynamicTexture(image);
+        return Minecraft.getInstance().getTextureManager().register("huhumn/npc_hair_" + key, texture);
+    }
 
     /** Returns the independent 128x128 atlas used by all 3D headwear geometry. */
     public static synchronized ResourceLocation getHeadwearTexture(HumanNpcEntity entity) {
@@ -212,7 +254,7 @@ public final class NpcSkinTexture {
         rect(img,23,8,1,8,shade(hair,.64F));
         // Hairline and fringe are painted on the FRONT face (not only on the top UV).
         rect(img,8,8,8,2,hair);
-        switch (Math.floorMod(a.hairStyle(),12)) {
+        switch (Math.floorMod(a.hairStyle(), NpcAppearance.HAIR_STYLES)) {
             case 0 -> { }                                               // neat short cut
             case 1 -> rect(img,8,10,4,1,hair);                         // left fringe
             case 2 -> rect(img,12,10,4,1,hair);                        // right fringe
@@ -224,7 +266,14 @@ public final class NpcSkinTexture {
             case 8 -> { rect(img,0,8,4,8,hair); rect(img,20,8,4,8,hair); }
             case 9 -> { rect(img,8,10,8,1,hair); rect(img,0,9,3,7,hair); rect(img,21,9,3,7,hair); }
             case 10 -> { rect(img,11,0,2,8,hair); rect(img,10,10,4,1,hair); }
-            default -> { rect(img,8,10,8,2,hair); rect(img,0,9,3,7,hair); rect(img,21,9,3,7,hair); }
+            case 11 -> { rect(img,8,10,8,2,hair); rect(img,0,9,3,7,hair); rect(img,21,9,3,7,hair); }
+            case 12 -> { rect(img,8,10,8,1,hair); rect(img,8,9,2,1,shade(hair,.82F)); }
+            case 13 -> rect(img,10,10,4,2,hair);
+            case 14 -> { rect(img,8,10,8,2,hair); rect(img,0,10,2,6,hair); rect(img,22,10,2,6,hair); }
+            case 15 -> { rect(img,8,10,8,1,hair); rect(img,0,10,2,6,hair); rect(img,22,10,2,6,hair); }
+            case 16 -> { rect(img,8,10,8,1,hair); rect(img,0,9,3,7,hair); rect(img,21,9,3,7,hair); }
+            case 17 -> { rect(img,8,9,8,1,hair); px(img,9,8,rgba(hair,255)); px(img,12,8,rgba(hair,255)); px(img,15,8,rgba(hair,255)); }
+            default -> { }
         }
         // Subtle cheek/jaw shading keeps the 8x8 face readable without leaving the vanilla UV.
         rect(img,8,8,1,8,shade(skin,.90F));
@@ -501,17 +550,19 @@ public final class NpcSkinTexture {
         rect(img,40,8,8,1,hair);
         rect(img,40,9,8,1,side);
         // Longer cuts wrap down the temples and rear of the head, not just the forehead.
-        if (hairStyle == 3 || hairStyle == 8 || hairStyle == 9 || hairStyle == 11) {
+        if (hairStyle == 3 || hairStyle == 8 || hairStyle == 9 || hairStyle == 11 || hairStyle == 12 || hairStyle == 15 || hairStyle == 16) {
             rect(img,32,8,8,8,side);
             rect(img,48,8,8,8,side);
             rect(img,56,8,8,8,deep);
         }
-        switch (Math.floorMod(hairStyle,12)) {
+        switch (Math.floorMod(hairStyle, NpcAppearance.HAIR_STYLES)) {
             case 1,5 -> rect(img,40,9,4,2,hair);
             case 2 -> rect(img,44,9,4,2,hair);
-            case 3,8,9,11 -> { rect(img,40,9,8,2,hair); rect(img,32,8,8,8,side); rect(img,48,8,8,8,side); }
-            case 6 -> rect(img,40,9,8,3,hair);
+            case 3,8,9,11,12,15,16 -> { rect(img,40,9,8,2,hair); rect(img,32,8,8,8,side); rect(img,48,8,8,8,side); }
+            case 6,14 -> rect(img,40,9,8,3,hair);
             case 10 -> rect(img,43,0,2,8,deep);
+            case 13 -> rect(img,42,9,4,2,hair);
+            case 17 -> { rect(img,40,9,8,1,hair); px(img,42,8,rgba(hair,255)); px(img,45,8,rgba(hair,255)); }
             default -> { }
         }
     }
