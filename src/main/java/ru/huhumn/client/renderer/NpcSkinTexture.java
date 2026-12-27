@@ -61,7 +61,8 @@ public final class NpcSkinTexture {
         {170,92,47}, {68,75,92}, {113,108,97}, {74,58,43}
     };
     private static final int[][] EYE_COLORS = {
-        {45,34,27}, {68,48,31}, {62,82,91}, {65,93,67}, {99,75,49}
+        {45,34,27}, {68,48,31}, {62,82,91}, {65,93,67}, {99,75,49},
+        {38,56,48}, {107,74,43}, {73,91,117}, {133,91,67}
     };
 
     private NpcSkinTexture() {}
@@ -189,6 +190,8 @@ public final class NpcSkinTexture {
             drawCivilianHeadwear(image, variant, seed);
         }
         if (variant >= 25 && variant <= 27) drawNewHeadwearAtlas(image, variant, seed, cloth);
+        boolean eyewear = variant == 9 || variant == 10 || entity.getAppearance().faceVariant() == 5;
+        drawFaceAccessoryAtlas(image, eyewear, seed);
         // Wide crown boxes reach U=64..76. Continue the rear panel rather than sampling
         // neighbouring player-skin UVs, face pixels or transparent atlas edges.
         for (int y = 0; y < 32; y++) {
@@ -208,17 +211,43 @@ public final class NpcSkinTexture {
         if (variant == 25) {
             int[] brim = shade(cloth, .62F);
             rect128(img,80,0,32,20,cloth);
-            rect128(img,80,12,32,5,shadow);
-            rect128(img,96,0,24,17,ribbon);
-            rect128(img,80,20,24,8,brim);
-            rect128(img,80,32,24,16,brim);
-            rect128(img,112,48,16,8,new int[]{133,78,48});
-            rect128(img,112,56,16,8,highlight);
-            rect128(img,86,5,5,3,new int[]{221,184,105});
-            rect128(img,87,6,3,1,ribbon);
-            rect128(img,96,15,24,1,shade(ribbon,.64F));
-            for (int x=82;x<108;x+=4) px(img,x,15,rgba(highlight,255));
-            for (int x=82;x<104;x+=4) px(img,x,25,rgba(highlight,255));
+            rect128(img,80,8,32,3,shade(cloth,.78F));
+            rect128(img,81,1,1,7,highlight);
+            rect128(img,107,1,1,7,shadow);
+            rect128(img,94,1,1,7,shadow);
+            rect128(img,82,17,28,1,shadow);
+            for (int x=84;x<108;x+=6) px(img,x,9,rgba(highlight,255));
+
+            rect128(img,80,48,32,16,ribbon);
+            rect128(img,80,49,32,1,shade(ribbon,1.25F));
+            rect128(img,80,62,32,1,shade(ribbon,.58F));
+            rect128(img,84,53,5,6,new int[]{215,177,91});
+            rect128(img,85,54,3,4,new int[]{80,49,39});
+            rect128(img,86,55,1,2,new int[]{225,190,115});
+            for (int x=82;x<110;x+=4) px(img,x,60,rgba(shade(ribbon,1.32F),255));
+
+            rect128(img,80,72,42,21,brim);
+            rect128(img,91,72,20,10,shade(cloth,.72F));
+            rect128(img,91,83,20,10,shade(cloth,.55F));
+            for (int x=82;x<120;x+=4) {
+                px(img,x,73,rgba(highlight,255));
+                px(img,x,92,rgba(shadow,255));
+            }
+            for (int y=75;y<91;y+=4) {
+                px(img,81,y,rgba(shadow,255));
+                px(img,120,y,rgba(highlight,255));
+            }
+
+            rect128(img,112,48,16,8,new int[]{135,89,52});
+            rect128(img,113,49,13,1,new int[]{224,198,145});
+            rect128(img,114,50,10,1,new int[]{194,154,99});
+            rect128(img,116,51,8,1,new int[]{231,211,167});
+            rect128(img,118,52,6,1,new int[]{193,151,91});
+            rect128(img,120,53,4,1,new int[]{231,210,165});
+            rect128(img,112,56,16,8,new int[]{126,82,50});
+            rect128(img,114,56,2,7,new int[]{211,180,123});
+            rect128(img,116,57,9,1,new int[]{233,215,174});
+            rect128(img,118,58,7,1,new int[]{190,150,91});
         } else if (variant == 26) {
             int[][] bands = {{66,43,37},{73,49,39},{54,43,35},{87,64,45}};
             int[] band = bands[Math.floorMod(seed >>> 6, bands.length)];
@@ -240,6 +269,22 @@ public final class NpcSkinTexture {
             rect128(img,100,98,2,2,new int[]{170,145,111});
             for (int x=82;x<108;x+=6) px(img,x,111,rgba(highlight,255));
         }
+    }
+
+    private static void drawFaceAccessoryAtlas(NativeImage img, boolean eyewear, int seed) {
+        if (eyewear) {
+            int[] frame = Math.floorMod(seed >>> 8,4) == 0
+                    ? new int[]{113,83,55} : new int[]{39,43,48};
+            rect128(img,112,0,16,16,frame);
+            rect128(img,113,1,14,1,shade(frame,1.35F));
+            rect128(img,113,14,14,1,shade(frame,.58F));
+        }
+        int[][] metals={{212,178,102},{194,198,203},{184,116,75},{220,207,167}};
+        int[] metal=metals[Math.floorMod(seed >>> 18,metals.length)];
+        rect128(img,112,16,16,16,metal);
+        rect128(img,113,17,14,1,shade(metal,1.25F));
+        rect128(img,113,30,14,1,shade(metal,.55F));
+        rect128(img,117,20,6,8,shade(metal,.82F));
     }
 
     private static void drawPoliceCapHeadwear(NativeImage img) {
@@ -929,20 +974,13 @@ public final class NpcSkinTexture {
                 rect(img,48,12,8,3,straw);
                 rect(img,56,12,8,3,strawDark);
             }
-            case 9 -> { // dark frames with clear lenses; glasses stay a rare separate accessory
-                int[] frame = new int[]{39,43,47};
-                int[] lens = new int[]{145,181,190};
-                rect(img,40,11,3,1,frame); rect(img,44,11,3,1,frame);
-                rect(img,40,12,1,2,frame); rect(img,46,12,1,2,frame);
-                rect(img,42,12,1,1,lens); rect(img,44,12,1,1,lens);
-                rect(img,43,12,2,1,frame);
+            case 9 -> { // clear lenses under the real 3D frames
+                rect(img,41,12,2,1,new int[]{145,181,190});
+                rect(img,45,12,2,1,new int[]{145,181,190});
             }
-            case 10 -> { // modern sunglasses with teal reflective lenses
-                int[] frame = new int[]{28,31,38};
-                int[] lens = new int[]{78,122,135};
-                rect(img,40,11,4,3,frame); rect(img,44,11,4,3,frame);
-                rect(img,41,12,2,1,lens); rect(img,45,12,2,1,lens);
-                rect(img,43,12,2,1,frame);
+            case 10 -> { // tinted lenses under the real 3D frames
+                rect(img,41,12,2,2,new int[]{48,72,83});
+                rect(img,45,12,2,2,new int[]{48,72,83});
                 px(img,41,12,rgba(180,212,208,255));
             }
             case 11 -> { // fabric face covering; wraps around the cheek edge
@@ -1135,71 +1173,93 @@ public final class NpcSkinTexture {
 
     private static void drawFaceDetails(NativeImage img, int variant, int[] skin, int[] hair,
                                         boolean female, int seed) {
-        int[] eyeTone = EYE_COLORS[Math.floorMod(seed >>> 3, EYE_COLORS.length)];
-        int eye = rgba(shade(eyeTone, .76F),255);
-        int brow = rgba(shade(hair,0.82F),255);
-        int mouth = rgba(115,55,55,255);
-        // Pixel-scale nose bridge and lower-eye shading keep faces readable from close range.
+        int expression = Math.floorMod(variant, 10);
+        int eyeStyle = Math.floorMod(seed >>> 12, 6);
+        int[] iris = EYE_COLORS[Math.floorMod(seed >>> 3, EYE_COLORS.length)];
+        int[] pupil = shade(iris, 0.48F);
+        int[] sclera = new int[]{241, 231, 211};
+        int[] brow = shade(hair, 0.82F);
+        int[] lowerLid = shade(skin, 0.78F);
+        int[] mouth = new int[]{115, 55, 55};
+
+        // Vanilla's 8x8 face UV is tiny, so eyes use paired 2x2 pixel clusters rather than isolated dots.
+        rect(img, 9, 10, 2, 1, brow);
+        rect(img, 13, 10, 2, 1, brow);
+        switch (expression) {
+            case 1 -> { px(img, 9, 9, rgba(brow,255)); px(img, 14, 9, rgba(brow,255)); }
+            case 2 -> { rect(img, 9, 11, 2, 1, shade(brow,.82F)); rect(img, 13, 11, 2, 1, shade(brow,.82F)); }
+            case 3 -> { rect(img, 9, 10, 2, 1, shade(brow,.70F)); px(img, 14, 11, rgba(brow,255)); }
+            case 4 -> { px(img, 9, 11, rgba(brow,255)); px(img, 14, 11, rgba(brow,255)); }
+            case 8 -> { rect(img, 9, 9, 2, 1, brow); rect(img, 13, 9, 2, 1, brow); }
+            default -> { }
+        }
+
+        // Six seed-stable eye forms: open, narrow, almond, hooded, bright and relaxed.
+        switch (eyeStyle) {
+            case 0 -> {
+                rect(img, 9, 12, 2, 1, sclera); rect(img, 13, 12, 2, 1, sclera);
+                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
+                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
+            }
+            case 1 -> {
+                rect(img, 9, 12, 2, 1, shade(iris,.76F));
+                rect(img, 13, 12, 2, 1, shade(iris,.76F));
+                px(img, 10, 12, rgba(pupil,255)); px(img, 14, 12, rgba(pupil,255));
+            }
+            case 2 -> {
+                rect(img, 9, 12, 2, 1, sclera); rect(img, 13, 12, 2, 1, sclera);
+                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
+                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
+                px(img, 9, 12, rgba(new int[]{255,246,226},255));
+            }
+            case 3 -> {
+                rect(img, 9, 12, 2, 1, lowerLid); rect(img, 13, 12, 2, 1, lowerLid);
+                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
+                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
+            }
+            case 4 -> {
+                rect(img, 9, 12, 2, 1, sclera); rect(img, 13, 12, 2, 1, sclera);
+                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
+                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
+                px(img, 9, 12, rgba(new int[]{255,249,235},255));
+            }
+            default -> {
+                rect(img, 9, 12, 2, 1, shade(iris,.62F));
+                rect(img, 13, 12, 2, 1, shade(iris,.62F));
+                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
+            }
+        }
+
         px(img,12,13,rgba(shade(skin,1.10F),255));
         px(img,11,13,rgba(shade(skin,.92F),255));
         px(img,13,13,rgba(shade(skin,.88F),255));
-        switch (Math.floorMod(variant, 10)) {
-            case 0 -> { // neutral
-                px(img,10,12,eye); px(img,13,12,eye);
-                rect(img,11,15,2,1,new int[]{115,55,55});
-            }
-            case 1 -> { // friendly, slightly raised brows
-                px(img,10,12,eye); px(img,13,12,eye);
-                px(img,10,11,brow); px(img,13,11,brow);
-                rect(img,11,15,2,1,new int[]{135,70,70});
-            }
-            case 2 -> { // tired, lowered eyelids
-                rect(img,9,12,2,1,brow); rect(img,13,12,2,1,brow);
-                px(img,10,13,eye); px(img,13,13,eye);
-                rect(img,11,15,2,1,mouth);
-            }
-            case 3 -> { // stern
-                px(img,10,12,eye); px(img,13,12,eye);
-                rect(img,9,11,2,1,brow); rect(img,13,11,2,1,brow);
-                rect(img,11,15,2,1,rgba(85,45,45,255));
-            }
-            case 4 -> { // worried
-                px(img,10,12,eye); px(img,13,12,eye);
-                px(img,9,11,brow); px(img,14,11,brow);
-                rect(img,11,15,2,1,rgba(100,50,50,255));
-            }
-            case 5 -> { // glasses
-                px(img,10,12,eye); px(img,13,12,eye);
-                rect(img,9,11,3,3,brow); rect(img,13,11,3,3,brow);
-                px(img,10,12,eye); px(img,13,12,eye);
-                rect(img,11,15,2,1,mouth);
-            }
-            case 6 -> { // smiling eyes
-                rect(img,9,12,2,1,brow); rect(img,13,12,2,1,brow);
-                rect(img,11,15,2,1,rgba(145,75,75,255));
-            }
-            case 7 -> { // freckles
-                px(img,10,12,eye); px(img,13,12,eye);
-                px(img,9,14,rgba(155,95,75,255)); px(img,14,14,rgba(155,95,75,255));
-                rect(img,11,15,2,1,mouth);
-            }
-            case 8 -> { // surprised
-                px(img,10,12,eye); px(img,13,12,eye);
-                px(img,10,11,brow); px(img,13,11,brow);
-                rect(img,11,14,2,2,rgba(95,45,45,255));
-            }
-            default -> { // calm, narrow eyes
-                rect(img,10,12,1,1,eye); rect(img,13,12,1,1,eye);
-                rect(img,11,15,2,1,mouth);
-            }
+
+        switch (expression) {
+            case 0 -> rect(img,11,15,2,1,mouth);
+            case 1,5,6 -> { rect(img,11,15,2,1,new int[]{145,72,72}); px(img,12,14,rgba(new int[]{145,72,72},255)); }
+            case 2,3,4 -> rect(img,11,15,2,1,new int[]{95,48,48});
+            case 8 -> rect(img,11,14,2,2,new int[]{95,45,45});
+            default -> rect(img,11,15,2,1,shade(mouth,.86F));
         }
-        if (female && variant % 4 == 0) {
-            px(img,9,14,rgba(170,105,105,255));
-            px(img,14,14,rgba(170,105,105,255));
+
+        int mark = Math.floorMod(seed >>> 19, 100);
+        if (mark < 8) {
+            px(img,9,14,rgba(new int[]{158,100,78},255));
+            px(img,14,14,rgba(new int[]{158,100,78},255));
+        } else if (mark < 12) {
+            px(img,14,14,rgba(shade(skin,.62F),255));
+        }
+        if (Math.floorMod(seed >>> 25,100) < 3) {
+            px(img,13,13,rgba(new int[]{217,181,111},255));
+        }
+        if (female && expression % 4 == 0) {
+            px(img,9,14,rgba(new int[]{177,105,104},255));
+            px(img,14,14,rgba(new int[]{177,105,104},255));
         }
     }
 
     /**
+     * Adds small, high-contrast clothing motifs    /**
      * Adds small, high-contrast clothing motifs to the front torso UV.
      * Every motif stays inside the 8x12 torso face, so it cannot bleed onto
      * the head, arms or neighbouring skin faces.
