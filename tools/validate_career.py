@@ -51,6 +51,8 @@ def main() -> int:
         gear_packet = read("src/main/java/ru/huhumn/network/GearPurchasePacket.java")
         progression = read("src/main/java/ru/huhumn/career/CareerProgression.java")
         gear_screen = read("src/main/java/ru/huhumn/client/screen/GearShopScreen.java")
+        city_cap_item = read("src/main/java/ru/huhumn/item/CityCapArmorItem.java")
+        city_cap_model = read("src/main/java/ru/huhumn/client/renderer/CityCapArmorModel.java")
         armor_material = read("src/main/java/ru/huhumn/item/TacticalArmorMaterial.java")
         smoking_item = read("src/main/java/ru/huhumn/item/CigaretteItem.java")
         robbery_rewards = read("src/main/java/ru/huhumn/entity/StreetRobberyRewards.java")
@@ -298,8 +300,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.41.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.41.0")
+        if "mod_version=0.42.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.42.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -320,7 +322,7 @@ def main() -> int:
         require(career, (
             "public static boolean purchaseGear(ServerPlayer player, String gearId)",
             "private static GearSpec gearSpec(String id)",
-            'case "tactical_helmet"', 'case "combat_boots"',
+            'case "tactical_helmet"', 'case "city_cap"', 'case "combat_boots"',
             'case "field_trousers"', 'case "ballistic_vest"',
             "CareerProgression.thresholdForRank", "player.getInventory().add(stack)",
             'data.putInt("Credits", credits - paid)',
@@ -334,7 +336,7 @@ def main() -> int:
             'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
         ), "Tactical armor material")
         require(main_class, (
-            "CIGARETTE", "CigaretteItem", "ITEMS_TAB", "CIGARETTE_TAB",
+            "CIGARETTE", "CigaretteItem", "ITEMS_TAB", "output.accept(CIGARETTE.get())",
             "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_PAPER_CUP", "PaperCupBlock",
             "CITY_NEWSPAPER", "CityNewspaperItem", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
             "CITY_BENCH", "CITY_TRASH_BIN", "CITY_STREET_LAMP", "CITY_BUS_STOP_SIGN",
@@ -411,7 +413,7 @@ def main() -> int:
             if f'"{part}"' not in headwear_parts_block:
                 raise ValueError(f"HEADWEAR_PARTS must reset {part} before selecting a hat")
         require(skin_texture, (
-            "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
+            "entity.getAppearance()", "NpcAppearance.OUTFIT_VARIANTS", "drawCivilianHeadwear", "drawTrouserDetails",
             "case 55 ->", "case 54 ->", "case 48 ->", "case 47 ->", "case 32 ->", "drawScarf",
             "EXTENDED_SHIRTS", "EXTENDED_PANTS", "drawExtendedOutfitFinishing",
             "HEADWEAR_COLORS", "EYE_COLORS", "HEADWEAR_CACHE", "getHeadwearTexture",
@@ -437,6 +439,8 @@ def main() -> int:
             'case "coffee"', 'case "newspaper"', "Huhumn.COFFEE.get()", "Huhumn.CITY_NEWSPAPER.get()",
         ), "Server-whitelisted urban supplies")
         require(entity, (
+            "public NpcAppearance getAppearance()", "cachedAppearanceSeed",
+            "cachedAppearance = null", "getAppearance().bodyType().widthScale()",
             "this.goalSelector.addGoal(8, new SmokingGoal())",
             "this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal",
             "this.goalSelector.addGoal(12, new RandomLookAroundGoal(this))",
@@ -450,6 +454,8 @@ def main() -> int:
             "temporaryCigarette",
         ), "Deterministic ambient civilian smoking and save-safe hand restoration")
         require(smoking_item, (
+            "FOCUS_TICKS = 160", "WEAKNESS_TICKS = 80", "tickAftertaste",
+            "AFTERTASTE_TICKS_KEY", "MobEffects.MOVEMENT_SPEED", "MobEffects.WEAKNESS",
             "INHALE_TICKS = 20",
             "EXHALE_TICKS = 20",
             "getUseDuration(ItemStack stack)",
@@ -476,8 +482,19 @@ def main() -> int:
         ), "NPC held-item and backpack rendering")
         require(client_events, (
             "NPC_BACKPACK_LAYER", "NpcBackpackLayer::createLayer",
-        ), "Registered backpack model layer")
+            "CityCapArmorModel.LAYER_LOCATION", "CityCapArmorModel::createLayer",
+        ), "Registered backpack and city-cap model layers")
+        require(city_cap_item, (
+            "extends ArmorItem", "initializeClient", "IClientItemExtensions",
+            "getHumanoidArmorModel", "CityCapArmorModel.LAYER_LOCATION",
+        ), "Custom fitting city-cap armor model")
+        require(city_cap_model, (
+            "extends HumanoidModel<LivingEntity>", "LayerDefinition.create(mesh, 64, 32)",
+            "crown", "visor_center", "visor_left", "visor_right", "visor_underlay",
+            "top_button", "front_badge", "this.hat.visible = false",
+        ), "Low-profile 3D city-cap crown and visor")
         require(npc_backpack_layer, (
+            "private static final float[][] TINTS", "entity.getAppearance()",
             "BACKPACK_PARTS", "for (String part : BACKPACK_PARTS)",
             "setVisible(part, false)", "accessory != 1 && accessory != 2",
             "entity.isPoliceOfficer()", "copyFrom(getParentModel().body)",
@@ -501,16 +518,20 @@ def main() -> int:
             "final int dailyLimit = 5",
         ), "Wallet rewards, daily recycling limit and supplies purchases")
         require(supply_screen, (
-            'new GearPurchasePacket("cigarette")', 'new GearPurchasePacket("coffee")',
-            'new GearPurchasePacket("newspaper")', "CIGARETTE_PRICE=22",
-            "COFFEE_PRICE=12", "NEWSPAPER_PRICE=5", "Huhumn.CIGARETTE.get()",
+            'new GearPurchasePacket("coffee")', 'new GearPurchasePacket("newspaper")',
+            "COFFEE_PRICE=12", "NEWSPAPER_PRICE=5",
             "Huhumn.COFFEE.get()", "Huhumn.CITY_NEWSPAPER.get()", "gui.huhumn.supplies.buy",
-        ), "Three-item server-backed urban supplies shop")
+        ), "Coffee and newspaper counter")
+        if 'new GearPurchasePacket("cigarette")' in supply_screen or "Huhumn.CIGARETTE.get()" in supply_screen:
+            raise ValueError("Cigarette purchase belongs to the main armory, not the supplies counter")
         require(gear_screen, (
             "new GearPurchasePacket(e.id())", "updateButtons()",
+            'new GearEntry("city_cap"', 'new GearEntry("cigarette"',
             "CareerProgression.progress(board.experience())",
-            "g.renderItem(new ItemStack(e.item())",
-        ), "Interactive armory UI with real item icons")
+            "graphics.renderItem(new ItemStack(entry.item())",
+        ), "Main armory includes street cap and cigarettes")
+        if "CIGARETTE_TAB" in main_class:
+            raise ValueError("Cigarettes must not have a separate creative tab")
         require(career, (
             "claimDailyNewspaper(ServerPlayer player, long gameTime)",
             '"MailboxDay"', "Huhumn.CITY_NEWSPAPER.get()",
@@ -602,6 +623,8 @@ def main() -> int:
             "limb(img,52,52,shirtMid)", "drawCivilianHeadwear(img, appearance.headwearVariant(), seed)",
         ), "All-side skin, hair and clothing UVs, independent hat palette, eyes and beard details")
         require(npc_hair_layer, (
+            "entity.getAppearance()", "PONYTAIL_PARTS", "BUN_PARTS", "CURL_PARTS",
+            "BRAID_PARTS", "BOB_PARTS", "CROP_PARTS",
             "EXTENDED_HAIR_PARTS", "setHairPart(part, false)",
             "ponytail_knot", "ponytail_lower", "bun_core", "afro_base",
             "afro_curl_front_left", "braid_left_middle", "braid_right_lower",

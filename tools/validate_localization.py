@@ -223,6 +223,8 @@ REQUIRED_KEYS.update({
     "gui.huhumn.gear.price",
     "gui.huhumn.gear.unlock",
     "gui.huhumn.gear.description.tactical_helmet",
+    "gui.huhumn.gear.description.city_cap",
+    "gui.huhumn.gear.description.cigarette",
     "gui.huhumn.gear.description.ballistic_vest",
     "gui.huhumn.gear.description.field_trousers",
     "gui.huhumn.gear.description.combat_boots",
@@ -304,7 +306,6 @@ REQUIRED_KEYS.update({
     "career.huhumn.occupation.park_ranger",
     "item.huhumn.city_cap",
     "itemGroup.huhumn.items",
-    "itemGroup.huhumn.cigarettes",
     "interaction.huhumn.bench_occupied",
 })
 
