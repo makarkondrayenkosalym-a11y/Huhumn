@@ -44,6 +44,8 @@ public final class ContractBoardDataPacket {
         buffer.writeVarInt(board.exposed());
         buffer.writeVarInt(board.failed());
         buffer.writeVarInt(board.abandoned());
+        buffer.writeVarInt(board.stakeoutTicks());
+        buffer.writeBoolean(board.stakeoutComplete());
     }
 
     public static ContractBoardDataPacket decode(FriendlyByteBuf buffer) {
@@ -72,9 +74,12 @@ public final class ContractBoardDataPacket {
         int exposed = nonNegative(buffer.readVarInt());
         int failed = nonNegative(buffer.readVarInt());
         int abandoned = nonNegative(buffer.readVarInt());
+        int stakeoutTicks = clamp(buffer.readVarInt(), 0, CareerManager.STAKEOUT_REQUIRED_TICKS);
+        boolean stakeoutComplete = buffer.readBoolean();
         return new ContractBoardDataPacket(new CareerManager.Board(
                 List.copyOf(offers), active, activeName, experience, credits,
-                completed, ghost, clean, exposed, failed, abandoned));
+                completed, ghost, clean, exposed, failed, abandoned,
+                stakeoutTicks, stakeoutComplete));
     }
 
     public static void handle(ContractBoardDataPacket packet, Supplier<NetworkEvent.Context> supplier) {

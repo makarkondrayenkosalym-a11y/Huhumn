@@ -28,7 +28,7 @@ public final class ContractBoardScreen extends Screen {
     public ContractBoardScreen(){super(Component.translatable("gui.huhumn.contracts.title"));
         if(lastKnownBoard!=null){board=lastKnownBoard;receivedServerData=true;}}
     private static CareerManager.Board emptyBoard(){
-        return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0);
+        return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0,0,false);
     }
     public static void clearCachedBoard(){lastKnownBoard=null;GearShopScreen.clearCache();SupplyShopScreen.clearCache();}
     private int panelWidth(){return Math.max(1,Math.min(560,width-16));}
@@ -105,12 +105,22 @@ public final class ContractBoardScreen extends Screen {
         g.drawString(font,font.plainSubstrByWidth(perk,pw-28),left+14,top+91,0xFF9EBB87,false);
     }
     private void renderActive(GuiGraphics g,int left,int right,int top){
-        int y=top+106;g.fill(left+12,y,right-12,y+96,CARD);g.fill(left+12,y,left+15,y+96,GOLD);
+        int y=top+106;g.fill(left+12,y,right-12,y+114,CARD);g.fill(left+12,y,left+15,y+114,GOLD);
         g.blit(RETICLE,left+24,y+13,0,0,16,16,16,16);
         g.drawString(font,Component.translatable("gui.huhumn.contracts.active_header"),left+47,y+11,0xFFDCC49C,false);
         g.drawString(font,board.activeName(),left+47,y+29,0xFFF3F0EA,false);
         g.drawString(font,Component.translatable("gui.huhumn.contracts.active_hint"),left+24,y+55,0xFFBEC5CE,false);
         g.drawString(font,Component.translatable("gui.huhumn.contracts.active_cancel_hint"),left+24,y+73,MUTED,false);
+        String stakeout=board.stakeoutComplete()
+                ? Component.translatable("gui.huhumn.contracts.stakeout_ready").getString()
+                : Component.translatable("gui.huhumn.contracts.stakeout_progress",
+                        board.stakeoutTicks()*100/CareerManager.STAKEOUT_REQUIRED_TICKS).getString();
+        g.drawString(font,font.plainSubstrByWidth(stakeout,right-left-54),
+                left+24,y+87,board.stakeoutComplete()?0xFF9EBB87:0xFFD5C19A,false);
+        int sx=left+24,sy=y+103,sw=Math.max(1,right-left-48);
+        g.fill(sx,sy,sx+sw,sy+4,0xFF11161B);
+        int sf=Math.max(0,Math.min(sw,sw*board.stakeoutTicks()/CareerManager.STAKEOUT_REQUIRED_TICKS));
+        if(sf>0)g.fill(sx,sy,sx+sf,sy+4,board.stakeoutComplete()?0xFF9EBB87:GOLD);
     }
     private void renderOffers(GuiGraphics g,int mx,int my,int left,int right,int top,int ph){
         int first=top+104,end=top+ph-82;

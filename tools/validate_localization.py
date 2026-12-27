@@ -190,6 +190,8 @@ REQUIRED_KEYS.update({
     "gui.huhumn.dossier.routine",
     "gui.huhumn.dossier.hours",
     "gui.huhumn.dossier.routine_bonus",
+    "gui.huhumn.dossier.stakeout_note",
+    "gui.huhumn.dossier.stakeout_bonus",
     "career.huhumn.routine.early_bird",
     "career.huhumn.routine.day_worker",
     "career.huhumn.routine.late_starter",
@@ -216,6 +218,7 @@ REQUIRED_KEYS.update({
     "item.huhumn.adrenaline_injector.tooltip",
     "item.huhumn.adrenaline_injector.used",
     "item.huhumn.adrenaline_injector.aftereffect",
+    "item.huhumn.spyglass",
     "gui.huhumn.contracts.armory",
     "gui.huhumn.contracts.cancel_short",
     "gui.huhumn.contracts.rank",
@@ -237,6 +240,7 @@ REQUIRED_KEYS.update({
     "gui.huhumn.gear.description.combat_boots",
     "gui.huhumn.gear.description.first_aid_kit",
     "gui.huhumn.gear.description.adrenaline_injector",
+    "gui.huhumn.gear.description.spyglass",
     "gui.huhumn.gear.scroll_hint",
     "gui.huhumn.gear.low_credits",
     "career.huhumn.rank.recruit",
@@ -337,6 +341,14 @@ REQUIRED_KEYS.update({
     "career.huhumn.perk_reward",
     "dialogue.huhumn.npc_surrender",
     "event.huhumn.npc_surrender",
+})
+
+
+REQUIRED_KEYS.update({
+    "career.huhumn.stakeout.complete",
+    "career.huhumn.stakeout.reward",
+    "gui.huhumn.contracts.stakeout_progress",
+    "gui.huhumn.contracts.stakeout_ready",
 })
 
 

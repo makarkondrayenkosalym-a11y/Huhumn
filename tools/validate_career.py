@@ -293,8 +293,8 @@ def main() -> int:
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "5":
-            raise ValueError("Network protocol must be 5 after adding the gear purchase packet")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "6":
+            raise ValueError("Network protocol must be 6 after extending career board progress data")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -302,15 +302,15 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.43.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.43.0")
+        if "mod_version=0.44.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.44.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
             raise ValueError("Huhumn must only claim supported Forge 47.x releases")
 
         require(main_class, (
-            'private static final String PROTOCOL_VERSION = "5";',
+            'private static final String PROTOCOL_VERSION = "6";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
             "CityCapArmorMaterial", "CityCapArmorItem", "CREATIVE_TABS", "ITEMS_TAB",
@@ -329,11 +329,21 @@ def main() -> int:
             "private static GearSpec gearSpec(String id)",
             'case "tactical_helmet"', 'case "city_cap"', 'case "combat_boots"',
             'case "field_trousers"', 'case "ballistic_vest"',
-            'case "first_aid_kit"', 'case "adrenaline_injector"',
+            'case "first_aid_kit"', 'case "adrenaline_injector"', 'case "spyglass"',
+            "Items.SPYGLASS", "STAKEOUT_REQUIRED_TICKS", "isStakeoutObservationValid",
+            "onPlayerTick(TickEvent.PlayerTickEvent event)", "StakeoutComplete",
+            "data.putInt(\"StakeoutTicks\", next)", "data.putBoolean(\"StakeoutComplete\", false)",
+            "target.isWithinDailyActivityWindow()", "player.getUseItem().is(Items.SPYGLASS)",
+            "player.getLookAngle().dot(toTarget.normalize()) >= 0.985D",
+            "STAKEOUT_REWARD_CREDITS", "STAKEOUT_REWARD_XP",
             "CareerProgression.thresholdForRank", "getExperience(Player player)",
             "contractBonusPercent", "player.getInventory().add(stack)",
             'data.putInt("Credits", credits - paid)',
         ), "Whitelisted credit/XP gear shop")
+        require(board_packet, (
+            "board.stakeoutTicks()", "board.stakeoutComplete()",
+            "STAKEOUT_REQUIRED_TICKS", "stakeoutTicks, stakeoutComplete",
+        ), "Stakeout progress synchronized through the versioned career board packet")
         require(progression, (
             "RANK_THRESHOLDS={0,60,150,300,600,1100,1800}",
             "rankIndex", "xpToNext", "progress", "rankTranslationKey",
@@ -360,14 +370,20 @@ def main() -> int:
             "tickAftereffect(TickEvent.PlayerTickEvent event)",
         ), "Adrenaline burst and delayed weakness after-effect")
         require(gear_screen, (
-            '"first_aid_kit"', '"adrenaline_injector"', "scrollOffset",
+            '"first_aid_kit"', '"adrenaline_injector"', '"spyglass"', "Items.SPYGLASS", "scrollOffset",
             "mouseScrolled(double mouseX, double mouseY, double delta)",
             "graphics.enableScissor", "gui.huhumn.gear.scroll_hint",
-        ), "Eight-entry armory with compact-screen scrolling")
+        ), "Nine-entry armory with compact-screen scrolling")
         require(board_screen, (
             "CareerProgression.perkTranslationKey(xp)", "String perk=",
+            "board.stakeoutComplete()", "board.stakeoutTicks()",
+            "gui.huhumn.contracts.stakeout_progress",
             "int first=top+104",
-        ), "Visible career perk and updated contract-board layout")
+        ), "Visible career perks, stakeout progress and updated contract-board layout")
+        require(dossier, (
+            "gui.huhumn.dossier.stakeout_note", "CareerManager.STAKEOUT_REWARD_CREDITS",
+            "COMPACT_CONTENT_HEIGHT = 180",
+        ), "Dossier explains the optional stakeout objective and reward")
         require(armor_material, (
             "implements ArmorMaterial", "getDurabilityForType", "getDefenseForType",
             'return "huhumn:tactical";', "SoundEvents.ARMOR_EQUIP_IRON",
@@ -736,7 +752,7 @@ def main() -> int:
             "56 civilian wardrobe styles, new accessories, six urban props and daily recycling, "
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
-            f"{len(packet_ids)} unique network IDs (protocol 5), "
+            f"{len(packet_ids)} unique network IDs (protocol 6), "
             f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases."
         )
         return 0

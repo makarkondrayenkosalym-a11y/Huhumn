@@ -362,5 +362,13 @@
   "career.huhumn.perk.legend": "Тихий шаг II сохраняется · +20% к выплатам за контракты.",
   "career.huhumn.perk_reward": "Бонус ранга: ещё %s кредитов к выплате.",
   "dialogue.huhumn.npc_surrender": "Я сдаюсь... только не бей меня больше.",
-  "event.huhumn.npc_surrender": "%s: Стой! Не надо! Я сдаюсь!"
+  "event.huhumn.npc_surrender": "%s: Стой! Не надо! Я сдаюсь!",
+  "career.huhumn.stakeout.complete": "Разведка завершена: после выполнения заказа получишь ещё %s кредитов и %s XP.",
+  "career.huhumn.stakeout.reward": "Бонус за разведку: +%s кредитов и +%s XP.",
+  "gui.huhumn.contracts.stakeout_progress": "Разведка цели: %s%%",
+  "gui.huhumn.contracts.stakeout_ready": "Разведка завершена · бонус закреплён",
+  "gui.huhumn.dossier.stakeout_note": "Присядь, наведи подзорную трубу и наблюдай за целью, пока она занята обычными делами.",
+  "gui.huhumn.dossier.stakeout_bonus": "За разведку: +%s кредитов и +%s XP",
+  "gui.huhumn.gear.description.spyglass": "Подзорная труба · инструмент для бонуса разведки",
+  "item.huhumn.spyglass": "Подзорная труба"
 }

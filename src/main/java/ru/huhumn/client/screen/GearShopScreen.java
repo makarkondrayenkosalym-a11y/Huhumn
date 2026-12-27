@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import ru.huhumn.Huhumn;
 import ru.huhumn.career.CareerManager;
 import ru.huhumn.career.CareerProgression;
@@ -30,6 +31,7 @@ public final class GearShopScreen extends Screen {
             new GearEntry("ballistic_vest", Huhumn.BALLISTIC_VEST.get(), 280, CareerProgression.thresholdForRank(3)),
             new GearEntry("first_aid_kit", Huhumn.FIRST_AID_KIT.get(), 45, CareerProgression.thresholdForRank(2)),
             new GearEntry("adrenaline_injector", Huhumn.ADRENALINE_INJECTOR.get(), 90, CareerProgression.thresholdForRank(4)),
+            new GearEntry("spyglass", Items.SPYGLASS, 65, CareerProgression.thresholdForRank(1)),
             new GearEntry("cigarette", Huhumn.CIGARETTE.get(), 22, 0));
 
     private static CareerManager.Board cachedBoard;
@@ -46,7 +48,7 @@ public final class GearShopScreen extends Screen {
     }
 
     private static CareerManager.Board emptyBoard() {
-        return new CareerManager.Board(List.of(), null, "", 0, 0, 0, 0, 0, 0, 0, 0);
+        return new CareerManager.Board(List.of(), null, "", 0, 0, 0, 0, 0, 0, 0, 0, 0, false);
     }
 
     public static void clearCache() { cachedBoard = null; }
@@ -159,7 +161,7 @@ public final class GearShopScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (compactLayout() && mouseX >= 0 && mouseX < width
+        if (maxScroll() > 0 && mouseX >= 0 && mouseX < width
                 && mouseY >= gridTop() && mouseY <= gridBottom() && delta != 0.0D) {
             int step = cardHeight() + cardGap();
             scrollOffset = Math.max(0, Math.min(maxScroll(),
@@ -207,7 +209,7 @@ public final class GearShopScreen extends Screen {
         int ch = cardHeight();
         int grid = top + 76;
         int viewportBottom = top + ph - 34;
-        if (compact) {
+        if (maxScroll() > 0) {
             String hint = Component.translatable("gui.huhumn.gear.scroll_hint").getString();
             graphics.drawString(font, hint, right - 14 - font.width(hint), top + 66, MUTED, false);
         }

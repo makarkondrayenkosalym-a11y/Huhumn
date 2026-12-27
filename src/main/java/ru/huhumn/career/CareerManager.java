@@ -8,6 +8,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import ru.huhumn.Huhumn;
 import ru.huhumn.network.ContractBoardDataPacket;
@@ -26,6 +31,7 @@ import java.util.UUID;
  * Offers are built from persistent, hand-placed NPCs; temporary ambient pedestrians
  * are deliberately excluded so an accepted contract cannot disappear with a crowd cleanup.
  */
+@Mod.EventBusSubscriber(modid = Huhumn.MOD_ID)
 public final class CareerManager {
     private static final String ROOT_KEY = "HuhumnCareer";
     private static final String ACTIVE_TARGET = "ActiveTarget";
@@ -37,6 +43,9 @@ public final class CareerManager {
     private static final double BOARD_RADIUS = 96.0D;
     private static final int MAX_OFFERS = 4;
     private static final int MAX_NAME_LENGTH = 64;
+    public static final int STAKEOUT_REQUIRED_TICKS = 100;
+    public static final int STAKEOUT_REWARD_CREDITS = 35;
+    public static final int STAKEOUT_REWARD_XP = 10;
 
     private CareerManager() {}
 
@@ -52,7 +61,8 @@ public final class CareerManager {
     }
     public record Board(List<Offer> offers, UUID activeTarget, String activeName,
                         int experience, int credits, int completed, int ghost,
-                        int clean, int exposed, int failed, int abandoned) {}
+                        int clean, int exposed, int failed, int abandoned,
+                        int stakeoutTicks, boolean stakeoutComplete) {}
 
     public static Board createBoard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
@@ -78,7 +88,9 @@ public final class CareerManager {
                 nonNegative(data, "Experience"), nonNegative(data, "Credits"),
                 nonNegative(data, "Completed"), nonNegative(data, "Ghost"),
                 nonNegative(data, "Clean"), nonNegative(data, "Exposed"),
-                nonNegative(data, "Failed"), nonNegative(data, "Abandoned"));
+                nonNegative(data, "Failed"), nonNegative(data, "Abandoned"),
+                Math.min(STAKEOUT_REQUIRED_TICKS, nonNegative(data, "StakeoutTicks")),
+                data.getBoolean("StakeoutComplete"));
     }
 
     private static boolean isContractTarget(HumanNpcEntity npc) {
@@ -120,6 +132,8 @@ public final class CareerManager {
         data.putInt(ACTIVE_REWARD, postedOffer.reward());
         data.putString(ACTIVE_NAME, safeName(target.getNpcName()));
         data.putInt(ACTIVE_ROUTINE, target.getRoutine().ordinal());
+        data.putInt("StakeoutTicks", 0);
+        data.putBoolean("StakeoutComplete", false);
         data.putLong("AcceptedAt", player.serverLevel().getGameTime());
         player.sendSystemMessage(Component.translatable(
                 "career.huhumn.accepted", safeName(target.getNpcName()), postedOffer.reward()));
@@ -139,6 +153,60 @@ public final class CareerManager {
         clearActive(data);
         player.sendSystemMessage(Component.translatable("career.huhumn.abandoned", targetName));
         return true;
+    }
+
+    /**
+     * Observe an accepted contract target through a spyglass while crouching. The progress is
+     * cumulative and persisted on the player, so short interruptions and world reloads do not
+     * discard the preparation already completed.
+     */
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
+                || player.level().isClientSide) {
+            return;
+        }
+        tickStakeout(player);
+    }
+
+    private static void tickStakeout(ServerPlayer player) {
+        CompoundTag root = player.getPersistentData();
+        if (!root.contains(ROOT_KEY, Tag.TAG_COMPOUND)) return;
+        CompoundTag data = root.getCompound(ROOT_KEY);
+        if (!data.hasUUID(ACTIVE_TARGET) || data.getBoolean("StakeoutComplete")) return;
+        if (!(player.serverLevel().getEntity(data.getUUID(ACTIVE_TARGET)) instanceof HumanNpcEntity target)
+                || !isStakeoutObservationValid(player, target)) {
+            return;
+        }
+
+        int progress = Math.min(STAKEOUT_REQUIRED_TICKS, nonNegative(data, "StakeoutTicks"));
+        if (progress >= STAKEOUT_REQUIRED_TICKS) return;
+        int next = progress + 1;
+        data.putInt("StakeoutTicks", next);
+        if (next >= STAKEOUT_REQUIRED_TICKS) {
+            data.putBoolean("StakeoutComplete", true);
+            player.sendSystemMessage(Component.translatable(
+                    "career.huhumn.stakeout.complete",
+                    STAKEOUT_REWARD_CREDITS, STAKEOUT_REWARD_XP));
+            syncBoard(player);
+        } else if (next % 20 == 0) {
+            syncBoard(player);
+        }
+    }
+
+    private static boolean isStakeoutObservationValid(ServerPlayer player, HumanNpcEntity target) {
+        if (!target.isAlive() || target.isPoliceOfficer() || target.isAmbientPopulation()
+                || target.isSurrendering() || !target.isWithinDailyActivityWindow()
+                || !player.isCrouching() || player.isSprinting()
+                || !player.isUsingItem() || !player.getUseItem().is(Items.SPYGLASS)
+                || !player.hasLineOfSight(target) || target.getSuspicionOf(player) > 35) {
+            return false;
+        }
+
+        Vec3 toTarget = target.getEyePosition().subtract(player.getEyePosition());
+        double distanceSqr = toTarget.lengthSqr();
+        if (distanceSqr < 144.0D || distanceSqr > 2304.0D) return false;
+        return player.getLookAngle().dot(toTarget.normalize()) >= 0.985D;
     }
 
     /**
@@ -205,8 +273,13 @@ public final class CareerManager {
                 increment(data, "Ghost");
             }
 
+            boolean stakeoutBonusEarned = data.getBoolean("StakeoutComplete");
             if (routineBonusEarned) {
                 reward = Math.min(100_000, reward + ROUTINE_CONTRACT_BONUS);
+            }
+            if (stakeoutBonusEarned) {
+                reward = Math.min(100_000, reward + STAKEOUT_REWARD_CREDITS);
+                xp = Math.min(100_000, xp + STAKEOUT_REWARD_XP);
             }
             int careerBonusPercent = CareerProgression.contractBonusPercent(nonNegative(data, "Experience"));
             int careerBonus = (int) Math.floor(reward * careerBonusPercent / 100.0D);
@@ -221,6 +294,10 @@ public final class CareerManager {
             if (routineBonusEarned) {
                 player.sendSystemMessage(Component.translatable(
                         "career.huhumn.routine_bonus", ROUTINE_CONTRACT_BONUS));
+            }
+            if (stakeoutBonusEarned) {
+                player.sendSystemMessage(Component.translatable(
+                        "career.huhumn.stakeout.reward", STAKEOUT_REWARD_CREDITS, STAKEOUT_REWARD_XP));
             }
             if (careerBonus > 0) {
                 player.sendSystemMessage(Component.translatable("career.huhumn.perk_reward", careerBonus));
@@ -348,6 +425,8 @@ public final class CareerManager {
                     CareerProgression.thresholdForRank(2));
             case "adrenaline_injector" -> new GearSpec(Huhumn.ADRENALINE_INJECTOR.get(), 1, 90,
                     CareerProgression.thresholdForRank(4));
+            case "spyglass" -> new GearSpec(Items.SPYGLASS, 1, 65,
+                    CareerProgression.thresholdForRank(1));
             case "cigarette" -> new GearSpec(Huhumn.CIGARETTE.get(), 8, 22, 0);
             case "coffee" -> new GearSpec(Huhumn.COFFEE.get(), 1, 12, 0);
             case "newspaper" -> new GearSpec(Huhumn.CITY_NEWSPAPER.get(), 1, 5, 0);
@@ -403,6 +482,8 @@ public final class CareerManager {
         data.remove(ACTIVE_REWARD);
         data.remove(ACTIVE_NAME);
         data.remove(ACTIVE_ROUTINE);
+        data.remove("StakeoutTicks");
+        data.remove("StakeoutComplete");
         data.remove("AcceptedAt");
     }
 }

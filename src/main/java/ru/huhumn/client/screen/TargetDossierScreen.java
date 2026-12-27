@@ -13,7 +13,7 @@ import ru.huhumn.network.ContractAcceptPacket;
 public final class TargetDossierScreen extends Screen {
     private static final int PANEL = 0xE91A1D23;
     private static final int INSET = 0xFF282D35;
-    private static final int COMPACT_CONTENT_HEIGHT = 164;
+    private static final int COMPACT_CONTENT_HEIGHT = 180;
     private int scrollOffset;
     private final CareerManager.Offer offer;
 
@@ -125,7 +125,7 @@ public final class TargetDossierScreen extends Screen {
                 Component.translatable(routine.hoursTranslationKey()));
         y += 20;
 
-        graphics.fill(left + 12, y - 4, left + panelWidth - 12, y + 52, 0xFF242A32);
+        graphics.fill(left + 12, y - 4, left + panelWidth - 12, y + 60, 0xFF242A32);
         graphics.drawString(font, Component.translatable("gui.huhumn.dossier.behaviour"),
                 left + 22, y + 2, 0xFFD8C39C, false);
         graphics.drawString(font, Component.translatable(
@@ -133,6 +133,10 @@ public final class TargetDossierScreen extends Screen {
                 left + 22, y + 17, 0xFFBEC5CE, false);
         graphics.drawString(font, Component.translatable("gui.huhumn.dossier.routine_bonus",
                 CareerManager.ROUTINE_CONTRACT_BONUS), left + 22, y + 36, 0xFFD7C18F, false);
+        String stakeoutBonus=Component.translatable("gui.huhumn.dossier.stakeout_bonus",
+                CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP).getString();
+        graphics.drawString(font,font.plainSubstrByWidth(stakeoutBonus,panelWidth-44),
+                left+22,y+49,0xFF9EBB87,false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -199,14 +203,17 @@ public final class TargetDossierScreen extends Screen {
                 Component.translatable(offer.occupation().translationKey()));
 
         int behaviourTop = contentTop + 129;
-        graphics.fill(left + 8, behaviourTop, left + panelWidth - 8, behaviourTop + 34, 0xFF242A32);
+        graphics.fill(left + 8, behaviourTop, left + panelWidth - 8, behaviourTop + 44, 0xFF242A32);
         drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.behaviour"),
                 left + 14, behaviourTop + 2, panelWidth - 28, 0xFFD8C39C);
         drawCompactText(graphics, Component.translatable(
                 "career.huhumn.personality.description." + personalityKey(offer.personality())),
                 left + 14, behaviourTop + 13, panelWidth - 28, 0xFFBEC5CE);
-        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.note"),
+        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.stakeout_note"),
                 left + 14, behaviourTop + 23, panelWidth - 28, 0xFFBEC5CE);
+        drawCompactText(graphics, Component.translatable("gui.huhumn.dossier.stakeout_bonus",
+                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP),
+                left + 14, behaviourTop + 33, panelWidth - 28, 0xFF9EBB87);
         graphics.disableScissor();
     }
 

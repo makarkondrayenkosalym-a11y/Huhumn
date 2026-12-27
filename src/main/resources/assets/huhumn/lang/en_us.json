@@ -362,5 +362,13 @@
   "career.huhumn.perk.legend": "Quiet Step II retained · +20% contract payouts.",
   "career.huhumn.perk_reward": "Rank bonus: another %s credits added to the payout.",
   "dialogue.huhumn.npc_surrender": "I give up... please don't hit me again.",
-  "event.huhumn.npc_surrender": "%s: Stop! Please! I surrender!"
+  "event.huhumn.npc_surrender": "%s: Stop! Please! I surrender!",
+  "career.huhumn.stakeout.complete": "Stakeout complete: finish the contract to earn another %s credits and %s XP.",
+  "career.huhumn.stakeout.reward": "Stakeout bonus: +%s credits and +%s XP.",
+  "gui.huhumn.contracts.stakeout_progress": "Target surveillance: %s%%",
+  "gui.huhumn.contracts.stakeout_ready": "Stakeout complete · preparation bonus secured",
+  "gui.huhumn.dossier.stakeout_note": "Crouch, aim the spyglass and observe the target during their normal daily routine.",
+  "gui.huhumn.dossier.stakeout_bonus": "Stakeout reward: +%s credits and +%s XP",
+  "gui.huhumn.gear.description.spyglass": "Spyglass · required for the surveillance bonus",
+  "item.huhumn.spyglass": "Field Spyglass"
 }

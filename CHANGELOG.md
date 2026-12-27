@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.44.0 — Spyglass stakeouts and contract preparation
+
+- Added an optional target-surveillance objective to an accepted contract. Buy the vanilla spyglass from the career armory for 65 credits after reaching Runner rank (60 XP); the native spyglass zoom and animation remain intact.
+- To gather stakeout progress, crouch and actively use the spyglass while aiming at the accepted target from 12–48 blocks away. The target must be visible, following their normal activity window and have suspicion at or below 35. Five seconds of valid observation completes the objective.
+- Stakeout progress is cumulative and stored in player persistent data. It survives short interruptions, world saves and relogging. The contract board shows live percentage/progress and the target dossier explains the conditions.
+- Completing the accepted contract after a successful stakeout pays an extra 35 credits and 10 XP, independently of the existing ghost/clean/exposed grade, routine bonus and rank payout.
+- The career armory now contains nine offers. Its mouse-wheel scrolling is enabled in both compact one-column and wide two-column layouts when the visible panel cannot fit every card.
+- Extended the board data packet with stakeout ticks/completion and raised the network protocol from 5 to 6, so both client and server must use this release together. Added RU/EN translations and regression checks.
+- **Verification:** pending. Must pass localization, PNG and career regression checks, Java 17 Gradle build and dedicated Forge server startup. Manually check the spyglass scope, observation threshold/progress updates, persistence after relog, reward after contract completion and armory scrolling at multiple GUI sizes.
+
 ## 0.43.0 — Surrender reactions, career perks and field consumables
 
 - Added a server-authoritative surrender reaction for badly frightened or heavily injured civilians. Personality, remaining health, fear and impact strength influence whether the resident gives up rather than counterattacking. The civilian stops moving, looks toward the threat, crouches with both arms raised, speaks a localized plea and can be approached for surrender-specific dialogue. A new synced timer and NBT field preserve the pose during reload; a fresh hit interrupts the surrender.

@@ -1,6 +1,8 @@
 # Huhumn
 
-## Current release: 0.43.0
+## Current release: 0.44.0
+
+The 0.44.0 contract-preparation update adds an optional stakeout objective: buy a vanilla spyglass from the career armory (65 credits, Runner rank / 60 XP), crouch, aim at the accepted target from 12–48 blocks and observe them during their ordinary daily activity while their suspicion remains low. The cumulative 5-second progress is saved with the player and displayed on the active contract board. Completing the contract after a successful stakeout grants +35 credits and +10 XP. The target dossier explains the objective; the career board packet was extended and the network protocol is now 6. The armory scroll wheel also works in either column layout whenever its cards exceed the visible area.
 
 The 0.43.0 gameplay update adds a damage-driven civilian surrender state with a synced hands-up pose, a personality/health/fear-based decision, saved look direction and persistent timer. It introduces a first-aid kit (7 health, treatment of Slowness/Weakness, brief Regeneration) and an adrenaline injector (Speed II, Jump Boost I and Haste I for 9 seconds, followed by Weakness I). Both appear in the main creative tab and the armory; the kit unlocks at 150 XP for 45 credits, the injector at 600 XP for 90 credits. Compact armory layouts now scroll instead of hiding later items. Career ranks also grant real contract-payout bonuses from +5% to +20%; sneaking unlocks cumulative reductions to indirect suspicion.
 
