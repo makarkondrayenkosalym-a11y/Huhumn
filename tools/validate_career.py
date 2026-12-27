@@ -688,7 +688,7 @@ def main() -> int:
         require(portrait, (
             "NpcAppearance.fromSeed(seed)", "new NativeImage(64, 64, true)",
             "drawHair(", "drawFace(", "drawHeadwear(", "drawClothing(",
-            "MAX_CACHED_TEXTURES", "textureManager().release",
+            "MAX_CACHED_TEXTURES", "getTextureManager().release",
         ), "Deterministic pixel-art portrait generator and bounded texture cache")
 
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
