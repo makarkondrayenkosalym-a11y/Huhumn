@@ -623,7 +623,7 @@ def main() -> int:
         ), "Derived occupation accessor without packet fields")
         require(dossier, (
             "offer.occupation().translationKey()",
-            "COMPACT_CONTENT_HEIGHT = 164",
+            "COMPACT_CONTENT_HEIGHT = 180",
             "int behaviourTop = contentTop + 129",
             'case 47 -> "polo_jacket"',
             'case 32 -> "knit_sweater"',
