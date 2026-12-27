@@ -312,8 +312,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.48.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.48.0")
+        if "mod_version=0.49.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.49.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -572,9 +572,28 @@ def main() -> int:
             "GamblerHatArmorModel.LAYER_LOCATION",
         ), "Player-wearable gambler hat item")
         require(gambler_hat_model, (
-            "gambler_crown", "gambler_band", "brim_front", "brim_back",
-            "brim_left", "brim_right", "feather_tip", "LayerDefinition.create(mesh, 64, 32)",
-        ), "Dedicated 3D gambler hat player model")
+            "gambler_crown", "gambler_band", "gambler_brim", "feather_tip",
+            "texOffs(44, 0)", "texOffs(74, 0)", "LayerDefinition.create(mesh, 128, 64)",
+            "addBox(-5.3F, -6.92F, -5.3F, 10.6F, 0.32F, 10.6F",
+        ), "Dedicated 3D gambler hat player model with a continuous brim and disjoint UVs")
+        require(npc_hair_layer, (
+            '"gambler_brim"', 'texOffs(80, 48)', 'texOffs(80, 72)',
+            '"glasses_left_top"', '"glasses_bridge"', '"earring_left"',
+            "headwearStyle == 9 || headwearStyle == 10",
+            "Math.floorMod(entity.getAppearanceSeed() >>> 24, 100) < 8",
+        ), "NPC gambler brim, seed-stable 3D glasses and earrings")
+        require(skin_texture, (
+            "drawFaceAccessoryAtlas(image, eyewear, seed)",
+            "rect128(img,80,48,32,16,ribbon)",
+            "rect128(img,80,72,42,21,brim)",
+            "int eyeStyle = Math.floorMod(seed >>> 12, 6)",
+            "int[] sclera", "pupil",
+        ), "NPC eye palette, expression marks and disjoint headwear/accessory UVs")
+        require(portrait, (
+            "drawPortraitEye(", "eyeStyle=Math.floorMod(seed>>>12,6)",
+            "{38,56,48}", "Math.floorMod(seed>>>24,100)<8",
+        ), "Portrait eye and jewellery variants follow the identity seed")
+
         if gambler_hat_model_json.get("textures", {}).get("layer0") != "huhumn:item/gambler_hat":
             raise ValueError("Gambler hat item model must point to its dedicated item texture")
         require(npc_backpack_layer, (

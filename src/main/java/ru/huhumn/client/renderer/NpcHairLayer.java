@@ -670,13 +670,14 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         for (String part : new String[]{"gambler_crown","gambler_band","gambler_brim",
                 "gambler_feather_stem","gambler_feather_tip"}) setHeadwearPart(part, gamblerHat);
 
-        boolean glasses = !hood && (headwearStyle == 9 || headwearStyle == 10);
+        boolean glasses = !hood && (headwearStyle == 9 || headwearStyle == 10
+                || appearance.faceVariant() == 5);
         for (String part : new String[]{"glasses_left_top","glasses_left_bottom","glasses_left_outer","glasses_left_inner",
                 "glasses_right_top","glasses_right_bottom","glasses_right_outer","glasses_right_inner",
                 "glasses_bridge","glasses_temple_left","glasses_temple_right"}) setHeadwearPart(part, glasses);
 
         boolean earrings = !entity.isPoliceOfficer()
-                && Math.floorMod(entity.getAppearanceSeed() >>> 12, 100) < 8;
+                && Math.floorMod(entity.getAppearanceSeed() >>> 24, 100) < 8;
         setHeadwearPart("earring_left", earrings);
         setHeadwearPart("earring_right", earrings && Math.floorMod(entity.getAppearanceSeed() >>> 20, 3) != 0);
         boolean trilby = wearingHat && headwearStyle == 26;

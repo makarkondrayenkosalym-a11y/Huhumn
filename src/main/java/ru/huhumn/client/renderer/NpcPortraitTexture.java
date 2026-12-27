@@ -46,7 +46,8 @@ public final class NpcPortraitTexture {
             {112,39,48},{47,65,112},{44,86,64},{151,113,48}
     };
     private static final int[][] EYES = {
-            {45,34,27},{68,48,31},{62,82,91},{65,93,67},{99,75,49}
+            {45,34,27},{68,48,31},{62,82,91},{65,93,67},{99,75,49},
+            {38,56,48},{107,74,43},{73,91,117},{133,91,67}
     };
 
     private NpcPortraitTexture() {}
@@ -141,38 +142,45 @@ public final class NpcPortraitTexture {
         fill(img,20,17,44,40,skin); fill(img,21,18,43,38,skin);
         fill(img,20,23,22,29,cheek); fill(img,42,23,44,29,cheek);
         fill(img,22,35,42,39,shade(skin,.92F));
-        fill(img,30,25,32,32,shade(skin,1.10F)); pixel(img,31,30,rgba(shadow,255));
-        int[] eyeTone=EYES[Math.floorMod(seed>>>3,EYES.length)];
-        int eye=rgba(shade(eyeTone,.78F),255), brow=rgba(shade(hair,.82F),255);
-        fill(img,25,22,30,23,shade(hair,.84F)); fill(img,35,22,40,23,shade(hair,.84F));
-        pixel(img,27,25,eye); pixel(img,37,25,eye);
-        pixel(img,28,25,rgba(new int[]{235,229,213},255));
-        pixel(img,38,25,rgba(new int[]{235,229,213},255));
-        pixel(img,26,21,brow); pixel(img,39,21,brow);
+
+        int[] iris=EYES[Math.floorMod(seed>>>3,EYES.length)];
+        int[] pupil=shade(iris,.46F);
+        int[] sclera=new int[]{244,233,214};
+        int eyeStyle=Math.floorMod(seed>>>12,6);
+        int[] brow=shade(hair,.80F);
+        fill(img,24,21,31,23,brow); fill(img,33,21,40,23,brow);
         switch(Math.floorMod(variant,10)) {
-            case 1 -> fill(img,29,35,35,36,new int[]{142,71,71});
-            case 2 -> {
-                fill(img,25,25,30,26,shade(hair,.82F)); fill(img,35,25,40,26,shade(hair,.82F));
-                fill(img,30,35,34,36,new int[]{105,54,54});
-            }
-            case 3,4 -> {
-                fill(img,24,21,30,22,shade(hair,.76F)); fill(img,35,21,41,22,shade(hair,.76F));
-                fill(img,30,35,34,36,new int[]{105,48,48});
-            }
-            case 5 -> drawGlasses(img,seed,false);
-            case 6 -> fill(img,29,35,35,36,new int[]{160,81,85});
-            case 7 -> {
-                pixel(img,23,31,rgba(new int[]{153,97,76},255));
-                pixel(img,41,31,rgba(new int[]{153,97,76},255));
-                pixel(img,25,30,rgba(new int[]{153,97,76},255));
-                pixel(img,39,30,rgba(new int[]{153,97,76},255));
-            }
-            case 8 -> {
-                pixel(img,27,20,brow); pixel(img,37,20,brow);
-                fill(img,30,34,34,37,new int[]{105,48,48});
-            }
+            case 1 -> { fill(img,24,20,31,22,brow); fill(img,33,20,40,22,brow); }
+            case 2 -> { fill(img,24,22,31,23,shade(brow,.82F)); fill(img,33,22,40,23,shade(brow,.82F)); }
+            case 3 -> { pixel(img,24,22,rgba(brow,255)); pixel(img,40,22,rgba(brow,255)); }
+            case 4 -> { pixel(img,24,21,rgba(brow,255)); pixel(img,40,21,rgba(brow,255)); }
+            case 8 -> { fill(img,24,20,31,22,brow); fill(img,33,20,40,22,brow); }
+            default -> { }
+        }
+        drawPortraitEye(img,24,25,iris,pupil,sclera,eyeStyle);
+        drawPortraitEye(img,34,25,iris,pupil,sclera,eyeStyle);
+
+        fill(img,30,30,34,34,shade(skin,1.08F));
+        pixel(img,31,32,rgba(shade(skin,.78F),255));
+        switch(Math.floorMod(variant,10)) {
+            case 1,5,6 -> { fill(img,29,35,35,36,new int[]{150,76,76}); pixel(img,34,34,rgba(new int[]{150,76,76},255)); }
+            case 2,3,4 -> fill(img,30,35,34,36,new int[]{105,48,48});
+            case 8 -> fill(img,30,34,34,38,new int[]{95,45,45});
             default -> fill(img,30,35,34,36,new int[]{115,55,55});
         }
+
+        int mark=Math.floorMod(seed>>>19,100);
+        if(mark<8) {
+            pixel(img,22,31,rgba(new int[]{158,100,78},255));
+            pixel(img,42,31,rgba(new int[]{158,100,78},255));
+            pixel(img,24,32,rgba(new int[]{158,100,78},255));
+            pixel(img,40,32,rgba(new int[]{158,100,78},255));
+        } else if(mark<12) {
+            pixel(img,23,32,rgba(shade(skin,.62F),255));
+            pixel(img,42,31,rgba(shade(skin,.62F),255));
+        }
+        if(Math.floorMod(seed>>>25,100)<3) pixel(img,32,32,rgba(new int[]{217,181,111},255));
+
         if(!female) {
             int beard=Math.floorMod(seed>>>7,100);
             if(beard<13) {
@@ -185,6 +193,48 @@ public final class NpcPortraitTexture {
         if(female && variant%4==0) {
             pixel(img,23,31,rgba(new int[]{180,111,108},255));
             pixel(img,41,31,rgba(new int[]{180,111,108},255));
+        }
+    }
+
+    private static void drawPortraitEye(NativeImage img,int x,int y,int[] iris,int[] pupil,
+                                        int[] sclera,int style) {
+        switch(style) {
+            case 0 -> {
+                fill(img,x+1,y,x+5,y+3,sclera);
+                fill(img,x+2,y+1,x+4,y+3,iris);
+                fill(img,x+2,y+1,x+3,y+3,pupil);
+                pixel(img,x+1,y,rgba(new int[]{255,248,231},255));
+            }
+            case 1 -> {
+                fill(img,x,y+1,x+6,y+3,sclera);
+                fill(img,x+2,y+1,x+4,y+3,iris);
+                fill(img,x+2,y+1,x+3,y+3,pupil);
+                fill(img,x,y,x+6,y+1,shade(iris,.62F));
+            }
+            case 2 -> {
+                fill(img,x,y+1,x+6,y+3,sclera);
+                fill(img,x+1,y,x+5,y+2,iris);
+                fill(img,x+2,y+1,x+4,y+3,pupil);
+                pixel(img,x+1,y+1,rgba(new int[]{232,228,214},255));
+            }
+            case 3 -> {
+                fill(img,x,y+1,x+6,y+3,shade(iris,.65F));
+                fill(img,x+2,y+1,x+4,y+3,iris);
+                fill(img,x+2,y+2,x+3,y+3,pupil);
+                fill(img,x,y,x+6,y+1,shade(iris,.54F));
+            }
+            case 4 -> {
+                fill(img,x,y,x+6,y+4,sclera);
+                fill(img,x+2,y+1,x+4,y+4,iris);
+                fill(img,x+2,y+2,x+3,y+4,pupil);
+                pixel(img,x+1,y,rgba(new int[]{255,248,231},255));
+                pixel(img,x+4,y+1,rgba(new int[]{255,248,231},255));
+            }
+            default -> {
+                fill(img,x,y+1,x+6,y+2,shade(iris,.60F));
+                fill(img,x+2,y+1,x+4,y+2,pupil);
+                pixel(img,x+1,y+1,rgba(new int[]{190,174,150},255));
+            }
         }
     }
 
@@ -344,8 +394,9 @@ public final class NpcPortraitTexture {
     }
 
     private static void drawSmallAccessories(NativeImage img,NpcAppearance appearance,int seed) {
-        if(Math.floorMod(seed>>>12,100)<14) {
-            int[] metal={212,178,102};
+        if(Math.floorMod(seed>>>24,100)<8) {
+            int[][] metalPalette={{212,178,102},{194,198,203},{184,116,75},{220,207,167}};
+            int[] metal=metalPalette[Math.floorMod(seed>>>18,metalPalette.length)];
             pixel(img,19,29,rgba(metal,255)); pixel(img,45,29,rgba(metal,255));
         }
         if(appearance.headwearVariant()==9 || appearance.headwearVariant()==10
