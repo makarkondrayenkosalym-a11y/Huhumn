@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.51.0 — Urban clothing, resident accessories and street props
+
+- Extended the deterministic resident wardrobe from 60 to 64 styles with a leather biker jacket, corduroy jacket, hooded winter parka and shirt/waistcoat combination. Added distinct front, back, outer torso, sleeve and trouser pixel details.
+- Added three low-frequency personal accessories for residents: ID lanyard with city card, wristwatch with leather/steel strap, and a small pendant necklace. The portrait renderer draws the matching accessory silhouette for the same appearance seed.
+- Kept the original appearance choices stable: the new outfit/accessory random rolls are appended after the legacy rolls. Existing body, face, hair, bag, headwear and old outfit decisions are not shifted.
+- Added placeable city_fire_hydrant and city_parking_meter blocks with custom models, four horizontal facing states, collision boxes, item models, shaped survival recipes and self-drop loot tables. Added names/messages in both RU and EN and registered both block items in the city creative tab.
+- The dossier now names outfit IDs 60–63 and the contract-board packet decoder accepts 0–63. No new packet fields or wire-format changes; protocol stays **8**. No mandatory dependencies or new saved-data fields.
+- **Verification:** [GitHub Actions run #492](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52116021655), code/validator commits 9e16f8d2985508e4493be2c0a507b5d627e53086, 43833fc91064e9e9e01f5e5d27e78397e6a0742f and 7ed4092db19976600e93d832d2dfaa51c1cef55f — **success**. Passed 416 RU/EN localisation keys, 27 PNG checks, career/appearance/city-prop regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact 17978901497: huhumn-0.51.0.jar, **321,316 bytes**, SHA-256 da68820404cb64b3f490039b95fc7b8a5d7b367b4ea15131f2bcdf8974f89a4b.
+- **Still needs manual client verification:** inspect all four new outfits and three accessories on real NPC skins and dossier portraits, test classic/slim side views, hood/hair overlap and accessory UVs, then place and collide with both new props in-game. Server startup does not test client-side rendering. Player-wearable versions are not part of this release.
+
 ## 0.50.0 — Shared facial-hair rendering for residents and dossier portraits
 
 - Added `NpcFacialHair` as the single deterministic selector and renderer for resident facial hair. Eight profiles are supported: clean-shaven, short boxed beard, full beard, light stubble, heavy stubble, moustache, goatee and Van Dyke.

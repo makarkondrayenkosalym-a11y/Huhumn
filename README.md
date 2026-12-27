@@ -1,16 +1,18 @@
 # Huhumn
 
-## Current release: 0.50.0
+## Current release: 0.51.0
 
-The 0.50.0 appearance update centralises facial-hair selection and rendering in `NpcFacialHair`. Residents can now have eight seed-stable face profiles: clean-shaven, short boxed beard, full beard, light stubble, heavy stubble, moustache, goatee and Van Dyke. The old 34% facial-hair frequency and original seed roll are preserved; a later seed bit chooses the shape within the existing beard/stubble groups.
+The 0.51.0 city-life update expands the deterministic civilian wardrobe from 60 to 64 styles. The four new outfits are a leather biker jacket, corduroy jacket, hooded winter parka and shirt with a tailored waistcoat. Their pixel details cover the front, back, sleeves and trouser UVs. The same clothing IDs are supported by dossier portraits and the contract-board packet decoder.
 
-Both the live 64×64 player-layout NPC skin and the 64×64 dossier bust now use the same style selector and matching hair-colour shading. The live renderer also continues beard/sideburn details onto the side-face UVs. Duplicate beard-selection code has been removed from the two renderers and regression checks require both renderers to call the shared helper.
+Three rare personal details are added to otherwise unburdened residents: a fabric city-ID lanyard, wristwatch and pendant necklace. Their seed-selected appearance is also represented in the resident's dossier portrait. Existing appearance decisions are preserved because the new random rolls are appended after the old rolls.
 
-No NBT fields, packet fields, network protocol or required dependencies changed; protocol remains **8**. Existing resident identity seeds and saved worlds retain their prior appearance choices.
+Two placeable street props join the city's furniture: a red fire hydrant and a parking meter. Both have custom block models and horizontal facing states, collision shapes, item models, survival recipes, loot tables, English/Russian names and short contextual right-click messages. They are registered in the mod's city block/item registry and creative tab.
 
-**Verified:** [GitHub Actions run #488](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52110543954), tested main commit `aa37fbdad738a2ff92c3fa0f8e6547ad5d61df0c` (facial-hair implementation commit `f5bb217d4808613ee7e3cd4aea258b6dbf7fbb36`) — **success**. Passed 408 matching RU/EN localisation keys, 27 CRC-correct PNG assets, career/appearance regression checks, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact **17976856205** contains `huhumn-0.50.0.jar`, **314,645 bytes**, SHA-256 `fca1170693db998786497eb918074a10dcb99998dca996489c7f04746f0d8c39`. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
+The contract-board packet keeps its existing field layout and protocol remains **8**; only its accepted outfit ID range expands to 0–63. No new required mod dependencies or saved-data fields were added.
 
-**Still requires manual client testing:** inspect every facial-hair style on live NPCs and dossier portraits, check front/profile views, verify hair colour and jaw placement on classic/slim models, and compare the portrait to the same resident in the world. The CI server smoke-test does not render the client.
+**Verified:** [GitHub Actions run #492](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52116021655), source commit 7ed4092db19976600e93d832d2dfaa51c1cef55f — **success**. Passed 416 matching RU/EN localisation keys, 27 PNG integrity checks, career/appearance and city-prop regression checks, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact **17978901497** contains huhumn-0.51.0.jar, **321,316 bytes**, SHA-256 da68820404cb64b3f490039b95fc7b8a5d7b367b4ea15131f2bcdf8974f89a4b. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
+
+**Still requires manual client testing:** inspect each new outfit and accessory on live NPCs and dossier portraits from front/back/side views; check the parka hood and sleeve UVs; confirm the lanyard, watch and pendant do not clip; inspect hydrant and parking-meter models from all directions and verify collision/placement in-game. CI compiles and starts a dedicated server but does not render the Minecraft client. Player-wearable clothing/accessory items are still a separate future feature.
 
 ### Previous release: 0.49.0
 
