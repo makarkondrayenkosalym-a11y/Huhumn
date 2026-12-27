@@ -1,6 +1,14 @@
-# Huhumn
+## Current release: 0.48.0
 
-## Current release: 0.47.0
+The 0.48.0 dossier update adds a real identity portrait to each contract target. The portrait is generated deterministically from the resident's saved appearance seed, with matching skin tone, facial details, hairstyle, clothing style and headwear. A wide dossier uses a 48×48 portrait; compact mode uses 32×32. It is generated as a 64×64 pixel-art texture without creating a fake preview entity or invoking the shared NPC renderer.
+
+The exact appearance seed is now part of each server-created contract offer and is serialized to the client. The packet format changed, so the network protocol is now **8**: update the client and server together. The portrait texture cache is bounded at 256 entries and releases evicted GPU textures.
+
+**Verified:** [GitHub Actions run #478](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52089001077), source commit `10ff6492a5e2901a1eda9137068309715e0322d4` — **success**. Passed 408 matching RU/EN localization keys, 27 PNG integrity checks, career/appearance/UI regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17966969382`: `huhumn-0.48.0.jar`, **309,682 bytes**, SHA-256 `a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927`. The JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10. Manual client-side rendering checks remain necessary.
+
+**Still requires manual client testing:** verify portrait accuracy beside live NPCs, hair/hat overlap, compact and full dossier layouts at several resolutions, and multiplayer packet compatibility. CI proves compilation and dedicated-server startup, not the appearance of the client GUI.
+
+### Previous release: 0.47.0
 
 The 0.47.0 presentation update fixes clipped text throughout the target dossier and career armory. Compact dossier details now wrap into multiple lines and the scroll range is calculated from the actual translated content, including headwear, occupation, daily routine, behaviour and stakeout information. The larger dossier also measures its behaviour panel from wrapped text. Armory cards are taller, keep item names and descriptions readable, and place the buy button/status without covering the text.
 

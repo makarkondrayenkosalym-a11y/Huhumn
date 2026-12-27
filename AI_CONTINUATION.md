@@ -15,11 +15,13 @@
 
 ## Текущее состояние на 27 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.47.0**. Проверенный source commit релиза: `2f8512919f0cf655ae7adc71610c4dcc77c1719d`.
-- GitHub Actions #472 (`52087011067`) — **success**: RU/EN localization, PNG integrity, career/appearance/UI regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17966388646`: `huhumn-0.47.0.jar`, 301,452 bytes, SHA-256 `a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc`.
-- 0.47.0 fixes text clipping in the target dossier and career armory: compact dossier entries use wrapped translations and dynamic scrolling, the full behaviour panel sizes itself to the wrapped text, and armory item descriptions wrap inside taller cards. Buy buttons/status no longer sit on top of descriptions.
-- Textures: added deterministic fine fabric weave, improved front/rear/sleeve details for outfits 56–59, seed-selected felt/ribbon colour combinations for the three latest hats, and a redesigned 64×32 wearable Gambler Hat armour texture. Protocol remains 7.
-- **Не проверено вручную в клиенте:** узкие/широкие окна, RU/EN длинные строки, прокрутка досье, магазин при разных разрешениях, осмотр ткани/шляп с четырёх сторон на classic/slim NPC и игроке, пересечения с волосами/капюшонами/рюкзаками. Dedicated-server smoke-test не проверяет client rendering.
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.48.0**. Проверенный source commit релиза: `10ff6492a5e2901a1eda9137068309715e0322d4`.
+- GitHub Actions #478 (`52089001077`) — **success**: 408 RU/EN localization keys, PNG integrity (27 resources), career/appearance/UI regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17966969382`: `huhumn-0.48.0.jar`, **309,682 bytes**, SHA-256 `a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927`.
+- 0.48.0 добавляет портрет цели в досье: 64×64 pixel-art texture генерируется из сохранённого NPC appearance seed, с учётом кожи, черт лица, глаз, причёски, бороды, одежды и головного убора. В wide layout изображение 48×48, в compact — 32×32.
+- Для точного совпадения портрета контрактный `CareerManager.Offer` переносит `appearanceSeed`, пакет кодирует/декодирует seed. **Protocol = 8**: клиент и сервер обязательно должны быть обновлены одновременно.
+- `NpcPortraitTexture` не создаёт фальшивых preview entities. Динамические портреты кешируются максимум по 256; при вытеснении старейшая GPU texture освобождается.
+- **Не проверено вручную в клиенте:** совпадение портрета с живым NPC для разных seed, сочетания волос/шляп/лиц, compact/full dossier при разных разрешениях, визуальные наложения и обновлённый packet в multiplayer. CI подтвердил Java compilation и dedicated-server startup, но не client GUI rendering.
+- Релиз 0.47.0: CI #472 (`52087011067`) — success, source `2f8512919f0cf655ae7adc71610c4dcc77c1719d`; artifact `17966388646`, 301,452 bytes; SHA-256 `a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc`. 0.47.0 исправил переносы текста/прокрутку досье и карточки магазина, улучшил микротекстуру ткани и варианты шляп.
 - 0.45.0 добавляет расследование убийства без опознания: если гражданский свидетель видит место смерти, но не распознаёт нападавшего, полиция получает координаты сцены без личности подозреваемого и направляет офицеров к месту; преследование включается только по старому прямому пути опознания. Cooldown — 1,200 тиков на чанк/измерение, кэш ограничен 256 областями.
 - **Не проверено вручную в клиенте:** видимость свидетеля, различие anonymous investigation / identified pursuit, cooldown, multiplayer и совместимость поведения с Visceral. Dedicated-server smoke-test в CI прошёл, но не заменяет эти проверки.
 - Релиз 0.43.0: GitHub Actions #435 (`52074666019`) — **success**. Пройдены 364 RU/EN keys, 25 PNG, career/surrender/gear regression, Gradle build на Java 17, dedicated Forge server startup и JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, 282,972 bytes; SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`. Client-side pose/UI/effect inspection remains outstanding.
@@ -27,6 +29,18 @@
 - GitHub Actions #431 (`52071457847`) проверил точный HEAD `d6dd4080e239c7370714c0cef87811a64b95f3aa`; артефакт 17960567980 проверен локально: JAR целый, `mods.toml` подтверждает версию 0.42.0, новые классы кепки/сигарет и ресурс кепки внутри.
 - Система поддерживает 24 ID головных уборов: исходные 1–13 сохранены; 14–23 — десять новых гражданских 3D-моделей; 24 — отдельная фуражка ОВД для полиции. Новый редкий roll затрагивает только часть жителей без прежнего головного убора и добавлен после старых roll.
 - **Не подтверждено вручную:** визуальный осмотр новых моделей со всех четырёх сторон, на classic/slim вариантах, при поворотах головы и ходьбе; clipping с причёсками, капюшонами и рюкзаками. Dedicated-server smoke-test не проверяет клиентский рендер.
+
+### 0.48.0 — портреты целей по реальной внешности NPC
+
+- `CareerManager.Offer` дополнен полем `appearanceSeed`, который берётся из конкретного `HumanNpcEntity.getAppearanceSeed()`. `ContractBoardDataPacket` сериализует это поле после headwear variant и восстанавливает его на клиенте.
+- В `Huhumn.java` protocol изменён с 7 на 8. Клиент/сервер только на одной версии; packet layout несовместим с 0.47.0.
+- Новый `NpcPortraitTexture` строит детерминированный 64×64 портрет на основе `NpcAppearance.fromSeed(seed)`: skin tone, face variant, eye colour, beard/stubble, hair style, clothing style and palette, headwear, glasses, scarf/mask and seed-based details.
+- `TargetDossierScreen`: wide portrait 48×48 и compact 32×32, тонкая рамка, имя и дистанция рядом; высота full dossier поднята до 360px, compact viewport сдвинут с учётом portrait card.
+- Не создаётся клиентская фальшивая NPC-сущность. DynamicTexture cache ограничен 256 записью; при LRU eviction вызывается `getTextureManager().release(...)`.
+- Validator теперь проверяет seed в Offer, encode/decode, protocol 8, обе компоновки портрета и bounded cache.
+- **CI:** #478 success, run ID `52089001077`, source commit `10ff6492a5e2901a1eda9137068309715e0322d4`; artifact `17966969382`, `huhumn-0.48.0.jar`, **309,682 bytes**, SHA-256 `a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927`. Прошли localization (408 keys), PNG (27), career/appearance/UI regression, Gradle Java 17 build, dedicated Forge server startup и JAR upload.
+- **Требуется ручная проверка в клиенте:** сравнить портрет с живой целью для нескольких headwear/hair/face/outfit вариантов, оценить фактический GUI scale и узкие экраны, убедиться в отсутствии визуальных artefacts и проверить multiplayer с protocol 8. Dedicated-server smoke-test не подтверждает рендеринг GUI.
+- **Следующий шаг:** ручной клиентский осмотр; затем расширить seed-stable аксессуары/оттенки/текстуры одежды и проверить их реальные UV/наложения на classic/slim модели без нарушения прежних appearance seed.
 
 ### 0.47.0 — полный текст в интерфейсе, аккуратный гардероб и обновлённая текстура шляпы
 
@@ -38,7 +52,7 @@
 - Network protocol остаётся 7; нет новых пакетов/обязательных зависимостей.
 - **CI:** #472 success, run ID `52087011067`, source commit `2f8512919f0cf655ae7adc71610c4dcc77c1719d`; artifact `17966388646`, 301,452 bytes; SHA-256 `a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc`. Прошли localization, PNG integrity, career/appearance/UI regression, Gradle build, dedicated Forge server startup, artifact upload.
 - Нужна ручная проверка client-side: узкие и wide экраны, длинные русские/английские строки, прокрутка досье, armory карточки, текстуры шляпы/одежды со всех сторон, classic/slim, player armor fit, intersections с hair/hood/backpack. Не считать dedicated server smoke-test проверкой рендера.
-- Следующий шаг: после ручного визуального осмотра улучшить портрет/визуальную карточку цели в досье и расширить вариативность аксессуаров/оттенков без изменения seed-stability.
+- Предложение 0.47.0 улучшить портрет/визуальную карточку цели выполнено в 0.48.0.
 
 ### 0.46.0 — новые городские шляпы, расширенный гардероб и носимая шляпа игрока
 

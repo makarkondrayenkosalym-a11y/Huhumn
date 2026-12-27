@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.48.0 — Deterministic target portraits in the dossier
+
+- Added `appearanceSeed` to server-generated `CareerManager.Offer`, sourced directly from the target NPC's saved seed. The contract-board packet encodes and decodes that exact identity seed.
+- Added `NpcPortraitTexture`: a deterministic 64×64 pixel-art bust portrait generated from `NpcAppearance.fromSeed(seed)`. It includes skin palette, facial expression, eye colour, hair style, optional beard/stubble, clothing palette and style, hats, glasses, scarf/face covering and small accessories.
+- The dossier now shows a 48×48 portrait in the wide layout and a 32×32 portrait in compact layout, framed to match the existing restrained dark/gold UI. The portrait sits beside the target name and distance.
+- Portraits are generated directly from appearance data; no fake client-side `HumanNpcEntity` is spawned and no live NPC renderer is called. A bounded 256-entry cache releases evicted dynamic textures.
+- Increased the contract-board protocol from 7 to **8** because the packet schema now contains the appearance seed. Client and server must run the same mod release.
+- **Verification:** [GitHub Actions run #478](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52089001077), source commit `10ff6492a5e2901a1eda9137068309715e0322d4` — **success**. Passed 408 matching RU/EN localization keys, 27 valid PNG resources, career/appearance/UI regression checks, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17966969382`: `huhumn-0.48.0.jar`, **309,682 bytes**, SHA-256 `a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927`. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
+- **Still needs manual client verification:** portrait appearance against live NPCs; different face, hair, headwear and outfit combinations; compact/full dossier at narrow and wide screen sizes; multiplayer compatibility with protocol 8. Dedicated-server startup does not test client graphics.
+
 ## 0.47.0 — Readable dossier/armory UI and polished resident materials
 
 - Reworked the target dossier's compact layout to show every detail as wrapped text rather than clipping values to a single line. The scroll range is now computed from the current screen width and actual translated text heights; all fields remain available, including headwear, occupation, routine, behaviour and stakeout details.
