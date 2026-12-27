@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.50.0 — Shared facial-hair rendering for residents and dossier portraits
+
+- Added `NpcFacialHair` as the single deterministic selector and renderer for resident facial hair. Eight profiles are supported: clean-shaven, short boxed beard, full beard, light stubble, heavy stubble, moustache, goatee and Van Dyke.
+- Preserved the original 34% chance and primary seed roll (`seed >>> 7)); a later seed bit chooses the style within the existing facial-hair groups. The NPC identity seed, NBT layout and all pre-existing appearance fields remain unchanged.
+- Replaced duplicate beard drawing in `NpcSkinTexture` and `NpcPortraitTexture` with calls into the shared helper. The live skin gets deliberately restrained 8×8 facial detail plus side-face jaw pixels; the 64×64 dossier bust draws the matching larger silhouette and hair-colour palette.
+- Expanded `tools/validate_career.py` to require all eight styles, the shared selector, both rendering calls and removal of the old duplicate beard-selection blocks. Updated its expected mod version to 0.50.0 after the first run exposed the stale 0.49.0 version assertion.
+- No new network packet fields, saved-data fields, protocol changes or dependencies. Protocol remains **8**.
+- **Verification:** [GitHub Actions run #488](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52110543954), code commit `f5bb217d4808613ee7e3cd4aea258b6dbf7fbb36`, version-validator fix commit `aa37fbdad738a2ff92c3fa0f8e6547ad5d61df0c) — **success**. Passed 408 RU/EN localization keys, 27 PNG integrity checks, career/appearance regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17976856205`: `huhumn-0.50.0.jar`, **314,645 bytes**, SHA-256 `fca1170693db998786497eb918074a10dcb99998dca996489c7f04746f0d8c39`.
+- **Still needs manual client verification:** inspect all eight face profiles on live classic/slim NPCs at normal viewing distance, compare portrait and live face from front/profile angles, and check beard/sideburn placement against ears, mouth and hair. Dedicated-server startup does not test client rendering.
+
 ## 0.49.0 — Face details, resident accessories and corrected gambler hat
 
 - Reworked the wearable Gambler Hat player model: a continuous wide brim, a properly covered 128×64 armour UV atlas and a separate raised brass clasp. The ribbon, crown and brim textures now cover their full UV surfaces instead of leaving dark/mismatched areas on the sides and rear.

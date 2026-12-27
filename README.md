@@ -1,6 +1,18 @@
 # Huhumn
 
-## Current release: 0.49.0
+## Current release: 0.50.0
+
+The 0.50.0 appearance update centralises facial-hair selection and rendering in `NpcFacialHair`. Residents can now have eight seed-stable face profiles: clean-shaven, short boxed beard, full beard, light stubble, heavy stubble, moustache, goatee and Van Dyke. The old 34% facial-hair frequency and original seed roll are preserved; a later seed bit chooses the shape within the existing beard/stubble groups.
+
+Both the live 64×64 player-layout NPC skin and the 64×64 dossier bust now use the same style selector and matching hair-colour shading. The live renderer also continues beard/sideburn details onto the side-face UVs. Duplicate beard-selection code has been removed from the two renderers and regression checks require both renderers to call the shared helper.
+
+No NBT fields, packet fields, network protocol or required dependencies changed; protocol remains **8**. Existing resident identity seeds and saved worlds retain their prior appearance choices.
+
+**Verified:** [GitHub Actions run #488](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52110543954), tested main commit `aa37fbdad738a2ff92c3fa0f8e6547ad5d61df0c` (facial-hair implementation commit `f5bb217d4808613ee7e3cd4aea258b6dbf7fbb36`) — **success**. Passed 408 matching RU/EN localisation keys, 27 CRC-correct PNG assets, career/appearance regression checks, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact **17976856205** contains `huhumn-0.50.0.jar`, **314,645 bytes**, SHA-256 `fca1170693db998786497eb918074a10dcb99998dca996489c7f04746f0d8c39`. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
+
+**Still requires manual client testing:** inspect every facial-hair style on live NPCs and dossier portraits, check front/profile views, verify hair colour and jaw placement on classic/slim models, and compare the portrait to the same resident in the world. The CI server smoke-test does not render the client.
+
+### Previous release: 0.49.0
 
 The 0.49.0 appearance update fixes the wearable Gambler Hat's texture layout and silhouette. The player model now uses one continuous brim instead of disconnected brim segments, a complete 128×64 armour texture atlas with matching felt/ribbon on every side, and a separate raised brass clasp. NPC Gambler Hats also use non-overlapping crown, band and brim UV islands.
 

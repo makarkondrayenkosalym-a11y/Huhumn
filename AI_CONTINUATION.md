@@ -25,6 +25,30 @@
 - Релиз 0.48.0: CI #478 (52089001077) — success, source 10ff6492a5e2901a1eda9137068309715e0322d4; artifact 17966969382, 309,682 bytes; SHA-256 a3bcefebcf7a3beeca51e80b32cd55f745a849d0a5f47e686ca8f28e7d420927. Добавил детерминированные портреты целей в досье по сохранённому appearance seed. Протокол поднят до 8.
 - Релиз 0.47.0: CI #472 (52087011067) — success, source 2f8512919f0cf655ae7adc71610c4dcc77c1719d; artifact 17966388646, 301,452 bytes; SHA-256 a362149395e18fce66a58e2b63bc2cdbc5dc1812f62fcdc171c0e8f34fc3cddc. Исправил переносы текста/прокрутку интерфейса и улучшил одежду/текстуры.
 
+## Текущее состояние на 27 декабря 2026 года
+
+- Рабочая ветка: **только main**. Текущая версия в `gradle.properties`: **0.50.0**.
+- Реализация внешности: commit `f5bb217d4808613ee7e3cd4aea258b6dbf7fbb36`; исправление version assertion в `tools/validate_career.py`: commit `aa37fbdad738a2ff92c3fa0f8e6547ad5d61df0c`.
+- GitHub Actions #488 (run ID `52110543954`) — **success** на проверенном commit `aa37fbdad738a2ff92c3fa0f8e6547ad5d61df0c`: локализации (408 RU/EN), PNG integrity (27), career/appearance regression, Gradle Java 17 build, dedicated Forge server startup и JAR upload.
+- Artifact `17976856205`: `huhumn-0.50.0.jar`, **314,645 bytes**, SHA-256 `fca1170693db998786497eb918074a10dcb99998dca996489c7f04746f0d8c39`. JAR metadata: Minecraft 1.20.1, Forge 47.3.10. В архиве проверены классы `NpcFacialHair`, `NpcSkinTexture` и `NpcPortraitTexture`.
+- 0.50.0 добавляет общий `NpcFacialHair`: восемь профилей (clean-shaven, короткая аккуратная борода, полная борода, лёгкая/густая щетина, усы, goatee и Van Dyke). Существующая частота растительности 34% и первичный roll `seed >>> 7` сохранены; отдельные старые случайные решения внешности не затронуты.
+- `NpcSkinTexture` и `NpcPortraitTexture` вызывают один style selector. Портрет использует тот же тип бороды и тон волос, что и живой NPC; живая текстура дополнительно рисует боковые пиксели челюсти/бакенбардов на профильных UV.
+- Сохранения, NBT и сетевые поля не изменялись. Protocol остаётся **8**; новые обязательные зависимости отсутствуют.
+- Первый CI #487 показал только устаревшую проверку строки `mod_version=0.49.0` в валидаторе; проверка обновлена на 0.50.0, после чего run #488 прошёл все шаги.
+- **Не проверено вручную в игровом клиенте:** совпадение портрета с живым NPC для всех форм бороды, читаемость щетины на обычной дистанции, профильные UV, расположение относительно ушей/рта/волос на classic/slim. CI подтверждает компиляцию и dedicated-server startup, но не клиентский рендер.
+- Следующий этап: после визуальной проверки можно перейти к новым деталям силуэта лица/шейным аксессуарам и затем к полноценному городскому геймплею; не дублировать уже существующие hairstyle/headwear варианты.
+
+### 0.50.0 — общая система растительности на лице и синхронные портреты
+
+- Добавлен `NpcFacialHair` — общий seed-based renderer для игрового скина и портрета досье. Восемь вариантов: clean-shaven, short boxed beard, full beard, light stubble, heavy stubble, moustache, goatee, Van Dyke.
+- Сохранены прежняя частота 34%, исходный roll `Math.floorMod(seed >>> 7, 100)`, identity seed и все старые appearance/NBT поля. Дополнительные варианты распределяются поздним roll `seed >>> 15`.
+- Старые независимые блоки рисования бороды удалены из `NpcSkinTexture` и `NpcPortraitTexture`; оба вызывают один `NpcFacialHair.styleFor`. В живом скине прорисованы также профильные пиксели боковых UV, а портрет строит увеличенный силуэт тем же цветом волос.
+- `tools/validate_career.py` проверяет классы, все профили и оба вызова общего helper; ожидаемая версия обновлена на 0.50.0.
+- Protocol 8, NBT, сохранения и зависимости не менялись.
+- **CI:** #488 success, run ID `52110543954`; tested commit `aa37fbdad738a2ff92c3fa0f8e6547ad5d61df0c`, implementation commit `f5bb217d4808613ee7e3cd4aea258b6dbf7fbb36`; artifact `17976856205`, `huhumn-0.50.0.jar`, **314,645 bytes**, SHA-256 `fca1170693db998786497eb918074a10dcb99998dca996489c7f04746f0d8c39`. Все шаги: localization, PNG integrity, career/appearance regression, Gradle build, dedicated server startup, JAR upload — пройдены.
+- **Нужно вручную проверить в клиенте:** все face profiles, портрет и живого NPC рядом, профильные стороны головы, classic/slim, чтение текстуры на обычной дистанции. Не считать server smoke-test проверкой рендера.
+- Следующий шаг — проверить визуально все варианты; после этого расширять facial shapes и небольшие городские аксессуары, сохраняя один источник внешности.
+
 ### 0.49.0 — лица, аксессуары и исправление шляпы
 
 - GamblerHatArmorModel: player hat перешла на цельный brim и отдельную brass clasp geometry; PNG armour atlas теперь **128×64**. Все поверхности brim/crown/ribbon покрыты согласованным материалом; тулья, лента и feather не делят один UV-квадрат.
