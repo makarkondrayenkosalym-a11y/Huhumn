@@ -48,6 +48,7 @@ def main() -> int:
         request_packet = read("src/main/java/ru/huhumn/network/ContractBoardRequestPacket.java")
         dossier = read("src/main/java/ru/huhumn/client/screen/TargetDossierScreen.java")
         portrait = read("src/main/java/ru/huhumn/client/renderer/NpcPortraitTexture.java")
+        facial_hair = read("src/main/java/ru/huhumn/client/renderer/NpcFacialHair.java")
         main_class = read("src/main/java/ru/huhumn/Huhumn.java")
         gear_packet = read("src/main/java/ru/huhumn/network/GearPurchasePacket.java")
         progression = read("src/main/java/ru/huhumn/career/CareerProgression.java")
@@ -709,6 +710,19 @@ def main() -> int:
             "drawHair(", "drawFace(", "drawHeadwear(", "drawClothing(",
             "MAX_CACHED_TEXTURES", "getTextureManager().release",
         ), "Deterministic pixel-art portrait generator and bounded texture cache")
+        require(facial_hair, (
+            "styleFor(int seed, boolean female)", "Math.floorMod(seed >>> 7, 100)",
+            "SHORT_BOXED", "FULL_BEARD", "LIGHT_STUBBLE", "HEAVY_STUBBLE",
+            "MOUSTACHE", "GOATEE", "VAN_DYKE", "drawSkin(", "drawPortrait(",
+        ), "Shared deterministic facial-hair selector and live/portrait renderers")
+        require(skin_texture, (
+            "NpcFacialHair.drawSkin(img, seed, entity.isFemale(), hair)",
+        ), "Live resident skin uses the shared facial-hair renderer")
+        require(portrait, (
+            "NpcFacialHair.drawPortrait(img, seed, female, hair)",
+        ), "Dossier portrait uses the same facial-hair identity roll")
+        if "beardRoll" in skin_texture or "int beard=" in portrait:
+            raise ValueError("Duplicate legacy beard rendering must be removed from both renderers")
 
         if 'modId="tacz"' in mods_toml or 'modId="visceral"' in mods_toml:
             raise ValueError("TaCZ and Visceral must remain optional compatibility mods")
@@ -842,7 +856,8 @@ def main() -> int:
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 8), "
-            f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases."
+            f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases, "
+            "plus one shared eight-profile facial-hair renderer for live skins and dossier portraits."
         )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:

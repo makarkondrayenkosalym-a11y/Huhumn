@@ -387,26 +387,7 @@ public final class NpcSkinTexture {
                         a.headwearVariant(), a.bodyAccessoryVariant())
                 : a;
         drawFaceDetails(img, a.faceVariant(), skin, hair, entity.isFemale(), seed);
-        if (!entity.isFemale()) {
-            int beardRoll = Math.floorMod(seed >>> 7, 100);
-            if (beardRoll < 13) {
-                // Short, neat beard with cheeks and a moustache; shaded on both side UVs too.
-                rect(img,9,14,6,2,shade(hair,.72F));
-                rect(img,0,14,2,2,shade(hair,.72F));
-                rect(img,22,14,2,2,shade(hair,.72F));
-            } else if (beardRoll < 28) {
-                // Light stubble, deliberately broken up so it reads as skin texture rather
-                // than a solid dark jaw block at Minecraft's small head resolution.
-                px(img,9,14,rgba(shade(hair,.68F),255));
-                px(img,11,15,rgba(shade(hair,.72F),255));
-                px(img,14,14,rgba(shade(hair,.68F),255));
-                px(img,1,14,rgba(shade(hair,.68F),255));
-                px(img,22,14,rgba(shade(hair,.68F),255));
-            } else if (beardRoll < 34) {
-                rect(img,10,14,4,1,shade(hair,.70F));
-                rect(img,11,15,2,1,shade(hair,.70F));
-            }
-        }
+        NpcFacialHair.drawSkin(img, seed, entity.isFemale(), hair);
 
         // Torso: front, back and narrow sides.
         rect(img,20,20,8,12,shirt); rect(img,32,20,8,12,shade(shirt,.78F));

@@ -181,15 +181,7 @@ public final class NpcPortraitTexture {
         }
         if(Math.floorMod(seed>>>25,100)<3) pixel(img,32,32,rgba(new int[]{217,181,111},255));
 
-        if(!female) {
-            int beard=Math.floorMod(seed>>>7,100);
-            if(beard<13) {
-                fill(img,22,33,42,38,shade(hair,.72F));
-                fill(img,27,37,37,40,shade(hair,.64F));
-            } else if(beard<28) {
-                for(int x=23;x<42;x+=3) pixel(img,x,36+(x&1),rgba(shade(hair,.70F),255));
-            } else if(beard<34) fill(img,28,36,36,38,shade(hair,.74F));
-        }
+        NpcFacialHair.drawPortrait(img, seed, female, hair);
         if(female && variant%4==0) {
             pixel(img,23,31,rgba(new int[]{180,111,108},255));
             pixel(img,41,31,rgba(new int[]{180,111,108},255));
