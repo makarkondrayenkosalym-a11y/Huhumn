@@ -311,9 +311,11 @@ def main() -> int:
             'private static final String PROTOCOL_VERSION = "5";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
-            "CityCapArmorMaterial", "CREATIVE_TABS", "ITEMS_TAB", "CIGARETTE_TAB",
-            "itemGroup.huhumn.items", "itemGroup.huhumn.cigarettes",
-        ), "Tactical equipment and dedicated creative tabs")
+            "CityCapArmorMaterial", "CityCapArmorItem", "CREATIVE_TABS", "ITEMS_TAB",
+            "itemGroup.huhumn.items", "output.accept(CIGARETTE.get())",
+        ), "Tactical equipment and consolidated main creative tab")
+        if "CIGARETTE_TAB" in main_class or "itemGroup.huhumn.cigarettes" in ru or "itemGroup.huhumn.cigarettes" in en:
+            raise ValueError("The duplicate cigarette creative tab must remain removed")
         require(gear_packet, (
             "buffer.writeUtf(gearId, 32)", "buffer.readUtf(32)",
             "ContractActionRateLimiter.allow(player)",
