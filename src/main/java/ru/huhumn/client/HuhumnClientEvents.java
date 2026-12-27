@@ -18,6 +18,7 @@ import ru.huhumn.client.renderer.HumanNpcRenderer;
 import ru.huhumn.client.renderer.NpcHairLayer;
 import ru.huhumn.client.renderer.NpcBackpackLayer;
 import ru.huhumn.client.renderer.CityCapArmorModel;
+import ru.huhumn.client.renderer.GamblerHatArmorModel;
 import ru.huhumn.client.renderer.BenchSeatRenderer;
 
 @Mod.EventBusSubscriber(modid = Huhumn.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -62,6 +63,7 @@ public final class HuhumnClientEvents {
         event.registerLayerDefinition(NPC_HEADWEAR_LAYER, NpcHairLayer::createHeadwearLayer);
         event.registerLayerDefinition(NPC_BACKPACK_LAYER, NpcBackpackLayer::createLayer);
         event.registerLayerDefinition(CityCapArmorModel.LAYER_LOCATION, CityCapArmorModel::createLayer);
+        event.registerLayerDefinition(GamblerHatArmorModel.LAYER_LOCATION, GamblerHatArmorModel::createLayer);
         event.registerLayerDefinition(HUMAN_NPC_SLIM_LAYER,
                 () -> LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64));
     }
