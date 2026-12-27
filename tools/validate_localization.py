@@ -412,7 +412,7 @@ def main() -> int:
         if model.get("parent") != "item/template_spawn_egg":
             raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
 
-        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "city_cap", "cigarette", "coffee", "paper_cup", "newspaper", "first_aid_kit", "adrenaline_injector"):
+        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "city_cap", "urban_mask", "urban_hoodie", "cigarette", "coffee", "paper_cup", "newspaper", "first_aid_kit", "adrenaline_injector"):
             model_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{item_id}.json"
             if not model_path.is_file():
                 raise ValueError(f"Missing item model: {item_id}")
@@ -443,7 +443,7 @@ def main() -> int:
             if (int.from_bytes(icon_png[16:20], "big"), int.from_bytes(icon_png[20:24], "big")) != (32, 32):
                 raise ValueError(f"{item_id} item icon must be 32x32")
 
-        for armor_layer in ("tactical_layer_1.png", "tactical_layer_2.png", "city_cap_layer_1.png"):
+        for armor_layer in ("tactical_layer_1.png", "tactical_layer_2.png", "city_cap_layer_1.png", "streetwear_layer_1.png"):
             armor_path = ROOT / "src/main/resources/assets/huhumn/textures/models/armor" / armor_layer
             if not armor_path.is_file():
                 raise ValueError(f"Missing tactical armor UV texture: {armor_layer}")
@@ -584,6 +584,12 @@ REQUIRED_KEYS.update({
     "career.huhumn.headwear.gambler_hat",
     "career.huhumn.headwear.trilby",
     "career.huhumn.headwear.bowler",
+    "item.huhumn.urban_mask",
+    "item.huhumn.urban_mask.tooltip",
+    "item.huhumn.urban_hoodie",
+    "item.huhumn.urban_hoodie.tooltip",
+    "gui.huhumn.gear.description.urban_mask",
+    "gui.huhumn.gear.description.urban_hoodie",
 })
 
 if __name__ == "__main__":
