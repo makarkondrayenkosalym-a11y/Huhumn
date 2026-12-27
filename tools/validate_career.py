@@ -572,7 +572,7 @@ def main() -> int:
             "GamblerHatArmorModel.LAYER_LOCATION",
         ), "Player-wearable gambler hat item")
         require(gambler_hat_model, (
-            "gambler_crown", "gambler_band", "gambler_brim", "feather_tip",
+            "gambler_crown", "gambler_band", "gambler_brim", "gambler_clasp", "feather_tip",
             "texOffs(44, 0)", "texOffs(74, 0)", "LayerDefinition.create(mesh, 128, 64)",
             "addBox(-5.3F, -6.92F, -5.3F, 10.6F, 0.32F, 10.6F",
         ), "Dedicated 3D gambler hat player model with a continuous brim and disjoint UVs")

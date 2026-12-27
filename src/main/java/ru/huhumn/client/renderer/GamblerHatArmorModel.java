@@ -46,6 +46,11 @@ public final class GamblerHatArmorModel extends HumanoidModel<LivingEntity> {
                 CubeListBuilder.create().texOffs(74, 0)
                         .addBox(-3.79F, -7.16F, -3.79F, 7.58F, 0.58F, 7.58F,
                                 CubeDeformation.NONE), PartPose.ZERO);
+        // A separate raised brass clasp gives the satin band a visible 3D focal detail.
+        head.addOrReplaceChild("gambler_clasp",
+                CubeListBuilder.create().texOffs(116, 16)
+                        .addBox(-0.55F, -7.10F, -4.04F, 1.10F, 0.64F, 0.18F,
+                                CubeDeformation.NONE), PartPose.ZERO);
         head.addOrReplaceChild("feather_stem",
                 CubeListBuilder.create().texOffs(108, 0)
                         .addBox(2.15F, -9.05F, -0.75F, 0.24F, 1.55F, 0.22F,
