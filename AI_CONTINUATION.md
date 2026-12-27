@@ -15,7 +15,8 @@
 
 ## Текущее состояние на 27 декабря 2026 года
 
-- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.44.0**. Ветка продолжена от проверенного релиза 0.43.0; новый stakeout-контент и сетевой протокол 6 добавлены в этой версии. CI для 0.44.0: pending.
+- Рабочая ветка: **только `main`**. Текущая версия в `gradle.properties`: **0.44.0**. Кодовый коммит 0.44.0, проверенный CI: `528d573e34e021ebe6913e42c2036b26fcf5a307`.
+- GitHub Actions #438 (`52078207872`) — **success**: 372 RU/EN keys, 25 PNG, career/stakeout regression tests, Java 17 Gradle build, dedicated Forge server startup и JAR upload. Artifact `17963692261`: `huhumn-0.44.0.jar`, 285,529 bytes, SHA-256 `87992b216c3bdc61ac3ee9c4d0aba7df3fb107e701ebd8d00abe9c338fce9269`.
 - Релиз 0.43.0: GitHub Actions #435 (`52074666019`) — **success**. Пройдены 364 RU/EN keys, 25 PNG, career/surrender/gear regression, Gradle build на Java 17, dedicated Forge server startup и JAR upload. Artifact `17962271366`: `huhumn-0.43.0.jar`, 282,972 bytes; SHA-256 `92fa92dc1951ef6c75ec92a52cd64d271f97f92524e68a47850ad6cab6bf41d5`. Client-side pose/UI/effect inspection remains outstanding.
 - Релиз 0.42.0 полностью проверен workflow #431 (`52071457847`): 344 RU/EN localization keys, 23 PNG assets, career/cap/cigarette/cache regression, Java 17 Gradle build, dedicated-server startup и загрузка JAR — success. Artifact 17960567980, `huhumn-0.42.0.jar`, 270,188 bytes, SHA-256 `6fb1d97efa1e611fe8049c10910c2d561eb5b35c0f80af18c5d183324110786d`.
 - GitHub Actions #431 (`52071457847`) проверил точный HEAD `d6dd4080e239c7370714c0cef87811a64b95f3aa`; артефакт 17960567980 проверен локально: JAR целый, `mods.toml` подтверждает версию 0.42.0, новые классы кепки/сигарет и ресурс кепки внутри.
@@ -29,7 +30,7 @@
 - StakeoutTicks и StakeoutComplete сохраняются в persistent player data; прогресс кумулятивный, не сбрасывается при коротких перерывах/перезагрузке мира. Доска показывает процент и полосу прогресса; досье объясняет условия.
 - Успешная разведка даёт после выполнения принятого контракта ещё 35 кредитов и 10 XP. Бонус суммируется с уже существующими оценками Ghost/Clean/Exposed, бонусом распорядка и ранговым множителем выплаты.
 - Расширен CareerManager.Board и ContractBoardDataPacket; сетевой протокол поднят с 5 до 6. Все клиенты и сервер должны работать на одной версии мода. Арсенал поддерживает прокрутку колёсиком в одноколоночной и двухколоночной раскладках, когда карточки не помещаются.
-- **CI:** pending. Нужна ручная проверка scope-эффекта, накопления разведки, сохранения после выхода/входа, бонуса после успешного контракта и прокрутки магазина на разных GUI-размерах.
+- **CI:** #438 success; артефакт и SHA-256 указаны выше. Нужна ручная проверка в Minecraft-клиенте: штатный zoom подзорной трубы, попадание в прицел, 5 секунд наблюдения, обновление доски, сохранение после выхода/входа, начисление бонуса за контракт и прокрутка магазина на разных разрешениях.
 
 ### 0.43.0 — surrender, прогрессия рангов и полевые расходники
 

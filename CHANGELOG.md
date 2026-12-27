@@ -8,7 +8,8 @@
 - Completing the accepted contract after a successful stakeout pays an extra 35 credits and 10 XP, independently of the existing ghost/clean/exposed grade, routine bonus and rank payout.
 - The career armory now contains nine offers. Its mouse-wheel scrolling is enabled in both compact one-column and wide two-column layouts when the visible panel cannot fit every card.
 - Extended the board data packet with stakeout ticks/completion and raised the network protocol from 5 to 6, so both client and server must use this release together. Added RU/EN translations and regression checks.
-- **Verification:** pending. Must pass localization, PNG and career regression checks, Java 17 Gradle build and dedicated Forge server startup. Manually check the spyglass scope, observation threshold/progress updates, persistence after relog, reward after contract completion and armory scrolling at multiple GUI sizes.
+- **Verification:** [GitHub Actions run #438](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52078207872), source commit `528d573e34e021ebe6913e42c2036b26fcf5a307` — **success**. Passed 372 matching RU/EN keys, 25 PNG integrity checks, career/stakeout regression tests, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `17963692261`: `huhumn-0.44.0.jar`, **285,529 bytes**, SHA-256 `87992b216c3bdc61ac3ee9c4d0aba7df3fb107e701ebd8d00abe9c338fce9269`.
+- Client-side testing remains necessary for spyglass use/aim sensitivity, live board progress, save/relog persistence, contract payout and compact/wide armory scrolling. Dedicated-server startup validates common-side loading, not client-side visuals.
 
 ## 0.43.0 — Surrender reactions, career perks and field consumables
 
