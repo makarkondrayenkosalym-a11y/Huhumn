@@ -1,6 +1,18 @@
 # Huhumn
 
-## Current release: 0.51.0
+## Current development version: 0.52.0 (verification pending)
+
+The 0.52.0 player-disguise update adds two wearable street-clothing pieces to the city armory: an urban face mask for the head slot and a dark hoodie for the chest slot. Both items use custom inventory icons and a shared cosmetic streetwear armour material with zero defence.
+
+When both pieces are equipped at the moment a civilian is killed, nearby witnesses do not directly identify the attacker by sight. The crowd still reacts to the fatal incident, civilians can report an unidentified scene, and police can investigate without receiving a suspect identity. The disguise does not erase suspicion or memories already accumulated by witnesses, and it does not conceal gunfire reactions or unrelated crimes.
+
+The mask costs 75 career credits and the hoodie costs 125. The items are registered in the main creative tab and are available through the existing server-authoritative armory purchase flow. The network protocol remains **8**; no packet layout or saved-data fields were changed.
+
+**Verification status:** [GitHub Actions run #496](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52145656877), code commit `522f96cc9e3e9a8f55e591c967c72de9a217ce59`. RU/EN localisation, PNG integrity, career/suspicion regression checks and Java 17 Gradle build passed. At the last check, the dedicated Forge server startup smoke-test was still in progress, so the workflow had not completed and no JAR artifact had been uploaded. Do not treat 0.52.0 as a verified release yet.
+
+**Still requires manual client testing:** inspect mask/hoodie fit and texture placement on the player from all directions, confirm helmet/chestplate rendering and inventory icons in-game, and test the witness flow with both items equipped and with only one item equipped. Dedicated-server startup does not validate client rendering.
+
+### Previous verified release: 0.51.0
 
 The 0.51.0 city-life update expands the deterministic civilian wardrobe from 60 to 64 styles. The four new outfits are a leather biker jacket, corduroy jacket, hooded winter parka and shirt with a tailored waistcoat. Their pixel details cover the front, back, sleeves and trouser UVs. The same clothing IDs are supported by dossier portraits and the contract-board packet decoder.
 
@@ -12,7 +24,7 @@ The contract-board packet keeps its existing field layout and protocol remains *
 
 **Verified:** [GitHub Actions run #492](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52116021655), source commit 7ed4092db19976600e93d832d2dfaa51c1cef55f — **success**. Passed 416 matching RU/EN localisation keys, 27 PNG integrity checks, career/appearance and city-prop regression checks, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact **17978901497** contains huhumn-0.51.0.jar, **321,316 bytes**, SHA-256 da68820404cb64b3f490039b95fc7b8a5d7b367b4ea15131f2bcdf8974f89a4b. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
 
-**Still requires manual client testing:** inspect each new outfit and accessory on live NPCs and dossier portraits from front/back/side views; check the parka hood and sleeve UVs; confirm the lanyard, watch and pendant do not clip; inspect hydrant and parking-meter models from all directions and verify collision/placement in-game. CI compiles and starts a dedicated server but does not render the Minecraft client. Player-wearable clothing/accessory items are still a separate future feature.
+**Still requires manual client testing:** inspect each new outfit and accessory on live NPCs and dossier portraits from front/back/side views; check the parka hood and sleeve UVs; confirm the lanyard, watch and pendant do not clip; inspect hydrant and parking-meter models from all directions and verify collision/placement in-game. CI compiles and starts a dedicated server but does not render the Minecraft client. The first two player-wearable streetwear pieces are now present in development version 0.52.0; their in-client fit and appearance still require manual testing.
 
 ### Previous release: 0.49.0
 

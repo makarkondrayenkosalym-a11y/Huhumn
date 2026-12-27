@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.52.0 — Player streetwear and witness disguise
+
+- Added two player-wearable street items: `urban_mask` in the head slot and `urban_hoodie` in the chest slot. Both use a cosmetic leather-repairable armour material with zero defence, item models, 32×32 pixel-art inventory icons and a 64×32 player armour-layer texture.
+- Added both items to the main creative inventory and the server-authoritative career armory. The mask costs 75 credits; the hoodie costs 125 credits. Existing gear purchase validation remains server-side.
+- At a civilian death event, a witness only directly identifies the attacking player if the witness can see the victim and attacker and the player is not wearing both disguise pieces. Wearing the complete set suppresses that direct identity handoff. The scene still triggers crowd panic and anonymous police investigation; prior suspicion and memories are not cleared, and gunfire reactions remain active.
+- Preserved network protocol **8**, existing packet layouts, NBT fields, player career saves and required dependencies.
+- **Verification status:** [GitHub Actions run #496](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52145656877), source commit `522f96cc9e3e9a8f55e591c967c72de9a217ce59`. Translation validation, PNG integrity validation, career/suspicion regression validation and the Java 17 Gradle build passed. At the latest check, the dedicated Forge server startup smoke-test was still in progress; the workflow had not concluded and no JAR artifact was available. Treat this as a development commit, not a verified release.
+- **Still needs manual client verification:** inspect the new armour-layer texture on the player from front/back/side views, confirm mask and hoodie correctly occupy the intended slots and do not clip, and play through witnessed/anonymous murder scenarios with full and partial disguise. The CI server smoke-test does not render the client.
+
 ## 0.51.0 — Urban clothing, resident accessories and street props
 
 - Extended the deterministic resident wardrobe from 60 to 64 styles with a leather biker jacket, corduroy jacket, hooded winter parka and shirt/waistcoat combination. Added distinct front, back, outer torso, sleeve and trouser pixel details.
