@@ -53,6 +53,9 @@ def main() -> int:
         gear_screen = read("src/main/java/ru/huhumn/client/screen/GearShopScreen.java")
         city_cap_item = read("src/main/java/ru/huhumn/item/CityCapArmorItem.java")
         city_cap_model = read("src/main/java/ru/huhumn/client/renderer/CityCapArmorModel.java")
+        gambler_hat_item = read("src/main/java/ru/huhumn/item/GamblerHatArmorItem.java")
+        gambler_hat_model = read("src/main/java/ru/huhumn/client/renderer/GamblerHatArmorModel.java")
+        gambler_hat_model_json = json.loads(read("src/main/resources/assets/huhumn/models/item/gambler_hat.json"))
         armor_material = read("src/main/java/ru/huhumn/item/TacticalArmorMaterial.java")
         smoking_item = read("src/main/java/ru/huhumn/item/CigaretteItem.java")
         first_aid_item = read("src/main/java/ru/huhumn/item/FirstAidKitItem.java")
@@ -246,16 +249,19 @@ def main() -> int:
             "offer.female()",
             "offer.bodyType()",
             "offer.hairStyle()",
-            "offer.outfitVariant()",
+            "offer.outfitVariant()", "offer.headwearVariant()",
             "board.abandoned()",
             "buffer.readBoolean()",
-            "buffer.readVarInt()",
-        ), "Career board packet")
+            "clamp(buffer.readVarInt(), 0, 17)",
+            "clamp(buffer.readVarInt(), 0, 59)",
+            "clamp(buffer.readVarInt(), 0, 27)",
+            "offer.headwearVariant()",
+        ), "Career board packet with full bounded appearance payload")
 
         require(dossier, (
             'case 12 -> "ponytail"', 'case 13 -> "bun"', 'case 14 -> "curly"',
             'case 15 -> "braids"', 'case 16 -> "bob"', 'case 17 -> "textured_crop"',
-            "offer.routine()",
+            "offer.routine()", "headwearKey(offer.headwearVariant())",
             "routine.hoursTranslationKey()",
             "ROUTINE_CONTRACT_BONUS",
             "private static final int COMPACT_CONTENT_HEIGHT",
@@ -293,8 +299,8 @@ def main() -> int:
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "6":
-            raise ValueError("Network protocol must be 6 after extending career board progress data")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "7":
+            raise ValueError("Network protocol must be 7 after adding dossier headwear data")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -302,19 +308,19 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.45.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.45.0")
+        if "mod_version=0.46.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.46.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
             raise ValueError("Huhumn must only claim supported Forge 47.x releases")
 
         require(main_class, (
-            'private static final String PROTOCOL_VERSION = "6";',
+            'private static final String PROTOCOL_VERSION = "7";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
-            "CityCapArmorMaterial", "CityCapArmorItem", "CREATIVE_TABS", "ITEMS_TAB",
-            "itemGroup.huhumn.items", "output.accept(CIGARETTE.get())",
+            "CityCapArmorMaterial", "CityCapArmorItem", "GAMBLER_HAT", "GamblerHatArmorItem", "CREATIVE_TABS", "ITEMS_TAB",
+            "itemGroup.huhumn.items", "output.accept(CIGARETTE.get())", "output.accept(GAMBLER_HAT.get())",
             "FIRST_AID_KIT", "ADRENALINE_INJECTOR", "FirstAidKitItem", "AdrenalineInjectorItem",
         ), "Tactical equipment and consolidated main creative tab")
         if "CIGARETTE_TAB" in main_class or "itemGroup.huhumn.cigarettes" in ru or "itemGroup.huhumn.cigarettes" in en:
@@ -329,7 +335,7 @@ def main() -> int:
             "private static GearSpec gearSpec(String id)",
             'case "tactical_helmet"', 'case "city_cap"', 'case "combat_boots"',
             'case "field_trousers"', 'case "ballistic_vest"',
-            'case "first_aid_kit"', 'case "adrenaline_injector"', 'case "spyglass"',
+            'case "first_aid_kit"', 'case "adrenaline_injector"', 'case "spyglass"', 'case "gambler_hat"',
             "Items.SPYGLASS", "STAKEOUT_REQUIRED_TICKS", "isStakeoutObservationValid",
             "onPlayerTick(TickEvent.PlayerTickEvent event)", "StakeoutComplete",
             "data.putInt(\"StakeoutTicks\", next)", "data.putBoolean(\"StakeoutComplete\", false)",
@@ -370,7 +376,7 @@ def main() -> int:
             "tickAftereffect(TickEvent.PlayerTickEvent event)",
         ), "Adrenaline burst and delayed weakness after-effect")
         require(gear_screen, (
-            '"first_aid_kit"', '"adrenaline_injector"', '"spyglass"', "Items.SPYGLASS", "scrollOffset",
+            '"first_aid_kit"', '"adrenaline_injector"', '"spyglass"', '"gambler_hat"', "Items.SPYGLASS", "scrollOffset",
             "mouseScrolled(double mouseX, double mouseY, double delta)",
             "graphics.enableScissor", "gui.huhumn.gear.scroll_hint",
         ), "Nine-entry armory with compact-screen scrolling")
@@ -396,23 +402,26 @@ def main() -> int:
             "CITY_TRAFFIC_CONE", "CITY_MAILBOX", "CreativeModeTab.builder()",
         ), "All mod items and city blocks in dedicated tabs")
         require(appearance, (
-            "OUTFIT_VARIANTS = 56", "random.nextInt(16)", "random.nextInt(64)",
+            "OUTFIT_VARIANTS = 60", "random.nextInt(16)", "random.nextInt(64)",
             "outfit += 16", "outfit = 32 + wardrobe.nextInt(16)",
             "wardrobe.nextInt(8);", "headwearRoll < 4", "headwearRoll < 14",
             "headwearRoll < 17", "headwearRoll < 22", "else headwear = 0",
             "headwearVariant", "int bodyAccessoryVariant", "int accessoryRoll = wardrobe.nextInt(100)",
+            "int lateHeadwearRoll = wardrobe.nextInt(100)", "headwear = 25 + wardrobe.nextInt(3)",
+            "int lateWardrobeRoll = wardrobe.nextInt(100)", "outfit = 56 + wardrobe.nextInt(4)",
             "accessoryRoll < 9", "accessoryRoll < 15",
             "int extendedStyleRoll = wardrobe.nextInt(100)", "extendedStyleRoll < 20",
             "outfit = 48 + wardrobe.nextInt(8)",
-            "HEADWEAR_VARIANTS = 24", "int extendedHeadwearRoll = wardrobe.nextInt(100)",
+            "HEADWEAR_VARIANTS = 27", "int extendedHeadwearRoll = wardrobe.nextInt(100)",
             "extendedHeadwearRoll < 7", "headwear = 14 + wardrobe.nextInt(10)",
             "HAIR_STYLES = 18", "int extendedHairRoll = wardrobe.nextInt(100)",
             "extendedHairRoll < 24", "hair = 12 + wardrobe.nextInt(6)",
-        ), "56 seed-derived outfits and 24 deterministic headwear IDs")
+        ), "60 seed-derived outfits and 27 deterministic headwear IDs")
         require(npc_hair_layer, (
             "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_left_flap",
             "cowboy_crown", "trucker_mesh_back", "cycling_shell", "dock_beanie_cuff",
             "sports_visor_bill", "chef_toque_crown", "police_cap_crown",
+            "gambler_crown", "gambler_feather_tip", "trilby_crown", "bowler_crown",
             "headwearStyle = entity.isPoliceOfficer() ? 24",
             "createHairLayer()", "createHeadwearLayer()",
             "LayerDefinition.create(mesh, 64, 64)", "LayerDefinition.create(mesh, 128, 128)",
@@ -430,8 +439,8 @@ def main() -> int:
         headwear_boxes = re.findall(
             r'headwear\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
             npc_hair_layer)
-        if len(headwear_boxes) != 61:
-            raise ValueError(f"Expected 61 headwear geometry parts, found {len(headwear_boxes)}")
+        if len(headwear_boxes) != 78:
+            raise ValueError(f"Expected 78 headwear geometry parts, found {len(headwear_boxes)}")
         headwear_uv_extents = [
             (name, int(u) + 2 * (float(width) + float(depth)),
              int(v) + 2 * (float(height) + float(depth)))
@@ -536,7 +545,8 @@ def main() -> int:
         require(client_events, (
             "NPC_BACKPACK_LAYER", "NpcBackpackLayer::createLayer",
             "CityCapArmorModel.LAYER_LOCATION", "CityCapArmorModel::createLayer",
-        ), "Registered backpack and city-cap model layers")
+            "GamblerHatArmorModel.LAYER_LOCATION", "GamblerHatArmorModel::createLayer",
+        ), "Registered backpack, cap and gambler-hat model layers")
         require(city_cap_item, (
             "extends ArmorItem", "initializeClient", "IClientItemExtensions",
             "getHumanoidArmorModel", "CityCapArmorModel.LAYER_LOCATION",
@@ -546,6 +556,16 @@ def main() -> int:
             "crown", "visor_center", "visor_left", "visor_right", "visor_underlay",
             "top_button", "front_badge", "this.hat.visible = false",
         ), "Low-profile 3D city-cap crown and visor")
+        require(gambler_hat_item, (
+            "extends ArmorItem", "initializeClient", "getHumanoidArmorModel",
+            "GamblerHatArmorModel.LAYER_LOCATION",
+        ), "Player-wearable gambler hat item")
+        require(gambler_hat_model, (
+            "gambler_crown", "gambler_band", "brim_front", "brim_back",
+            "brim_left", "brim_right", "feather_tip", "LayerDefinition.create(mesh, 64, 32)",
+        ), "Dedicated 3D gambler hat player model")
+        if gambler_hat_model_json.get("textures", {}).get("layer0") != "huhumn:item/gambler_hat":
+            raise ValueError("Gambler hat item model must point to its dedicated item texture")
         require(npc_backpack_layer, (
             "private static final float[][] TINTS", "entity.getAppearance()",
             "BACKPACK_PARTS", "for (String part : BACKPACK_PARTS)",
