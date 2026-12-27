@@ -527,7 +527,7 @@ def main() -> int:
         if 'new GearPurchasePacket("cigarette")' in supply_screen or "Huhumn.CIGARETTE.get()" in supply_screen:
             raise ValueError("Cigarette purchase belongs to the main armory, not the supplies counter")
         require(gear_screen, (
-            "new GearPurchasePacket(e.id())", "updateButtons()",
+            "new GearPurchasePacket(entry.id())", "updateButtons()",
             'new GearEntry("city_cap"', 'new GearEntry("cigarette"',
             "CareerProgression.progress(board.experience())",
             "graphics.renderItem(new ItemStack(entry.item())",
