@@ -599,7 +599,7 @@ def main() -> int:
         require(gambler_hat_model, (
             "gambler_crown", "gambler_band", "gambler_brim", "gambler_clasp", "feather_tip",
             "texOffs(44, 0)", "texOffs(74, 0)", "LayerDefinition.create(mesh, 128, 64)",
-            "addBox(-5.3F, -6.92F, -5.3F, 10.6F, 0.32F, 10.6F",
+            "addBox(-5.28F, -7.78F, -5.28F, 10.56F, 0.30F, 10.56F",
         ), "Dedicated 3D gambler hat player model with a continuous brim and disjoint UVs")
         require(npc_hair_layer, (
             '"gambler_brim"', 'texOffs(80, 48)', 'texOffs(80, 72)',
