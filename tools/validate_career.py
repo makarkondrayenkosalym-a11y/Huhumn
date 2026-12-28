@@ -539,9 +539,9 @@ def main() -> int:
         require(entity, (
             "public NpcAppearance getAppearance()", "cachedAppearanceSeed",
             "cachedAppearance = null", "getAppearance().bodyType().widthScale()",
-            "this.goalSelector.addGoal(8, new SmokingGoal())",
-            "this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal",
-            "this.goalSelector.addGoal(12, new RandomLookAroundGoal(this))",
+            "this.goalSelector.addGoal(9, new SmokingGoal())",
+            "this.goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal",
+            "this.goalSelector.addGoal(13, new RandomLookAroundGoal(this))",
             "return !HumanNpcEntity.this.isSmoking()",
             "Math.floorMod(getAppearanceSeed(), 100) < 14",
             "public boolean isSmoking()",
