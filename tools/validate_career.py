@@ -455,9 +455,9 @@ def main() -> int:
             "gambler_crown", "gambler_feather_tip", "trilby_crown", "bowler_crown",
             "headwearStyle = entity.isPoliceOfficer() ? 24",
             "createHairLayer()", "createHeadwearLayer()",
-            "LayerDefinition.create(mesh, 64, 64)", "LayerDefinition.create(mesh, 128, 128)",
+            "LayerDefinition.create(mesh, 128, 128)",
             "NpcSkinTexture.getHeadwearTexture(entity)",
-        ), "Separate 64x64 hair and 128x128 headwear model layers")
+        ), "Separate 128x128 hair and headwear model atlases")
         headwear_reset = npc_hair_layer.find("for (String part : HEADWEAR_PARTS)")
         headwear_selection = npc_hair_layer.find('setHeadwearPart("baseball_bill"')
         if headwear_reset < 0 or headwear_selection < headwear_reset:
@@ -466,7 +466,7 @@ def main() -> int:
         headwear_parts_end = npc_hair_layer.find("};", headwear_parts_start)
         headwear_parts_block = npc_hair_layer[headwear_parts_start:headwear_parts_end]
         # CubeListBuilder lays out each cube face using width + depth on U,
-        # and height + depth on V. Keep the 64px hair model and 128px hat atlas separate.
+        # and height + depth on V. Hair and headwear each have a dedicated 128px atlas.
         headwear_boxes = re.findall(
             r'headwear\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
             npc_hair_layer)
@@ -485,16 +485,16 @@ def main() -> int:
         hair_boxes = re.findall(
             r'hair\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
             npc_hair_layer)
-        if len(hair_boxes) != 44:
-            raise ValueError(f"Expected 44 hair geometry parts, found {len(hair_boxes)}")
+        if len(hair_boxes) != 56:
+            raise ValueError(f"Expected 56 hair geometry parts, found {len(hair_boxes)}")
         for name, u, v, width, height, depth in hair_boxes:
-            if int(u) + 2 * (float(width) + float(depth)) > 64 or int(v) + 2 * (float(height) + float(depth)) > 64:
-                raise ValueError(f"Hair UVs exceed the 64x64 hair atlas: {name}")
+            if int(u) + 2 * (float(width) + float(depth)) > 128 or int(v) + 2 * (float(height) + float(depth)) > 128:
+                raise ValueError(f"Hair UVs exceed the 128x128 hair atlas: {name}")
         extended_hair_start = npc_hair_layer.find("EXTENDED_HAIR_PARTS")
         extended_hair_end = npc_hair_layer.find("};", extended_hair_start)
         extended_hair_names = re.findall(r'"([^"]+)"', npc_hair_layer[extended_hair_start:extended_hair_end])
-        if len(extended_hair_names) != 35 or len(extended_hair_names) != len(set(extended_hair_names)):
-            raise ValueError("Extended hair part list must contain 35 unique names")
+        if len(extended_hair_names) != 47 or len(extended_hair_names) != len(set(extended_hair_names)):
+            raise ValueError("Extended hair part list must contain 47 unique names")
         for part in extended_hair_names:
             if f'hair.addOrReplaceChild("{part}"' not in npc_hair_layer:
                 raise ValueError(f"Extended hair part {part} has no model geometry")
@@ -787,7 +787,7 @@ def main() -> int:
             "NPC_HAIR_LAYER", "NpcHairLayer::createHairLayer",
             "NPC_HEADWEAR_LAYER", "NpcHairLayer::createHeadwearLayer",
             "BenchSeatRenderer::new",
-        ), "Registered 64x64 hair and 128x128 headwear layers")
+        ), "Registered independent 128x128 hair and headwear model atlases")
         require(npc_renderer, (
             "new NpcHairLayer(this,",
             "context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER)",
@@ -933,7 +933,7 @@ def main() -> int:
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
             f"{len(packet_ids)} unique network IDs (protocol 8), "
-            f"{len(ru)} matching RU/EN translations; independent 64x64 hair and 128x128 headwear atlases, "
+            f"{len(ru)} matching RU/EN translations; independent 128x128 hair and headwear atlases, "
             "plus one shared eight-profile facial-hair renderer for live skins and dossier portraits."
         )
         return 0
