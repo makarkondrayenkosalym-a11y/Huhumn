@@ -51,13 +51,14 @@ def main() -> int:
             "policeInvestigationCaseId", "PoliceInvestigationUntil",
             "PoliceManager.completeSceneInvestigation",
             "beginPoliceInvestigation(BlockPos scene, int caseId)",
-            "identifyingWitnesses", "WitnessStatement",
+            "identifyingWitnesses",
         ), "Persistent officer assignment and on-site examination AI")
         require(main_class, (
             'Commands.literal("cases")', 'Commands.literal("inspect")',
             "CrimeCaseSavedData.get(level).getRecent",
             "CrimeCaseSavedData.get(level).getCase",
-            "command.huhumn.cases.witness_summary", "command.huhumn.cases.witness_entry",
+            "WitnessStatement", "command.huhumn.cases.witness_summary",
+            "command.huhumn.cases.witness_entry",
         ), "Administrator casebook commands")
         require(workflow, "tools/validate_crime_cases.py",
                 "CI runs the crime casebook regression validator")
