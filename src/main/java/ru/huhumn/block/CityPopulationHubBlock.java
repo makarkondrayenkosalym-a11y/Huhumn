@@ -72,8 +72,8 @@ public final class CityPopulationHubBlock extends Block {
                         BlockState oldState, boolean isMoving) {
         super.onPlace(state, level, pos, oldState, isMoving);
         if (!level.isClientSide && state.getValue(ACTIVE) && oldState.getBlock() != this) {
-            // First arrival is deliberately delayed and staggered between nearby hubs.
-            level.scheduleTick(pos, this, 200 + Math.floorMod(pos.hashCode(), 240));
+            // First arrival is staggered, but the density setting avoids a long empty start.
+            level.scheduleTick(pos, this, UrbanPopulationManager.getInitialSpawnDelayTicks(pos));
         }
     }
 
@@ -108,7 +108,7 @@ public final class CityPopulationHubBlock extends Block {
         BlockState updated = state.cycle(ACTIVE);
         level.setBlock(pos, updated, 3);
         if (updated.getValue(ACTIVE)) {
-            level.scheduleTick(pos, this, 40 + Math.floorMod(pos.hashCode(), 80));
+            level.scheduleTick(pos, this, UrbanPopulationManager.getActivationDelayTicks(pos));
         }
 
         player.displayClientMessage(Component.translatable(updated.getValue(ACTIVE)

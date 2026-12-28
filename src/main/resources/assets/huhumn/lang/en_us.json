@@ -463,5 +463,5 @@
   "block.huhumn.city_population_hub": "City Population Hub",
   "block.huhumn.city_population_hub.enabled": "Population hub enabled. Civilians will arrive gradually and out of sight.",
   "block.huhumn.city_population_hub.disabled": "Population hub disabled. No new civilians will spawn here.",
-  "command.huhumn.natural_status": "Population: %1$s. Hub radius: %2$d blocks; local cap: %3$d residents; hub interval: %4$d ticks; global scan interval: %5$d ticks; global spawn interval: %6$d ticks. Command override lasts until the server stops."
+  "command.huhumn.natural_status": "Population: %1$s. Hub radius: %2$d blocks; local cap: %3$d residents; hub interval: %4$d ticks; global scan interval: %5$d ticks; global spawn interval: %6$d ticks; density multiplier: %7$dx. Command override lasts until the server stops."
 }

@@ -38,6 +38,7 @@ public final class UrbanPopulationManager {
     @SuppressWarnings("unused")
     private static final ForgeConfigSpec.BooleanValue LEGACY_ENABLED;
     private static final ForgeConfigSpec.BooleanValue ANCHOR_BLOCKS_ENABLED;
+    private static final ForgeConfigSpec.IntValue SPAWN_DENSITY;
     private static final ForgeConfigSpec.IntValue SPAWN_RADIUS;
     private static final ForgeConfigSpec.IntValue MAX_LOCAL_POPULATION;
     private static final ForgeConfigSpec.IntValue SPAWN_INTERVAL_TICKS;
@@ -74,6 +75,9 @@ public final class UrbanPopulationManager {
         ANCHOR_BLOCKS_ENABLED = builder
                 .comment("Allow active City Population Hub blocks to gradually create temporary passers-by.")
                 .define("anchor_blocks_enabled", true);
+        SPAWN_DENSITY = builder
+                .comment("Ambient population multiplier: 1=normal, 2=busy city, 3=dense city. Scales the existing base values below, including in older config files.")
+                .defineInRange("spawn_density", 2, 1, 3);
         SPAWN_RADIUS = builder
                 .comment("Maximum horizontal spawn distance from a City Population Hub.")
                 .defineInRange("spawn_radius", 40, 16, 96);
@@ -128,16 +132,44 @@ public final class UrbanPopulationManager {
         }
     }
 
+    /**
+     * Existing config values remain the user's base tuning; this multiplier makes
+     * the density increase take effect even when a world already has an older
+     * huhumn-common.toml with the previous values saved in it.
+     */
+    public static int getSpawnDensityMultiplier() {
+        return SPAWN_DENSITY.get();
+    }
+
     public static int getSpawnIntervalTicks() {
-        return SPAWN_INTERVAL_TICKS.get();
+        return Math.max(40, SPAWN_INTERVAL_TICKS.get() / getSpawnDensityMultiplier());
     }
 
     public static int getSpawnRadius() {
-        return SPAWN_RADIUS.get();
+        return Math.min(96, SPAWN_RADIUS.get() + (getSpawnDensityMultiplier() - 1) * 8);
     }
 
     public static int getMaxLocalPopulation() {
-        return MAX_LOCAL_POPULATION.get();
+        return Math.min(48, MAX_LOCAL_POPULATION.get() * getSpawnDensityMultiplier());
+    }
+
+    public static int getAttemptsPerCheck() {
+        return Math.min(16, ATTEMPTS_PER_CHECK.get()
+                + (getSpawnDensityMultiplier() - 1) * 3);
+    }
+
+    public static int getInitialSpawnDelayTicks(BlockPos anchor) {
+        int density = getSpawnDensityMultiplier();
+        int baseDelay = Math.max(40, 200 / density);
+        int stagger = Math.max(40, 240 / density);
+        return baseDelay + Math.floorMod(anchor.hashCode(), stagger);
+    }
+
+    public static int getActivationDelayTicks(BlockPos anchor) {
+        int density = getSpawnDensityMultiplier();
+        int baseDelay = Math.max(20, 40 / density);
+        int stagger = Math.max(20, 80 / density);
+        return baseDelay + Math.floorMod(anchor.hashCode(), stagger);
     }
 
     public static int getGlobalScanCooldownTicks() {
@@ -145,7 +177,7 @@ public final class UrbanPopulationManager {
     }
 
     public static int getGlobalSpawnCooldownTicks() {
-        return GLOBAL_SPAWN_COOLDOWN_TICKS.get();
+        return Math.max(10, GLOBAL_SPAWN_COOLDOWN_TICKS.get() / getSpawnDensityMultiplier());
     }
 
     /**
@@ -172,7 +204,7 @@ public final class UrbanPopulationManager {
             return SpawnAttemptResult.SKIPPED;
         }
 
-        int radius = SPAWN_RADIUS.get();
+        int radius = getSpawnRadius();
         double radiusSquared = (double) radius * radius;
         double anchorX = anchor.getX() + 0.5D;
         double anchorY = anchor.getY();
@@ -204,7 +236,7 @@ public final class UrbanPopulationManager {
         long population = nearbyNpcs.stream()
                 .filter(npc -> npc.distanceToSqr(anchorX, anchorY, anchorZ) <= radiusSquared)
                 .count();
-        if (population >= MAX_LOCAL_POPULATION.get()) {
+        if (population >= getMaxLocalPopulation()) {
             return SpawnAttemptResult.SKIPPED;
         }
 
@@ -213,7 +245,7 @@ public final class UrbanPopulationManager {
         double minRadiusSquared = (double) MIN_ANCHOR_DISTANCE * MIN_ANCHOR_DISTANCE;
         double maxRadiusSquared = (double) maxSpawnRadius * maxSpawnRadius;
 
-        for (int attempt = 0; attempt < ATTEMPTS_PER_CHECK.get(); attempt++) {
+        for (int attempt = 0; attempt < getAttemptsPerCheck(); attempt++) {
             // Uniform radial distribution prevents every spawn from clustering beside the hub.
             double angle = random.nextDouble() * (Math.PI * 2.0D);
             double distance = Math.sqrt(minRadiusSquared
@@ -281,7 +313,7 @@ public final class UrbanPopulationManager {
             if (now < nextAllowed) {
                 return false;
             }
-            NEXT_GLOBAL_SPAWN_TIME.put(level, now + GLOBAL_SPAWN_COOLDOWN_TICKS.get());
+            NEXT_GLOBAL_SPAWN_TIME.put(level, now + getGlobalSpawnCooldownTicks());
             return true;
         }
     }

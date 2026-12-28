@@ -292,7 +292,8 @@ public class Huhumn {
                                             UrbanPopulationManager.getMaxLocalPopulation(),
                                             UrbanPopulationManager.getSpawnIntervalTicks(),
                                             UrbanPopulationManager.getGlobalScanCooldownTicks(),
-                                            UrbanPopulationManager.getGlobalSpawnCooldownTicks()), false);
+                                            UrbanPopulationManager.getGlobalSpawnCooldownTicks(),
+                                             UrbanPopulationManager.getSpawnDensityMultiplier()), false);
                             return 1;
                         })))
                 .then(Commands.literal("cases")

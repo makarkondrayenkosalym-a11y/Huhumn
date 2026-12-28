@@ -32,8 +32,8 @@ def main() -> int:
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
 
-        if "mod_version=0.67.0" not in gradle:
-            raise ValueError("Population hub update must be version 0.67.0")
+        if "mod_version=0.68.0" not in gradle:
+            raise ValueError("Population hub update must be version 0.68.0")
         if "TickEvent.PlayerTickEvent" in manager or "onPlayerTick" in manager:
             raise ValueError("Player-centred spawn scanner must stay removed")
         if "getChunkAt(" in manager or "getChunk(" in manager:
@@ -42,8 +42,12 @@ def main() -> int:
         require(manager, (
             "trySpawnFromAnchor(ServerLevel level, BlockPos anchor)",
             "ANCHOR_BLOCKS_ENABLED", "anchor_blocks_enabled",
-            "MAX_LOCAL_POPULATION.get()", "GLOBAL_SPAWN_COOLDOWN_TICKS.get()",
-            "GLOBAL_SCAN_COOLDOWN_TICKS.get()", "claimGlobalScanSlot",
+            "SPAWN_DENSITY", 'defineInRange("spawn_density", 2, 1, 3)',
+            "getSpawnDensityMultiplier()", "Math.min(48, MAX_LOCAL_POPULATION.get() * getSpawnDensityMultiplier())",
+            "Math.max(40, SPAWN_INTERVAL_TICKS.get() / getSpawnDensityMultiplier())",
+            "getAttemptsPerCheck()", "getInitialSpawnDelayTicks(BlockPos anchor)",
+            "getActivationDelayTicks(BlockPos anchor)", "getMaxLocalPopulation()",
+            "getGlobalSpawnCooldownTicks()", "GLOBAL_SCAN_COOLDOWN_TICKS.get()", "claimGlobalScanSlot",
             "SCAN_RETRY_JITTER_TICKS", "getScanRetryTicks(RandomSource random)",
             "random.nextInt(SCAN_RETRY_JITTER_TICKS)",
             "SpawnAttemptResult.RETRY_SOON", "getScanRetryTicks",
@@ -58,6 +62,8 @@ def main() -> int:
             "public void onPlace(", "level.scheduleTick(pos, this",
             "public void tick(BlockState state, ServerLevel level",
             "UrbanPopulationManager.trySpawnFromAnchor(level, pos)",
+            "UrbanPopulationManager.getInitialSpawnDelayTicks(pos)",
+            "UrbanPopulationManager.getActivationDelayTicks(pos)",
             "UrbanPopulationManager.getScanRetryTicks(random)",
             "state.cycle(ACTIVE)",
             "block.huhumn.city_population_hub.enabled",
@@ -70,7 +76,8 @@ def main() -> int:
             "CityPopulationHubBlock::new",
             "CITY_POPULATION_HUB_ITEM.get()",
             "command.huhumn.natural_status",
-        ), "City population hub registration and creative inventory")
+            "UrbanPopulationManager.getSpawnDensityMultiplier()",
+        ), "City population hub registration and density status")
         require(npc, (
             'tag.putBoolean("AmbientPopulation", ambientPopulation)',
             'this.ambientPopulation = tag.getBoolean("AmbientPopulation")',
@@ -136,11 +143,15 @@ def main() -> int:
                 raise ValueError(f"Missing RU/EN population hub translation: {key}")
         if set(ru) != set(en):
             raise ValueError("RU and EN localization keys differ")
+        for locale_name, locale in (("RU", ru), ("EN", en)):
+            status_line = locale["command.huhumn.natural_status"]
+            if "%7$d" not in status_line or (locale_name == "EN" and "density" not in status_line.lower()):
+                raise ValueError(f"{locale_name} population status must show the density multiplier")
 
         print(
             "Population validation OK: no player-centred scanner, saved scheduled hub ticks, "
-            "loaded-chunk-only district checks, view-occluded spawn positions, per-district and global limits, "
-            "toggleable block, recipes, loot and RU/EN localization."
+            "loaded-chunk-only district checks, view-occluded spawn positions, density-scaled local cap/radius/rate, "
+            "legacy config support, per-district/global limits, toggleable block, recipes, loot and RU/EN localization."
         )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:
