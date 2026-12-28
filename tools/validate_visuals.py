@@ -46,7 +46,7 @@ def main() -> int:
 
         require(hair, (
             'getChild("glasses_lenses")', 'entityTranslucent(headwearTexture)',
-            'addOrReplaceChild("glasses_lenses"', 'this.glassesLenses.visible = glasses',
+            '"glasses_lenses", CubeListBuilder.create()', 'this.glassesLenses.visible = glasses',
             'setSides(!hood && !wearingHat)',
         ), "3D glasses and hair/headwear layering")
         appearance = read("src/main/java/ru/huhumn/entity/NpcAppearance.java")
