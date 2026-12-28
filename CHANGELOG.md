@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.54.0 — Persistent police cases and scene investigation
+
+- Added `CrimeCaseSavedData`, stored in the overworld data store and shared across dimensions. Case IDs, suspect UUIDs, scene coordinates, victim names, witness certainty, evidence flags, officer counts and resolution state persist across server restarts.
+- Identified witness reports and anonymous reports now open distinct case files. Anonymous reports never receive a suspect UUID; direct identification stores the actual player's UUID/name. A nearby generated body is recorded as physical scene evidence.
+- Police officers dispatched to an anonymous report receive a persistent scene-investigation assignment. They travel to the reported coordinates, pause for a five-second examination, then update the case with scene-search evidence. Assignments survive NPC save/reload.
+- An arrest closes only open case files associated with the arrested player's UUID. A player cannot be convicted merely because an anonymous report exists.
+- Added administrator commands `/huhumn cases` and `/huhumn cases inspect <id>`. The casebook is bounded to 128 records and preferentially evicts closed files.
+- Added matching Russian and English status, evidence, dispatch and casebook messages. Network protocol remains **8**.
+- **Verification pending:** translation, PNG, career, crime-casebook regression checks, Java 17 Gradle build, dedicated-server startup and JAR upload.
+- **Manual client checks still required:** observe actual officer navigation, examination, case persistence and arrest resolution in a populated city.
+
 ## 0.53.0 — Witness quality, persistent bodies and resident age profiles
 
 - Replaced all-or-nothing sight identification with distance, lighting and shooter-to-victim checks. A full urban mask/hoodie disguise reduces direct identification to a rare close-range chance; mask-only and hoodie-only outfits provide partial concealment. Distinctive city/gambler hats remain memorable.

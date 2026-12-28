@@ -1,6 +1,18 @@
 # Huhumn
 
-## Current release: 0.53.0
+## Current development version: 0.54.0 (CI verification pending)
+
+The 0.54.0 investigation update adds a world-persistent police casebook. Identified and anonymous witness reports create numbered case files that survive server restarts and cover all dimensions. Each case records its crime type, location, victim when a body is present, suspect identity only when a witness truly identified the offender, responding officers and evidence strength.
+
+Officers dispatched to an anonymous report now receive a scene-investigation task. They travel to the reported location, examine it for five seconds and update the case with a scene-search result and any body evidence found. Assignments are saved with the officer, so a chunk/world reload does not silently erase the task. Arrests close only cases where the arrested player's UUID was actually identified.
+
+Administrators can use `/huhumn cases` to list the latest ten cases in the current dimension and `/huhumn cases inspect <id>` to inspect one file. The world retains at most 128 cases, preferring to discard resolved files before open ones. Existing network protocol **8**, old NPC memory tags and career packets remain unchanged.
+
+**Verification status:** the 0.54.0 source and regression checks have been committed; GitHub Actions must complete localisation, resource and crime-casebook tests, Java 17 Gradle build, dedicated-server startup and JAR upload before this is called a verified release.
+
+**Still requires manual client testing:** verify that officers visibly reach the reported location in a busy city, do not get trapped by obstacles, complete the five-second examination, and correctly close a case after a genuine surrender/arrest. The CI server smoke test does not simulate a full live crime scenario.
+
+### Previous verified release: 0.53.0
 
 The 0.53.0 city-life update expands murder witness logic into a probability model. A witness now needs a line of sight and a useful viewing distance; darkness, a shooter far from the victim, and the urban mask/hoodie reduce direct identification. A complete disguise still carries a small chance of recognition at close range, while a distinctive gambler hat or city cap remains memorable. An unidentified incident can still lead to an anonymous police investigation.
 

@@ -133,6 +133,11 @@ public class HumanNpcEntity extends PathfinderMob {
     private long deathShockUntilGameTime = Long.MIN_VALUE;
     private long policePursuitUntilGameTime = Long.MIN_VALUE;
     private int policeSurrenderTicks;
+    private BlockPos policeInvestigationPosition;
+    private int policeInvestigationCaseId;
+    private long policeInvestigationUntilGameTime = Long.MIN_VALUE;
+    private int policeInvestigationTicks;
+    private int policeInvestigationRepathDelay;
     private long lastGunfireReactionGameTime = Long.MIN_VALUE;
     private long panicFleeUntilGameTime = Long.MIN_VALUE;
     private Vec3 panicEscapePosition = Vec3.ZERO;
@@ -239,6 +244,8 @@ public class HumanNpcEntity extends PathfinderMob {
         });
         this.goalSelector.addGoal(2, new PanicFleeGoal());
         this.goalSelector.addGoal(3, new NpcCombatGoal());
+        // Officers assigned to a reported crime visit the scene and examine it before returning to patrol.
+        this.goalSelector.addGoal(4, new PoliceInvestigationGoal());
         // A civilian briefly freezes and looks toward a familiar resident's death scene.
         // This yields to all danger responses and combat, but interrupts casual movement.
         this.goalSelector.addGoal(4, new DeathShockGoal());
@@ -884,8 +891,32 @@ public class HumanNpcEntity extends PathfinderMob {
         updateInjuryMovementModifier();
     }
 
+    public void beginPoliceInvestigation(BlockPos scene, int caseId) {
+        if (level().isClientSide || !isPoliceOfficer() || scene == null || caseId <= 0) return;
+        policeInvestigationPosition = scene.immutable();
+        policeInvestigationCaseId = caseId;
+        policeInvestigationUntilGameTime = level().getGameTime() + 2400L;
+        policeInvestigationTicks = 0;
+        policeInvestigationRepathDelay = 0;
+        policePursuitUntilGameTime = Long.MIN_VALUE;
+        setTarget(null);
+        setSprinting(false);
+    }
+
+    public void finishPoliceInvestigation() {
+        if (level().isClientSide) return;
+        policeInvestigationPosition = null;
+        policeInvestigationCaseId = 0;
+        policeInvestigationUntilGameTime = Long.MIN_VALUE;
+        policeInvestigationTicks = 0;
+        policeInvestigationRepathDelay = 0;
+        getNavigation().stop();
+        if (!isRetaliating()) setSprinting(false);
+    }
+
     public void beginPolicePursuit(Player suspect) {
         if (level().isClientSide || !isPoliceOfficer() || suspect == null || !suspect.isAlive()) return;
+        finishPoliceInvestigation();
         policePursuitUntilGameTime = level().getGameTime() + 1200L;
         policeSurrenderTicks = 0;
         angryUntilGameTime = policePursuitUntilGameTime;
@@ -2102,6 +2133,14 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putFloat("InjurySeverity", entityData.get(INJURY_SEVERITY));
         tag.putBoolean("AmbientPopulation", ambientPopulation);
         tag.putBoolean("PoliceOfficer", isPoliceOfficer());
+        if (policeInvestigationPosition != null && policeInvestigationCaseId > 0) {
+            tag.putInt("PoliceInvestigationCaseId", policeInvestigationCaseId);
+            tag.putInt("PoliceInvestigationX", policeInvestigationPosition.getX());
+            tag.putInt("PoliceInvestigationY", policeInvestigationPosition.getY());
+            tag.putInt("PoliceInvestigationZ", policeInvestigationPosition.getZ());
+            tag.putLong("PoliceInvestigationUntil", policeInvestigationUntilGameTime);
+            tag.putInt("PoliceInvestigationTicks", policeInvestigationTicks);
+        }
         if (followingPlayer != null) {
             tag.putUUID("FollowingPlayer", followingPlayer);
             tag.putLong("FollowUntilGameTime", followUntilGameTime);
@@ -2170,6 +2209,20 @@ public class HumanNpcEntity extends PathfinderMob {
         mainHandBeforeSmoking = ItemStack.EMPTY;
         // Reapply officer attributes as well as the synced role flag after world reload.
         setPoliceOfficer(tag.getBoolean("PoliceOfficer"));
+        policeInvestigationCaseId = tag.getInt("PoliceInvestigationCaseId");
+        if (isPoliceOfficer() && policeInvestigationCaseId > 0
+                && tag.contains("PoliceInvestigationX") && tag.contains("PoliceInvestigationY")
+                && tag.contains("PoliceInvestigationZ")) {
+            policeInvestigationPosition = new BlockPos(tag.getInt("PoliceInvestigationX"),
+                    tag.getInt("PoliceInvestigationY"), tag.getInt("PoliceInvestigationZ"));
+            policeInvestigationUntilGameTime = tag.getLong("PoliceInvestigationUntil");
+            policeInvestigationTicks = clamp(tag.getInt("PoliceInvestigationTicks"), 0, 100);
+        } else {
+            policeInvestigationPosition = null;
+            policeInvestigationCaseId = 0;
+            policeInvestigationUntilGameTime = Long.MIN_VALUE;
+            policeInvestigationTicks = 0;
+        }
         int savedKnockdown = tag.contains("KnockdownTicks")
                 ? clamp(tag.getInt("KnockdownTicks"), 0, MAX_KNOCKDOWN_TICKS) : 0;
         this.entityData.set(KNOCKDOWN_TICKS, savedKnockdown);
@@ -2682,6 +2735,48 @@ public class HumanNpcEntity extends PathfinderMob {
             if (target != null && isSanitationWorker()) target.releaseCleanupClaim(getUUID());
             target = null;
             cleanupTicks = 0;
+        }
+    }
+
+    /** Travels to a reported scene, searches it, then records the officer's findings. */
+    private final class PoliceInvestigationGoal extends Goal {
+        private PoliceInvestigationGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() {
+            return isPoliceOfficer() && policeInvestigationCaseId > 0
+                    && policeInvestigationPosition != null
+                    && level().getGameTime() < policeInvestigationUntilGameTime
+                    && !isKnockedDown() && !isSurrendering() && getTarget() == null;
+        }
+        @Override public boolean canContinueToUse() { return canUse(); }
+        @Override public void start() { policeInvestigationRepathDelay = 0; setSprinting(false); }
+        @Override public void tick() {
+            if (policeInvestigationPosition == null) return;
+            BlockPos scene = policeInvestigationPosition;
+            double targetX = scene.getX() + 0.5D;
+            double targetY = scene.getY();
+            double targetZ = scene.getZ() + 0.5D;
+            getLookControl().setLookAt(targetX, targetY + 0.6D, targetZ, 20.0F, 20.0F);
+            if (distanceToSqr(targetX, targetY, targetZ) > 16.0D) {
+                if (policeInvestigationRepathDelay-- <= 0 || !getNavigation().isInProgress()) {
+                    getNavigation().moveTo(targetX, targetY, targetZ, 0.95D);
+                    policeInvestigationRepathDelay = 12;
+                }
+                return;
+            }
+            getNavigation().stop();
+            policeInvestigationTicks++;
+            if (policeInvestigationTicks % 30 == 0 && level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.ENCHANT,
+                        targetX, targetY + 0.15D, targetZ, 3, 0.35D, 0.12D, 0.35D, 0.02D);
+            }
+            if (policeInvestigationTicks >= 100 && level() instanceof ServerLevel serverLevel) {
+                PoliceManager.completeSceneInvestigation(serverLevel,
+                        policeInvestigationCaseId, HumanNpcEntity.this);
+            }
+        }
+        @Override public void stop() {
+            getNavigation().stop();
+            // Interruptions by combat leave the assignment intact; it resumes afterwards.
         }
     }
 

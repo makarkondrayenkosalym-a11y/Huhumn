@@ -441,6 +441,20 @@
   "event.huhumn.corpse_found_2": "%s: Помогите! Я нашёл погибшего человека — %s!",
   "event.huhumn.corpse_found_3": "%s: Это %s... Кто мог такое сделать?",
   "event.huhumn.corpse_found_4": "%s: Не трогайте ничего! Здесь погиб человек, %s!",
-  "event.huhumn.body_removed": "Городской уборщик %s убрал тело с улицы."
+  "event.huhumn.body_removed": "Городской уборщик %s убрал тело с улицы.",
+  "command.huhumn.cases.empty": "В этом измерении пока нет зарегистрированных дел.",
+  "command.huhumn.cases.title": "Последние дела: %s (открыто: %s).",
+  "command.huhumn.cases.entry": "Дело #%s · %s · %s · доказательства: %s%% · подозреваемый: %s · %s %s %s",
+  "command.huhumn.cases.not_found": "Дело #%s не найдено в этом измерении.",
+  "command.huhumn.cases.unknown_suspect": "не установлен",
+  "command.huhumn.cases.unknown_victim": "неизвестный погибший",
+  "command.huhumn.cases.detail": "Дело #%s: %s. Статус: %s. Потерпевший: %s. Подозреваемый: %s. Доказательства: %s%%. Офицеров: %s. Место: %s %s %s. Тело обнаружено: %s. Осмотрено: %s.",
+  "case.huhumn.status.reported": "принято, ожидание полиции",
+  "case.huhumn.status.dispatched": "офицеры направлены",
+  "case.huhumn.status.evidence": "место осмотрено, улики собраны",
+  "case.huhumn.status.closed": "дело закрыто",
+  "event.huhumn.police_case_opened": "Полиция зарегистрировала дело #%s.",
+  "event.huhumn.police_evidence_collected": "Офицер завершил осмотр дела #%s. Сила доказательств: %s%%.",
+  "event.huhumn.police_cases_closed": "После ареста закрыто дел: %s."
 
 }

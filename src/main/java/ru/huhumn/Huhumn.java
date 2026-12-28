@@ -36,6 +36,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import ru.huhumn.population.UrbanPopulationManager;
 import ru.huhumn.police.PoliceManager;
+import ru.huhumn.police.CrimeCaseSavedData;
 import ru.huhumn.compat.TaCZCompat;
 import ru.huhumn.combat.GunfireReactionManager;
 import net.minecraftforge.registries.DeferredRegister;
@@ -279,6 +280,59 @@ public class Huhumn {
                                             + ". Команда действует до остановки сервера."), false);
                             return 1;
                         })))
+                .then(Commands.literal("cases")
+                        .executes(context -> {
+                            ServerLevel level = context.getSource().getLevel();
+                            List<CrimeCaseSavedData.CaseRecord> cases =
+                                    CrimeCaseSavedData.get(level).getRecent(level, 10);
+                            if (cases.isEmpty()) {
+                                context.getSource().sendSuccess(
+                                        () -> Component.translatable("command.huhumn.cases.empty"), false);
+                                return 0;
+                            }
+                            context.getSource().sendSuccess(
+                                    () -> Component.translatable("command.huhumn.cases.title",
+                                            cases.size(), CrimeCaseSavedData.get(level).countOpen(level)), false);
+                            for (CrimeCaseSavedData.CaseRecord record : cases) {
+                                Component crime = Component.translatable("crime.huhumn." + record.getCrimeType());
+                                Component status = Component.translatable(record.getStatusKey());
+                                String suspect = record.hasKnownSuspect() ? record.getSuspectName()
+                                        : Component.translatable("command.huhumn.cases.unknown_suspect").getString();
+                                context.getSource().sendSuccess(
+                                        () -> Component.translatable("command.huhumn.cases.entry",
+                                                record.getId(), crime, status, record.getEvidenceScore(),
+                                                suspect, record.getX(), record.getY(), record.getZ()), false);
+                            }
+                            return cases.size();
+                        })
+                        .then(Commands.literal("inspect")
+                                .then(Commands.argument("id", IntegerArgumentType.integer(1))
+                                        .executes(context -> {
+                                            ServerLevel level = context.getSource().getLevel();
+                                            int id = IntegerArgumentType.getInteger(context, "id");
+                                            CrimeCaseSavedData.CaseRecord record =
+                                                    CrimeCaseSavedData.get(level).getCase(id);
+                                            if (record == null || !record.getDimension().equals(
+                                                    level.dimension().location().toString())) {
+                                                context.getSource().sendFailure(
+                                                        Component.translatable("command.huhumn.cases.not_found", id));
+                                                return 0;
+                                            }
+                                            Component crime = Component.translatable("crime.huhumn." + record.getCrimeType());
+                                            Component status = Component.translatable(record.getStatusKey());
+                                            String suspect = record.hasKnownSuspect() ? record.getSuspectName()
+                                                    : Component.translatable("command.huhumn.cases.unknown_suspect").getString();
+                                            String victim = record.getVictimName().isBlank()
+                                                    ? Component.translatable("command.huhumn.cases.unknown_victim").getString()
+                                                    : record.getVictimName();
+                                            context.getSource().sendSuccess(
+                                                    () -> Component.translatable("command.huhumn.cases.detail",
+                                                            record.getId(), crime, status, victim, suspect,
+                                                            record.getEvidenceScore(), record.getOfficersDispatched(),
+                                                            record.getX(), record.getY(), record.getZ(),
+                                                            record.hasBodyEvidence(), record.isSceneExamined()), false);
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("police")
                         .then(Commands.literal("on").executes(context -> {
                             PoliceManager.setEnabled(true);

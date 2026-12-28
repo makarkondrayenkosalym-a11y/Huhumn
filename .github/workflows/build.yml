@@ -26,6 +26,9 @@ jobs:
       - name: Validate career and suspicion integration
         run: python3 tools/validate_career.py
 
+      - name: Validate persistent police casebook
+        run: python3 tools/validate_crime_cases.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:

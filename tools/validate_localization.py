@@ -613,6 +613,23 @@ REQUIRED_KEYS.update({
     "event.huhumn.body_removed",
 })
 
+REQUIRED_KEYS.update({
+    "command.huhumn.cases.empty",
+    "command.huhumn.cases.title",
+    "command.huhumn.cases.entry",
+    "command.huhumn.cases.not_found",
+    "command.huhumn.cases.unknown_suspect",
+    "command.huhumn.cases.unknown_victim",
+    "command.huhumn.cases.detail",
+    "case.huhumn.status.reported",
+    "case.huhumn.status.dispatched",
+    "case.huhumn.status.evidence",
+    "case.huhumn.status.closed",
+    "event.huhumn.police_case_opened",
+    "event.huhumn.police_evidence_collected",
+    "event.huhumn.police_cases_closed",
+})
+
 if __name__ == "__main__":
     raise SystemExit(main())
 

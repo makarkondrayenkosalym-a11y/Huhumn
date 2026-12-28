@@ -441,6 +441,20 @@
   "event.huhumn.corpse_found_2": "%s: Help! I found someone who died — %s!",
   "event.huhumn.corpse_found_3": "%s: It's %s... Who could have done this?",
   "event.huhumn.corpse_found_4": "%s: Don't touch anything! Someone died here, %s!",
-  "event.huhumn.body_removed": "City sanitation worker %s cleared the body from the street."
+  "event.huhumn.body_removed": "City sanitation worker %s cleared the body from the street.",
+  "command.huhumn.cases.empty": "There are no recorded cases in this dimension yet.",
+  "command.huhumn.cases.title": "Recent cases: %s (open: %s).",
+  "command.huhumn.cases.entry": "Case #%s · %s · %s · evidence: %s%% · suspect: %s · %s %s %s",
+  "command.huhumn.cases.not_found": "Case #%s was not found in this dimension.",
+  "command.huhumn.cases.unknown_suspect": "unidentified",
+  "command.huhumn.cases.unknown_victim": "unknown victim",
+  "command.huhumn.cases.detail": "Case #%s: %s. Status: %s. Victim: %s. Suspect: %s. Evidence: %s%%. Officers: %s. Location: %s %s %s. Body located: %s. Scene examined: %s.",
+  "case.huhumn.status.reported": "reported, awaiting police",
+  "case.huhumn.status.dispatched": "officers dispatched",
+  "case.huhumn.status.evidence": "scene examined, evidence collected",
+  "case.huhumn.status.closed": "case closed",
+  "event.huhumn.police_case_opened": "Police opened case #%s.",
+  "event.huhumn.police_evidence_collected": "Officer completed scene examination for case #%s. Evidence strength: %s%%.",
+  "event.huhumn.police_cases_closed": "Cases closed after arrest: %s."
 
 }

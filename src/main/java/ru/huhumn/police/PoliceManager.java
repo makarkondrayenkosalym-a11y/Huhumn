@@ -16,6 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import ru.huhumn.Huhumn;
 import ru.huhumn.entity.HumanNpcEntity;
+import ru.huhumn.police.CrimeCaseSavedData;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -94,13 +95,19 @@ public final class PoliceManager {
 
         LAST_UNIDENTIFIED_REPORT_BY_AREA.put(areaKey, now);
         trimUnidentifiedReports();
-        int spawned = dispatch(level, scene, null, 2, MAX_OFFICERS_NEAR_SCENE);
+        CrimeCaseSavedData caseData = CrimeCaseSavedData.get(level);
+        int caseId = caseData.createCase(level, scene, crimeType, null, false);
+        int spawned = dispatchInternal(level, scene, null, 2, MAX_OFFICERS_NEAR_SCENE, caseId);
+        caseData.markDispatched(caseId, spawned);
         if (spawned > 0) {
             Component crime = Component.translatable("crime.huhumn." + safeCrimeKey(crimeType));
             Component message = Component.translatable("event.huhumn.police_investigating", crime);
+            Component caseNotice = Component.translatable("event.huhumn.police_case_opened", caseId);
             for (Player nearby : level.players()) {
                 if (nearby.distanceToSqr(scene) <= 48.0D * 48.0D) {
                     nearby.sendSystemMessage(message);
+                    nearby.sendSystemMessage(caseNotice);
+                    nearby.sendSystemMessage(caseNotice);
                 }
             }
         }
@@ -121,13 +128,17 @@ public final class PoliceManager {
             return 0;
         }
 
-        int spawned = dispatch(level, scene, suspect, 2, MAX_OFFICERS_NEAR_SCENE);
+        CrimeCaseSavedData caseData = CrimeCaseSavedData.get(level);
+        int caseId = caseData.createCase(level, scene, crimeType, suspect, true);
+        int spawned = dispatchInternal(level, scene, suspect, 2, MAX_OFFICERS_NEAR_SCENE, caseId);
+        caseData.markDispatched(caseId, spawned);
         if (spawned > 0) {
             LAST_DISPATCH_BY_PLAYER.put(suspect.getUUID(), now);
             trimDispatchMap();
 
             Component crime = Component.translatable("crime.huhumn." + safeCrimeKey(crimeType));
             Component message = Component.translatable("event.huhumn.police_dispatched", crime);
+            Component caseNotice = Component.translatable("event.huhumn.police_case_opened", caseId);
             for (Player nearby : level.players()) {
                 if (nearby.distanceToSqr(scene) <= 48.0D * 48.0D) {
                     nearby.sendSystemMessage(message);
@@ -173,6 +184,10 @@ public final class PoliceManager {
             }
         }
         suspect.sendSystemMessage(Component.translatable("event.huhumn.police_arrested_you"));
+        int closedCases = CrimeCaseSavedData.get(level).closeCasesForSuspect(suspect.getUUID(), "arrested");
+        if (closedCases > 0) {
+            suspect.sendSystemMessage(Component.translatable("event.huhumn.police_cases_closed", closedCases));
+        }
 
         AABB responseArea = new AABB(
                 suspect.getX() - 48.0D, suspect.getY() - 24.0D, suspect.getZ() - 48.0D,
@@ -188,6 +203,11 @@ public final class PoliceManager {
     /** Manual operator dispatch. A null suspect creates officers who patrol the area. */
     public static int dispatch(ServerLevel level, Vec3 origin, Player suspect,
                                int requested, int localCap) {
+        return dispatchInternal(level, origin, suspect, requested, localCap, 0);
+    }
+
+    private static int dispatchInternal(ServerLevel level, Vec3 origin, Player suspect,
+                                         int requested, int localCap, int caseId) {
         int wanted = Math.max(1, Math.min(6, requested));
         int cap = Math.max(1, Math.min(MAX_OFFICERS_NEAR_SCENE, localCap));
         AABB area = new AABB(
@@ -211,6 +231,8 @@ public final class PoliceManager {
             officer.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
             if (suspect != null) {
                 officer.beginPolicePursuit(suspect);
+            } else if (caseId > 0) {
+                officer.beginPoliceInvestigation(BlockPos.containing(origin), caseId);
             }
 
             if (level.noCollision(officer) && level.addFreshEntity(officer)) {
@@ -226,6 +248,24 @@ public final class PoliceManager {
             suspect.sendSystemMessage(Component.translatable("event.huhumn.police_ordered_stop"));
         }
         return spawned;
+    }
+
+    /** Called by an officer after a short on-site examination. */
+    public static void completeSceneInvestigation(ServerLevel level, int caseId,
+                                                   HumanNpcEntity officer) {
+        if (level == null || caseId <= 0 || officer == null || !officer.isPoliceOfficer()) return;
+        CrimeCaseSavedData data = CrimeCaseSavedData.get(level);
+        if (data.markSceneExamined(level, caseId)) {
+            CrimeCaseSavedData.CaseRecord record = data.getCase(caseId);
+            if (record != null) {
+                Component notice = Component.translatable("event.huhumn.police_evidence_collected",
+                        caseId, record.getEvidenceScore());
+                for (Player nearby : level.players()) {
+                    if (nearby.distanceToSqr(officer) <= 32.0D * 32.0D) nearby.sendSystemMessage(notice);
+                }
+            }
+        }
+        officer.finishPoliceInvestigation();
     }
 
     private static BlockPos findStreetPosition(ServerLevel level, Vec3 origin, RandomSource random) {
