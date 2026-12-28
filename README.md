@@ -1,16 +1,24 @@
-## Current release: 0.67.0
+## Current release: 0.68.0
 
-The 0.67.0 appearance update rebuilds the NPC hair silhouette so it reads as shaped hair rather than a flat cap or cloth flap. The client renderer now uses a dedicated **128×128 hair atlas** with 16 separate 32×32 material panels. Each panel has its own strand direction and restrained light/shadow flow; curls, braids, buns and short crops keep their own pattern instead of repeating one tiny 8×8 patch across every 3D part.
+The 0.68.0 city-population update makes the **City Population Hub** fill player-built districts more actively. A new `urban_population.spawn_density` setting defaults to **2 (busy city)** and scales the existing saved base-config values. Existing worlds receive the increase even when an older `huhumn-common.toml` still contains the previous limits. Density can be set to 1 (normal), 2 (busy) or 3 (dense).
 
-The head now gets a rounded two-stage crown, three curved forelocks, split upper/lower temple locks and three separate rear/nape locks. Older flat side tabs are hidden in favour of the sculpted side locks. Existing ponytail, bun, curl, braid, bob and short-crop geometry now samples separate UV islands from the expanded atlas. Fine connected highlights add strand definition without bringing back random pixel noise.
+At the default density of 2, the effective radius grows from 40 to **48 blocks**, the district cap grows from 12 to **24 living NPCs**, each hub checks for arrivals every **120 ticks (6 seconds)** instead of 240, candidate samples increase from five to **eight**, and the global successful-spawn cooldown falls from 80 to **40 ticks (2 seconds)**. The first arrival delay is shortened to 100–219 ticks (5–11 seconds). The global expensive-scan limiter remains at two ticks, and each scheduled hub check still adds at most one NPC.
 
-All **18 existing hairstyle choices** and the saved appearance seed sequence remain unchanged. No new appearance rolls, IDs, NBT fields, persistence migrations, packet layout, network protocol or required dependencies were added. The existing hair and headwear model registrations remain client-only; the hair atlas is independent from the separate 128×128 headwear atlas.
+The system remains anchor-only: no player-centred world scanner, no force-loaded chunks, no visible pop-in, no spawning in natural wilderness and no automatic removal of hand-placed NPCs. Existing city-build validation, daylight/open-sky requirements, player spacing, hostile-mob clearance, hidden-from-view checks, ambient despawn behaviour and saved scheduled block ticks remain in place. `/huhumn natural status` now also reports the effective density multiplier.
 
-**Verified:** [GitHub Actions run #553](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52367561758), tested main commit `9bbddeedfd1416c53cb97ed70a6fb3aed144a61e` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+**Verified:** [GitHub Actions run #555](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52370818056), source commit `cc14390c465ff5f38cada854098669bdfac87622` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
 
-**Artifact:** `18080906890`, `huhumn-0.67.0.jar`, **401,608 bytes**, SHA-256 `508db4de73032abceaf5a06deb9a0be5d0577c351e35e77d8b3b73e6c15de700`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.67.0**. GitHub artifact ZIP SHA-256: `b916a6d731c8f05fe99db7f21f1bae54ae9dd4c6202cd114621b4abdb31c203e`.
+**Artifact:** `18081787802`, `huhumn-0.68.0.jar`, **402,207 bytes**, SHA-256 `94d1f6b9ba6a6016f1516c463754d3d007a78178dcc1186fe045938fbff4bd67`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.68.0**. GitHub artifact ZIP SHA-256: `7970baa47b6439eb53404429965c76034c1781f987cff874f50258826c7af4b4`.
 
-**Manual tests still required:** inspect all 18 hairstyles from the front, both profiles, rear and above at close and normal camera distances. Check the curved hairline, crown height, side-lock fit, nape coverage, texture direction, all hair colours and age tints, and layering with every headwear style and hoodie. The CI smoke-test validates dedicated-server startup but does not render the Minecraft client.
+**Manual tests still required:** place a hub in an established city district, observe arrival rate and final crowd size, try density values 1 and 3, check that NPCs appear outside the camera view, verify that nearby hubs do not create bursts, and measure server tick time with a busy district. CI starts a dedicated server but does not build a live city or measure long-running population performance.
+
+### Previous verified release: 0.67.0
+
+Version 0.67.0 rebuilt the NPC hair silhouette with a rounded crown, separate forelocks, sculpted side locks and three rear locks, using a dedicated 128×128 directional hair atlas. All 18 hairstyle IDs and saved appearance seeds remained unchanged.
+
+**Verified:** [GitHub Actions run #553](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52367561758) — **success**.
+
+**Artifact:** `18080906890`, `huhumn-0.67.0.jar`, **401,608 bytes**, SHA-256 `508db4de73032abceaf5a06deb9a0be5d0577c351e35e77d8b3b73e6c15de700`.
 
 ### Previous verified release: 0.66.0
 

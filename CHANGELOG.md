@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.68.0 — Busier City Population Hub spawning
+
+- Added `urban_population.spawn_density` (default **2**, supported values 1–3) as a multiplier over the existing base population settings. The added key works for existing `huhumn-common.toml` files too: previously saved values remain the base, while the new default density scales their effective limits and rate.
+- At density 2, the effective district radius increases from 40 to **48** blocks and the local living-NPC cap increases from 12 to **24**.
+- Hub interval decreases from 240 to **120 ticks** (6 seconds before position stagger); candidate street attempts rise from five to **eight**; global successful-spawn cooldown falls from 80 to **40 ticks** (2 seconds).
+- First activation after placement is shortened from 200–439 ticks (10–22 seconds) to **100–219 ticks** (5–11 seconds); reactivation also uses a short staggered delay.
+- `/huhumn natural status` now displays the effective density multiplier alongside the radius, local cap, hub interval and global cooldowns.
+- Kept the expensive global scan gate at two ticks, one resident maximum per scheduled hub check, loaded-chunk-only candidate checks, player-distance and line-of-sight rules, constructed-city requirement, daylight/open-sky check, eight-block NPC spacing, hostile-mob clearance, ambient cleanup and hand-placed NPC persistence. No player-centred scanner or forced chunk loads were added.
+- Preserved the existing base config keys, hub block identity, recipes, loot, NPC identity/persistence and network protocol **8**. The increase is backward-compatible with older config files because the new multiplier is applied to their saved base settings.
+- **Verified:** GitHub Actions run **#555** (ID `52370818056`), source commit `cc14390c465ff5f38cada854098669bdfac87622` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18081787802`: `huhumn-0.68.0.jar`, **402,207 bytes**, SHA-256 `94d1f6b9ba6a6016f1516c463754d3d007a78178dcc1186fe045938fbff4bd67`. Minecraft 1.20.1 / Forge 47.3.10; artifact ZIP SHA-256 `7970baa47b6439eb53404429965c76034c1781f987cff874f50258826c7af4b4`.
+- **Manual checks still required:** observe population growth over several minutes in an actual city, try density1/3, inspect visibility and multi-hub spacing, and measure tick cost under a crowded district. CI does not simulate a live city population.
+
 ## 0.67.0 — Sculpted hairstyles and higher-detail hair materials
 
 - Replaced most of the shared 8×8 hair colour patch with a dedicated 128×128 dynamic atlas. Sixteen 32×32 material panels provide independent directional strand flow for crown, fringe, temples, nape, curls, braids and tied styles.
