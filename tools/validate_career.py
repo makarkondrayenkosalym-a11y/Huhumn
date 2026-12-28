@@ -611,13 +611,18 @@ def main() -> int:
             "drawFaceAccessoryAtlas(image, eyewear, seed)",
             "rect128(img,80,48,32,16,ribbon)",
             "rect128(img,80,72,42,21,brim)",
-            "int eyeStyle = Math.floorMod(seed >>> 12, 6)",
-            "int[] sclera", "pupil",
-        ), "NPC eye palette, expression marks and disjoint headwear/accessory UVs")
+            "int[] sclera = new int[]{242, 233, 216}",
+            "int[] iris = EYE_COLORS[",
+            "px(img, 9, 12, rgba(sclera, 255))",
+            "px(img, 10, 12, rgba(iris, 255))",
+            "px(img, 13, 12, rgba(iris, 255))",
+            "px(img, 14, 12, rgba(sclera, 255))",
+        ), "Two-pixel white-and-colour NPC eyes and disjoint headwear/accessory UVs")
         require(portrait, (
-            "drawPortraitEye(", "eyeStyle=Math.floorMod(seed>>>12,6)",
+            "drawPortraitEye(img, 24, 25, iris, pupil, sclera)",
+            "fill(img, x, y + 1, x + 6, y + 3, sclera)",
             "{38,56,48}", "Math.floorMod(seed>>>24,100)<8",
-        ), "Portrait eye and jewellery variants follow the identity seed")
+        ), "Consistent dossier eyes and jewellery variants follow the identity seed")
 
         if gambler_hat_model_json.get("textures", {}).get("layer0") != "huhumn:item/gambler_hat":
             raise ValueError("Gambler hat item model must point to its dedicated item texture")

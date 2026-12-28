@@ -72,8 +72,8 @@ def main() -> int:
             "int strandPhase = seed & 3",
         ), "Clean dossier eyes, consistent face shapes and textured portrait hair")
 
-        live_face = skin.split("private static void drawFaceDetails", 1)[1].split("\\n    private static ", 1)[0]
-        portrait_face = portrait.split("private static void drawFace", 1)[1].split("\\n    private static void drawPortraitEye", 1)[0]
+        live_face = skin.split("private static void drawFaceDetails", 1)[1].split("\n    private static ", 1)[0]
+        portrait_face = portrait.split("private static void drawFace", 1)[1].split("\n    private static void drawPortraitEye", 1)[0]
         require(live_face, (
             "px(img, 9, 12, rgba(sclera, 255))",
             "px(img, 10, 12, rgba(iris, 255))",
