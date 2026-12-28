@@ -10,7 +10,9 @@
 - Added a default cap of 12 living Huhumn NPCs per hub district (including hand-placed NPCs), a per-hub 240-tick interval with position-based stagger, and a shared 80-tick cooldown between successful spawns across the dimension. This prevents a cluster of hubs from producing a burst of entities.
 - Added `anchor_blocks_enabled=true` to the common config. It enables the hub system but does not create NPCs until a hub block is placed. The previous `enabled` key remains as a deprecated compatibility entry; `/huhumn natural on|off|status` now controls the anchor system for the current server session.
 - Existing `AmbientPopulation` NBT and cleanup logic remain: hub-created passers-by are removed after the area is no longer within the configured player range, while spawn-egg NPCs remain persistent. Network protocol remains **8**; no required dependency or NPC save format was added.
-- **Verification:** GitHub Actions validation/build details will be added after the 0.57.0 run completes. Manual multiplayer visibility, overlapping-hub population balance, chunk reload and server tick-cost tests still require a live world.
+- **Verified:** GitHub Actions run #522 (ID 52275098228), tested source commit 437c8355d335b631cc39e972b00e4a4c132adc0b — **success**. Localization, PNG integrity, career/suspicion regression, persistent casebook regression, headwear/glasses/Visceral validation, new population-hub validation, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed.
+- Artifact 18041663627: huhumn-0.57.0.jar, **373,057 bytes**, SHA-256 3785467fc7044b82c52f2ac4543a1d688d46ba15a3ff210dadc97654b1d85605. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual client checks still required:** verify first-arrival delay, third-person/first-person visibility and occlusion, population cap across overlapping hubs and manually placed NPCs, chunk unload/reload scheduling, and live multiplayer tick cost. CI verifies code/build/server startup, not the actual in-game spawn experience.
 
 ## 0.56.0 — Three-dimensional resident accessories
 

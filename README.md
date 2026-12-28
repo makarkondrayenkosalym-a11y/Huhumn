@@ -12,6 +12,8 @@ The anchor system is enabled by default, but **nothing spawns until a City Popul
 
 The 0.56.0 resident accessories and earlier casebook, witness, headwear, glasses, clothing, career and optional Visceral features remain included.
 
+**Verified:** [GitHub Actions run #522](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52275098228), tested source commit 437c8355d335b631cc39e972b00e4a4c132adc0b — **success**. Localization, PNG integrity, career/suspicion regressions, persistent casebook, visual/headwear/glasses/Visceral checks, new population-hub validator, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed. Artifact 18041663627 contains huhumn-0.57.0.jar, **373,057 bytes**, SHA-256 3785467fc7044b82c52f2ac4543a1d688d46ba15a3ff210dadc97654b1d85605. JAR metadata confirms Minecraft **1.20.1** and Forge **47.3.10**.
+
 **Manual client testing still required:** place several hubs in a city, inspect first-arrival delay and spawn visibility from first/third person, confirm the district cap across overlapping hubs and manually placed NPCs, test chunk unload/reload scheduling, and watch server performance in a multiplayer world. CI validates the logic statically, compiles the mod and starts a dedicated Forge server, but does not measure live client rendering or real-world tick cost.
 
 ### Previous verified release: 0.53.0

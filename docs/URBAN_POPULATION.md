@@ -4,7 +4,7 @@ Huhumn's ambient city population is controlled by a craftable **City Population 
 
 ## Setting up a district
 
-Craft the hub with five iron ingots, one redstone dust and one glass block. Place it in the middle of a built-up district, preferably near streets and sidewalks. It starts active and can be turned off/on with a right-click. The green status lamp means the hub is active; a red lamp means it is paused.
+Craft the hub with four iron ingots, two redstone dust and one glass block. Place it in the middle of a built-up district, preferably near streets and sidewalks. It starts active and can be turned off/on with a right-click. The green status lamp means the hub is active; a red lamp means it is paused.
 
 Nothing creates ambient civilians until a hub is placed. The common config option `urban_population.anchor_blocks_enabled` defaults to `true`; set it to `false` to disable all hubs. Administrators can also use `/huhumn natural on`, `/huhumn natural off` and `/huhumn natural status`. Command overrides last only for the current server session.
 
