@@ -283,10 +283,16 @@ public class Huhumn {
                         }))
                         .then(Commands.literal("status").executes(context -> {
                             boolean enabled = UrbanPopulationManager.isEnabled();
+                            Component state = Component.translatable(enabled
+                                    ? "command.huhumn.enabled" : "command.huhumn.disabled");
                             context.getSource().sendSuccess(
-                                    () -> Component.literal("Городские узлы населения Huhumn: "
-                                            + (enabled ? "включён" : "выключен")
-                                            + ". Команда действует до остановки сервера."), false);
+                                    () -> Component.translatable("command.huhumn.natural_status",
+                                            state,
+                                            UrbanPopulationManager.getSpawnRadius(),
+                                            UrbanPopulationManager.getMaxLocalPopulation(),
+                                            UrbanPopulationManager.getSpawnIntervalTicks(),
+                                            UrbanPopulationManager.getGlobalScanCooldownTicks(),
+                                            UrbanPopulationManager.getGlobalSpawnCooldownTicks()), false);
                             return 1;
                         })))
                 .then(Commands.literal("cases")

@@ -88,8 +88,7 @@ public final class CityPopulationHubBlock extends Block {
         if (result == UrbanPopulationManager.SpawnAttemptResult.RETRY_SOON) {
             // Another hub currently owns the shared district-scan token. Retry this hub
             // shortly instead of making it wait a full population interval.
-            int retry = UrbanPopulationManager.getScanRetryTicks()
-                    + Math.floorMod(pos.hashCode(), 10);
+            int retry = UrbanPopulationManager.getScanRetryTicks(random);
             level.scheduleTick(pos, this, retry);
             return;
         }

@@ -58,6 +58,7 @@ public final class UrbanPopulationManager {
     private static final Map<ServerLevel, Long> NEXT_GLOBAL_SPAWN_TIME = new WeakHashMap<>();
     private static final Map<ServerLevel, Long> NEXT_GLOBAL_SCAN_TIME = new WeakHashMap<>();
     private static final int SCAN_RETRY_TICKS = 20;
+    private static final int SCAN_RETRY_JITTER_TICKS = 20;
     private static volatile Boolean commandOverride;
 
     static {
@@ -131,8 +132,28 @@ public final class UrbanPopulationManager {
         return SPAWN_INTERVAL_TICKS.get();
     }
 
-    public static int getScanRetryTicks() {
-        return SCAN_RETRY_TICKS;
+    public static int getSpawnRadius() {
+        return SPAWN_RADIUS.get();
+    }
+
+    public static int getMaxLocalPopulation() {
+        return MAX_LOCAL_POPULATION.get();
+    }
+
+    public static int getGlobalScanCooldownTicks() {
+        return GLOBAL_SCAN_COOLDOWN_TICKS.get();
+    }
+
+    public static int getGlobalSpawnCooldownTicks() {
+        return GLOBAL_SPAWN_COOLDOWN_TICKS.get();
+    }
+
+    /**
+     * Randomized backoff keeps nearby hubs from retrying in the same fixed phase
+     * after competing for the shared district-scan token.
+     */
+    public static int getScanRetryTicks(RandomSource random) {
+        return SCAN_RETRY_TICKS + random.nextInt(SCAN_RETRY_JITTER_TICKS);
     }
 
     public enum SpawnAttemptResult {

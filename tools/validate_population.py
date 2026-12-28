@@ -32,7 +32,7 @@ def main() -> int:
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
 
-        if "mod_version=0.58.0" not in gradle:
+        if "mod_version=0.59.0" not in gradle:
             raise ValueError("Population hub update must be version 0.58.0")
         if "TickEvent.PlayerTickEvent" in manager or "onPlayerTick" in manager:
             raise ValueError("Player-centred spawn scanner must stay removed")
@@ -44,6 +44,8 @@ def main() -> int:
             "ANCHOR_BLOCKS_ENABLED", "anchor_blocks_enabled",
             "MAX_LOCAL_POPULATION.get()", "GLOBAL_SPAWN_COOLDOWN_TICKS.get()",
             "GLOBAL_SCAN_COOLDOWN_TICKS.get()", "claimGlobalScanSlot",
+            "SCAN_RETRY_JITTER_TICKS", "getScanRetryTicks(RandomSource random)",
+            "random.nextInt(SCAN_RETRY_JITTER_TICKS)",
             "SpawnAttemptResult.RETRY_SOON", "getScanRetryTicks",
             "claimGlobalSpawnSlot", "isBuiltUpArea(level, candidate",
             "level.hasChunkAt", "isHiddenFromPlayers(level, candidate",
@@ -56,6 +58,7 @@ def main() -> int:
             "public void onPlace(", "level.scheduleTick(pos, this",
             "public void tick(BlockState state, ServerLevel level",
             "UrbanPopulationManager.trySpawnFromAnchor(level, pos)",
+            "UrbanPopulationManager.getScanRetryTicks(random)",
             "state.cycle(ACTIVE)",
             "block.huhumn.city_population_hub.enabled",
             "block.huhumn.city_population_hub.disabled",
@@ -66,6 +69,7 @@ def main() -> int:
             "CITY_POPULATION_HUB",
             "CityPopulationHubBlock::new",
             "CITY_POPULATION_HUB_ITEM.get()",
+            "command.huhumn.natural_status",
         ), "City population hub registration and creative inventory")
         require(npc, (
             'tag.putBoolean("AmbientPopulation", ambientPopulation)',
@@ -119,7 +123,11 @@ def main() -> int:
         if loot["pools"][0]["entries"][0].get("name") != "huhumn:city_population_hub":
             raise ValueError("Population hub must drop itself")
 
+        if "Math.floorMod(pos.hashCode(), 10)" in hub:
+            raise ValueError("Hub retry delay must not keep a fixed per-position retry phase")
+
         for key in (
+            "command.huhumn.natural_status",
             "block.huhumn.city_population_hub",
             "block.huhumn.city_population_hub.enabled",
             "block.huhumn.city_population_hub.disabled",
