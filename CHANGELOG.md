@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.56.0 — Three-dimensional resident accessories
+
+- Added NpcBodyAccessoryLayer, a dedicated client model layer for rare civilian personal accessories. The city ID lanyard now uses two raised straps, a metal clip and a separate ID card plate.
+- Rebuilt the pendant necklace as two chain sections with a hanger, raised gem and small glint. The wristwatch now has a raised wrist band, case, dial and side crown instead of being only painted pixels.
+- Each watch is placed on one seed-selected wrist. The same seed choice is used by the generated skin texture and the contract dossier portrait, so there is no duplicate watch on both hands and the portrait matches the resident.
+- Registered the new model layer with the existing classic/slim NPC renderer. The accessory groups copy the animated torso/arm transforms, and visibility is reset for each resident because renderer layers are shared.
+- Preserved all accessory IDs, their rare seed rolls, existing identity seeds, network protocol **8**, saved-data formats and required dependencies. No new item or mandatory mod dependency was introduced.
+- **Verified:** GitHub Actions run #519 (ID 52271498834), source commit 9bedcc0f7c01c01fa7ba680a9a5b9393fe828146 — **success**. RU/EN localization, PNG integrity, career/suspicion regression, persistent casebook regression, headwear/glasses/Visceral validation, new 3D-accessory regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed.
+- Artifact 18038824049: huhumn-0.56.0.jar, **365,062 bytes**, SHA-256 c6c7cfb48c1a288d536a35f987b9dadcc79a47306a834067f44720bad73cfa9b. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual client checks still required:** lanyard/card and pendant shape from multiple angles, watch side/fit on both arm models, clipping during movement and knockdown, dossier/live-skin parity, and actual Visceral ragdoll replacement (one ragdoll, no floating static body fragments). CI does not render the client or confirm the live optional-mod interaction.
+
 ## 0.55.0 — Witness testimony, headwear overhaul and Visceral handoff
 
 - Police case files now store up to 12 first-hand witness statements. Each record persists the witness UUID/name, whether that witness actually identified the suspect, an observation-reliability score based on distance and light, and the observation tick. Existing case NBT without the optional Witnesses list loads unchanged.
