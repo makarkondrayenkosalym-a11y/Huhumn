@@ -45,6 +45,7 @@ public final class UrbanPopulationManager {
     private static final ForgeConfigSpec.IntValue MINIMUM_BUILT_BLOCKS;
     private static final ForgeConfigSpec.IntValue DESPAWN_DISTANCE;
     private static final ForgeConfigSpec.IntValue GLOBAL_SPAWN_COOLDOWN_TICKS;
+    private static final ForgeConfigSpec.IntValue GLOBAL_SCAN_COOLDOWN_TICKS;
 
     private static final int CITY_SCAN_RADIUS = 5;
     private static final int MIN_ANCHOR_DISTANCE = 12;
@@ -55,6 +56,8 @@ public final class UrbanPopulationManager {
 
     // Weak keys avoid retaining a stopped ServerLevel between integrated/server sessions.
     private static final Map<ServerLevel, Long> NEXT_GLOBAL_SPAWN_TIME = new WeakHashMap<>();
+    private static final Map<ServerLevel, Long> NEXT_GLOBAL_SCAN_TIME = new WeakHashMap<>();
+    private static final int SCAN_RETRY_TICKS = 20;
     private static volatile Boolean commandOverride;
 
     static {
@@ -91,6 +94,9 @@ public final class UrbanPopulationManager {
         GLOBAL_SPAWN_COOLDOWN_TICKS = builder
                 .comment("Minimum time between successful ambient NPC spawns from all hubs in one dimension.")
                 .defineInRange("global_spawn_cooldown_ticks", 80, 20, 1200);
+        GLOBAL_SCAN_COOLDOWN_TICKS = builder
+                .comment("Minimum time between expensive district scans from all hubs in one dimension. Default 2 ticks caps scans at 10 per second.")
+                .defineInRange("global_scan_cooldown_ticks", 2, 1, 40);
 
         builder.pop();
         SPEC = builder.build();
@@ -116,20 +122,33 @@ public final class UrbanPopulationManager {
         synchronized (NEXT_GLOBAL_SPAWN_TIME) {
             NEXT_GLOBAL_SPAWN_TIME.clear();
         }
+        synchronized (NEXT_GLOBAL_SCAN_TIME) {
+            NEXT_GLOBAL_SCAN_TIME.clear();
+        }
     }
 
     public static int getSpawnIntervalTicks() {
         return SPAWN_INTERVAL_TICKS.get();
     }
 
+    public static int getScanRetryTicks() {
+        return SCAN_RETRY_TICKS;
+    }
+
+    public enum SpawnAttemptResult {
+        SKIPPED,
+        RETRY_SOON,
+        SPAWNED
+    }
+
     /**
-     * Called only by a loaded City Population Hub block entity. This method never
-     * asks the server to load or generate a chunk and creates at most one NPC.
+     * Called only by a scheduled tick from a loaded City Population Hub. The method
+     * never loads/generates chunks and is globally throttled before expensive scans.
      */
-    public static boolean trySpawnFromAnchor(ServerLevel level, BlockPos anchor) {
+    public static SpawnAttemptResult trySpawnFromAnchor(ServerLevel level, BlockPos anchor) {
         if (!isEnabled() || !Level.OVERWORLD.equals(level.dimension())
                 || !level.hasChunkAt(anchor)) {
-            return false;
+            return SpawnAttemptResult.SKIPPED;
         }
 
         int radius = SPAWN_RADIUS.get();
@@ -151,7 +170,11 @@ public final class UrbanPopulationManager {
             nearbyPlayers.add(player);
         }
         if (nearbyPlayers.isEmpty()) {
-            return false;
+            return SpawnAttemptResult.SKIPPED;
+        }
+        // A shared scan token prevents many loaded hubs from all scanning streets at once.
+        if (!claimGlobalScanSlot(level)) {
+            return SpawnAttemptResult.RETRY_SOON;
         }
 
         AABB populationBox = new AABB(anchor).inflate(radius, 24.0D, radius);
@@ -161,7 +184,7 @@ public final class UrbanPopulationManager {
                 .filter(npc -> npc.distanceToSqr(anchorX, anchorY, anchorZ) <= radiusSquared)
                 .count();
         if (population >= MAX_LOCAL_POPULATION.get()) {
-            return false;
+            return SpawnAttemptResult.SKIPPED;
         }
 
         RandomSource random = level.getRandom();
@@ -197,12 +220,12 @@ public final class UrbanPopulationManager {
 
             // Claim a shared rate-limit slot only after a fully valid location was found.
             if (!claimGlobalSpawnSlot(level)) {
-                return false;
+                return SpawnAttemptResult.SKIPPED;
             }
 
             HumanNpcEntity npc = Huhumn.HUMAN_NPC.get().create(level);
             if (npc == null) {
-                return false;
+                return SpawnAttemptResult.SKIPPED;
             }
 
             npc.moveTo(candidate.getX() + 0.5D, candidate.getY(), candidate.getZ() + 0.5D,
@@ -210,12 +233,24 @@ public final class UrbanPopulationManager {
             npc.setAmbientPopulation(true);
 
             if (level.noCollision(npc) && level.addFreshEntity(npc)) {
-                return true;
+                return SpawnAttemptResult.SPAWNED;
             }
             npc.discard();
-            return false;
+            return SpawnAttemptResult.SKIPPED;
         }
-        return false;
+        return SpawnAttemptResult.SKIPPED;
+    }
+
+    private static boolean claimGlobalScanSlot(ServerLevel level) {
+        synchronized (NEXT_GLOBAL_SCAN_TIME) {
+            long now = level.getGameTime();
+            long nextAllowed = NEXT_GLOBAL_SCAN_TIME.getOrDefault(level, Long.MIN_VALUE);
+            if (now < nextAllowed) {
+                return false;
+            }
+            NEXT_GLOBAL_SCAN_TIME.put(level, now + GLOBAL_SCAN_COOLDOWN_TICKS.get());
+            return true;
+        }
     }
 
     private static boolean claimGlobalSpawnSlot(ServerLevel level) {

@@ -83,7 +83,17 @@ public final class CityPopulationHubBlock extends Block {
             return;
         }
 
-        UrbanPopulationManager.trySpawnFromAnchor(level, pos);
+        UrbanPopulationManager.SpawnAttemptResult result =
+                UrbanPopulationManager.trySpawnFromAnchor(level, pos);
+        if (result == UrbanPopulationManager.SpawnAttemptResult.RETRY_SOON) {
+            // Another hub currently owns the shared district-scan token. Retry this hub
+            // shortly instead of making it wait a full population interval.
+            int retry = UrbanPopulationManager.getScanRetryTicks()
+                    + Math.floorMod(pos.hashCode(), 10);
+            level.scheduleTick(pos, this, retry);
+            return;
+        }
+
         int interval = UrbanPopulationManager.getSpawnIntervalTicks();
         int stagger = Math.floorMod(pos.hashCode(), 60);
         level.scheduleTick(pos, this, interval + stagger);

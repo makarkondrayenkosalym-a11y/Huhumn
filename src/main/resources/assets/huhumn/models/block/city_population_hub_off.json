@@ -1,14 +1,14 @@
 {
   "parent": "block/block",
   "textures": {
-    "metal": "huhumn:block/city_metal",
-    "frame": "minecraft:block/gray_concrete",
-    "screen": "minecraft:block/light_blue_stained_glass",
-    "display": "minecraft:block/blue_concrete",
-    "dark": "minecraft:block/black_concrete",
-    "signal": "minecraft:block/red_concrete",
-    "button": "minecraft:block/redstone_block",
-    "particle": "huhumn:block/city_metal"
+    "metal": "huhumn:block/city_population_hub_casing",
+    "frame": "huhumn:block/city_population_hub_casing",
+    "screen": "huhumn:block/city_population_hub_screen",
+    "display": "huhumn:block/city_population_hub_screen",
+    "dark": "huhumn:block/city_population_hub_casing",
+    "signal": "huhumn:block/city_population_hub_signal_off",
+    "button": "huhumn:block/city_population_hub_button",
+    "particle": "huhumn:block/city_population_hub_casing"
   },
   "elements": [
     {

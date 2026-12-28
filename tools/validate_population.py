@@ -32,8 +32,8 @@ def main() -> int:
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
 
-        if "mod_version=0.57.0" not in gradle:
-            raise ValueError("Population hub update must be version 0.57.0")
+        if "mod_version=0.58.0" not in gradle:
+            raise ValueError("Population hub update must be version 0.58.0")
         if "TickEvent.PlayerTickEvent" in manager or "onPlayerTick" in manager:
             raise ValueError("Player-centred spawn scanner must stay removed")
         if "getChunkAt(" in manager or "getChunk(" in manager:
@@ -43,6 +43,8 @@ def main() -> int:
             "trySpawnFromAnchor(ServerLevel level, BlockPos anchor)",
             "ANCHOR_BLOCKS_ENABLED", "anchor_blocks_enabled",
             "MAX_LOCAL_POPULATION.get()", "GLOBAL_SPAWN_COOLDOWN_TICKS.get()",
+            "GLOBAL_SCAN_COOLDOWN_TICKS.get()", "claimGlobalScanSlot",
+            "SpawnAttemptResult.RETRY_SOON", "getScanRetryTicks",
             "claimGlobalSpawnSlot", "isBuiltUpArea(level, candidate",
             "level.hasChunkAt", "isHiddenFromPlayers(level, candidate",
             "MIN_PLAYER_DISTANCE", "MAX_PLAYER_DISTANCE",
@@ -79,6 +81,33 @@ def main() -> int:
         item_model = json.loads(read("src/main/resources/assets/huhumn/models/item/city_population_hub.json"))
         if len(active_model.get("elements", [])) < 8 or len(off_model.get("elements", [])) < 8:
             raise ValueError("Population hub model is missing its cabinet, display or status lamp")
+        expected_textures = {
+            "metal": "huhumn:block/city_population_hub_casing",
+            "frame": "huhumn:block/city_population_hub_casing",
+            "screen": "huhumn:block/city_population_hub_screen",
+            "display": "huhumn:block/city_population_hub_screen",
+            "button": "huhumn:block/city_population_hub_button",
+        }
+        for key, texture in expected_textures.items():
+            if active_model["textures"].get(key) != texture or off_model["textures"].get(key) != texture:
+                raise ValueError(f"Population hub model texture mismatch: {key}")
+        for texture_name in (
+            "city_population_hub_casing", "city_population_hub_screen",
+            "city_population_hub_button", "city_population_hub_signal_on",
+            "city_population_hub_signal_off",
+        ):
+            texture_path = ROOT / f"src/main/resources/assets/huhumn/textures/block/{texture_name}.png"
+            if not texture_path.is_file():
+                raise ValueError(f"Missing city population hub texture: {texture_name}")
+            raw = texture_path.read_bytes()
+            if len(raw) < 24 or raw[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)):
+                raise ValueError(f"Invalid city population hub PNG: {texture_name}")
+            if (int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")) != (16, 16):
+                raise ValueError(f"{texture_name} must be a vanilla-sized 16x16 texture")
+        if active_model["textures"].get("signal") != "huhumn:block/city_population_hub_signal_on":
+            raise ValueError("Active hub must use its green signal texture")
+        if off_model["textures"].get("signal") != "huhumn:block/city_population_hub_signal_off":
+            raise ValueError("Inactive hub must use its red signal texture")
         if active_model["textures"].get("signal") == off_model["textures"].get("signal"):
             raise ValueError("Active and inactive hub states must have different status lamps")
         if item_model.get("parent") != "huhumn:block/city_population_hub":
