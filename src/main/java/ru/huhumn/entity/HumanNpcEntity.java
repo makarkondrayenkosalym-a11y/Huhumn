@@ -479,7 +479,10 @@ public class HumanNpcEntity extends PathfinderMob {
         }
 
         long now = level().getGameTime();
-        long duration = 100L + random.nextInt(80);
+        int sharedPersonalityBonus = (getPersonality().conversationDurationBonus()
+                + other.getPersonality().conversationDurationBonus()) / 2;
+        long duration = Math.max(70L, Math.min(240L,
+                100L + random.nextInt(80) + sharedPersonalityBonus));
         setSocialConversationState(other, now + duration);
         other.setSocialConversationState(this, now + duration);
 
@@ -524,6 +527,17 @@ public class HumanNpcEntity extends PathfinderMob {
                 || panicFleeUntilGameTime > now;
     }
 
+    private net.minecraft.core.particles.SimpleParticleType conversationParticle() {
+        return switch (getPersonality()) {
+            case FRIENDLY -> ParticleTypes.HEART;
+            case NERVOUS -> ParticleTypes.CLOUD;
+            case BOLD -> ParticleTypes.NOTE;
+            case LAZY -> ParticleTypes.SMOKE;
+            case CURIOUS -> ParticleTypes.ENCHANT;
+            case CALM -> ParticleTypes.HAPPY_VILLAGER;
+        };
+    }
+
     private void tickSocialConversation() {
         if (!isSociallyTalking()) {
             return;
@@ -551,10 +565,11 @@ public class HumanNpcEntity extends PathfinderMob {
         if (getUUID().compareTo(partner.getUUID()) < 0
                 && now >= nextSocialConversationParticleGameTime
                 && level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+            net.minecraft.core.particles.SimpleParticleType cue = conversationParticle();
+            serverLevel.sendParticles(cue,
                     getX(), getY() + getBbHeight() + 0.12D, getZ(),
                     1, 0.16D, 0.10D, 0.16D, 0.0D);
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+            serverLevel.sendParticles(cue,
                     partner.getX(), partner.getY() + partner.getBbHeight() + 0.12D, partner.getZ(),
                     1, 0.16D, 0.10D, 0.16D, 0.0D);
             nextSocialConversationParticleGameTime = now + 28L + random.nextInt(18);
@@ -2994,6 +3009,9 @@ public class HumanNpcEntity extends PathfinderMob {
             }
 
             nextSearchTick = now + 40L + random.nextInt(40);
+            if (random.nextDouble() >= getPersonality().conversationChance()) {
+                return false;
+            }
             HumanNpcEntity candidate = null;
             double nearestDistance = Double.MAX_VALUE;
             java.util.List<HumanNpcEntity> nearby = level().getEntitiesOfClass(
@@ -3013,7 +3031,8 @@ public class HumanNpcEntity extends PathfinderMob {
 
             for (HumanNpcEntity other : nearby) {
                 SocialMemory memory = socialMemories.get(other.getUUID());
-                if (memory == null || memory.familiarity < 25 || !hasLineOfSight(other)) {
+                if (memory == null || memory.familiarity < 25 || !hasLineOfSight(other)
+                        || random.nextDouble() >= other.getPersonality().conversationChance()) {
                     continue;
                 }
                 double distance = distanceToSqr(other);

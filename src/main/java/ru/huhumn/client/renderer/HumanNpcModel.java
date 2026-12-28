@@ -106,13 +106,57 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
         }
 
         if (entity.isSociallyTalking()) {
-            // Small alternating hand gestures and head nods make the paired pause readable at a distance.
+            // The six saved personality archetypes use distinct, restrained conversational body language.
             float gesture = Mth.sin(ageInTicks * 0.34F);
-            this.head.xRot += Mth.sin(ageInTicks * 0.22F) * 0.025F;
-            this.rightArm.xRot -= 0.13F + gesture * 0.08F;
-            this.leftArm.xRot -= 0.10F - gesture * 0.06F;
-            this.rightArm.zRot -= 0.045F;
-            this.leftArm.zRot += 0.035F;
+            float nod = Mth.sin(ageInTicks * 0.22F);
+            switch (entity.getPersonality()) {
+                case FRIENDLY -> {
+                    this.head.xRot += nod * 0.035F;
+                    this.rightArm.xRot -= 0.18F + gesture * 0.12F;
+                    this.leftArm.xRot -= 0.14F - gesture * 0.08F;
+                    this.rightArm.zRot -= 0.07F;
+                    this.leftArm.zRot += 0.055F;
+                }
+                case NERVOUS -> {
+                    this.head.xRot += 0.035F + nod * 0.018F;
+                    this.head.yRot += Mth.sin(ageInTicks * 0.13F) * 0.035F;
+                    this.rightArm.xRot -= 0.035F + gesture * 0.025F;
+                    this.leftArm.xRot -= 0.025F - gesture * 0.02F;
+                    this.rightArm.zRot += 0.035F;
+                    this.leftArm.zRot -= 0.035F;
+                }
+                case BOLD -> {
+                    this.body.xRot -= 0.025F;
+                    this.head.xRot += nod * 0.02F;
+                    this.rightArm.xRot -= 0.23F + gesture * 0.10F;
+                    this.leftArm.xRot -= 0.12F;
+                    this.rightArm.zRot -= 0.12F;
+                    this.leftArm.zRot += 0.045F;
+                }
+                case LAZY -> {
+                    float slowGesture = Mth.sin(ageInTicks * 0.16F);
+                    this.head.xRot += slowGesture * 0.025F;
+                    this.rightArm.xRot -= 0.07F + slowGesture * 0.035F;
+                    this.leftArm.xRot -= 0.055F;
+                    this.rightArm.zRot -= 0.025F;
+                    this.leftArm.zRot += 0.025F;
+                }
+                case CURIOUS -> {
+                    this.head.xRot -= 0.045F + nod * 0.035F;
+                    this.head.zRot = Mth.sin(ageInTicks * 0.18F) * 0.035F;
+                    this.rightArm.xRot -= 0.14F + gesture * 0.08F;
+                    this.leftArm.xRot -= 0.12F - gesture * 0.07F;
+                    this.rightArm.zRot -= 0.055F;
+                    this.leftArm.zRot += 0.055F;
+                }
+                case CALM -> {
+                    this.head.xRot += nod * 0.022F;
+                    this.rightArm.xRot -= 0.09F + gesture * 0.035F;
+                    this.leftArm.xRot -= 0.09F - gesture * 0.025F;
+                    this.rightArm.zRot -= 0.035F;
+                    this.leftArm.zRot += 0.035F;
+                }
+            }
         }
 
         if (entity.isSprinting()) {

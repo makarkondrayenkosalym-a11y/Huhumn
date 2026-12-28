@@ -27,9 +27,10 @@ def main() -> int:
         npc = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
         props = read("src/main/java/ru/huhumn/block/CityPropBlock.java")
         model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
+        personality = read("src/main/java/ru/huhumn/entity/NpcPersonality.java")
 
-        if "mod_version=0.61.0" not in gradle:
-            raise ValueError("Resident conversation update must be version 0.61.0")
+        if "mod_version=0.62.0" not in gradle:
+            raise ValueError("Resident conversation update must be version 0.62.0")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",
@@ -68,11 +69,36 @@ def main() -> int:
             "distanceToSqr(target) <= 6.25D",
             "beginSocialConversation(target)",
             "isSociallyTalking()",
-        ), "Bounded paired conversations and familiarity gates")
+            "getPersonality().conversationChance()",
+            "other.getPersonality().conversationChance()",
+            "conversationDurationBonus()",
+            "Math.max(70L, Math.min(240L",
+            "conversationParticle()",
+            "ParticleTypes.HEART",
+            "ParticleTypes.CLOUD",
+            "ParticleTypes.NOTE",
+            "ParticleTypes.SMOKE",
+            "ParticleTypes.ENCHANT",
+        ), "Personality-driven conversation frequency, acceptance, length and particles")
+        require(personality, (
+            "CALM(0.205D, false, 0.48D, 12)",
+            "FRIENDLY(0.235D, true, 0.82D, 52)",
+            "NERVOUS(0.255D, true, 0.30D, -32)",
+            "BOLD(0.265D, false, 0.64D, 18)",
+            "LAZY(0.175D, false, 0.24D, 30)",
+            "CURIOUS(0.245D, true, 0.76D, 42)",
+            "public double conversationChance()",
+            "public int conversationDurationBonus()",
+        ), "Stable personality IDs and social tuning")
         require(model, (
             "if (entity.isSociallyTalking())",
-            "float gesture = Mth.sin(ageInTicks * 0.34F)",
-        ), "Synchronized conversation gesture")
+            "case FRIENDLY ->",
+            "case NERVOUS ->",
+            "case BOLD ->",
+            "case LAZY ->",
+            "case CURIOUS ->",
+            "case CALM ->",
+        ), "Personality-specific synchronized conversation gestures")
         require(props, (
             "public boolean isBenchBlock()",
             "public Direction getBenchFacing(BlockState state)",
