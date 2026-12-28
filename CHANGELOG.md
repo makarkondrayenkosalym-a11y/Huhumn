@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.63.0 — Raised 3D outfit details for NPCs
+
+- Added a client-only `NpcOutfitDetailLayer` that builds raised geometry on top of the existing generated player-layout skin. It uses the parent torso transform, so details follow body rotation and movement rather than floating independently.
+- Tailored coats/blazers (outfits 48, 55, 60 and 63) gain angled lapels, collar flaps, tie geometry, buttons and welt pockets. Casual zip/fleece/cardigan looks (49, 50, 54, 57, 61 and 62) gain a raised collar, zipper pull and patch pockets.
+- Hoodie looks (2, 31, 36 and 56) gain a rear hood shell, front rim, two drawstrings and a raised kangaroo pocket. Workwear looks (23, 52, 53 and 58) gain utility pockets, shoulder tabs, a radio/antenna and raised reflective bands. Police uniforms gain epaulettes, a raised collar and front placket.
+- All details use the resident's existing generated skin texture, so the geometry shares that NPC's shirt palette and seed-derived colours. Visibility is explicitly reset for each render to prevent one NPC's coat or hoodie parts from leaking onto the next entity.
+- Registered the model layer through the client render events only. No new texture assets, entity fields, appearance rolls, NBT migration, packet changes, network protocol changes, required dependencies or config options. Existing outfit variant IDs, saved seeds and appearance choices are preserved.
+- **Verified:** GitHub Actions run **#540** (ID `52328506171`), source commit `51c5bbf128f20e2ae0fc337812fed47c354d8943` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18065180232`: `huhumn-0.63.0.jar`, **394,955 bytes**, SHA-256 `d20fb77c395a5fedacd56004c30c7c5348fa01492d3fad21b14a1651955cd244`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** inspect the front/side/back silhouette and UVs for every added detail in a real client; test all body-width types and slim/classic arm models; check overlap with backpacks, lanyards and necklaces; watch idle, walking, sitting, knockdown and multiplayer rendering. CI does not render the client or guarantee freedom from every visual intersection.
+
 ## 0.62.0 — Personality-driven resident conversations
 
 - Conversation frequency now reflects the existing resident personality. Per-attempt initiation/acceptance chances: Calm 48%, Friendly 82%, Nervous 30%, Bold 64%, Lazy 24%, Curious 76%. Both the initiator and the potential partner make their own personality roll before a conversation begins.

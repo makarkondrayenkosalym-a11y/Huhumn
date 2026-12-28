@@ -1,22 +1,18 @@
 # Huhumn
 
-## Current release: 0.62.0
+## Current release: 0.63.0
 
-The 0.62.0 update makes resident conversations reflect the personalities already assigned to NPCs. Friendly and curious residents are much more likely to begin or accept a conversation; bold and calm residents are moderate; nervous and lazy residents are less likely to engage. The pair's personalities also influence how long they talk (roughly 3.5–11.5 seconds, clamped to 70–240 ticks), and each archetype has its own restrained hand/head gesture and particle cue: hearts, clouds, notes, smoke, enchantment glints or happy-villager particles.
+The 0.63.0 appearance update adds a client-side 3D outfit-detail layer over the existing deterministic 64×64 NPC skin system. Selected outfits now have raised geometry instead of relying only on painted pixels: tailored coats/blazers receive angled lapels, collars, a tie and buttons; zip/fleece/cardigan looks gain collars, raised pockets and zipper details; hoodies gain a rear hood shell, drawstrings and a kangaroo pocket; workwear gains utility pockets, shoulder tabs, a radio and reflective bands; police uniforms gain epaulettes, a collar and a raised front placket.
 
-The feature reuses the bounded acquaintance memory and existing nearby-resident approach goal. It does not add another world scan, relationship database, saved field or network packet. Personality enum order is unchanged, so existing saved personality IDs retain their meaning. Conversation links remain transient and are cleared naturally when an entity reloads. See `docs/RESIDENT_SOCIAL_LIFE.md` for the detailed behaviour.
+The layer selects details from the already-saved `outfitVariant` and uses each NPC's existing generated skin texture, so its fabric colours stay matched to that resident. Geometry copies the animated torso transform and is registered only on the client. Existing appearance seeds, 64 outfit IDs, hairstyles, face variants, headwear, accessories, NBT data, packets, network protocol and required dependencies are unchanged. See `docs/APPEARANCE.md` for the supported outfit families and the live-client test checklist.
 
-The 0.61.0 update introduced short face-to-face conversations between familiar permanent residents, with synchronized talking state, visible gestures and interruption handling. The 0.60.0 update added occasional resident bench rests: permanent residents use real Huhumn benches during meeting hours, only in loaded chunks, with safe approach-space, collision and seat-occupancy checks, synchronized seated pose and save/reload recovery. Police and ambient passers-by are excluded from both activities.
+The 0.62.0 personality-driven conversation system remains included, as do the 0.61.0 paired conversations and 0.60.0 bench-rest routines. The city-hub retry fairness and `/huhumn natural status` diagnostics remain included. Protocol remains **8**.
 
-The 0.59.0 city-hub retry fairness and `/huhumn natural status` diagnostics remain included. The hub's visual model uses five custom 16×16 pixel-art textures: a painted steel casing, a blue city-map display, an amber push button, and separate green-active/red-inactive indicator lamps. The block remains orientable, craftable and right-click toggleable.
+**Verified:** [GitHub Actions run #540](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52328506171), tested source commit `51c5bbf128f20e2ae0fc337812fed47c354d8943` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
 
-The 0.57.0 anchor-driven design remains: only a placed active hub requests arrivals; scheduled block ticks avoid an always-running block-entity ticker; the manager only checks loaded chunks; NPCs appear on safe constructed streets away from players and unobstructed forward view; the local cap counts manually placed NPCs; and temporary passers-by are removed after the area is no longer near players. Protocol remains **8**. No new required dependencies, configuration migration or saved conversation data were added.
+**Artifact:** `18065180232`, `huhumn-0.63.0.jar`, **394,955 bytes**, SHA-256 `d20fb77c395a5fedacd56004c30c7c5348fa01492d3fad21b14a1651955cd244`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.63.0**.
 
-**Verified:** [GitHub Actions run #538](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52286779636), tested source commit `c46163c6ce395203d92bc868855854682cf14198` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
-
-**Artifact:** `18046916037`, `huhumn-0.62.0.jar`, **390,433 bytes**, SHA-256 `e443b2d86c87cd12354f8baa9be05c242f363d44e79f8add5c82324061f61435`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.62.0**.
-
-**Manual tests still required:** compare conversation rates by personality in a populated street; verify the six gestures and particle cues on the client; check that nervous residents end naturally sooner and friendly residents remain longer; test interruptions by damage/danger/following, close crowds, multiplayer visibility and chunk unload/reload. CI verifies compilation and dedicated-server startup but does not render the client or benchmark a live multiplayer crowd.
+**Manual tests still required:** inspect the new 3D details in the actual client from front, side and back; confirm lapels, tie, pockets, hood and radio remain attached while walking, looking, sitting and falling; check intersections with backpacks, necklaces and body types; compare slim/classic arms; and verify multiplayer client rendering. CI verifies registration, compilation and dedicated-server startup but cannot display the client renderer or catch all visual clipping.
 
 ### Previous verified release: 0.53.0
 
