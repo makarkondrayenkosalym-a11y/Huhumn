@@ -8,8 +8,9 @@
 - An arrest closes only open case files associated with the arrested player's UUID. A player cannot be convicted merely because an anonymous report exists.
 - Added administrator commands `/huhumn cases` and `/huhumn cases inspect <id>`. The casebook is bounded to 128 records and preferentially evicts closed files.
 - Added matching Russian and English status, evidence, dispatch and casebook messages. Network protocol remains **8**.
-- **Verification pending:** translation, PNG, career, crime-casebook regression checks, Java 17 Gradle build, dedicated-server startup and JAR upload.
-- **Manual client checks still required:** observe actual officer navigation, examination, case persistence and arrest resolution in a populated city.
+- **Verified:** GitHub Actions run #507 (ID `52250535710`), source commit `b4e3486f361543dde6aadf3955243a403c4b4d05` — success. RU/EN localization, PNG integrity, career/suspicion regression, crime-casebook regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed.
+- Artifact `18032615415`: `huhumn-0.54.0.jar`, 354,992 bytes, SHA-256 `d652d02cb7ad8b62cdeebed26dde970f0b7acdf1e4131bb8af2610f8474de009`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual client checks still required:** observe actual officer navigation, examination, case persistence and arrest resolution in a populated city. CI confirms compilation and dedicated-server startup, not the full live crime scenario.
 
 ## 0.53.0 — Witness quality, persistent bodies and resident age profiles
 

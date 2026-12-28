@@ -1,6 +1,6 @@
 # Huhumn
 
-## Current development version: 0.54.0 (CI verification pending)
+## Current release: 0.54.0
 
 The 0.54.0 investigation update adds a world-persistent police casebook. Identified and anonymous witness reports create numbered case files that survive server restarts and cover all dimensions. Each case records its crime type, location, victim when a body is present, suspect identity only when a witness truly identified the offender, responding officers and evidence strength.
 
@@ -8,9 +8,9 @@ Officers dispatched to an anonymous report now receive a scene-investigation tas
 
 Administrators can use `/huhumn cases` to list the latest ten cases in the current dimension and `/huhumn cases inspect <id>` to inspect one file. The world retains at most 128 cases, preferring to discard resolved files before open ones. Existing network protocol **8**, old NPC memory tags and career packets remain unchanged.
 
-**Verification status:** the 0.54.0 source and regression checks have been committed; GitHub Actions must complete localisation, resource and crime-casebook tests, Java 17 Gradle build, dedicated-server startup and JAR upload before this is called a verified release.
+**Verified:** [GitHub Actions run #507](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52250535710), tested source commit `b4e3486f361543dde6aadf3955243a403c4b4d05` — **success**. Passed RU/EN localisation, PNG integrity, career/suspicion regression, persistent crime-casebook regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `18032615415` contains `huhumn-0.54.0.jar`, **354,992 bytes**, SHA-256 `d652d02cb7ad8b62cdeebed26dde970f0b7acdf1e4131bb8af2610f8474de009`. JAR metadata confirms Minecraft **1.20.1** and Forge **47.3.10**.
 
-**Still requires manual client testing:** verify that officers visibly reach the reported location in a busy city, do not get trapped by obstacles, complete the five-second examination, and correctly close a case after a genuine surrender/arrest. The CI server smoke test does not simulate a full live crime scenario.
+**Still requires manual client testing:** verify that officers visibly reach the reported location in a busy city, do not get trapped by obstacles, complete the five-second examination, preserve a case through a save/reload and correctly close it after a genuine surrender/arrest. CI confirms compilation and dedicated-server startup, not the full live crime scenario.
 
 ### Previous verified release: 0.53.0
 
