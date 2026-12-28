@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.57.0 — Scheduled city-population hubs
+
+- Replaced the old player-centred ambient spawner with a craftable City Population Hub block. The first arrival is delayed and staggered by block position; right-click toggles the hub off/on, and the active/inactive models use separate status-light colours.
+- Hubs use vanilla scheduled block ticks instead of an always-running block-entity ticker. Scheduled ticks are saved with the world/chunk, so the hub does no repeated scanning while waiting and resumes its interval when the chunk is active again.
+- Only a loaded hub can request a spawn. The manager checks for nearby real players first, never requests a missing chunk, and refuses candidate neighbourhood scans when the required surrounding chunks are not already loaded.
+- Candidates are selected around the hub, not around the player's current position. NPCs must be at least 22 blocks from every nearby player and within 72 blocks of at least one player. Positions in the forward view are rejected when the ray to the NPC's head is unobstructed; arrivals can occur behind the player or behind buildings.
+- Spawn positions require a safe, bright, open street surface, at least 48 nearby constructed blocks by default, no nearby hostile monsters and no other Huhumn NPC within 8 blocks.
+- Added a default cap of 12 living Huhumn NPCs per hub district (including hand-placed NPCs), a per-hub 240-tick interval with position-based stagger, and a shared 80-tick cooldown between successful spawns across the dimension. This prevents a cluster of hubs from producing a burst of entities.
+- Added `anchor_blocks_enabled=true` to the common config. It enables the hub system but does not create NPCs until a hub block is placed. The previous `enabled` key remains as a deprecated compatibility entry; `/huhumn natural on|off|status` now controls the anchor system for the current server session.
+- Existing `AmbientPopulation` NBT and cleanup logic remain: hub-created passers-by are removed after the area is no longer within the configured player range, while spawn-egg NPCs remain persistent. Network protocol remains **8**; no required dependency or NPC save format was added.
+- **Verification:** GitHub Actions validation/build details will be added after the 0.57.0 run completes. Manual multiplayer visibility, overlapping-hub population balance, chunk reload and server tick-cost tests still require a live world.
+
 ## 0.56.0 — Three-dimensional resident accessories
 
 - Added NpcBodyAccessoryLayer, a dedicated client model layer for rare civilian personal accessories. The city ID lanyard now uses two raised straps, a metal clip and a separate ID card plate.

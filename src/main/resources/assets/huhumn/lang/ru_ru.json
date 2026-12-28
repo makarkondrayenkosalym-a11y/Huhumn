@@ -459,5 +459,8 @@
   "command.huhumn.cases.witness_summary": "Показания: %s; опознали подозреваемого: %s; средняя достоверность наблюдения: %s%%.",
   "command.huhumn.cases.witness_entry": "Свидетель %s · %s · достоверность наблюдения: %s%%.",
   "command.huhumn.cases.witness_identified": "опознал подозреваемого",
-  "command.huhumn.cases.witness_unidentified": "видел происшествие, но не опознал человека"
+  "command.huhumn.cases.witness_unidentified": "видел происшествие, но не опознал человека",
+  "block.huhumn.city_population_hub": "Городской узел",
+  "block.huhumn.city_population_hub.enabled": "Городской узел включён. Жители будут появляться постепенно и вне поля зрения.",
+  "block.huhumn.city_population_hub.disabled": "Городской узел выключен. Новые жители здесь появляться не будут."
 }

@@ -459,5 +459,8 @@
   "command.huhumn.cases.witness_summary": "Witness accounts: %s; identified the suspect: %s; average observation reliability: %s%%.",
   "command.huhumn.cases.witness_entry": "Witness %s · %s · observation reliability: %s%%.",
   "command.huhumn.cases.witness_identified": "identified the suspect",
-  "command.huhumn.cases.witness_unidentified": "saw the incident but could not identify the person"
+  "command.huhumn.cases.witness_unidentified": "saw the incident but could not identify the person",
+  "block.huhumn.city_population_hub": "City Population Hub",
+  "block.huhumn.city_population_hub.enabled": "Population hub enabled. Civilians will arrive gradually and out of sight.",
+  "block.huhumn.city_population_hub.disabled": "Population hub disabled. No new civilians will spawn here."
 }

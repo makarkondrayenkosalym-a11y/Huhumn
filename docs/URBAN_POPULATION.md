@@ -1,24 +1,38 @@
-# Urban ambient population
+# City Population Hubs
 
-Huhumn now has a lightweight population layer for city builds and other visibly constructed places.
+Huhumn's ambient city population is controlled by a craftable **City Population Hub** block. The system no longer scans around every player or spawns from arbitrary player-centred random points.
 
-## How it works
+## Setting up a district
 
-The system is disabled by default. No NPCs are automatically created in a new world unless the server owner explicitly enables `urban_population.enabled` in `config/huhumn-common.toml`. When enabled, the server periodically checks a few candidate positions around each active player in the Overworld. A candidate is accepted only when it is on sturdy, dry ground, has two clear blocks of headroom, enough light, and open sky. The surrounding 11×11 street-sized area must contain at least 48 solid constructed blocks by default. This is intentionally stricter than the previous threshold: a small cabin or isolated outpost should not be enough to create a crowd.
+Craft the hub with five iron ingots, one redstone dust and one glass block. Place it in the middle of a built-up district, preferably near streets and sidewalks. It starts active and can be turned off/on with a right-click. The green status lamp means the hub is active; a red lamp means it is paused.
 
-The construction check is deliberately generic: it works with vanilla and modded building materials and does not depend on a particular city-generation mod, structure name, bed, villager POI or profession. This is a built-area heuristic, not a city detector with knowledge of a specific city mod.
+Nothing creates ambient civilians until a hub is placed. The common config option `urban_population.anchor_blocks_enabled` defaults to `true`; set it to `false` to disable all hubs. Administrators can also use `/huhumn natural on`, `/huhumn natural off` and `/huhumn natural status`. Command overrides last only for the current server session.
 
-## Population rules
+The old `urban_population.enabled` setting is retained in the config spec only so older config files remain readable. It no longer enables a free-roaming player-centred spawn system.
 
-- The default local cap is 10 Huhumn NPCs within the configured radius of a player. Hand-placed spawn-egg NPCs count toward this cap, preventing an already populated location from becoming overcrowded.
-- At most three candidate positions are checked during one population interval for each player.
-- Candidates must be at least 12 blocks from the player and 8 blocks from another Huhumn NPC.
-- The manager never force-loads chunks and avoids spawning near hostile monsters.
-- The default population interval is 100 game ticks (5 seconds). Only one passer-by is added per successful check.
-- Ambient passers-by are marked in entity NBT. They are removed once no player remains within the configured cleanup distance.
-- NPCs created with the spawn egg are not marked as ambient and keep their original persistent behaviour.
+## How arrivals are scheduled
 
-These are passers-by, not assigned residents. They do not need beds, claim houses or receive a home. For a controlled roleplay world, leave this system disabled and place the people yourself with the spawn egg. A later update can add preferred hangouts, work routes and group outings without forcing a one-NPC-per-bed simulation.
+Each hub uses Minecraft's saved scheduled-block-tick queue. On placement it waits 200–439 ticks (10–22 seconds), staggered by its position, before the first check. Later checks default to 240 ticks (12 seconds) plus a small position-based stagger. A hub has no always-running block-entity ticker and does no search while waiting for its next scheduled check.
+
+A check first confirms that the hub is active and that a real player is within the district's activation range. It then applies the local population limit and tries at most five candidate street positions. A shared world cooldown allows at most one successful ambient spawn every 80 ticks (four seconds), even when several hubs are loaded. The cooldown is shared across hubs in the Overworld.
+
+## Where NPCs may appear
+
+The default hub radius is 40 blocks. Candidates are picked around the hub rather than directly around the player. A valid location must:
+
+- Be in already-loaded chunks; Huhumn never force-loads or generates terrain for population checks.
+- Have a sturdy dry floor, two clear blocks of headroom, daylight brightness of at least 8 and open sky.
+- Have at least 48 nearby constructed blocks in an 11×11 street-sized area. Natural terrain, logs, leaves, dirt, sand and stone do not count.
+- Be at least 22 blocks from every nearby player, and within 72 blocks of at least one player.
+- Be at least 8 blocks from another Huhumn NPC and outside the 10-block hostile-mob clearance.
+
+Visibility matters: if a candidate is in the player's forward view, Huhumn ray-tests the line to the NPC's head. An unobstructed line of sight rejects that position. It may use a candidate behind the player or behind a building, so people arrive naturally rather than popping up directly in front of the camera.
+
+## Population and cleanup
+
+Each hub allows up to 12 living Huhumn NPCs in its district by default. This includes manually placed NPCs, so hub-generated passers-by do not overcrowd a hand-populated neighbourhood. Overlapping hubs see the same existing NPCs and therefore share the practical local cap.
+
+Hub-created civilians are marked as temporary ambient population. They remain while a player is within the configured cleanup distance (80 blocks by default) and are removed after the area is no longer near players. Spawn-egg civilians are not marked ambient and keep their persistent behaviour.
 
 ## Configuration
 
@@ -26,16 +40,17 @@ After the first launch, edit `config/huhumn-common.toml`:
 
 | Setting | Default | Meaning |
 |---|---:|---|
-| `enabled` | `false` | Toggle ambient population (off by default) |
-| `spawn_radius` | `40` | Maximum spawn distance from a player |
-| `max_npcs_near_player` | `10` | Local cap, including spawn-egg NPCs |
-| `spawn_interval_ticks` | `100` | Check interval per player |
-| `attempts_per_check` | `3` | Candidate positions checked per interval |
-| `minimum_built_blocks` | `48` | Construction density required for an urban area |
-| `despawn_distance` | `80` | Distance beyond which ambient passers-by are cleaned up when no player is nearby |
+| `anchor_blocks_enabled` | `true` | Allow active City Population Hubs to create passers-by |
+| `spawn_radius` | `40` | Maximum candidate distance from the hub |
+| `max_npcs_per_anchor` | `12` | Living NPC cap within one hub's district |
+| `spawn_interval_ticks` | `240` | Per-hub interval between checks |
+| `attempts_per_check` | `5` | Candidate positions checked per interval |
+| `minimum_built_blocks` | `48` | Required nearby constructed blocks |
+| `despawn_distance` | `80` | Player distance used to clean up temporary passers-by |
+| `global_spawn_cooldown_ticks` | `80` | Shared minimum delay between successful arrivals |
 
-Set `enabled = true` only when you want temporary crowds in a player-built city. Keep it `false` for manually populated worlds. Existing spawn-egg NPCs are unaffected either way.
+Keep the hub blocks spaced through districts rather than placing dozens next to each other. A single hub is enough to create a small steady trickle of passers-by; hubs in separate neighbourhoods can each build up their own local crowd, while the shared cooldown limits the overall rate.
 
-## Verification still required in Minecraft
+## Verification notes
 
-The build checks compilation and packaging. In-game testing is still needed for different city palettes, modded blocks, multiplayer population balance, server tick cost, and save/reload behaviour after ambient NPC cleanup.
+Static regression checks enforce anchor-only spawning, saved scheduled ticks, chunk-loaded checks, the view/line-of-sight filter, local/global limits, recipes, loot and translations. CI also compiles the mod and starts a dedicated Forge server. The remaining in-game tests are visibility from first/third person, multi-hub balance, unloaded/reloaded chunk scheduling and live server tick cost.

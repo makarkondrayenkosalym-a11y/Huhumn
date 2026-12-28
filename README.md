@@ -1,16 +1,18 @@
 # Huhumn
 
-## Current release: 0.56.0
+## Current release: 0.57.0
 
-The 0.56.0 resident-appearance update turns three rare personal details into real 3D accessories. The city ID lanyard now has separate shoulder straps, clip and raised card; the pendant has two chain pieces, a hanger and a raised gem; the wristwatch has a strap, case, dial and crown. The watch appears on one seed-selected wrist only, and the same side is reflected in the generated skin and dossier portrait. These models follow the resident's torso/arm animations rather than floating independently.
+The 0.57.0 city-population update replaces random player-centred NPC creation with a craftable **City Population Hub** block. Place one in a built-up district to gradually add temporary passers-by. Hubs begin active; right-click toggles them off or on. The block has an illuminated status lamp and can be oriented when placed.
 
-The update preserves the existing accessory IDs, frequencies and appearance-seed decisions. It does not add items, required dependencies, saved-data fields or network packets; protocol remains **8**. The complete 0.55.0 casebook, face, hair, headwear and optional Visceral handoff remain included.
+Population is now anchored to the city instead of every player. Each hub checks a small number of sidewalk candidates on a saved, staggered block-tick schedule. A candidate must be in a built-up area, have safe open ground, be away from nearby hostile mobs and existing civilians, and be at least 22 blocks from every nearby player. If a location is in the forward view and has a clear line of sight, it is rejected; arrivals happen behind the player or behind buildings instead of popping into view.
 
-Huhumn still treats Visceral as optional: when its Forge mod ID "visceral" is detected, the mod suppresses its own static body path and leaves the death-body presentation to Visceral. This handoff is not yet confirmed in a live client. The in-game test must verify one proper ragdoll only, with no floating Huhumn body pieces and no missing body.
+A district defaults to a maximum of 12 living Huhumn NPCs within the hub radius, counting hand-placed civilians too. Each hub checks every 240 ticks (12 seconds) plus a small position-based stagger; a shared 80-tick world cooldown limits successful arrivals to one every four seconds even when many hubs are loaded. The manager never force-loads or generates chunks. Hubs use vanilla scheduled block ticks rather than always-running block-entity tickers, and do no expensive district search when no player is close enough.
 
-**Verified:** [GitHub Actions run #519](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52271498834), source commit 9bedcc0f7c01c01fa7ba680a9a5b9393fe828146 — **success**. RU/EN localization, PNG integrity, career/suspicion regression, persistent casebook regression, headwear/glasses/Visceral checks, new 3D-accessory regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed. Artifact 18038824049 contains huhumn-0.56.0.jar, **365,062 bytes**, SHA-256 c6c7cfb48c1a288d536a35f987b9dadcc79a47306a834067f44720bad73cfa9b. JAR metadata confirms Minecraft **1.20.1** and Forge **47.3.10**.
+The anchor system is enabled by default, but **nothing spawns until a City Population Hub is placed**. The common config key is `urban_population.anchor_blocks_enabled`; administrators can also use `/huhumn natural on|off|status`. The old `urban_population.enabled` key remains only as a deprecated config compatibility entry and no longer enables a free-roaming player-centred spawner. Network protocol remains **8**. Existing spawn-egg residents keep their persistent behaviour; temporary passers-by continue to be removed after the area is no longer near players.
 
-**Still requires manual client testing:** inspect the ID badge and necklace from front/side angles; check the watch on each selected wrist; confirm the accessories stay attached while NPCs walk, turn, run and fall; verify the dossier matches the generated resident; and test NPC death with Visceral installed for exactly one physical ragdoll and no floating legacy pieces. CI checks the code, compilation and dedicated-server startup, but does not render the Minecraft client or confirm the live Visceral interaction.
+The 0.56.0 resident accessories and earlier casebook, witness, headwear, glasses, clothing, career and optional Visceral features remain included.
+
+**Manual client testing still required:** place several hubs in a city, inspect first-arrival delay and spawn visibility from first/third person, confirm the district cap across overlapping hubs and manually placed NPCs, test chunk unload/reload scheduling, and watch server performance in a multiplayer world. CI validates the logic statically, compiles the mod and starts a dedicated Forge server, but does not measure live client rendering or real-world tick cost.
 
 ### Previous verified release: 0.53.0
 

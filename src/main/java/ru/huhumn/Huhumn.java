@@ -63,6 +63,7 @@ import ru.huhumn.item.AdrenalineInjectorItem;
 import ru.huhumn.item.CoffeeItem;
 import ru.huhumn.item.CityNewspaperItem;
 import ru.huhumn.block.CityPropBlock;
+import ru.huhumn.block.CityPopulationHubBlock;
 import ru.huhumn.block.PaperCupBlock;
 import ru.huhumn.entity.BenchSeatEntity;
 import net.minecraftforge.network.PacketDistributor;
@@ -173,6 +174,8 @@ public class Huhumn {
     public static final RegistryObject<CityPropBlock> CITY_MAILBOX = BLOCKS.register("city_mailbox", () -> CityPropBlock.create(CityPropBlock.Kind.MAILBOX));
     public static final RegistryObject<CityPropBlock> CITY_FIRE_HYDRANT = BLOCKS.register("city_fire_hydrant", () -> CityPropBlock.create(CityPropBlock.Kind.FIRE_HYDRANT));
     public static final RegistryObject<CityPropBlock> CITY_PARKING_METER = BLOCKS.register("city_parking_meter", () -> CityPropBlock.create(CityPropBlock.Kind.PARKING_METER));
+    public static final RegistryObject<CityPopulationHubBlock> CITY_POPULATION_HUB =
+            BLOCKS.register("city_population_hub", CityPopulationHubBlock::new);
 
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_BENCH_ITEM = blockItem("city_bench", CITY_BENCH);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_TRASH_BIN_ITEM = blockItem("city_trash_bin", CITY_TRASH_BIN);
@@ -182,6 +185,8 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_MAILBOX_ITEM = blockItem("city_mailbox", CITY_MAILBOX);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_FIRE_HYDRANT_ITEM = blockItem("city_fire_hydrant", CITY_FIRE_HYDRANT);
     public static final RegistryObject<net.minecraft.world.item.Item> CITY_PARKING_METER_ITEM = blockItem("city_parking_meter", CITY_PARKING_METER);
+    public static final RegistryObject<net.minecraft.world.item.Item> CITY_POPULATION_HUB_ITEM =
+            blockItem("city_population_hub", CITY_POPULATION_HUB);
 
     public static final RegistryObject<CreativeModeTab> ITEMS_TAB = CREATIVE_TABS.register("items",
             () -> CreativeModeTab.builder()
@@ -211,6 +216,7 @@ public class Huhumn {
                         output.accept(CITY_MAILBOX_ITEM.get());
                         output.accept(CITY_FIRE_HYDRANT_ITEM.get());
                         output.accept(CITY_PARKING_METER_ITEM.get());
+                        output.accept(CITY_POPULATION_HUB_ITEM.get());
                     }).build());
     private static RegistryObject<net.minecraft.world.item.Item> blockItem(String id, RegistryObject<? extends Block> block) {
         return ITEMS.register(id, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
@@ -266,19 +272,19 @@ public class Huhumn {
                         .then(Commands.literal("on").executes(context -> {
                             UrbanPopulationManager.setCommandOverride(true);
                             context.getSource().sendSuccess(
-                                    () -> Component.literal("Естественный городской спавн Huhumn включён."), true);
+                                    () -> Component.literal("Городские узлы населения Huhumn включены."), true);
                             return 1;
                         }))
                         .then(Commands.literal("off").executes(context -> {
                             UrbanPopulationManager.setCommandOverride(false);
                             context.getSource().sendSuccess(
-                                    () -> Component.literal("Естественный городской спавн Huhumn выключен."), true);
+                                    () -> Component.literal("Городские узлы населения Huhumn выключены."), true);
                             return 1;
                         }))
                         .then(Commands.literal("status").executes(context -> {
                             boolean enabled = UrbanPopulationManager.isEnabled();
                             context.getSource().sendSuccess(
-                                    () -> Component.literal("Естественный городской спавн Huhumn: "
+                                    () -> Component.literal("Городские узлы населения Huhumn: "
                                             + (enabled ? "включён" : "выключен")
                                             + ". Команда действует до остановки сервера."), false);
                             return 1;
@@ -418,6 +424,7 @@ public class Huhumn {
     @SubscribeEvent
     public void onServerStopped(ServerStoppedEvent event) {
         UrbanPopulationManager.clearCommandOverride();
+        UrbanPopulationManager.clearGlobalSpawnCooldowns();
         PoliceManager.clearOverride();
         ContractBoardRequestPacket.clearForServerStop();
         GunfireReactionManager.clearForServerStop();

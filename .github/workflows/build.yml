@@ -32,6 +32,9 @@ jobs:
       - name: Validate headwear, glasses and Visceral compatibility
         run: python3 tools/validate_visuals.py
 
+      - name: Validate anchor-driven city population
+        run: python3 tools/validate_population.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:

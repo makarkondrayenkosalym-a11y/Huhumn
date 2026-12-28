@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=true,facing=north": {
+      "model": "huhumn:block/city_population_hub"
+    },
+    "active=true,facing=east": {
+      "model": "huhumn:block/city_population_hub",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "huhumn:block/city_population_hub",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "huhumn:block/city_population_hub",
+      "y": 270
+    },
+    "active=false,facing=north": {
+      "model": "huhumn:block/city_population_hub_off"
+    },
+    "active=false,facing=east": {
+      "model": "huhumn:block/city_population_hub_off",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "huhumn:block/city_population_hub_off",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "huhumn:block/city_population_hub_off",
+      "y": 270
+    }
+  }
+}

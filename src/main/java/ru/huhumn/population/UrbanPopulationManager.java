@@ -7,72 +7,90 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import ru.huhumn.Huhumn;
 import ru.huhumn.entity.HumanNpcEntity;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
- * Creates a small, temporary human crowd around players in visibly built-up areas.
+ * Low-frequency, anchor-driven ambient population for player-built city districts.
  *
- * The system deliberately does not search for beds or assign homes: these NPCs are
- * passers-by, not villagers. Hand-placed NPCs continue to use their normal persistence.
+ * The old player-centred scanner has intentionally been removed. Only a loaded
+ * City Population Hub can request a spawn, and all candidate work stays inside
+ * already-loaded chunks. A world-wide cooldown limits the combined spawn rate
+ * when a city contains multiple hubs.
  */
-@Mod.EventBusSubscriber(modid = Huhumn.MOD_ID)
 public final class UrbanPopulationManager {
     public static final ForgeConfigSpec SPEC;
 
-    private static final ForgeConfigSpec.BooleanValue ENABLED;
-    // Command changes apply immediately and are scoped to the current server session.
-    private static volatile Boolean commandOverride;
+    @SuppressWarnings("unused")
+    private static final ForgeConfigSpec.BooleanValue LEGACY_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue ANCHOR_BLOCKS_ENABLED;
     private static final ForgeConfigSpec.IntValue SPAWN_RADIUS;
     private static final ForgeConfigSpec.IntValue MAX_LOCAL_POPULATION;
     private static final ForgeConfigSpec.IntValue SPAWN_INTERVAL_TICKS;
     private static final ForgeConfigSpec.IntValue ATTEMPTS_PER_CHECK;
     private static final ForgeConfigSpec.IntValue MINIMUM_BUILT_BLOCKS;
     private static final ForgeConfigSpec.IntValue DESPAWN_DISTANCE;
+    private static final ForgeConfigSpec.IntValue GLOBAL_SPAWN_COOLDOWN_TICKS;
 
     private static final int CITY_SCAN_RADIUS = 5;
-    private static final int MIN_PLAYER_DISTANCE = 12;
+    private static final int MIN_ANCHOR_DISTANCE = 12;
+    private static final int MIN_PLAYER_DISTANCE = 22;
+    private static final int MAX_PLAYER_DISTANCE = 72;
     private static final double MIN_NPC_SPACING_SQUARED = 64.0D;
     private static final double AMBIENT_MONSTER_CLEARANCE = 10.0D;
+
+    // Weak keys avoid retaining a stopped ServerLevel between integrated/server sessions.
+    private static final Map<ServerLevel, Long> NEXT_GLOBAL_SPAWN_TIME = new WeakHashMap<>();
+    private static volatile Boolean commandOverride;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         builder.comment(
-                "Ambient human crowds for cities and other built-up areas.",
-                "This system does not use beds, professions or village POIs."
+                "Anchor-driven ambient civilian population for player-built city districts.",
+                "No automatic residents are created unless a City Population Hub block is placed and loaded."
         ).push("urban_population");
 
-        ENABLED = builder
-                .comment("Automatically create temporary passers-by in built-up Overworld areas.")
+        LEGACY_ENABLED = builder
+                .comment("Deprecated compatibility key. The former player-centred automatic spawner was removed.")
                 .define("enabled", false);
+        ANCHOR_BLOCKS_ENABLED = builder
+                .comment("Allow active City Population Hub blocks to gradually create temporary passers-by.")
+                .define("anchor_blocks_enabled", true);
         SPAWN_RADIUS = builder
-                .comment("Maximum horizontal distance from a player to a candidate spawn position.")
+                .comment("Maximum horizontal spawn distance from a City Population Hub.")
                 .defineInRange("spawn_radius", 40, 16, 96);
         MAX_LOCAL_POPULATION = builder
-                .comment("Maximum number of Huhumn NPCs, including hand-placed NPCs, near one player.")
-                .defineInRange("max_npcs_near_player", 10, 1, 48);
+                .comment("Maximum living Huhumn NPCs in one hub's district, including manually placed NPCs.")
+                .defineInRange("max_npcs_per_anchor", 12, 1, 32);
         SPAWN_INTERVAL_TICKS = builder
-                .comment("Minimum interval, in game ticks, between population checks for each player.")
-                .defineInRange("spawn_interval_ticks", 100, 20, 1200);
+                .comment("Minimum interval between checks for each loaded hub. Initial checks are staggered.")
+                .defineInRange("spawn_interval_ticks", 240, 40, 1200);
         ATTEMPTS_PER_CHECK = builder
-                .comment("Maximum candidate positions checked during one population check.")
-                .defineInRange("attempts_per_check", 3, 1, 8);
+                .comment("Maximum candidate street positions checked by one hub during one interval.")
+                .defineInRange("attempts_per_check", 5, 1, 12);
         MINIMUM_BUILT_BLOCKS = builder
-                .comment("Minimum number of nearby constructed blocks required to treat an area as urban. Higher values prevent a lone cabin from being treated as a town.")
+                .comment("Minimum count of constructed blocks near a candidate position.")
                 .defineInRange("minimum_built_blocks", 48, 12, 180);
         DESPAWN_DISTANCE = builder
-                .comment("Ambient passers-by are removed after no player remains within this distance.")
+                .comment("Temporary passers-by are removed after no player remains within this distance.")
                 .defineInRange("despawn_distance", 80, 32, 256);
+        GLOBAL_SPAWN_COOLDOWN_TICKS = builder
+                .comment("Minimum time between successful ambient NPC spawns from all hubs in one dimension.")
+                .defineInRange("global_spawn_cooldown_ticks", 80, 20, 1200);
 
         builder.pop();
         SPEC = builder.build();
@@ -83,7 +101,7 @@ public final class UrbanPopulationManager {
 
     public static boolean isEnabled() {
         Boolean override = commandOverride;
-        return override != null ? override : ENABLED.get();
+        return override != null ? override : ANCHOR_BLOCKS_ENABLED.get();
     }
 
     public static void setCommandOverride(boolean enabled) {
@@ -94,76 +112,97 @@ public final class UrbanPopulationManager {
         commandOverride = null;
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
+    public static void clearGlobalSpawnCooldowns() {
+        synchronized (NEXT_GLOBAL_SPAWN_TIME) {
+            NEXT_GLOBAL_SPAWN_TIME.clear();
         }
+    }
 
-        Player player = event.player;
-        if (player.isRemoved() || !player.isAlive()
-                || !(player.level() instanceof ServerLevel level)
-                || !Level.OVERWORLD.equals(level.dimension())
-                || !isEnabled()) {
-            return;
-        }
+    public static int getSpawnIntervalTicks() {
+        return SPAWN_INTERVAL_TICKS.get();
+    }
 
-        int interval = SPAWN_INTERVAL_TICKS.get();
-        long stagger = Math.floorMod((long) player.getUUID().hashCode(), (long) interval);
-        if (Math.floorMod(level.getGameTime() + stagger, (long) interval) != 0L) {
-            return;
+    /**
+     * Called only by a loaded City Population Hub block entity. This method never
+     * asks the server to load or generate a chunk and creates at most one NPC.
+     */
+    public static boolean trySpawnFromAnchor(ServerLevel level, BlockPos anchor) {
+        if (!isEnabled() || !Level.OVERWORLD.equals(level.dimension())
+                || !level.hasChunkAt(anchor)) {
+            return false;
         }
 
         int radius = SPAWN_RADIUS.get();
         double radiusSquared = (double) radius * radius;
-        AABB nearbyBox = player.getBoundingBox().inflate(radius, 20.0D, radius);
-        List<HumanNpcEntity> nearbyNpcs = level.getEntitiesOfClass(
-                HumanNpcEntity.class,
-                nearbyBox,
-                HumanNpcEntity::isAlive
-        );
-        long population = nearbyNpcs.stream()
-                .filter(npc -> npc.distanceToSqr(player) <= radiusSquared)
-                .count();
-        if (population >= MAX_LOCAL_POPULATION.get()) {
-            return;
+        double anchorX = anchor.getX() + 0.5D;
+        double anchorY = anchor.getY();
+        double anchorZ = anchor.getZ() + 0.5D;
+
+        // Only do any district work while a real player is close enough to use it.
+        // This keeps unloaded/far-away hubs almost free.
+        double activationRadius = radius + MAX_PLAYER_DISTANCE;
+        double activationRadiusSquared = activationRadius * activationRadius;
+        List<Player> nearbyPlayers = new ArrayList<>();
+        for (Player player : level.players()) {
+            if (!player.isAlive() || player.isSpectator()
+                    || player.distanceToSqr(anchorX, anchorY, anchorZ) > activationRadiusSquared) {
+                continue;
+            }
+            nearbyPlayers.add(player);
+        }
+        if (nearbyPlayers.isEmpty()) {
+            return false;
         }
 
-        RandomSource random = player.getRandom();
-        BlockPos playerPos = player.blockPosition();
-        int attempts = ATTEMPTS_PER_CHECK.get();
+        AABB populationBox = new AABB(anchor).inflate(radius, 24.0D, radius);
+        List<HumanNpcEntity> nearbyNpcs = level.getEntitiesOfClass(
+                HumanNpcEntity.class, populationBox, HumanNpcEntity::isAlive);
+        long population = nearbyNpcs.stream()
+                .filter(npc -> npc.distanceToSqr(anchorX, anchorY, anchorZ) <= radiusSquared)
+                .count();
+        if (population >= MAX_LOCAL_POPULATION.get()) {
+            return false;
+        }
 
-        for (int attempt = 0; attempt < attempts; attempt++) {
-            int x = playerPos.getX() + random.nextInt(radius * 2 + 1) - radius;
-            int z = playerPos.getZ() + random.nextInt(radius * 2 + 1) - radius;
-            // Never query heightmaps for unloaded chunks: population must not generate terrain.
+        RandomSource random = level.getRandom();
+        int maxSpawnRadius = Math.max(MIN_ANCHOR_DISTANCE + 1, radius - 2);
+        double minRadiusSquared = (double) MIN_ANCHOR_DISTANCE * MIN_ANCHOR_DISTANCE;
+        double maxRadiusSquared = (double) maxSpawnRadius * maxSpawnRadius;
+
+        for (int attempt = 0; attempt < ATTEMPTS_PER_CHECK.get(); attempt++) {
+            // Uniform radial distribution prevents every spawn from clustering beside the hub.
+            double angle = random.nextDouble() * (Math.PI * 2.0D);
+            double distance = Math.sqrt(minRadiusSquared
+                    + random.nextDouble() * (maxRadiusSquared - minRadiusSquared));
+            int x = anchor.getX() + (int) Math.round(Math.cos(angle) * distance);
+            int z = anchor.getZ() + (int) Math.round(Math.sin(angle) * distance);
+
+            // hasChunkAt is deliberately used instead of getChunk/getChunkAt.
             if (!level.hasChunkAt(new BlockPos(x, level.getMinBuildHeight(), z))) {
                 continue;
             }
-            // Search around the player's street level instead of using the highest surface in
-            // the column; otherwise rooftops would be mistaken for sidewalks in tall cities.
-            BlockPos candidate = findStreetPosition(level, x, z, playerPos.getY());
-            if (candidate == null) {
-                continue;
-            }
 
-            double candidateDistance = player.distanceToSqr(
-                    candidate.getX() + 0.5D, candidate.getY(), candidate.getZ() + 0.5D);
-            if (candidateDistance < (double) MIN_PLAYER_DISTANCE * MIN_PLAYER_DISTANCE
-                    || candidateDistance > radiusSquared) {
+            BlockPos candidate = findStreetPosition(level, x, z, anchor.getY());
+            if (candidate == null || candidate.distSqr(anchor) > radiusSquared) {
                 continue;
             }
 
             if (!isSafeSpawnPosition(level, candidate)
                     || !isBuiltUpArea(level, candidate, MINIMUM_BUILT_BLOCKS.get())
                     || hasNearbyNpc(nearbyNpcs, candidate)
-                    || hasNearbyMonster(level, candidate)) {
+                    || hasNearbyMonster(level, candidate)
+                    || !isHiddenFromPlayers(level, candidate, nearbyPlayers)) {
                 continue;
+            }
+
+            // Claim a shared rate-limit slot only after a fully valid location was found.
+            if (!claimGlobalSpawnSlot(level)) {
+                return false;
             }
 
             HumanNpcEntity npc = Huhumn.HUMAN_NPC.get().create(level);
             if (npc == null) {
-                return;
+                return false;
             }
 
             npc.moveTo(candidate.getX() + 0.5D, candidate.getY(), candidate.getZ() + 0.5D,
@@ -171,10 +210,63 @@ public final class UrbanPopulationManager {
             npc.setAmbientPopulation(true);
 
             if (level.noCollision(npc) && level.addFreshEntity(npc)) {
-                return;
+                return true;
             }
             npc.discard();
+            return false;
         }
+        return false;
+    }
+
+    private static boolean claimGlobalSpawnSlot(ServerLevel level) {
+        synchronized (NEXT_GLOBAL_SPAWN_TIME) {
+            long now = level.getGameTime();
+            long nextAllowed = NEXT_GLOBAL_SPAWN_TIME.getOrDefault(level, Long.MIN_VALUE);
+            if (now < nextAllowed) {
+                return false;
+            }
+            NEXT_GLOBAL_SPAWN_TIME.put(level, now + GLOBAL_SPAWN_COOLDOWN_TICKS.get());
+            return true;
+        }
+    }
+
+    /**
+     * Rejects visible or too-close spawn locations. A position behind the player
+     * may be used, but a position inside the forward view is accepted only when
+     * a solid block actually occludes the ray to the NPC's head.
+     */
+    private static boolean isHiddenFromPlayers(ServerLevel level, BlockPos candidate,
+                                               List<Player> players) {
+        Vec3 target = new Vec3(candidate.getX() + 0.5D,
+                candidate.getY() + 1.48D, candidate.getZ() + 0.5D);
+        double minDistanceSquared = (double) MIN_PLAYER_DISTANCE * MIN_PLAYER_DISTANCE;
+        double maxDistanceSquared = (double) MAX_PLAYER_DISTANCE * MAX_PLAYER_DISTANCE;
+        boolean nearAtLeastOnePlayer = false;
+
+        for (Player player : players) {
+            double distanceSquared = player.distanceToSqr(target);
+            if (distanceSquared < minDistanceSquared) {
+                return false;
+            }
+            if (distanceSquared > maxDistanceSquared) {
+                continue;
+            }
+
+            nearAtLeastOnePlayer = true;
+            Vec3 toTarget = target.subtract(player.getEyePosition());
+            double viewDot = player.getLookAngle().dot(toTarget.normalize());
+            if (viewDot <= 0.15D) {
+                continue; // Behind or well outside the forward camera cone.
+            }
+
+            BlockHitResult sight = level.clip(new ClipContext(
+                    player.getEyePosition(), target,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            if (sight.getType() == HitResult.Type.MISS) {
+                return false;
+            }
+        }
+        return nearAtLeastOnePlayer;
     }
 
     private static BlockPos findStreetPosition(ServerLevel level, int x, int z, int originY) {
@@ -216,11 +308,7 @@ public final class UrbanPopulationManager {
                 && level.canSeeSky(pos);
     }
 
-    /**
-     * Treats an area as urban when it contains enough solid, non-natural construction
-     * within a small street-sized footprint. This supports vanilla and modded building blocks
-     * without relying on a particular city mod, structure ID, bed or POI.
-     */
+    /** Generic vanilla/modded construction heuristic; no structure ID or POI is required. */
     private static boolean isBuiltUpArea(ServerLevel level, BlockPos center, int requiredBlocks) {
         int builtBlocks = 0;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
