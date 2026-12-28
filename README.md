@@ -1,6 +1,6 @@
 # Huhumn
 
-## Current development version: 0.53.0 (verification pending)
+## Current release: 0.53.0
 
 The 0.53.0 city-life update expands murder witness logic into a probability model. A witness now needs a line of sight and a useful viewing distance; darkness, a shooter far from the victim, and the urban mask/hoodie reduce direct identification. A complete disguise still carries a small chance of recognition at close range, while a distinctive gambler hat or city cap remains memorable. An unidentified incident can still lead to an anonymous police investigation.
 
@@ -10,9 +10,9 @@ Residents now have deterministic young-adult, adult, middle-aged and senior prof
 
 The update preserves protocol **8**, existing contract packets, career data and required dependencies. No existing item ID or network packet layout is changed.
 
-**Verification status:** the 0.53.0 source and regression checks have been committed; GitHub Actions must complete the Java 17 Gradle build, dedicated-server startup test and JAR upload before this is called a verified release.
+**Verified:** [GitHub Actions run #504](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52245743936), tested source commit `36ec9e6473b30fe975a5c1c8e42b375e16c92e91` — **success**. Passed RU/EN localisation, PNG integrity, career/witness/corpse regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact `18029079083` contains `huhumn-0.53.0.jar`, **341,629 bytes**, SHA-256 `9cd911c51c465cb42aaecfb991c0364fe0e9c7d6ef828c57ab29defb6c45a7e2`. JAR metadata confirms Minecraft **1.20.1** and Forge **47.3.10**.
 
-**Still requires manual client testing:** inspect prone body alignment on classic/slim resident models, confirm headwear/held-item placement, test witness probabilities in daylight/night and from long range, and verify a sanitation worker's cleanup animation and body removal in a live world.
+**Still requires manual client testing:** inspect prone body alignment on classic/slim resident models, confirm how headwear sits on bodies, test witness probabilities in daylight/night and from long range, and verify sanitation worker approach/cleanup timing in a live world. CI confirms compilation and dedicated-server startup, not rendered client behaviour.
 
 ### Previous verified release: 0.52.0
 

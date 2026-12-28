@@ -8,8 +8,9 @@
 - Added rare sanitation workers in reflective work vests. They approach bodies, claim one cleanup task at a time, spend five seconds cleaning, and remove the body with a restrained cloud effect.
 - Added four seed-stable age profiles and a wider height range. Existing residents migrate from the old near-identical height range; middle-aged and senior residents receive progressively greyer hair in live skins and dossier portraits. Body-width variation is also more visible.
 - Expanded death and body-discovery dialogue into multiple Russian/English variants. Preserved network protocol **8** and all existing career packet layouts.
-- **Verification pending:** GitHub Actions Java 17 build, localization/PNG/career regression checks, dedicated-server startup and JAR artifact upload.
-- **Manual client checks still required:** body pose and collision from all angles, corpse persistence after save/reload, worker cleanup timing, and witness chances at varied light and distances.
+- **Verified:** GitHub Actions run #504 (run ID `52245743936`), tested source commit `36ec9e6473b30fe975a5c1c8e42b375e16c92e91` — success. RU/EN localization, PNG integrity, career/witness/corpse regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed.
+- Artifact `18029079083`: `huhumn-0.53.0.jar`, 341,629 bytes, SHA-256 `9cd911c51c465cb42aaecfb991c0364fe0e9c7d6ef828c57ab29defb6c45a7e2`. JAR targets Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual client checks still required:** body pose and collision from all angles, corpse persistence after save/reload, worker cleanup timing, and witness chances at varied light and distances. CI confirms build/server startup, not client rendering.
 
 ## 0.52.0 — Player streetwear and witness disguise
 
