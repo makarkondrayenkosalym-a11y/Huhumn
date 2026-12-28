@@ -43,6 +43,7 @@ def main() -> int:
         npc = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
         body_accessories = read("src/main/java/ru/huhumn/client/renderer/NpcBodyAccessoryLayer.java")
         outfit_details = read("src/main/java/ru/huhumn/client/renderer/NpcOutfitDetailLayer.java")
+        footwear = read("src/main/java/ru/huhumn/client/renderer/NpcFootwearLayer.java")
         client_events = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
@@ -167,11 +168,27 @@ def main() -> int:
         require(client_events, (
             "NPC_BODY_ACCESSORY_LAYER", "NpcBodyAccessoryLayer::createLayer",
             "NPC_OUTFIT_DETAIL_LAYER", "NpcOutfitDetailLayer::createLayer",
-        ), "Registered body-accessory and outfit-detail model layers")
+            "NPC_FOOTWEAR_LAYER", "NpcFootwearLayer::createLayer",
+        ), "Registered body-accessory, outfit-detail and footwear model layers")
         require(npc_renderer, (
             "new NpcBodyAccessoryLayer", "NPC_BODY_ACCESSORY_LAYER",
             "new NpcOutfitDetailLayer", "NPC_OUTFIT_DETAIL_LAYER",
-        ), "Attached 3D body-accessory and outfit-detail layers to civilian renderer")
+            "new NpcFootwearLayer", "NPC_FOOTWEAR_LAYER",
+        ), "Attached 3D body-accessory, outfit-detail and footwear layers to civilian renderer")
+
+        require(footwear, (
+            '"right_footwear"', '"left_footwear"', '"upper"', '"outsole"',
+            '"toe_cap"', '"high_top_collar"', '"loafer_strap"', '"side_stripe_left"', '"heel_loop"',
+            "getParentModel().rightLeg", "getParentModel().leftLeg",
+            "NpcSkinTexture.getFootwearTexture(entity)",
+            "Math.floorMod(entity.getAppearanceSeed()>>>13,5)",
+            "outfit==23||outfit==52||outfit==53||outfit==58",
+        ), "Five seed-stable 3D footwear styles attached to both animated legs")
+        require(skin, (
+            "getFootwearTexture(HumanNpcEntity entity)", "FOOTWEAR_CACHE",
+            "createFootwearTexture", "fillFootwearPatch(image,0,0,20,8",
+            "fillFootwearPatch(image,20,0,22,8",
+        ), "Bounded identity-specific footwear texture atlas")
 
         if png_size("src/main/resources/assets/huhumn/textures/models/armor/city_cap_layer_1.png") != (64, 32):
             raise ValueError("City cap armor texture must remain 64x32")
@@ -188,7 +205,7 @@ def main() -> int:
         print(
             "Visual validation OK: 3D translucent glasses, hair hidden under hats, "
             "reshaped player caps, 3D lanyard/watch/pendant, raised 3D outfit tailoring, "
-            "64x32/128x64 armor textures and optional Visceral body handoff."
+            "seed-stable 3D shoes, 64x32/128x64 armor textures and optional Visceral body handoff."
         )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:

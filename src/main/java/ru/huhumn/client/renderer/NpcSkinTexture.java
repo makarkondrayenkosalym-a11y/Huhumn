@@ -25,6 +25,8 @@ public final class NpcSkinTexture {
             new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
     private static final Map<String, ResourceLocation> HAIR_CACHE =
             new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
+    private static final Map<String, ResourceLocation> FOOTWEAR_CACHE =
+            new LinkedHashMap<>(MAX_CACHED_TEXTURES, 0.75F, true);
     private static final int[][] SKIN = {
         {238,190,150},{214,160,116},{185,125,83},{139,88,59},
         {245,211,178},{170,119,88},{112,75,58},{224,177,139},
@@ -161,6 +163,85 @@ public final class NpcSkinTexture {
 
         DynamicTexture texture = new DynamicTexture(image);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_hair_" + key, texture);
+    }
+
+    /** Independent seed-matched material atlas for raised NPC shoes. */
+    public static synchronized ResourceLocation getFootwearTexture(HumanNpcEntity entity) {
+        int seed = entity.getAppearanceSeed();
+        int style = NpcFootwearLayer.getFootwearStyle(entity);
+        String key = Integer.toUnsignedString(seed) + "_" + style;
+        ResourceLocation cached = FOOTWEAR_CACHE.get(key);
+        if (cached != null) return cached;
+        DynamicTexture texture = new DynamicTexture(createFootwearTexture(seed, style));
+        ResourceLocation created = Minecraft.getInstance().getTextureManager()
+                .register("huhumn/npc_footwear_" + key, texture);
+        FOOTWEAR_CACHE.put(key, created);
+        if (FOOTWEAR_CACHE.size() > MAX_CACHED_TEXTURES) {
+            Iterator<Map.Entry<String, ResourceLocation>> iterator = FOOTWEAR_CACHE.entrySet().iterator();
+            ResourceLocation evicted = iterator.next().getValue();
+            iterator.remove();
+            Minecraft.getInstance().getTextureManager().release(evicted);
+        }
+        return created;
+    }
+
+    private static NativeImage createFootwearTexture(int seed, int style) {
+        NativeImage image = new NativeImage(64, 64, true);
+        int palette = Math.floorMod(seed >>> 20, 4);
+        int[][] sneakers = {{48,62,82},{65,68,73},{91,56,47},{54,88,85}};
+        int[][] leather = {{37,32,29},{55,39,31},{29,34,43},{78,54,39}};
+        int[][] boots = {{105,70,43},{83,61,43},{61,59,53},{125,80,46}};
+        int[][] highTops = {{49,63,91},{104,49,47},{48,78,64},{69,67,73}};
+        int[][] runners = {{78,83,87},{54,91,111},{99,76,62},{73,87,76}};
+        int[] upper = switch (style) {
+            case 1 -> leather[palette];
+            case 2 -> boots[palette];
+            case 3 -> highTops[palette];
+            case 4 -> runners[palette];
+            default -> sneakers[palette];
+        };
+        int[] sole = switch (style) {
+            case 1 -> new int[]{35,32,30};
+            case 2 -> new int[]{48,43,36};
+            case 3 -> new int[]{219,211,190};
+            default -> new int[]{226,220,207};
+        };
+        int[] toe = shade(upper, style == 2 ? 0.70F : 1.12F);
+        int[] lace = style == 2 ? new int[]{71,52,35}
+                : style == 1 ? shade(upper,0.78F) : new int[]{222,216,199};
+        int[] collar = shade(upper, style == 3 ? 1.16F : 0.82F);
+        int[] stripe = style == 2 ? new int[]{153,113,69}
+                : style == 3 ? new int[]{225,214,188} : new int[]{233,222,194};
+        int[] strap = shade(upper,1.24F);
+        int[] heel = shade(upper,0.62F);
+
+        // Independent, low-contrast UV islands for every raised shoe component.
+        fillFootwearPatch(image,0,0,20,8,upper,shade(upper,1.08F),shade(upper,0.78F),seed,0);
+        fillFootwearPatch(image,20,0,22,8,sole,shade(sole,1.15F),shade(sole,0.58F),seed,1);
+        fillFootwearPatch(image,42,0,10,8,toe,shade(toe,1.10F),shade(toe,0.78F),seed,0);
+        fillFootwearPatch(image,52,0,12,8,lace,shade(lace,1.10F),shade(lace,0.82F),seed,2);
+        fillFootwearPatch(image,0,12,20,8,collar,shade(collar,1.12F),shade(collar,0.76F),seed,0);
+        fillFootwearPatch(image,22,12,20,8,stripe,shade(stripe,1.12F),shade(stripe,0.78F),seed,2);
+        fillFootwearPatch(image,44,12,16,8,strap,shade(strap,1.12F),shade(strap,0.76F),seed,0);
+        fillFootwearPatch(image,44,24,16,8,heel,shade(heel,1.10F),shade(heel,0.70F),seed,1);
+        return image;
+    }
+
+    private static void fillFootwearPatch(NativeImage image,int x,int y,int width,int height,
+                                          int[] base,int[] light,int[] dark,int seed,int pattern) {
+        int phase = seed >>> 6;
+        for(int py=y;py<y+height;py++) {
+            for(int px=x;px<x+width;px++) {
+                int localX=px-x, localY=py-y;
+                int weave=Math.floorMod(localX+localY*(pattern==1?2:3)+phase,9);
+                int[] color=base;
+                if(pattern==1&&(localY==height-1||localY==2)) color=dark;
+                else if(pattern==2&&(localY==0||localY==height-1)) color=dark;
+                else if(weave==0) color=light;
+                else if(weave==5||weave==6) color=dark;
+                image.setPixelRGBA(px,py,rgba(color,255));
+            }
+        }
     }
 
     /** Returns the independent 128x128 atlas used by all 3D headwear geometry. */

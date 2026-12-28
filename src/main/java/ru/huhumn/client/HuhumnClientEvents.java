@@ -20,6 +20,7 @@ import ru.huhumn.client.renderer.NpcHairLayer;
 import ru.huhumn.client.renderer.NpcBackpackLayer;
 import ru.huhumn.client.renderer.NpcBodyAccessoryLayer;
 import ru.huhumn.client.renderer.NpcOutfitDetailLayer;
+import ru.huhumn.client.renderer.NpcFootwearLayer;
 import ru.huhumn.client.renderer.CityCapArmorModel;
 import ru.huhumn.client.renderer.GamblerHatArmorModel;
 import ru.huhumn.client.renderer.BenchSeatRenderer;
@@ -38,6 +39,8 @@ public final class HuhumnClientEvents {
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_body_accessories"), "main");
     public static final ModelLayerLocation NPC_OUTFIT_DETAIL_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_outfit_details"), "main");
+    public static final ModelLayerLocation NPC_FOOTWEAR_LAYER =
+            new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "npc_footwear"), "main");
     public static final ModelLayerLocation HUMAN_NPC_SLIM_LAYER =
             new ModelLayerLocation(new ResourceLocation(Huhumn.MOD_ID, "human_npc_slim"), "main");
     public static KeyMapping TALK_KEY;
@@ -71,6 +74,7 @@ public final class HuhumnClientEvents {
         event.registerLayerDefinition(NPC_BACKPACK_LAYER, NpcBackpackLayer::createLayer);
         event.registerLayerDefinition(NPC_BODY_ACCESSORY_LAYER, NpcBodyAccessoryLayer::createLayer);
         event.registerLayerDefinition(NPC_OUTFIT_DETAIL_LAYER, NpcOutfitDetailLayer::createLayer);
+        event.registerLayerDefinition(NPC_FOOTWEAR_LAYER, NpcFootwearLayer::createLayer);
         event.registerLayerDefinition(CityCapArmorModel.LAYER_LOCATION, CityCapArmorModel::createLayer);
         event.registerLayerDefinition(GamblerHatArmorModel.LAYER_LOCATION, GamblerHatArmorModel::createLayer);
         event.registerLayerDefinition(HUMAN_NPC_SLIM_LAYER,
