@@ -28,8 +28,8 @@ def main() -> int:
         props = read("src/main/java/ru/huhumn/block/CityPropBlock.java")
         model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
 
-        if "mod_version=0.60.0" not in gradle:
-            raise ValueError("Bench-rest update must be version 0.60.0")
+        if "mod_version=0.61.0" not in gradle:
+            raise ValueError("Resident conversation update must be version 0.61.0")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",
@@ -54,6 +54,25 @@ def main() -> int:
             "benchRestApproachPosition = null",
             "new BenchRestGoal()",
         ), "Bench-rest AI and transient save recovery")
+        require(npc, (
+            "private static final EntityDataAccessor<Boolean> SOCIAL_TALKING",
+            "private HumanNpcEntity socialConversationPartner",
+            "private void beginSocialConversation(HumanNpcEntity other)",
+            "private void tickSocialConversation()",
+            "private void endSocialConversation()",
+            "socialConversationUntilGameTime",
+            "getUUID().compareTo(partner.getUUID()) < 0",
+            "ParticleTypes.HAPPY_VILLAGER",
+            "other.isSociallyTalking()",
+            "memory.familiarity < 25",
+            "distanceToSqr(target) <= 6.25D",
+            "beginSocialConversation(target)",
+            "isSociallyTalking()",
+        ), "Bounded paired conversations and familiarity gates")
+        require(model, (
+            "if (entity.isSociallyTalking())",
+            "float gesture = Mth.sin(ageInTicks * 0.34F)",
+        ), "Synchronized conversation gesture")
         require(props, (
             "public boolean isBenchBlock()",
             "public Direction getBenchFacing(BlockState state)",
@@ -75,7 +94,8 @@ def main() -> int:
         print(
             "Social-life validation OK: occasional bench visits only during meeting hours, "
             "loaded-chunk-only scanning, collision and occupancy checks, synchronized seated pose, "
-            "and save/reload recovery without disposable passengers."
+            "save/reload recovery without disposable passengers, and bounded familiar-resident "
+            "conversations with synchronized gestures and interruption handling."
         )
         return 0
     except (OSError, ValueError) as error:

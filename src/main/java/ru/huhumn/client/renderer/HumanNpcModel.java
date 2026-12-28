@@ -105,6 +105,16 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             this.head.xRot -= 0.045F;
         }
 
+        if (entity.isSociallyTalking()) {
+            // Small alternating hand gestures and head nods make the paired pause readable at a distance.
+            float gesture = Mth.sin(ageInTicks * 0.34F);
+            this.head.xRot += Mth.sin(ageInTicks * 0.22F) * 0.025F;
+            this.rightArm.xRot -= 0.13F + gesture * 0.08F;
+            this.leftArm.xRot -= 0.10F - gesture * 0.06F;
+            this.rightArm.zRot -= 0.045F;
+            this.leftArm.zRot += 0.035F;
+        }
+
         if (entity.isSprinting()) {
             // A slight forward lean and opposing arm pump make fleeing read as a sprint,
             // not an ordinary walk with a faster navigation multiplier.

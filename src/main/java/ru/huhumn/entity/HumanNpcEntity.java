@@ -118,6 +118,8 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> BENCH_RESTING =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SOCIAL_TALKING =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
     private static final int MAX_SURRENDER_TICKS = 160;
@@ -131,6 +133,10 @@ public class HumanNpcEntity extends PathfinderMob {
     // Bounded acquaintance memory: civilians remember a small number of nearby residents.
     private final Map<UUID, SocialMemory> socialMemories = new LinkedHashMap<>();
     private long lastSocialApproachTick = Long.MIN_VALUE;
+    // A conversation is a short-lived pair link, never part of the NPC's saved identity.
+    private HumanNpcEntity socialConversationPartner;
+    private long socialConversationUntilGameTime = Long.MIN_VALUE;
+    private long nextSocialConversationParticleGameTime = Long.MIN_VALUE;
     // Routine POI navigation is transient: destinations are rediscovered safely after a reload.
     private BlockPos lastVisitedRoutinePoi;
     private long lastVisitedRoutinePoiGameTime = Long.MIN_VALUE;
@@ -316,13 +322,15 @@ public class HumanNpcEntity extends PathfinderMob {
             @Override
             public boolean canUse() {
                 return !HumanNpcEntity.this.isSmoking()
+                        && !HumanNpcEntity.this.isSociallyTalking()
                         && HumanNpcEntity.this.isWithinDailyActivityWindow()
                         && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return !HumanNpcEntity.this.isSmoking() && super.canContinueToUse();
+                return !HumanNpcEntity.this.isSmoking()
+                        && !HumanNpcEntity.this.isSociallyTalking() && super.canContinueToUse();
             }
         });
         this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
@@ -340,6 +348,8 @@ public class HumanNpcEntity extends PathfinderMob {
         if (level().isClientSide || !isAlive()) {
             return;
         }
+
+        tickSocialConversation();
 
         // Ambient passers-by are temporary population, not permanent world entities. Keep them
         // while any player is nearby and remove them when the area unloads from human activity.
@@ -460,6 +470,95 @@ public class HumanNpcEntity extends PathfinderMob {
             long lastSeen = memory.lastSeenGameTime;
             return lastSeen < 0L || now - lastSeen > SOCIAL_MEMORY_RETENTION_TICKS;
         });
+    }
+
+    private void beginSocialConversation(HumanNpcEntity other) {
+        if (other == null || other == this || isSociallyTalking() || other.isSociallyTalking()
+                || other.isRemoved() || other.level() != level()) {
+            return;
+        }
+
+        long now = level().getGameTime();
+        long duration = 100L + random.nextInt(80);
+        setSocialConversationState(other, now + duration);
+        other.setSocialConversationState(this, now + duration);
+
+        SocialMemory ownMemory = socialMemoryFor(other.getUUID());
+        SocialMemory otherMemory = other.socialMemoryFor(getUUID());
+        ownMemory.familiarity = clamp(ownMemory.familiarity + 2, 0, 100);
+        otherMemory.familiarity = clamp(otherMemory.familiarity + 2, 0, 100);
+    }
+
+    private void setSocialConversationState(HumanNpcEntity partner, long untilGameTime) {
+        socialConversationPartner = partner;
+        socialConversationUntilGameTime = untilGameTime;
+        nextSocialConversationParticleGameTime = level().getGameTime() + 12L;
+        entityData.set(SOCIAL_TALKING, true);
+        getNavigation().stop();
+        setSprinting(false);
+    }
+
+    private void clearSocialConversationState() {
+        socialConversationPartner = null;
+        socialConversationUntilGameTime = Long.MIN_VALUE;
+        nextSocialConversationParticleGameTime = Long.MIN_VALUE;
+        entityData.set(SOCIAL_TALKING, false);
+    }
+
+    private void endSocialConversation() {
+        HumanNpcEntity partner = socialConversationPartner;
+        clearSocialConversationState();
+        if (partner != null && !partner.isRemoved()
+                && partner.socialConversationPartner == this) {
+            partner.clearSocialConversationState();
+        }
+    }
+
+    private boolean shouldInterruptSocialConversation() {
+        long now = level().getGameTime();
+        return !isAlive() || isPoliceOfficer() || isKnockedDown() || isSurrendering()
+                || isRetaliating() || getTarget() != null || followingPlayer != null
+                || isSprinting() || isSmoking() || isBenchResting() || hurtTime > 0
+                || !onGround() || isInWaterOrBubble() || !isWithinDailyActivityWindow()
+                || witnessSprintUntilGameTime > now || deathShockUntilGameTime > now
+                || panicFleeUntilGameTime > now;
+    }
+
+    private void tickSocialConversation() {
+        if (!isSociallyTalking()) {
+            return;
+        }
+
+        HumanNpcEntity partner = socialConversationPartner;
+        long now = level().getGameTime();
+        if (partner == null || partner.isRemoved() || !partner.isAlive()
+                || partner.level() != level() || partner.socialConversationPartner != this
+                || !partner.isSociallyTalking() || now >= socialConversationUntilGameTime
+                || now >= partner.socialConversationUntilGameTime
+                || distanceToSqr(partner) > 25.0D
+                || shouldInterruptSocialConversation()
+                || partner.shouldInterruptSocialConversation()
+                || !hasLineOfSight(partner) || !partner.hasLineOfSight(this)) {
+            endSocialConversation();
+            return;
+        }
+
+        getNavigation().stop();
+        setSprinting(false);
+        getLookControl().setLookAt(partner, 28.0F, 28.0F);
+
+        // Only the lower UUID emits the shared cue, keeping particle work bounded to one NPC per pair.
+        if (getUUID().compareTo(partner.getUUID()) < 0
+                && now >= nextSocialConversationParticleGameTime
+                && level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    getX(), getY() + getBbHeight() + 0.12D, getZ(),
+                    1, 0.16D, 0.10D, 0.16D, 0.0D);
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    partner.getX(), partner.getY() + partner.getBbHeight() + 0.12D, partner.getZ(),
+                    1, 0.16D, 0.10D, 0.16D, 0.0D);
+            nextSocialConversationParticleGameTime = now + 28L + random.nextInt(18);
+        }
     }
 
     private void updateNearbyAcquaintances() {
@@ -1746,6 +1845,7 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(SMOKING, false);
         this.entityData.define(SURRENDER_TICKS, 0);
         this.entityData.define(BENCH_RESTING, false);
+        this.entityData.define(SOCIAL_TALKING, false);
     }
 
     private void generateIdentity() {
@@ -1828,6 +1928,10 @@ public class HumanNpcEntity extends PathfinderMob {
 
     public boolean isBenchResting() {
         return entityData.get(BENCH_RESTING);
+    }
+
+    public boolean isSociallyTalking() {
+        return entityData.get(SOCIAL_TALKING);
     }
 
     public boolean isBenchRestingAt(BlockPos pos) {
@@ -2426,7 +2530,7 @@ public class HumanNpcEntity extends PathfinderMob {
                         + Math.floorMod(getUUID().getLeastSignificantBits(), 1_200L);
             }
             if (now < nextBenchSearchGameTime || ambientPopulation || isPoliceOfficer()
-                    || isKnockedDown() || isSurrendering() || isRetaliating()
+                    || isSociallyTalking() || isKnockedDown() || isSurrendering() || isRetaliating()
                     || getTarget() != null || followingPlayer != null || isSprinting()
                     || !onGround() || isInWaterOrBubble() || hurtTime > 0
                     || !getNavigation().isDone() || !isWithinDailyActivityWindow()
@@ -2458,7 +2562,7 @@ public class HumanNpcEntity extends PathfinderMob {
         public boolean canContinueToUse() {
             long now = level().getGameTime();
             if (benchPosition == null || approachPosition == null || seatFacing == null
-                    || !isAlive() || isKnockedDown() || isSurrendering() || isRetaliating()
+                    || !isAlive() || isSociallyTalking() || isKnockedDown() || isSurrendering() || isRetaliating()
                     || getTarget() != null || followingPlayer != null || hurtTime > 0
                     || witnessSprintUntilGameTime > now || deathShockUntilGameTime > now
                     || panicFleeUntilGameTime > now
@@ -2692,7 +2796,7 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public boolean canUse() {
             long now = level().getGameTime();
-            if (now < nextAttemptGameTime || !isSmoker() || isKnockedDown()
+            if (now < nextAttemptGameTime || !isSmoker() || isSociallyTalking() || isKnockedDown()
                     || isRetaliating() || getTarget() != null || followingPlayer != null
                     || isSprinting() || !onGround() || isInWaterOrBubble()
                     || hurtTime > 0 || !getNavigation().isDone()) {
@@ -2704,7 +2808,7 @@ public class HumanNpcEntity extends PathfinderMob {
 
         @Override
         public boolean canContinueToUse() {
-            return remainingTicks > 0 && isAlive() && isSmoker() && !isKnockedDown()
+            return remainingTicks > 0 && isAlive() && isSmoker() && !isSociallyTalking() && !isKnockedDown()
                     && !isRetaliating() && getTarget() == null && followingPlayer == null
                     && !isSprinting() && !isInWaterOrBubble() && hurtTime <= 0;
         }
@@ -2762,7 +2866,7 @@ public class HumanNpcEntity extends PathfinderMob {
         public boolean canUse() {
             long now = level().getGameTime();
             if (now < nextRoutineDestinationSearchTick
-                    || ambientPopulation || isPoliceOfficer() || isKnockedDown()
+                    || ambientPopulation || isPoliceOfficer() || isSociallyTalking() || isKnockedDown()
                     || isRetaliating() || getTarget() != null || followingPlayer != null
                     || witnessSprintUntilGameTime > now
                     || deathShockUntilGameTime > now || panicFleeUntilGameTime > now
@@ -2790,7 +2894,7 @@ public class HumanNpcEntity extends PathfinderMob {
         public boolean canContinueToUse() {
             long now = level().getGameTime();
             return destination != null && now < arrivalDeadline
-                    && !isKnockedDown() && !isRetaliating() && getTarget() == null
+                    && !isSociallyTalking() && !isKnockedDown() && !isRetaliating() && getTarget() == null
                     && followingPlayer == null && witnessSprintUntilGameTime <= now
                     && deathShockUntilGameTime <= now && panicFleeUntilGameTime <= now
                     && getRoutine().destinationAt(level().getDayTime()) == scheduledDestination
@@ -2873,7 +2977,7 @@ public class HumanNpcEntity extends PathfinderMob {
         private long nextSearchTick;
 
         private ApproachAcquaintanceGoal() {
-            setFlags(java.util.EnumSet.of(Flag.MOVE));
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
         @Override
@@ -2881,10 +2985,14 @@ public class HumanNpcEntity extends PathfinderMob {
             long now = level().getGameTime();
             if (now < nextSearchTick || (lastSocialApproachTick != Long.MIN_VALUE
                     && now - lastSocialApproachTick < 600L)
-                    || !isWithinDailyActivityWindow() || isPoliceOfficer() || isRetaliating()
-                    || getTarget() != null || getNavigation().isInProgress()) {
+                    || !isWithinDailyActivityWindow() || isPoliceOfficer() || ambientPopulation
+                    || isSociallyTalking() || isKnockedDown() || isSurrendering()
+                    || isRetaliating() || getTarget() != null || followingPlayer != null
+                    || isSprinting() || isSmoking() || isBenchResting() || hurtTime > 0
+                    || !onGround() || isInWaterOrBubble() || getNavigation().isInProgress()) {
                 return false;
             }
+
             nextSearchTick = now + 40L + random.nextInt(40);
             HumanNpcEntity candidate = null;
             double nearestDistance = Double.MAX_VALUE;
@@ -2892,13 +3000,26 @@ public class HumanNpcEntity extends PathfinderMob {
                     HumanNpcEntity.class,
                     getBoundingBox().inflate(10.0D),
                     other -> other != HumanNpcEntity.this && other.isAlive()
-                            && other.getUUID().compareTo(getUUID()) > 0
+                            && !other.isRemoved() && !other.isAmbientPopulation()
+                            && !other.isPoliceOfficer() && !other.isSociallyTalking()
+                            && !other.isKnockedDown() && !other.isSurrendering()
+                            && !other.isRetaliating() && other.getTarget() == null
+                            && other.followingPlayer == null && !other.isSprinting()
+                            && !other.isSmoking() && !other.isBenchResting()
+                            && other.hurtTime <= 0 && other.onGround()
+                            && !other.isInWaterOrBubble() && !other.getNavigation().isInProgress()
+                            && getUUID().compareTo(other.getUUID()) < 0
             );
+
             for (HumanNpcEntity other : nearby) {
                 SocialMemory memory = socialMemories.get(other.getUUID());
-                if (memory == null || memory.familiarity < 25) continue;
+                if (memory == null || memory.familiarity < 25 || !hasLineOfSight(other)) {
+                    continue;
+                }
                 double distance = distanceToSqr(other);
-                if (distance < 9.0D || distance > 100.0D || distance >= nearestDistance) continue;
+                if (distance < 9.0D || distance > 100.0D || distance >= nearestDistance) {
+                    continue;
+                }
                 candidate = other;
                 nearestDistance = distance;
             }
@@ -2908,11 +3029,30 @@ public class HumanNpcEntity extends PathfinderMob {
 
         @Override
         public boolean canContinueToUse() {
-            return target != null && target.isAlive() && isWithinDailyActivityWindow()
-                    && !isRetaliating() && getTarget() == null
-                    && witnessSprintUntilGameTime <= level().getGameTime()
-                    && distanceToSqr(target) > 6.25D && distanceToSqr(target) < 196.0D
-                    && !getNavigation().isDone();
+            if (target == null || !target.isAlive() || target.isRemoved()
+                    || !isWithinDailyActivityWindow() || isRetaliating() || getTarget() != null
+                    || followingPlayer != null || isKnockedDown() || isSurrendering()
+                    || hurtTime > 0 || witnessSprintUntilGameTime > level().getGameTime()) {
+                return false;
+            }
+
+            if (isSociallyTalking()) {
+                return socialConversationPartner == target && target.socialConversationPartner == HumanNpcEntity.this
+                        && target.isSociallyTalking()
+                        && level().getGameTime() < socialConversationUntilGameTime
+                        && distanceToSqr(target) <= 25.0D;
+            }
+
+            if (target.isSociallyTalking() || target.isRetaliating() || target.getTarget() != null
+                    || target.isKnockedDown() || target.isSurrendering() || target.followingPlayer != null
+                    || target.isSprinting() || target.isSmoking() || target.isBenchResting()
+                    || target.hurtTime > 0 || !target.onGround() || target.isInWaterOrBubble()) {
+                return false;
+            }
+
+            double distance = distanceToSqr(target);
+            return distance <= 6.25D
+                    || (distance < 196.0D && !getNavigation().isDone());
         }
 
         @Override
@@ -2924,8 +3064,33 @@ public class HumanNpcEntity extends PathfinderMob {
         }
 
         @Override
+        public void tick() {
+            if (target == null) {
+                return;
+            }
+
+            if (isSociallyTalking()) {
+                getNavigation().stop();
+                getLookControl().setLookAt(target, 28.0F, 28.0F);
+                return;
+            }
+
+            if (distanceToSqr(target) <= 6.25D && hasLineOfSight(target)) {
+                beginSocialConversation(target);
+                return;
+            }
+
+            if (!getNavigation().isInProgress()) {
+                getNavigation().moveTo(target, 0.72D);
+            }
+        }
+
+        @Override
         public void stop() {
             getNavigation().stop();
+            if (isSociallyTalking()) {
+                endSocialConversation();
+            }
             target = null;
         }
     }
