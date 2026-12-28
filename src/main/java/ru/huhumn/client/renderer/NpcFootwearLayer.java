@@ -17,8 +17,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import ru.huhumn.entity.HumanNpcEntity;
 
 /** Raised seed-stable shoes that copy both animated parent-leg transforms. */
-public final class NpcFootwearLayer
-        extends RenderLayer<HumanNpcEntity, PlayerModel<HumanNpcEntity>> {
+public final class NpcFootwearLayer<T extends HumanNpcEntity>
+        extends RenderLayer<T, PlayerModel<T>> {
     private static final String[] OPTIONAL_PARTS = {
             "toe_cap","lace_one","lace_two","lace_three","high_top_collar",
             "loafer_strap","side_stripe_left","side_stripe_right","heel_loop"
@@ -28,7 +28,7 @@ public final class NpcFootwearLayer
     private final ModelPart leftFootwear;
 
     public NpcFootwearLayer(
-            RenderLayerParent<HumanNpcEntity, PlayerModel<HumanNpcEntity>> parent, ModelPart root) {
+            RenderLayerParent<T, PlayerModel<T>> parent, ModelPart root) {
         super(parent);
         this.rightFootwear = root.getChild("right_footwear");
         this.leftFootwear = root.getChild("left_footwear");
@@ -101,7 +101,7 @@ public final class NpcFootwearLayer
 
     @Override
     public void render(PoseStack poseStack,MultiBufferSource buffer,int packedLight,
-                       HumanNpcEntity entity,float limbSwing,float limbSwingAmount,
+                       T entity,float limbSwing,float limbSwingAmount,
                        float partialTick,float ageInTicks,float netHeadYaw,float headPitch) {
         int style=getFootwearStyle(entity);
         setStyle(rightFootwear,style);

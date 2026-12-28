@@ -17,6 +17,8 @@ public final class HumanCorpseRenderer extends HumanoidMobRenderer<HumanCorpseEn
     public HumanCorpseRenderer(EntityRendererProvider.Context context) {
         super(context, createModel(context, HuhumnClientEvents.HUMAN_NPC_LAYER, false), 0.45F);
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
+        this.addLayer(new NpcFootwearLayer<>(this,
+                context.bakeLayer(HuhumnClientEvents.NPC_FOOTWEAR_LAYER)));
         this.classicModel = (HumanCorpseModel) this.model;
         this.slimModel = createModel(context, HuhumnClientEvents.HUMAN_NPC_SLIM_LAYER, true);
     }

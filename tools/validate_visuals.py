@@ -46,6 +46,7 @@ def main() -> int:
         footwear = read("src/main/java/ru/huhumn/client/renderer/NpcFootwearLayer.java")
         client_events = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
+        corpse_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanCorpseRenderer.java")
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
 
@@ -182,8 +183,14 @@ def main() -> int:
             "getParentModel().rightLeg", "getParentModel().leftLeg",
             "NpcSkinTexture.getFootwearTexture(entity)",
             "Math.floorMod(entity.getAppearanceSeed()>>>13,5)",
+            "class NpcFootwearLayer<T extends HumanNpcEntity>",
+            "RenderLayer<T, PlayerModel<T>>",
             "outfit==23||outfit==52||outfit==53||outfit==58",
         ), "Five seed-stable 3D footwear styles attached to both animated legs")
+        require(corpse_renderer, (
+            "new NpcFootwearLayer<>", "NPC_FOOTWEAR_LAYER",
+            "HumanCorpseEntity entity", "NpcSkinTexture.getTexture(entity)",
+        ), "3D footwear also attached to the saved-corpse renderer")
         require(skin, (
             "getFootwearTexture(HumanNpcEntity entity)", "FOOTWEAR_CACHE",
             "createFootwearTexture", "fillFootwearPatch(image,0,0,20,8",
@@ -205,7 +212,8 @@ def main() -> int:
         print(
             "Visual validation OK: 3D translucent glasses, hair hidden under hats, "
             "reshaped player caps, 3D lanyard/watch/pendant, raised 3D outfit tailoring, "
-            "seed-stable 3D shoes, 64x32/128x64 armor textures and optional Visceral body handoff."
+            "seed-stable 3D shoes on live residents and saved corpses, 64x32/128x64 armor textures "
+            "and optional Visceral body handoff."
         )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:
