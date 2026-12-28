@@ -372,14 +372,13 @@ public class Huhumn {
         if (attackerToVictim > 19.0D) chance *= 0.12F;
         boolean mask = attacker.getItemBySlot(EquipmentSlot.HEAD).is(URBAN_MASK.get());
         boolean hood = attacker.getItemBySlot(EquipmentSlot.CHEST).is(URBAN_HOODIE.get());
+        boolean distinctiveHeadwear = attacker.getItemBySlot(EquipmentSlot.HEAD).is(GAMBLER_HAT.get())
+                || attacker.getItemBySlot(EquipmentSlot.HEAD).is(CITY_CAP.get());
         if (mask && hood) chance *= 0.035F;
         else if (mask) chance *= 0.16F;
         else if (hood) chance *= 0.76F;
-        else if (attacker.getItemBySlot(EquipmentSlot.HEAD).is(GAMBLER_HAT.get())
-                || attacker.getItemBySlot(EquipmentSlot.HEAD).is(CITY_CAP.get())) {
-            // Distinctive hats leave a memorable silhouette even when the face is not clear.
-            chance = Math.min(0.30F, chance * 1.12F);
-        }
+        // A distinctive hat is memorable, but it never makes identification certain.
+        if (distinctiveHeadwear) chance = Math.min(0.10F, chance);
         return Math.max(0.0F, Math.min(0.98F, chance));
     }
 
@@ -440,7 +439,9 @@ public class Huhumn {
                 float chance = calculateIdentificationChance(witness, attacker, deceased);
                 if (level.getRandom().nextFloat() < chance) identifiedAttacker = attacker;
             }
-            if (body != null && !witness.isSanitationWorker()) body.markDiscoveredBy(witness.getUUID());
+            if (body != null && seesVictim && !witness.isSanitationWorker()) {
+                body.markDiscoveredBy(witness.getUUID());
+            }
             if (identifiedAttacker != null) attackerIdentifiedByWitness = true;
             witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak);
             if (maySpeak) remainingSpeechSlots--;
