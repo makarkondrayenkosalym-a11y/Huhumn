@@ -455,7 +455,7 @@ def main() -> int:
             if (width, height) != (64, 32):
                 raise ValueError(f"{armor_layer} must be 64x32, found {width}x{height}")
 
-        block_ids = ("city_bench","city_trash_bin","city_street_lamp","city_bus_stop_sign","city_traffic_cone","city_mailbox","city_fire_hydrant","city_parking_meter")
+        block_ids = ("city_bench","city_trash_bin","city_street_lamp","city_bus_stop_sign","city_traffic_cone","city_mailbox","city_fire_hydrant","city_parking_meter","city_population_hub")
         facings = {"facing=north","facing=east","facing=south","facing=west"}
         for block_id in block_ids:
             state_path = ROOT / f"src/main/resources/assets/huhumn/blockstates/{block_id}.json"
@@ -482,6 +482,18 @@ def main() -> int:
                     variant_model = ROOT / "src/main/resources/assets/huhumn/models" / (variant["model"].split(":", 1)[1] + ".json")
                     if not variant_model.is_file():
                         raise ValueError(f"Missing connected bench model: {variant_model.relative_to(ROOT)}")
+            elif block_id == "city_population_hub":
+                expected_variants = {
+                    f"active={active},facing={facing}"
+                    for active in ("true", "false")
+                    for facing in ("north", "east", "south", "west")
+                }
+                if variants != expected_variants:
+                    raise ValueError("city_population_hub must define all eight active/facing states")
+                for variant in state["variants"].values():
+                    variant_model = ROOT / "src/main/resources/assets/huhumn/models" / (variant["model"].split(":", 1)[1] + ".json")
+                    if not variant_model.is_file():
+                        raise ValueError(f"Missing city population hub model: {variant_model.relative_to(ROOT)}")
             elif variants != facings:
                 raise ValueError(f"{block_id} must have four horizontal blockstate variants")
             with model_path.open("r",encoding="utf-8") as file:
@@ -628,6 +640,9 @@ REQUIRED_KEYS.update({
     "event.huhumn.police_case_opened",
     "event.huhumn.police_evidence_collected",
     "event.huhumn.police_cases_closed",
+    "block.huhumn.city_population_hub",
+    "block.huhumn.city_population_hub.enabled",
+    "block.huhumn.city_population_hub.disabled",
     "command.huhumn.cases.witness_summary",
     "command.huhumn.cases.witness_entry",
     "command.huhumn.cases.witness_identified",
