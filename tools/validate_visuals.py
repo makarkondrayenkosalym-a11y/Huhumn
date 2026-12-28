@@ -53,8 +53,10 @@ def main() -> int:
         require(hair, (
             'getChild("glasses_lenses")', 'entityTranslucent(headwearTexture)',
             '"glasses_lenses", CubeListBuilder.create()', 'this.glassesLenses.visible = glasses',
-            'setSides(!hood && !wearingHat)',
-        ), "3D glasses and hair/headwear layering")
+            'setSides(bareHead)', 'LayerDefinition.create(mesh, 128, 128)',
+            '"crown_base"', '"crown_peak"', '"front_lock_left"', '"temple_left_upper"',
+            '"rear_lock_center"', "setRearLocks(bareHead)",
+        ), "128x128 layered 3D hair silhouette and headwear layering")
         appearance = read("src/main/java/ru/huhumn/entity/NpcAppearance.java")
         portrait = read("src/main/java/ru/huhumn/client/renderer/NpcPortraitTexture.java")
         require(skin, (
@@ -84,11 +86,14 @@ def main() -> int:
             "int browY = switch (expression)",
         ), "Two-pixel white-and-colour eyes on every live NPC")
         require(skin, (
+            "NativeImage image = new NativeImage(128, 128, true)",
+            "drawHairMaterialPanel(image, panel[0], panel[1], 32, 32",
             "int strandOffset = (seed >>> 4) & 15",
-            "Alternating rows shift the weave into a tiny diagonal textile pattern",
             "int braid = Math.floorMod(x + y * 2 + strandOffset, 12)",
             "int curl = Math.floorMod((x / 4) + (y / 4) * 3 + strandOffset, 8)",
-        ), "Clean directional hair strands and woven clothing texture")
+            "Fine, connected strand glints add texture without introducing pixel noise.",
+            "Alternating rows shift the weave into a tiny diagonal textile pattern",
+        ), "128x128 directional hair atlas and low-noise woven clothing texture")
         for forbidden in ("eyeStyle", "int mark", "female && expression % 4"):
             if forbidden in live_face:
                 raise ValueError(f"Live face still contains noisy feature: {forbidden}")

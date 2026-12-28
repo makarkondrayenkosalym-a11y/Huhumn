@@ -29,8 +29,8 @@ def main() -> int:
         model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
         personality = read("src/main/java/ru/huhumn/entity/NpcPersonality.java")
 
-        if "mod_version=0.66.0" not in gradle:
-            raise ValueError("Resident conversation update must be version 0.66.0")
+        if "mod_version=0.67.0" not in gradle:
+            raise ValueError("Resident conversation update must be version 0.67.0")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",

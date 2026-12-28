@@ -65,7 +65,20 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
     };
 
     private static final String[] EXTENDED_HAIR_PARTS = {
-            "ponytail_knot", "ponytail_upper", "ponytail_middle", "ponytail_lower", "ponytail_tie", "bun_core", "bun_wrap", "bun_pin_left", "bun_pin_right", "afro_base", "afro_curl_front_left", "afro_curl_front_inner", "afro_curl_front_inner_right", "afro_curl_front_right", "afro_curl_side_left", "afro_curl_side_left_back", "afro_curl_side_right", "afro_curl_side_right_back", "braid_left_upper", "braid_left_middle", "braid_left_lower", "braid_right_upper", "braid_right_middle", "braid_right_lower", "braid_tie_left", "braid_tie_right", "bob_back", "bob_left", "bob_right", "spike_front_left", "spike_front_center", "spike_front_right", "spike_back_left", "spike_back_center", "spike_back_right"
+            "ponytail_knot", "ponytail_upper", "ponytail_middle", "ponytail_lower", "ponytail_tie",
+            "bun_core", "bun_wrap", "bun_pin_left", "bun_pin_right",
+            "afro_base", "afro_curl_front_left", "afro_curl_front_inner", "afro_curl_front_inner_right",
+            "afro_curl_front_right", "afro_curl_side_left", "afro_curl_side_left_back",
+            "afro_curl_side_right", "afro_curl_side_right_back",
+            "braid_left_upper", "braid_left_middle", "braid_left_lower", "braid_right_upper",
+            "braid_right_middle", "braid_right_lower", "braid_tie_left", "braid_tie_right",
+            "bob_back", "bob_left", "bob_right",
+            "spike_front_left", "spike_front_center", "spike_front_right",
+            "spike_back_left", "spike_back_center", "spike_back_right",
+            "crown_base", "crown_peak",
+            "front_lock_left", "front_lock_center", "front_lock_right",
+            "temple_left_upper", "temple_left_lower", "temple_right_upper", "temple_right_lower",
+            "rear_lock_left", "rear_lock_center", "rear_lock_right"
     };
 
     private final ModelPart hair;
@@ -83,6 +96,73 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
     public static LayerDefinition createHairLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition hair = mesh.getRoot().addOrReplaceChild("hair", CubeListBuilder.create(), PartPose.ZERO);
+
+        // A rounded two-stage crown replaces the old paper-thin skin-only silhouette.
+        // Each shell overlaps the head slightly, while its own UV panel carries a different
+        // flow direction so the surface reads as brushed, layered hair instead of a cap.
+        hair.addOrReplaceChild("crown_base",
+                CubeListBuilder.create().texOffs(0, 0)
+                        .addBox(-4.16F, -8.22F, -4.05F, 8.32F, 1.42F, 8.10F,
+                                new CubeDeformation(0.12F)), PartPose.ZERO);
+        hair.addOrReplaceChild("crown_peak",
+                CubeListBuilder.create().texOffs(32, 0)
+                        .addBox(-3.55F, -8.98F, -3.38F, 7.10F, 0.92F, 6.76F,
+                                new CubeDeformation(0.20F)), PartPose.ZERO);
+
+        // Three separately rounded forelocks create a curved hairline with visible depth.
+        hair.addOrReplaceChild("front_lock_left",
+                CubeListBuilder.create().texOffs(0, 32)
+                        .addBox(-4.12F, -7.70F, -4.74F, 2.90F, 1.08F, 1.10F,
+                                new CubeDeformation(0.10F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0.015F, 0.045F, -0.13F));
+        hair.addOrReplaceChild("front_lock_center",
+                CubeListBuilder.create().texOffs(16, 32)
+                        .addBox(-1.36F, -7.82F, -4.82F, 2.72F, 0.98F, 1.16F,
+                                new CubeDeformation(0.10F)), PartPose.ZERO);
+        hair.addOrReplaceChild("front_lock_right",
+                CubeListBuilder.create().texOffs(32, 32)
+                        .addBox(1.22F, -7.70F, -4.74F, 2.90F, 1.08F, 1.10F,
+                                new CubeDeformation(0.10F)),
+                PartPose.offsetAndRotation(0, 0, 0, -0.015F, -0.045F, 0.13F));
+
+        // Two-stage temple locks follow the sides of the skull instead of hanging as flat tabs.
+        hair.addOrReplaceChild("temple_left_upper",
+                CubeListBuilder.create().texOffs(48, 32)
+                        .addBox(-4.62F, -6.66F, -2.58F, 0.94F, 2.50F, 1.96F,
+                                new CubeDeformation(0.09F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0.025F, 0, -0.045F));
+        hair.addOrReplaceChild("temple_left_lower",
+                CubeListBuilder.create().texOffs(64, 32)
+                        .addBox(-4.52F, -4.58F, -2.44F, 0.80F, 1.62F, 1.55F,
+                                new CubeDeformation(0.08F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0.035F, 0, -0.11F));
+        hair.addOrReplaceChild("temple_right_upper",
+                CubeListBuilder.create().texOffs(80, 32)
+                        .addBox(3.68F, -6.66F, -2.58F, 0.94F, 2.50F, 1.96F,
+                                new CubeDeformation(0.09F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0.025F, 0, 0.045F));
+        hair.addOrReplaceChild("temple_right_lower",
+                CubeListBuilder.create().texOffs(96, 32)
+                        .addBox(3.72F, -4.58F, -2.44F, 0.80F, 1.62F, 1.55F,
+                                new CubeDeformation(0.08F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0.035F, 0, 0.11F));
+
+        // Long cuts use separate rounded rear locks with slight length/angle variation.
+        // This avoids one broad rectangular curtain at the back of the head.
+        hair.addOrReplaceChild("rear_lock_left",
+                CubeListBuilder.create().texOffs(0, 64)
+                        .addBox(-3.78F, -4.72F, 3.72F, 2.34F, 4.55F, 1.18F,
+                                new CubeDeformation(0.10F)),
+                PartPose.offsetAndRotation(0, 0, 0, -0.025F, 0, -0.055F));
+        hair.addOrReplaceChild("rear_lock_center",
+                CubeListBuilder.create().texOffs(32, 64)
+                        .addBox(-1.20F, -4.92F, 3.78F, 2.40F, 4.70F, 1.18F,
+                                new CubeDeformation(0.11F)), PartPose.ZERO);
+        hair.addOrReplaceChild("rear_lock_right",
+                CubeListBuilder.create().texOffs(64, 64)
+                        .addBox(1.44F, -4.72F, 3.72F, 2.34F, 4.55F, 1.18F,
+                                new CubeDeformation(0.10F)),
+                PartPose.offsetAndRotation(0, 0, 0, -0.025F, 0, 0.055F));
 
         hair.addOrReplaceChild("cap",
                 CubeListBuilder.create().texOffs(8, 0)
@@ -125,52 +205,52 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
 
 
         // High ponytail with a gathered tie and tapered hanging sections.
-        hair.addOrReplaceChild("ponytail_knot",CubeListBuilder.create().texOffs(8,0).addBox(-1.05F,-4.65F,3.35F,2.1F,1.55F,1.35F,new CubeDeformation(0.10F)),PartPose.ZERO);
-        hair.addOrReplaceChild("ponytail_upper",CubeListBuilder.create().texOffs(8,0).addBox(-0.88F,-3.55F,4.05F,1.76F,2.05F,1.18F,new CubeDeformation(0.08F)),PartPose.ZERO);
-        hair.addOrReplaceChild("ponytail_middle",CubeListBuilder.create().texOffs(8,0).addBox(-0.72F,-1.72F,4.22F,1.44F,2.10F,1.02F,new CubeDeformation(0.08F)),PartPose.ZERO);
-        hair.addOrReplaceChild("ponytail_lower",CubeListBuilder.create().texOffs(8,0).addBox(-0.55F,0.18F,4.32F,1.10F,1.75F,0.88F,new CubeDeformation(0.08F)),PartPose.ZERO);
-        hair.addOrReplaceChild("ponytail_tie",CubeListBuilder.create().texOffs(8,0).addBox(-1.12F,-3.90F,4.08F,2.24F,0.38F,0.22F,CubeDeformation.NONE),PartPose.ZERO);
+        hair.addOrReplaceChild("ponytail_knot",CubeListBuilder.create().texOffs(0,64).addBox(-1.05F,-4.65F,3.35F,2.1F,1.55F,1.35F,new CubeDeformation(0.10F)),PartPose.ZERO);
+        hair.addOrReplaceChild("ponytail_upper",CubeListBuilder.create().texOffs(16,64).addBox(-0.88F,-3.55F,4.05F,1.76F,2.05F,1.18F,new CubeDeformation(0.08F)),PartPose.ZERO);
+        hair.addOrReplaceChild("ponytail_middle",CubeListBuilder.create().texOffs(32,64).addBox(-0.72F,-1.72F,4.22F,1.44F,2.10F,1.02F,new CubeDeformation(0.08F)),PartPose.ZERO);
+        hair.addOrReplaceChild("ponytail_lower",CubeListBuilder.create().texOffs(48,64).addBox(-0.55F,0.18F,4.32F,1.10F,1.75F,0.88F,new CubeDeformation(0.08F)),PartPose.ZERO);
+        hair.addOrReplaceChild("ponytail_tie",CubeListBuilder.create().texOffs(64,64).addBox(-1.12F,-3.90F,4.08F,2.24F,0.38F,0.22F,CubeDeformation.NONE),PartPose.ZERO);
 
         // Low bun with a wrapped edge and pins.
-        hair.addOrReplaceChild("bun_core",CubeListBuilder.create().texOffs(8,0).addBox(-1.72F,-6.05F,3.28F,3.44F,2.72F,2.22F,new CubeDeformation(0.30F)),PartPose.ZERO);
-        hair.addOrReplaceChild("bun_wrap",CubeListBuilder.create().texOffs(8,0).addBox(-1.82F,-5.46F,4.74F,3.64F,0.48F,0.30F,new CubeDeformation(0.08F)),PartPose.ZERO);
-        hair.addOrReplaceChild("bun_pin_left",CubeListBuilder.create().texOffs(8,0).addBox(-1.48F,-6.12F,5.18F,0.34F,0.86F,0.18F,CubeDeformation.NONE),PartPose.ZERO);
-        hair.addOrReplaceChild("bun_pin_right",CubeListBuilder.create().texOffs(8,0).addBox(1.14F,-6.12F,5.18F,0.34F,0.86F,0.18F,CubeDeformation.NONE),PartPose.ZERO);
+        hair.addOrReplaceChild("bun_core",CubeListBuilder.create().texOffs(80,64).addBox(-1.72F,-6.05F,3.28F,3.44F,2.72F,2.22F,new CubeDeformation(0.30F)),PartPose.ZERO);
+        hair.addOrReplaceChild("bun_wrap",CubeListBuilder.create().texOffs(96,64).addBox(-1.82F,-5.46F,4.74F,3.64F,0.48F,0.30F,new CubeDeformation(0.08F)),PartPose.ZERO);
+        hair.addOrReplaceChild("bun_pin_left",CubeListBuilder.create().texOffs(112,64).addBox(-1.48F,-6.12F,5.18F,0.34F,0.86F,0.18F,CubeDeformation.NONE),PartPose.ZERO);
+        hair.addOrReplaceChild("bun_pin_right",CubeListBuilder.create().texOffs(112,72).addBox(1.14F,-6.12F,5.18F,0.34F,0.86F,0.18F,CubeDeformation.NONE),PartPose.ZERO);
 
         // Rounded curls with separated front and side clusters.
-        hair.addOrReplaceChild("afro_base",CubeListBuilder.create().texOffs(8,0).addBox(-4.18F,-8.62F,-4.10F,8.36F,3.42F,8.20F,new CubeDeformation(0.44F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_front_left",CubeListBuilder.create().texOffs(8,0).addBox(-3.42F,-7.22F,-4.72F,1.55F,1.30F,1.05F,new CubeDeformation(0.26F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_front_inner",CubeListBuilder.create().texOffs(8,0).addBox(-1.66F,-7.62F,-4.86F,1.48F,1.40F,0.98F,new CubeDeformation(0.24F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_front_inner_right",CubeListBuilder.create().texOffs(8,0).addBox(0.18F,-7.62F,-4.86F,1.48F,1.40F,0.98F,new CubeDeformation(0.24F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_front_right",CubeListBuilder.create().texOffs(8,0).addBox(1.92F,-7.22F,-4.72F,1.55F,1.30F,1.05F,new CubeDeformation(0.26F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_side_left",CubeListBuilder.create().texOffs(8,0).addBox(-4.72F,-6.62F,-2.35F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_side_left_back",CubeListBuilder.create().texOffs(8,0).addBox(-4.72F,-6.62F,0.55F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_side_right",CubeListBuilder.create().texOffs(8,0).addBox(3.64F,-6.62F,-2.35F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
-        hair.addOrReplaceChild("afro_curl_side_right_back",CubeListBuilder.create().texOffs(8,0).addBox(3.64F,-6.62F,0.55F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_base",CubeListBuilder.create().texOffs(0,96).addBox(-4.18F,-8.62F,-4.10F,8.36F,3.42F,8.20F,new CubeDeformation(0.44F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_front_left",CubeListBuilder.create().texOffs(32,96).addBox(-3.42F,-7.22F,-4.72F,1.55F,1.30F,1.05F,new CubeDeformation(0.26F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_front_inner",CubeListBuilder.create().texOffs(40,96).addBox(-1.66F,-7.62F,-4.86F,1.48F,1.40F,0.98F,new CubeDeformation(0.24F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_front_inner_right",CubeListBuilder.create().texOffs(48,96).addBox(0.18F,-7.62F,-4.86F,1.48F,1.40F,0.98F,new CubeDeformation(0.24F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_front_right",CubeListBuilder.create().texOffs(32,104).addBox(1.92F,-7.22F,-4.72F,1.55F,1.30F,1.05F,new CubeDeformation(0.26F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_side_left",CubeListBuilder.create().texOffs(64,96).addBox(-4.72F,-6.62F,-2.35F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_side_left_back",CubeListBuilder.create().texOffs(72,96).addBox(-4.72F,-6.62F,0.55F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_side_right",CubeListBuilder.create().texOffs(80,96).addBox(3.64F,-6.62F,-2.35F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
+        hair.addOrReplaceChild("afro_curl_side_right_back",CubeListBuilder.create().texOffs(88,96).addBox(3.64F,-6.62F,0.55F,1.08F,1.42F,1.75F,new CubeDeformation(0.22F)),PartPose.ZERO);
 
         // Twin braids made of alternating overlapping sections.
-        hair.addOrReplaceChild("braid_left_upper",CubeListBuilder.create().texOffs(8,0).addBox(-4.58F,-5.12F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
-        hair.addOrReplaceChild("braid_left_middle",CubeListBuilder.create().texOffs(8,0).addBox(-4.26F,-3.52F,-0.28F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
-        hair.addOrReplaceChild("braid_left_lower",CubeListBuilder.create().texOffs(8,0).addBox(-4.58F,-1.92F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
-        hair.addOrReplaceChild("braid_right_upper",CubeListBuilder.create().texOffs(8,0).addBox(3.36F,-5.12F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
-        hair.addOrReplaceChild("braid_right_middle",CubeListBuilder.create().texOffs(8,0).addBox(3.68F,-3.52F,-0.28F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
-        hair.addOrReplaceChild("braid_right_lower",CubeListBuilder.create().texOffs(8,0).addBox(3.36F,-1.92F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
-        hair.addOrReplaceChild("braid_tie_left",CubeListBuilder.create().texOffs(8,0).addBox(-4.46F,-0.38F,-0.46F,0.98F,0.44F,1.02F,CubeDeformation.NONE),PartPose.ZERO);
-        hair.addOrReplaceChild("braid_tie_right",CubeListBuilder.create().texOffs(8,0).addBox(3.48F,-0.38F,-0.46F,0.98F,0.44F,1.02F,CubeDeformation.NONE),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_left_upper",CubeListBuilder.create().texOffs(96,96).addBox(-4.58F,-5.12F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_left_middle",CubeListBuilder.create().texOffs(104,96).addBox(-4.26F,-3.52F,-0.28F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_left_lower",CubeListBuilder.create().texOffs(112,96).addBox(-4.58F,-1.92F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_right_upper",CubeListBuilder.create().texOffs(96,104).addBox(3.36F,-5.12F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_right_middle",CubeListBuilder.create().texOffs(104,104).addBox(3.68F,-3.52F,-0.28F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_right_lower",CubeListBuilder.create().texOffs(112,104).addBox(3.36F,-1.92F,-0.62F,1.22F,1.72F,1.18F,new CubeDeformation(0.12F)),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_tie_left",CubeListBuilder.create().texOffs(96,112).addBox(-4.46F,-0.38F,-0.46F,0.98F,0.44F,1.02F,CubeDeformation.NONE),PartPose.ZERO);
+        hair.addOrReplaceChild("braid_tie_right",CubeListBuilder.create().texOffs(104,112).addBox(3.48F,-0.38F,-0.46F,0.98F,0.44F,1.02F,CubeDeformation.NONE),PartPose.ZERO);
 
         // Long bob: rear curtain and cheek-side locks.
-        hair.addOrReplaceChild("bob_back",CubeListBuilder.create().texOffs(8,0).addBox(-4.12F,-4.78F,3.72F,8.24F,4.55F,1.20F,new CubeDeformation(0.12F)),PartPose.ZERO);
-        hair.addOrReplaceChild("bob_left",CubeListBuilder.create().texOffs(8,0).addBox(-4.78F,-4.72F,-1.38F,1.14F,4.62F,4.35F,new CubeDeformation(0.10F)),PartPose.ZERO);
-        hair.addOrReplaceChild("bob_right",CubeListBuilder.create().texOffs(8,0).addBox(3.64F,-4.72F,-1.38F,1.14F,4.62F,4.35F,new CubeDeformation(0.10F)),PartPose.ZERO);
+        hair.addOrReplaceChild("bob_back",CubeListBuilder.create().texOffs(0,64).addBox(-4.12F,-4.78F,3.72F,8.24F,4.55F,1.20F,new CubeDeformation(0.12F)),PartPose.ZERO);
+        hair.addOrReplaceChild("bob_left",CubeListBuilder.create().texOffs(16,64).addBox(-4.78F,-4.72F,-1.38F,1.14F,4.62F,4.35F,new CubeDeformation(0.10F)),PartPose.ZERO);
+        hair.addOrReplaceChild("bob_right",CubeListBuilder.create().texOffs(32,64).addBox(3.64F,-4.72F,-1.38F,1.14F,4.62F,4.35F,new CubeDeformation(0.10F)),PartPose.ZERO);
 
         // Textured short crop: six individually angled tufts.
-        hair.addOrReplaceChild("spike_front_left",CubeListBuilder.create().texOffs(8,0).addBox(-3.18F,-8.82F,-3.60F,1.42F,1.65F,1.58F,new CubeDeformation(0.12F)),PartPose.offsetAndRotation(0,0,0,-0.08F,0,-0.18F));
-        hair.addOrReplaceChild("spike_front_center",CubeListBuilder.create().texOffs(8,0).addBox(-0.70F,-9.08F,-3.72F,1.40F,1.92F,1.75F,new CubeDeformation(0.10F)),PartPose.ZERO);
-        hair.addOrReplaceChild("spike_front_right",CubeListBuilder.create().texOffs(8,0).addBox(1.76F,-8.82F,-3.60F,1.42F,1.65F,1.58F,new CubeDeformation(0.12F)),PartPose.offsetAndRotation(0,0,0,0.08F,0,0.18F));
+        hair.addOrReplaceChild("spike_front_left",CubeListBuilder.create().texOffs(64,64).addBox(-3.18F,-8.82F,-3.60F,1.42F,1.65F,1.58F,new CubeDeformation(0.12F)),PartPose.offsetAndRotation(0,0,0,-0.08F,0,-0.18F));
+        hair.addOrReplaceChild("spike_front_center",CubeListBuilder.create().texOffs(80,64).addBox(-0.70F,-9.08F,-3.72F,1.40F,1.92F,1.75F,new CubeDeformation(0.10F)),PartPose.ZERO);
+        hair.addOrReplaceChild("spike_front_right",CubeListBuilder.create().texOffs(96,64).addBox(1.76F,-8.82F,-3.60F,1.42F,1.65F,1.58F,new CubeDeformation(0.12F)),PartPose.offsetAndRotation(0,0,0,0.08F,0,0.18F));
         hair.addOrReplaceChild("spike_back_left",CubeListBuilder.create().texOffs(8,0).addBox(-3.16F,-8.54F,1.48F,1.42F,1.42F,1.60F,new CubeDeformation(0.12F)),PartPose.offsetAndRotation(0,0,0,0.10F,0,-0.16F));
         hair.addOrReplaceChild("spike_back_center",CubeListBuilder.create().texOffs(8,0).addBox(-0.70F,-8.78F,1.55F,1.40F,1.65F,1.55F,new CubeDeformation(0.10F)),PartPose.ZERO);
         hair.addOrReplaceChild("spike_back_right",CubeListBuilder.create().texOffs(8,0).addBox(1.74F,-8.54F,1.48F,1.42F,1.42F,1.60F,new CubeDeformation(0.12F)),PartPose.offsetAndRotation(0,0,0,-0.10F,0,0.16F));
-        return LayerDefinition.create(mesh, 64, 64);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     public static LayerDefinition createHeadwearLayer() {
@@ -535,6 +615,8 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         this.hair.copyFrom(getParentModel().head);
         this.headwear.copyFrom(getParentModel().head);
         this.glassesLenses.copyFrom(getParentModel().head);
+
+        // Reset every optional mesh first: renderer instances are shared by all residents.
         setVisible("cap", false);
         setVisible("fringe_left", false);
         setVisible("fringe_right", false);
@@ -546,50 +628,85 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         setVisible("mohawk", false);
         for (String part : EXTENDED_HAIR_PARTS) setHairPart(part, false);
 
+        boolean bareHead = !wearingHat && !hood;
+        boolean sculptedCrown = bareHead && hairStyle != 14;
+        setHairPart("crown_base", sculptedCrown);
+        setHairPart("crown_peak", sculptedCrown && hairStyle != 4);
+
+        // Existing flat fringe slabs stay disabled; these rounded forelocks are the visible hairline.
         switch (hairStyle) {
-            case 1 -> setVisible("fringe_left", !wearingHat && !hood);
-            case 2 -> setVisible("fringe_right", !wearingHat && !hood);
-            case 3 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood && !wearingHat); setVisible("back_long", !hood && !wearingHat); }
-            case 5 -> setVisible("fringe_center", !wearingHat && !hood);
-            case 6 -> setVisible("fringe_full", !wearingHat && !hood);
-            case 7 -> { setVisible("fringe_left", !wearingHat && !hood); setVisible("fringe_right", !wearingHat && !hood); }
-            case 8 -> { setSides(!hood && !wearingHat); setVisible("back_long", !hood && !wearingHat); }
-            case 9 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood && !wearingHat); setVisible("back_long", !hood && !wearingHat); }
-            case 10 -> { setVisible("fringe_center", !wearingHat && !hood); setVisible("mohawk", !wearingHat && !hood); }
-            case 11 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood && !wearingHat); }
+            case 1 -> {
+                setHairPart("front_lock_left", bareHead);
+                setHairPart("front_lock_center", bareHead);
+            }
+            case 2 -> {
+                setHairPart("front_lock_center", bareHead);
+                setHairPart("front_lock_right", bareHead);
+            }
+            case 3 -> {
+                setHairPart("front_lock_left", bareHead);
+                setHairPart("front_lock_center", bareHead);
+                setHairPart("front_lock_right", bareHead);
+                setSides(bareHead);
+                setRearLocks(bareHead);
+            }
+            case 5 -> {
+                setHairPart("front_lock_left", bareHead);
+                setHairPart("front_lock_right", bareHead);
+            }
+            case 6, 9, 11 -> {
+                setHairPart("front_lock_left", bareHead);
+                setHairPart("front_lock_center", bareHead);
+                setHairPart("front_lock_right", bareHead);
+                if (hairStyle != 6) {
+                    setSides(bareHead);
+                    setRearLocks(bareHead);
+                }
+            }
+            case 7 -> {
+                setHairPart("front_lock_left", bareHead);
+                setHairPart("front_lock_right", bareHead);
+            }
+            case 8 -> {
+                setSides(bareHead);
+                setRearLocks(bareHead);
+            }
+            case 10 -> {
+                setHairPart("front_lock_center", bareHead);
+                setVisible("mohawk", bareHead);
+            }
             case 12 -> {
-                setVisible("fringe_left", !wearingHat && !hood);
-                setSides(!hood && !wearingHat);
+                setHairPart("front_lock_left", bareHead);
+                setHairPart("front_lock_center", bareHead);
+                setSides(bareHead);
                 for (String part : PONYTAIL_PARTS) {
-                    setHairPart(part, !hood && !wearingHat && headwearStyle != 23);
+                    setHairPart(part, bareHead && headwearStyle != 23);
                 }
             }
             case 13 -> {
-                setVisible("fringe_center", !wearingHat && !hood);
-                setSides(!hood && !wearingHat);
-                for (String part : BUN_PARTS) {
-                    setHairPart(part, !wearingHat && !hood);
-                }
+                setHairPart("front_lock_center", bareHead);
+                for (String part : BUN_PARTS) setHairPart(part, bareHead);
             }
             case 14 -> {
-                boolean curlsVisible = !wearingHat && !hood;
-                for (String part : CURL_PARTS) setHairPart(part,curlsVisible);
+                boolean curlsVisible = bareHead;
+                for (String part : CURL_PARTS) setHairPart(part, curlsVisible);
             }
             case 15 -> {
-                setVisible("fringe_center", !wearingHat && !hood);
-                setSides(!hood && !wearingHat);
-                for (String part : BRAID_PARTS) setHairPart(part,!hood && !wearingHat);
+                setHairPart("front_lock_center", bareHead);
+                setSides(bareHead);
+                for (String part : BRAID_PARTS) setHairPart(part, bareHead);
             }
             case 16 -> {
-                setVisible("fringe_left", !wearingHat && !hood);
-                boolean bobVisible = !hood && !wearingHat;
-                setSides(bobVisible);
-                for (String part : BOB_PARTS) setHairPart(part,bobVisible);
+                setHairPart("front_lock_left", bareHead);
+                setSides(bareHead);
+                setRearLocks(bareHead);
             }
             case 17 -> {
-                setVisible("fringe_full", !wearingHat && !hood);
-                boolean cropVisible = !wearingHat && !hood;
-                for (String part : CROP_PARTS) setHairPart(part,cropVisible);
+                boolean cropVisible = bareHead;
+                setHairPart("front_lock_left", cropVisible);
+                setHairPart("front_lock_center", cropVisible);
+                setHairPart("front_lock_right", cropVisible);
+                for (String part : CROP_PARTS) setHairPart(part, cropVisible);
             }
             default -> { }
         }
@@ -680,6 +797,16 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
     private void setSides(boolean visible) {
         setVisible("side_left", visible);
         setVisible("side_right", visible);
+        setHairPart("temple_left_upper", visible);
+        setHairPart("temple_left_lower", visible);
+        setHairPart("temple_right_upper", visible);
+        setHairPart("temple_right_lower", visible);
+    }
+
+    private void setRearLocks(boolean visible) {
+        setHairPart("rear_lock_left", visible);
+        setHairPart("rear_lock_center", visible);
+        setHairPart("rear_lock_right", visible);
     }
 
     private void setVisible(String part, boolean visible) {

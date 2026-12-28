@@ -93,7 +93,7 @@ public final class NpcSkinTexture {
 
 
 
-    /** Independent 64x64 material atlas for all 3D hairstyle components. */
+    /** Independent 128x128 material atlas with dedicated panels for volumetric hair pieces. */
     public static synchronized ResourceLocation getHairTexture(HumanNpcEntity entity) {
         int seed = entity.getAppearanceSeed();
         String key = Integer.toUnsignedString(seed);
@@ -115,54 +115,110 @@ public final class NpcSkinTexture {
         NpcAppearance appearance = entity.getAppearance();
         int style = Math.floorMod(appearance.hairStyle(), NpcAppearance.HAIR_STYLES);
         int[] base = NpcAgeGroup.tintHair(HAIR[Math.floorMod(style + seed / 17, HAIR.length)], seed);
-        int[] highlight = shade(base, 1.18F);
-        int[] mid = shade(base, 0.92F);
+        int[] highlight = shade(base, 1.30F);
+        int[] bright = shade(base, 1.16F);
+        int[] mid = shade(base, 0.94F);
         int[] shadow = shade(base, 0.70F);
-        int[] deep = shade(base, 0.54F);
+        int[] deep = shade(base, 0.52F);
         int strandOffset = (seed >>> 4) & 15;
-        NativeImage image = new NativeImage(64, 64, true);
+        NativeImage image = new NativeImage(128, 128, true);
 
-        for (int y = 0; y < 64; y++) {
-            for (int x = 0; x < 64; x++) {
+        // Sixteen 32x32 islands are independently flowed for the crown, fringe, temples,
+        // nape, curls, braids and tied styles. No random speckle is used: detail follows
+        // the direction and clumping of real hair so the small Minecraft model stays clean.
+        int[][] panels = {
+                {0, 0, 0}, {32, 0, 1}, {64, 0, 2}, {96, 0, 3},
+                {0, 32, 1}, {32, 32, 2}, {64, 32, 3}, {96, 32, 0},
+                {0, 64, 3}, {32, 64, 0}, {64, 64, 1}, {96, 64, 2},
+                {0, 96, 2}, {32, 96, 3}, {64, 96, 0}, {96, 96, 1}
+        };
+        for (int[] panel : panels) {
+            drawHairMaterialPanel(image, panel[0], panel[1], 32, 32,
+                    base, highlight, bright, mid, shadow, deep,
+                    style, strandOffset + panel[2] * 3, panel[2]);
+        }
+
+        // A few restrained directional ribbons make larger parts readable from distance.
+        drawHairSeam(image, 0, 0, 32, 32, shade(base, 1.08F), strandOffset);
+        drawHairSeam(image, 32, 32, 32, 32, shade(base, 1.08F), strandOffset + 3);
+        drawHairSeam(image, 64, 64, 32, 32, shade(base, 1.08F), strandOffset + 6);
+
+        DynamicTexture texture = new DynamicTexture(image);
+        return Minecraft.getInstance().getTextureManager().register("huhumn/npc_hair_" + key, texture);
+    }
+
+    private static void drawHairMaterialPanel(NativeImage image, int originX, int originY,
+                                              int width, int height, int[] base, int[] highlight,
+                                              int[] bright, int[] mid, int[] shadow, int[] deep,
+                                              int style, int strandOffset, int direction) {
+        int slope = switch (direction) {
+            case 1 -> -1;
+            case 2 -> 2;
+            case 3 -> -2;
+            default -> 1;
+        };
+        for (int py = 0; py < height; py++) {
+            for (int px = 0; px < width; px++) {
+                int x = px;
+                int y = py;
                 int[] color = base;
                 if (style == 14) {
-                    // Curls use compact, rounded colour clumps rather than one-pixel static.
+                    // Compact curl clumps with a lit crown and darker valleys between curls.
                     int curl = Math.floorMod((x / 4) + (y / 4) * 3 + strandOffset, 8);
                     boolean edge = (x & 3) == 0 || (y & 3) == 0;
                     if (curl == 0 || (curl == 1 && !edge)) color = highlight;
                     else if (curl == 4 || (curl == 5 && edge)) color = deep;
                     else if (curl == 2 || curl == 3) color = mid;
+                    if ((x + y + strandOffset) % 13 == 0 && !edge) color = bright;
                 } else if (style == 15) {
-                    // Braid ribbons run diagonally and cross at a regular, repeatable interval.
+                    // Braids are woven diagonally; every crossing gets a clear light/dark side.
                     int braid = Math.floorMod(x + y * 2 + strandOffset, 12);
                     if (braid <= 1) color = highlight;
+                    else if (braid == 2 || braid == 3) color = bright;
                     else if (braid >= 7 && braid <= 9) color = shadow;
-                    else if (braid == 4) color = mid;
+                    else if (braid == 4 || braid == 10) color = mid;
                 } else if (style == 13) {
-                    // A bun has a wrapped, gently curved strand direction.
-                    int wrap = Math.floorMod(x * 2 + y + (x / 8) * 2 + strandOffset, 14);
+                    // Bun strands curve around the gathered centre instead of running vertically.
+                    int wrap = Math.floorMod(x * 2 + y + (x / 8) * 2 + strandOffset, 16);
                     if (wrap == 0) color = highlight;
-                    else if (wrap >= 6 && wrap <= 8) color = deep;
-                    else if (wrap == 3) color = mid;
-                } else if (style == 17) {
-                    // Short crop: close, angled tufts with a narrow highlight ridge.
-                    int crop = Math.floorMod(x + y * 3 + strandOffset, 12);
+                    else if (wrap == 1 || wrap == 2) color = bright;
+                    else if (wrap >= 7 && wrap <= 9) color = deep;
+                    else if (wrap == 4) color = mid;
+                } else if (style == 17 || style <= 4 || style == 7 || style == 10) {
+                    // Short cuts: narrow diagonal tufts, not broad uniform blocks.
+                    int crop = Math.floorMod(x + y * (2 + Math.floorMod(direction, 2))
+                            + (y * y / 18) + strandOffset, 11);
                     if (crop == 0) color = highlight;
-                    else if (crop >= 5 && crop <= 6) color = shadow;
+                    else if (crop == 1 || crop == 2) color = bright;
+                    else if (crop == 5 || crop == 6) color = shadow;
                     else if (crop == 9) color = mid;
                 } else {
-                    // Straight, ponytail and bob styles use smooth, flowing vertical strands.
-                    int flow = Math.floorMod(x + strandOffset + y / (style == 12 ? 4 : 8) * 2, 14);
+                    // Long/side-swept hair: gently bent parallel ribbons with a narrow highlight.
+                    int bend = y * slope + (y * y / 20) + ((y / 7) * ((strandOffset & 3) - 1));
+                    int flow = Math.floorMod(x + bend + strandOffset, style == 12 ? 10 : 12);
                     if (flow == 0) color = highlight;
+                    else if (flow == 1) color = bright;
+                    else if (flow == 2 || flow == 3) color = mid;
                     else if (flow == 6 || flow == 7) color = shadow;
-                    else if (flow == 3 || flow == 10) color = mid;
+                    else if (flow == 9) color = deep;
                 }
-                image.setPixelRGBA(x, y, rgba(color, 255));
+
+                // Fine, connected strand glints add texture without introducing pixel noise.
+                int seam = Math.floorMod(x + y * (direction + 1) + strandOffset, 23);
+                if ((seam == 0 || seam == 1) && color == base) color = mid;
+                image.setPixelRGBA(originX + px, originY + py, rgba(color, 255));
             }
         }
+    }
 
-        DynamicTexture texture = new DynamicTexture(image);
-        return Minecraft.getInstance().getTextureManager().register("huhumn/npc_hair_" + key, texture);
+    private static void drawHairSeam(NativeImage image, int x, int y, int width, int height,
+                                     int[] seam, int phase) {
+        for (int offset = 0; offset < Math.min(width, height); offset += 8) {
+            int px = x + Math.floorMod(offset + phase, Math.max(1, width));
+            for (int dy = 1; dy < Math.min(7, height); dy++) {
+                image.setPixelRGBA(px, y + dy, rgba(seam, 255));
+            }
+        }
     }
 
     /** Independent seed-matched material atlas for raised NPC shoes. */
