@@ -795,8 +795,9 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
     }
 
     private void setSides(boolean visible) {
-        setVisible("side_left", visible);
-        setVisible("side_right", visible);
+        // Retire the old single-cube side tabs; sculpted split locks replace them.
+        setVisible("side_left", false);
+        setVisible("side_right", false);
         setHairPart("temple_left_upper", visible);
         setHairPart("temple_left_lower", visible);
         setHairPart("temple_right_upper", visible);
