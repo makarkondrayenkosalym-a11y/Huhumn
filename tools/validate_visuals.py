@@ -65,8 +65,38 @@ def main() -> int:
             "extendedFaceRoll < 30", "face = 10 + wardrobe.nextInt(6)",
         ), "Six deterministic additional face structures")
         require(portrait, (
-            "faceShape=variant>=10&&variant<=15?variant-9:0", "case 6 ->",
-        ), "Matching dossier face shapes")
+            "faceShape = variant >= 10 && variant <= 15 ? variant - 9 : 0", "case 6 ->",
+            "drawPortraitEye(img, 24, 25, iris, pupil, sclera)",
+            "fill(img, x, y + 1, x + 6, y + 3, sclera)",
+            "drawHair(image, hair, appearance.hairStyle(), seed)",
+            "int strandPhase = seed & 3",
+        ), "Clean dossier eyes, consistent face shapes and textured portrait hair")
+
+        live_face = skin.split("private static void drawFaceDetails", 1)[1].split("\\n    private static ", 1)[0]
+        portrait_face = portrait.split("private static void drawFace", 1)[1].split("\\n    private static void drawPortraitEye", 1)[0]
+        require(live_face, (
+            "px(img, 9, 12, rgba(sclera, 255))",
+            "px(img, 10, 12, rgba(iris, 255))",
+            "px(img, 13, 12, rgba(iris, 255))",
+            "px(img, 14, 12, rgba(sclera, 255))",
+            "int browY = switch (expression)",
+        ), "Two-pixel white-and-colour eyes on every live NPC")
+        require(skin, (
+            "int strandOffset = (seed >>> 4) & 15",
+            "Alternating rows shift the weave into a tiny diagonal textile pattern",
+            "int braid = Math.floorMod(x + y * 2 + strandOffset, 12)",
+            "int curl = Math.floorMod((x / 4) + (y / 4) * 3 + strandOffset, 8)",
+        ), "Clean directional hair strands and woven clothing texture")
+        for forbidden in ("eyeStyle", "int mark", "female && expression % 4"):
+            if forbidden in live_face:
+                raise ValueError(f"Live face still contains noisy feature: {forbidden}")
+        require(portrait_face, (
+            "drawPortraitEye(img, 24, 25, iris, pupil, sclera)",
+            "int browY = switch (expression)",
+        ), "Matching simple dossier eyes")
+        for forbidden in ("eyeStyle", "int mark", "female && variant % 4"):
+            if forbidden in portrait_face:
+                raise ValueError(f"Portrait face still contains noisy feature: {forbidden}")
         require(cap, (
             "addBox(-4.0F, -9.65F, -4.0F",
             ".texOffs(30, 0)",

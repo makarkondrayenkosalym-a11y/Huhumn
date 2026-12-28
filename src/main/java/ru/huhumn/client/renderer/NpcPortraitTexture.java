@@ -86,7 +86,7 @@ public final class NpcPortraitTexture {
         drawClothing(image, appearance.outfitVariant(), shirt, seed);
         drawNeck(image, skin);
         drawFace(image, skin, hair, appearance.faceVariant(), female, seed);
-        drawHair(image, hair, appearance.hairStyle());
+        drawHair(image, hair, appearance.hairStyle(), seed);
         drawHeadwear(image, appearance.headwearVariant(), seed);
         drawSmallAccessories(image, appearance, seed);
         return image;
@@ -153,174 +153,173 @@ public final class NpcPortraitTexture {
         fill(img,29,36,35,49,skin); fill(img,28,47,36,50,shade(skin,.78F));
     }
 
-    private static void drawFace(NativeImage img,int[] skin,int[] hair,int variant,boolean female,int seed) {
-        int[] shadow=shade(skin,.76F), cheek=shade(skin,1.07F);
-        int faceShape=variant>=10&&variant<=15?variant-9:0;
-        fill(img,18,21,22,31,shadow); fill(img,42,21,46,31,shadow);
-        fill(img,20,17,44,40,skin); fill(img,21,18,43,38,skin);
-        fill(img,20,23,22,29,cheek); fill(img,42,23,44,29,cheek);
-        fill(img,22,35,42,39,shade(skin,.92F));
-        switch(faceShape) {
+    private static void drawFace(NativeImage img, int[] skin, int[] hair, int variant,
+                                  boolean female, int seed) {
+        int[] shadow = shade(skin, 0.76F);
+        int[] cheek = shade(skin, 1.07F);
+        int faceShape = variant >= 10 && variant <= 15 ? variant - 9 : 0;
+        fill(img, 18, 21, 22, 31, shadow);
+        fill(img, 42, 21, 46, 31, shadow);
+        fill(img, 20, 17, 44, 40, skin);
+        fill(img, 21, 18, 43, 38, skin);
+        fill(img, 20, 23, 22, 29, cheek);
+        fill(img, 42, 23, 44, 29, cheek);
+        fill(img, 22, 35, 42, 39, shade(skin, 0.92F));
+        switch (faceShape) {
             case 1 -> {
-                fill(img,19,27,22,32,cheek); fill(img,42,27,45,32,cheek);
-                fill(img,24,37,40,39,shade(skin,.90F));
+                fill(img, 19, 27, 22, 32, cheek);
+                fill(img, 42, 27, 45, 32, cheek);
+                fill(img, 24, 37, 40, 39, shade(skin, 0.90F));
             }
             case 2 -> {
-                fill(img,20,25,22,35,shadow); fill(img,42,25,44,35,shadow);
-                fill(img,27,37,37,40,shade(skin,.86F));
+                fill(img, 20, 25, 22, 35, shadow);
+                fill(img, 42, 25, 44, 35, shadow);
+                fill(img, 27, 37, 37, 40, shade(skin, 0.86F));
             }
             case 3 -> {
-                fill(img,19,32,23,37,shadow); fill(img,41,32,45,37,shadow);
-                fill(img,23,36,41,40,shade(skin,.82F));
+                fill(img, 19, 32, 23, 37, shadow);
+                fill(img, 41, 32, 45, 37, shadow);
+                fill(img, 23, 36, 41, 40, shade(skin, 0.82F));
             }
             case 4 -> {
-                fill(img,22,29,25,32,cheek); fill(img,39,29,42,32,cheek);
-                fill(img,31,29,33,34,shade(skin,1.12F));
+                fill(img, 22, 29, 25, 32, cheek);
+                fill(img, 39, 29, 42, 32, cheek);
+                fill(img, 31, 29, 33, 34, shade(skin, 1.10F));
             }
             case 5 -> {
-                fill(img,29,29,35,34,shade(skin,.82F));
-                fill(img,23,31,26,34,cheek); fill(img,38,31,41,34,cheek);
+                fill(img, 29, 29, 35, 34, shade(skin, 0.84F));
+                fill(img, 23, 31, 26, 34, cheek);
+                fill(img, 38, 31, 41, 34, cheek);
             }
             case 6 -> {
-                fill(img,21,30,24,36,shadow); fill(img,40,30,43,36,shadow);
-                fill(img,28,37,36,40,shade(skin,.86F));
+                fill(img, 21, 30, 24, 36, shadow);
+                fill(img, 40, 30, 43, 36, shadow);
+                fill(img, 28, 37, 36, 40, shade(skin, 0.86F));
             }
             default -> { }
         }
 
-        int[] iris=EYES[Math.floorMod(seed>>>3,EYES.length)];
-        int[] pupil=shade(iris,.46F);
-        int[] sclera=new int[]{244,233,214};
-        int eyeStyle=Math.floorMod(seed>>>12,6);
-        int[] brow=shade(hair,.80F);
-        fill(img,24,21,31,23,brow); fill(img,33,21,40,23,brow);
-        switch(Math.floorMod(variant,10)) {
-            case 1 -> { fill(img,24,20,31,22,brow); fill(img,33,20,40,22,brow); }
-            case 2 -> { fill(img,24,22,31,23,shade(brow,.82F)); fill(img,33,22,40,23,shade(brow,.82F)); }
-            case 3 -> { pixel(img,24,22,rgba(brow,255)); pixel(img,40,22,rgba(brow,255)); }
-            case 4 -> { pixel(img,24,21,rgba(brow,255)); pixel(img,40,21,rgba(brow,255)); }
-            case 8 -> { fill(img,24,20,31,22,brow); fill(img,33,20,40,22,brow); }
-            default -> { }
-        }
-        drawPortraitEye(img,24,25,iris,pupil,sclera,eyeStyle);
-        drawPortraitEye(img,34,25,iris,pupil,sclera,eyeStyle);
+        int[] iris = EYES[Math.floorMod(seed >>> 3, EYES.length)];
+        int[] pupil = shade(iris, 0.46F);
+        int[] sclera = new int[]{244, 235, 219};
+        int[] brow = shade(hair, 0.80F);
+        int expression = Math.floorMod(variant, 10);
+        int browY = switch (expression) {
+            case 1, 8 -> 20;
+            case 2, 4 -> 22;
+            default -> 21;
+        };
+        fill(img, 24, browY, 32, browY + 1, brow);
+        fill(img, 33, browY, 41, browY + 1, brow);
 
-        fill(img,30,30,34,34,shade(skin,faceShape==5?1.14F:1.08F));
-        pixel(img,31,32,rgba(shade(skin,.78F),255));
-        switch(Math.floorMod(variant,10)) {
-            case 1,5,6 -> { fill(img,29,35,35,36,new int[]{150,76,76}); pixel(img,34,34,rgba(new int[]{150,76,76},255)); }
-            case 2,3,4 -> fill(img,30,35,34,36,new int[]{105,48,48});
-            case 8 -> fill(img,30,34,34,38,new int[]{95,45,45});
-            default -> fill(img,30,35,34,36,new int[]{115,55,55});
-        }
+        drawPortraitEye(img, 24, 25, iris, pupil, sclera);
+        drawPortraitEye(img, 34, 25, iris, pupil, sclera);
 
-        int mark=Math.floorMod(seed>>>19,100);
-        if(mark<8) {
-            pixel(img,22,31,rgba(new int[]{158,100,78},255));
-            pixel(img,42,31,rgba(new int[]{158,100,78},255));
-            pixel(img,24,32,rgba(new int[]{158,100,78},255));
-            pixel(img,40,32,rgba(new int[]{158,100,78},255));
-        } else if(mark<12) {
-            pixel(img,23,32,rgba(shade(skin,.62F),255));
-            pixel(img,42,31,rgba(shade(skin,.62F),255));
+        fill(img, 30, 30, 34, 34, shade(skin, faceShape == 5 ? 1.14F : 1.08F));
+        pixel(img, 32, 32, rgba(shade(skin, 0.82F), 255));
+        switch (expression) {
+            case 1, 5, 6 -> {
+                fill(img, 29, 35, 35, 36, new int[]{150, 76, 76});
+                pixel(img, 34, 34, rgba(new int[]{150, 76, 76}, 255));
+            }
+            case 2, 3, 4 -> fill(img, 30, 35, 34, 36, new int[]{105, 48, 48});
+            case 8 -> fill(img, 30, 34, 34, 38, new int[]{95, 45, 45});
+            default -> fill(img, 30, 35, 34, 36, new int[]{115, 55, 55});
         }
-        if(Math.floorMod(seed>>>25,100)<3) pixel(img,32,32,rgba(new int[]{217,181,111},255));
 
         NpcFacialHair.drawPortrait(img, seed, female, hair);
-        if(female && variant%4==0) {
-            pixel(img,23,31,rgba(new int[]{180,111,108},255));
-            pixel(img,41,31,rgba(new int[]{180,111,108},255));
-        }
     }
 
-    private static void drawPortraitEye(NativeImage img,int x,int y,int[] iris,int[] pupil,
-                                        int[] sclera,int style) {
-        switch(style) {
-            case 0 -> {
-                fill(img,x+1,y,x+5,y+3,sclera);
-                fill(img,x+2,y+1,x+4,y+3,iris);
-                fill(img,x+2,y+1,x+3,y+3,pupil);
-                pixel(img,x+1,y,rgba(new int[]{255,248,231},255));
-            }
-            case 1 -> {
-                fill(img,x,y+1,x+6,y+3,sclera);
-                fill(img,x+2,y+1,x+4,y+3,iris);
-                fill(img,x+2,y+1,x+3,y+3,pupil);
-                fill(img,x,y,x+6,y+1,shade(iris,.62F));
-            }
-            case 2 -> {
-                fill(img,x,y+1,x+6,y+3,sclera);
-                fill(img,x+1,y,x+5,y+2,iris);
-                fill(img,x+2,y+1,x+4,y+3,pupil);
-                pixel(img,x+1,y+1,rgba(new int[]{232,228,214},255));
-            }
-            case 3 -> {
-                fill(img,x,y+1,x+6,y+3,shade(iris,.65F));
-                fill(img,x+2,y+1,x+4,y+3,iris);
-                fill(img,x+2,y+2,x+3,y+3,pupil);
-                fill(img,x,y,x+6,y+1,shade(iris,.54F));
-            }
-            case 4 -> {
-                fill(img,x,y,x+6,y+4,sclera);
-                fill(img,x+2,y+1,x+4,y+4,iris);
-                fill(img,x+2,y+2,x+3,y+4,pupil);
-                pixel(img,x+1,y,rgba(new int[]{255,248,231},255));
-                pixel(img,x+4,y+1,rgba(new int[]{255,248,231},255));
-            }
-            default -> {
-                fill(img,x,y+1,x+6,y+2,shade(iris,.60F));
-                fill(img,x+2,y+1,x+4,y+2,pupil);
-                pixel(img,x+1,y+1,rgba(new int[]{190,174,150},255));
-            }
-        }
+    private static void drawPortraitEye(NativeImage img, int x, int y, int[] iris,
+                                         int[] pupil, int[] sclera) {
+        // A calm, consistent 6x2 eye: clean sclera, coloured iris and a single dark pupil column.
+        fill(img, x, y + 1, x + 6, y + 3, sclera);
+        fill(img, x + 2, y + 1, x + 5, y + 3, iris);
+        fill(img, x + 3, y + 1, x + 4, y + 3, pupil);
     }
 
-    private static void drawHair(NativeImage img,int[] hair,int style) {
-        int[] side=shade(hair,.76F);
-        fill(img,18,9,46,19,hair); fill(img,18,17,23,37,side); fill(img,41,17,46,37,side);
-        switch(Math.floorMod(style,NpcAppearance.HAIR_STYLES)) {
-            case 1 -> fill(img,19,16,33,20,hair);
-            case 2 -> fill(img,31,16,45,20,hair);
-            case 3,9,11 -> {
-                fill(img,18,18,23,39,hair); fill(img,41,18,46,39,hair);
-                fill(img,19,16,45,20,hair);
+    private static void drawHair(NativeImage img, int[] hair, int style, int seed) {
+        int hairStyle = Math.floorMod(style, NpcAppearance.HAIR_STYLES);
+        int[] side = shade(hair, 0.76F);
+        fill(img, 18, 9, 46, 19, hair);
+        fill(img, 18, 17, 23, 37, side);
+        fill(img, 41, 17, 46, 37, side);
+        switch (hairStyle) {
+            case 1 -> fill(img, 19, 16, 33, 20, hair);
+            case 2 -> fill(img, 31, 16, 45, 20, hair);
+            case 3, 9, 11 -> {
+                fill(img, 18, 18, 23, 39, hair);
+                fill(img, 41, 18, 46, 39, hair);
+                fill(img, 19, 16, 45, 20, hair);
             }
             case 4 -> {
-                fill(img,20,10,44,14,side); fill(img,24,14,40,17,hair);
+                fill(img, 20, 10, 44, 14, side);
+                fill(img, 24, 14, 40, 17, hair);
             }
-            case 5 -> fill(img,27,15,37,22,hair);
-            case 6 -> fill(img,19,15,45,23,hair);
-            case 7,10 -> {
-                fill(img,21,14,30,17,hair); fill(img,34,14,43,17,hair);
-                fill(img,31,9,33,20,shade(hair,.58F));
+            case 5 -> fill(img, 27, 15, 37, 22, hair);
+            case 6 -> fill(img, 19, 15, 45, 23, hair);
+            case 7, 10 -> {
+                fill(img, 21, 14, 30, 17, hair);
+                fill(img, 34, 14, 43, 17, hair);
+                fill(img, 31, 9, 33, 20, shade(hair, 0.58F));
             }
-            case 8,16 -> {
-                fill(img,17,17,23,43,hair); fill(img,41,17,47,43,hair);
+            case 8, 16 -> {
+                fill(img, 17, 17, 23, 43, hair);
+                fill(img, 41, 17, 47, 43, hair);
             }
             case 12 -> {
-                fill(img,24,8,40,15,shade(hair,1.14F));
-                fill(img,41,12,47,23,hair); fill(img,43,19,47,32,side);
+                fill(img, 24, 8, 40, 15, shade(hair, 1.14F));
+                fill(img, 41, 12, 47, 23, hair);
+                fill(img, 43, 19, 47, 32, side);
             }
             case 13 -> {
-                fill(img,22,7,42,15,hair); fill(img,39,6,46,13,side);
+                fill(img, 22, 7, 42, 15, hair);
+                fill(img, 39, 6, 46, 13, side);
             }
-            case 14 -> {
-                fill(img,16,10,48,27,hair);
-                for(int x=18;x<47;x+=5) pixel(img,x,13+(x&1),rgba(shade(hair,1.18F),255));
-            }
+            case 14 -> fill(img, 16, 10, 48, 27, hair);
             case 15 -> {
-                fill(img,17,18,22,41,hair); fill(img,42,18,47,41,hair);
-                fill(img,20,16,44,20,hair);
+                fill(img, 17, 18, 22, 41, hair);
+                fill(img, 42, 18, 47, 41, hair);
+                fill(img, 20, 16, 44, 20, hair);
             }
             case 17 -> {
-                for(int x=20;x<45;x+=5) {
-                    fill(img,x,7,x+3,12,shade(hair,1.16F)); pixel(img,x+1,6,rgba(hair,255));
+                for (int x = 20; x < 45; x += 5) {
+                    fill(img, x, 7, x + 3, 12, shade(hair, 1.16F));
+                    pixel(img, x + 1, 6, rgba(hair, 255));
                 }
             }
             default -> { }
         }
-        fill(img,20,17,44,19,hair); fill(img,20,20,22,31,side);
-        fill(img,42,20,44,31,side);
+        fill(img, 20, 17, 44, 19, hair);
+        fill(img, 20, 20, 22, 31, side);
+        fill(img, 42, 20, 44, 31, side);
+
+        // Intentional, connected highlights follow the hairstyle instead of random face-adjacent dots.
+        int[] highlight = shade(hair, 1.16F);
+        int[] shadow = shade(hair, 0.64F);
+        int strandPhase = seed & 3;
+        if (hairStyle == 14) {
+            for (int y = 12; y < 27; y += 5) {
+                int rowOffset = (y / 5) & 1;
+                for (int x = 18 + rowOffset + strandPhase; x < 47; x += 7) {
+                    pixel(img, x, y, rgba(highlight, 255));
+                    pixel(img, Math.min(47, x + 2), y + 1, rgba(shadow, 255));
+                }
+            }
+        } else {
+            for (int x = 19 + strandPhase; x < 46; x += 6) {
+                int startY = 10 + ((x + seed) & 1);
+                fill(img, x, startY, x + 1, 18, highlight);
+                if (x + 3 < 47) fill(img, x + 2, startY + 2, x + 3, 18, shadow);
+            }
+        }
+        if (hairStyle == 3 || hairStyle == 8 || hairStyle == 9
+                || hairStyle == 11 || hairStyle == 12 || hairStyle == 15 || hairStyle == 16) {
+            for (int y = 22 + strandPhase; y < 38; y += 5) {
+                pixel(img, 20, y, rgba(highlight, 255));
+                pixel(img, 43, y, rgba(highlight, 255));
+            }
+        }
     }
 
     private static void drawHeadwear(NativeImage img,int variant,int seed) {

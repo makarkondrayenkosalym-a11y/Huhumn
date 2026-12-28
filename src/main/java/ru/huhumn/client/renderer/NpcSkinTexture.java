@@ -113,37 +113,52 @@ public final class NpcSkinTexture {
         NpcAppearance appearance = entity.getAppearance();
         int style = Math.floorMod(appearance.hairStyle(), NpcAppearance.HAIR_STYLES);
         int[] base = NpcAgeGroup.tintHair(HAIR[Math.floorMod(style + seed / 17, HAIR.length)], seed);
-        int[] highlight = shade(base, 1.22F);
-        int[] mid = shade(base, 0.94F);
+        int[] highlight = shade(base, 1.18F);
+        int[] mid = shade(base, 0.92F);
         int[] shadow = shade(base, 0.70F);
-        int[] deep = shade(base, 0.52F);
+        int[] deep = shade(base, 0.54F);
+        int strandOffset = (seed >>> 4) & 15;
         NativeImage image = new NativeImage(64, 64, true);
+
         for (int y = 0; y < 64; y++) {
             for (int x = 0; x < 64; x++) {
-                int shifted = x + (seed >>> 4);
-                int flow = switch (style) {
-                    case 12 -> shifted + y * 2;       // ponytail: long vertical strands
-                    case 13 -> shifted * 2 + y;       // bun: curved, wrapped texture
-                    case 14 -> x / 2 + y / 2;         // curls: compact alternating clusters
-                    case 15 -> shifted + y * 3;       // braids: diagonal woven bands
-                    case 16 -> shifted + y / 2;       // bob: smooth hanging strands
-                    case 17 -> shifted * 2 + y;       // short crop: broken, angled tufts
-                    default -> shifted + y / 3;
-                };
-                int strand = Math.floorMod(flow, style == 14 ? 7 : style == 15 ? 9 : 13);
-                int grain = (x * 13 + y * 7 + (seed >>> 2)) & 15;
                 int[] color = base;
-                if (style == 14 && strand == 0) color = highlight;
-                else if (style == 14 && (strand == 3 || grain == 1)) color = deep;
-                else if (style == 15 && strand == 0) color = highlight;
-                else if (style == 15 && (strand == 4 || strand == 5)) color = shadow;
-                else if (style == 17 && (strand == 0 || grain == 0)) color = highlight;
-                else if (strand == 0 || grain == 0) color = highlight;
-                else if (strand == 1 || strand == 2 || grain == 1) color = shadow;
-                else if (grain == 2 || grain == 3) color = mid;
+                if (style == 14) {
+                    // Curls use compact, rounded colour clumps rather than one-pixel static.
+                    int curl = Math.floorMod((x / 4) + (y / 4) * 3 + strandOffset, 8);
+                    boolean edge = (x & 3) == 0 || (y & 3) == 0;
+                    if (curl == 0 || (curl == 1 && !edge)) color = highlight;
+                    else if (curl == 4 || (curl == 5 && edge)) color = deep;
+                    else if (curl == 2 || curl == 3) color = mid;
+                } else if (style == 15) {
+                    // Braid ribbons run diagonally and cross at a regular, repeatable interval.
+                    int braid = Math.floorMod(x + y * 2 + strandOffset, 12);
+                    if (braid <= 1) color = highlight;
+                    else if (braid >= 7 && braid <= 9) color = shadow;
+                    else if (braid == 4) color = mid;
+                } else if (style == 13) {
+                    // A bun has a wrapped, gently curved strand direction.
+                    int wrap = Math.floorMod(x * 2 + y + (x / 8) * 2 + strandOffset, 14);
+                    if (wrap == 0) color = highlight;
+                    else if (wrap >= 6 && wrap <= 8) color = deep;
+                    else if (wrap == 3) color = mid;
+                } else if (style == 17) {
+                    // Short crop: close, angled tufts with a narrow highlight ridge.
+                    int crop = Math.floorMod(x + y * 3 + strandOffset, 12);
+                    if (crop == 0) color = highlight;
+                    else if (crop >= 5 && crop <= 6) color = shadow;
+                    else if (crop == 9) color = mid;
+                } else {
+                    // Straight, ponytail and bob styles use smooth, flowing vertical strands.
+                    int flow = Math.floorMod(x + strandOffset + y / (style == 12 ? 4 : 8) * 2, 14);
+                    if (flow == 0) color = highlight;
+                    else if (flow == 6 || flow == 7) color = shadow;
+                    else if (flow == 3 || flow == 10) color = mid;
+                }
                 image.setPixelRGBA(x, y, rgba(color, 255));
             }
         }
+
         DynamicTexture texture = new DynamicTexture(image);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_hair_" + key, texture);
     }
@@ -735,6 +750,7 @@ public final class NpcSkinTexture {
                 {40,20,24,12}, {40,36,24,12},
                 {32,52,16,9}
         };
+        int phase = (seed >>> 5) & 7;
         for (int[] region : regions) {
             int right = Math.min(64, region[0] + region[2]);
             int bottom = Math.min(64, region[1] + region[3]);
@@ -743,9 +759,13 @@ public final class NpcSkinTexture {
                     int pixel = img.getPixelRGBA(x, y);
                     int alpha = FastColor.ABGR32.alpha(pixel);
                     if (alpha < 245) continue;
-                    int pattern = (x * 17 + y * 29 + seed) & 31;
-                    if (pattern > 1) continue;
-                    int delta = pattern == 0 ? 6 : -5;
+
+                    // Alternating rows shift the weave into a tiny diagonal textile pattern.
+                    int rowStagger = ((y + (seed >>> 3)) & 1) * 4;
+                    int weave = (x + rowStagger + phase) & 7;
+                    int delta = weave == 0 ? 4 : weave == 4 ? -3 : 0;
+                    if (delta == 0) continue;
+
                     int red = Math.max(0, Math.min(255, FastColor.ABGR32.red(pixel) + delta));
                     int green = Math.max(0, Math.min(255, FastColor.ABGR32.green(pixel) + delta));
                     int blue = Math.max(0, Math.min(255, FastColor.ABGR32.blue(pixel) + delta));
@@ -1245,134 +1265,85 @@ public final class NpcSkinTexture {
     }
 
     private static void drawFaceDetails(NativeImage img, int variant, int[] skin, int[] hair,
-                                        boolean female, int seed) {
+                                         boolean female, int seed) {
         int expression = Math.floorMod(variant, 10);
         int faceShape = variant >= 10 && variant <= 15 ? variant - 9 : 0;
-        int eyeStyle = Math.floorMod(seed >>> 12, 6);
         int[] iris = EYE_COLORS[Math.floorMod(seed >>> 3, EYE_COLORS.length)];
-        int[] pupil = shade(iris, 0.48F);
-        int[] sclera = new int[]{241, 231, 211};
+        int[] sclera = new int[]{242, 233, 216};
         int[] brow = shade(hair, 0.82F);
         int[] shadow = shade(skin, 0.76F);
         int[] cheek = shade(skin, 1.08F);
-        int[] lowerLid = shade(skin, 0.78F);
         int[] mouth = new int[]{115, 55, 55};
 
-        // Vanilla's 8x8 face UV is tiny, so eyes use paired 2x2 pixel clusters rather than isolated dots.
-        rect(img, 9, 10, 2, 1, brow);
-        rect(img, 13, 10, 2, 1, brow);
+        // Face silhouette accents stay below/around the eyes and never overwrite them.
         switch (faceShape) {
-            case 1 -> { // round cheeks and a softer jaw
-                rect(img, 8, 13, 1, 2, cheek); rect(img, 15, 13, 1, 2, cheek);
-                px(img, 10, 14, rgba(shade(skin, .90F), 255));
-                px(img, 13, 14, rgba(shade(skin, .90F), 255));
+            case 1 -> {
+                rect(img, 8, 13, 1, 2, cheek);
+                rect(img, 15, 13, 1, 2, cheek);
+                px(img, 10, 14, rgba(shade(skin, 0.92F), 255));
+                px(img, 13, 14, rgba(shade(skin, 0.92F), 255));
             }
-            case 2 -> { // longer, narrower lower face
-                rect(img, 8, 13, 1, 2, shadow); rect(img, 15, 13, 1, 2, shadow);
-                px(img, 11, 14, rgba(shade(skin, .92F), 255));
-                px(img, 12, 14, rgba(shade(skin, .92F), 255));
+            case 2 -> {
+                rect(img, 8, 13, 1, 2, shadow);
+                rect(img, 15, 13, 1, 2, shadow);
+                px(img, 11, 14, rgba(shade(skin, 0.94F), 255));
+                px(img, 12, 14, rgba(shade(skin, 0.94F), 255));
             }
-            case 3 -> { // square jaw, slightly stronger cheek structure
-                rect(img, 8, 14, 1, 2, shadow); rect(img, 15, 14, 1, 2, shadow);
-                rect(img, 10, 14, 1, 1, shade(skin, 1.12F));
-                rect(img, 13, 14, 1, 1, shade(skin, 1.12F));
+            case 3 -> {
+                rect(img, 8, 14, 1, 2, shadow);
+                rect(img, 15, 14, 1, 2, shadow);
+                rect(img, 10, 14, 1, 1, shade(skin, 1.10F));
+                rect(img, 13, 14, 1, 1, shade(skin, 1.10F));
             }
-            case 4 -> { // raised cheekbones and a subtle nose bridge
-                px(img, 9, 13, rgba(shade(skin, 1.13F), 255));
-                px(img, 14, 13, rgba(shade(skin, 1.13F), 255));
-                px(img, 12, 11, rgba(shade(skin, 1.12F), 255));
+            case 4 -> {
+                px(img, 9, 13, rgba(shade(skin, 1.10F), 255));
+                px(img, 14, 13, rgba(shade(skin, 1.10F), 255));
+                px(img, 12, 11, rgba(shade(skin, 1.08F), 255));
             }
-            case 5 -> { // broad nose and fuller lower cheeks
-                rect(img, 11, 12, 2, 1, shade(skin, .82F));
+            case 5 -> {
+                rect(img, 11, 12, 2, 1, shade(skin, 0.86F));
                 px(img, 10, 14, rgba(cheek, 255));
                 px(img, 13, 14, rgba(cheek, 255));
             }
-            case 6 -> { // angular cheek and narrow mouth area
+            case 6 -> {
                 px(img, 9, 14, rgba(shadow, 255));
                 px(img, 14, 14, rgba(shadow, 255));
-                rect(img, 11, 14, 2, 1, shade(skin, .88F));
+                rect(img, 11, 14, 2, 1, shade(skin, 0.90F));
             }
             default -> { }
         }
-        switch (expression) {
-            case 1 -> { px(img, 9, 9, rgba(brow,255)); px(img, 14, 9, rgba(brow,255)); }
-            case 2 -> { rect(img, 9, 11, 2, 1, shade(brow,.82F)); rect(img, 13, 11, 2, 1, shade(brow,.82F)); }
-            case 3 -> { rect(img, 9, 10, 2, 1, shade(brow,.70F)); px(img, 14, 11, rgba(brow,255)); }
-            case 4 -> { px(img, 9, 11, rgba(brow,255)); px(img, 14, 11, rgba(brow,255)); }
-            case 8 -> { rect(img, 9, 9, 2, 1, brow); rect(img, 13, 9, 2, 1, brow); }
-            default -> { }
-        }
 
-        // Six seed-stable eye forms: open, narrow, almond, hooded, bright and relaxed.
-        switch (eyeStyle) {
-            case 0 -> {
-                rect(img, 9, 12, 2, 1, sclera); rect(img, 13, 12, 2, 1, sclera);
-                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
-                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
-            }
-            case 1 -> {
-                rect(img, 9, 12, 2, 1, shade(iris,.76F));
-                rect(img, 13, 12, 2, 1, shade(iris,.76F));
-                px(img, 10, 12, rgba(pupil,255)); px(img, 14, 12, rgba(pupil,255));
-            }
-            case 2 -> {
-                rect(img, 9, 12, 2, 1, sclera); rect(img, 13, 12, 2, 1, sclera);
-                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
-                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
-                px(img, 9, 12, rgba(new int[]{255,246,226},255));
-            }
-            case 3 -> {
-                rect(img, 9, 12, 2, 1, lowerLid); rect(img, 13, 12, 2, 1, lowerLid);
-                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
-                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
-            }
-            case 4 -> {
-                rect(img, 9, 12, 2, 1, sclera); rect(img, 13, 12, 2, 1, sclera);
-                px(img, 10, 12, rgba(iris,255)); px(img, 13, 12, rgba(iris,255));
-                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
-                px(img, 9, 12, rgba(new int[]{255,249,235},255));
-            }
-            default -> {
-                rect(img, 9, 12, 2, 1, shade(iris,.62F));
-                rect(img, 13, 12, 2, 1, shade(iris,.62F));
-                px(img, 10, 13, rgba(pupil,255)); px(img, 14, 13, rgba(pupil,255));
-            }
-        }
+        // Brows are clean two-pixel strokes; expression changes their height, not their shape.
+        int browY = switch (expression) {
+            case 1, 8 -> 9;
+            case 2, 4 -> 11;
+            default -> 10;
+        };
+        rect(img, 9, browY, 2, 1, brow);
+        rect(img, 13, browY, 2, 1, brow);
 
-        px(img,12,13,rgba(shade(skin, faceShape == 5 ? 1.16F : 1.10F),255));
-        px(img,11,13,rgba(shade(skin,.92F),255));
-        px(img,13,13,rgba(shade(skin,.88F),255));
+        // Each eye is exactly two adjacent pixels: off-white sclera + seed-selected iris.
+        // Mirrored placement makes both irises look gently toward the centre of the face.
+        px(img, 9, 12, rgba(sclera, 255));
+        px(img, 10, 12, rgba(iris, 255));
+        px(img, 13, 12, rgba(iris, 255));
+        px(img, 14, 12, rgba(sclera, 255));
+
+        // One restrained bridge pixel keeps the nose readable at the skin's tiny scale.
+        px(img, 12, 13, rgba(shade(skin, faceShape == 5 ? 1.12F : 1.06F), 255));
 
         switch (expression) {
-            case 0 -> rect(img,11,15,2,1,mouth);
-            case 1,5,6 -> { rect(img,11,15,2,1,new int[]{145,72,72}); px(img,12,14,rgba(new int[]{145,72,72},255)); }
-            case 2,3,4 -> rect(img,11,15,2,1,new int[]{95,48,48});
-            case 8 -> rect(img,11,14,2,2,new int[]{95,45,45});
-            default -> rect(img,11,15,2,1,shade(mouth,.86F));
-        }
-
-        int mark = Math.floorMod(seed >>> 19, 100);
-        if (mark < 8) {
-            px(img,9,14,rgba(new int[]{158,100,78},255));
-            px(img,14,14,rgba(new int[]{158,100,78},255));
-        } else if (mark < 12) {
-            px(img,14,14,rgba(shade(skin,.62F),255));
-        }
-        if (Math.floorMod(seed >>> 25,100) < 3) {
-            px(img,13,13,rgba(new int[]{217,181,111},255));
-        }
-        if (female && expression % 4 == 0) {
-            px(img,9,14,rgba(new int[]{177,105,104},255));
-            px(img,14,14,rgba(new int[]{177,105,104},255));
+            case 0 -> rect(img, 11, 15, 2, 1, mouth);
+            case 1, 5, 6 -> {
+                rect(img, 11, 15, 2, 1, new int[]{145, 72, 72});
+                px(img, 12, 14, rgba(new int[]{145, 72, 72}, 255));
+            }
+            case 2, 3, 4 -> rect(img, 11, 15, 2, 1, new int[]{95, 48, 48});
+            case 8 -> rect(img, 11, 14, 2, 2, new int[]{95, 45, 45});
+            default -> rect(img, 11, 15, 2, 1, shade(mouth, 0.86F));
         }
     }
 
-    /**
-     * Adds small, high-contrast clothing motifs    /**
-     * Adds small, high-contrast clothing motifs to the front torso UV.
-     * Every motif stays inside the 8x12 torso face, so it cannot bleed onto
-     * the head, arms or neighbouring skin faces.
-     */
     private static void drawOutfitDetails(NativeImage img,int style,int[] base,int[] accent) {
         int v=Math.floorMod(style,NpcAppearance.OUTFIT_VARIANTS);
         int[] dark=shade(base,.58F),light=shade(base,1.38F),mid=shade(base,.82F);
