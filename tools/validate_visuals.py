@@ -42,6 +42,7 @@ def main() -> int:
         main_class = read("src/main/java/ru/huhumn/Huhumn.java")
         npc = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
         body_accessories = read("src/main/java/ru/huhumn/client/renderer/NpcBodyAccessoryLayer.java")
+        outfit_details = read("src/main/java/ru/huhumn/client/renderer/NpcOutfitDetailLayer.java")
         client_events = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
         npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
@@ -105,6 +106,26 @@ def main() -> int:
             "VisceralCompat.shouldDelegateNpcBodies()",
         ), "Sanitation AI respects delegated body ownership")
 
+        require(outfit_details, (
+            '"formal", CubeListBuilder.create()',
+            '"casual", CubeListBuilder.create()',
+            '"hoodie", CubeListBuilder.create()',
+            '"workwear", CubeListBuilder.create()',
+            '"uniform", CubeListBuilder.create()',
+            '"lapel_left"',
+            '"tie_body"',
+            '"kangaroo_pocket"',
+            '"hood_shell"',
+            '"radio_case"',
+            '"reflective_band_upper"',
+            '"left_epaulette"',
+            "this.formal.copyFrom(body)",
+            "this.hoodie.copyFrom(body)",
+            "this.workwear.copyFrom(body)",
+            "NpcSkinTexture.getTexture(entity)",
+            "outfit == 48 || outfit == 55 || outfit == 60 || outfit == 63",
+            "outfit == 2 || outfit == 31 || outfit == 36 || outfit == 56",
+        ), "Raised 3D clothing details for formal, casual, hoodie, workwear and police outfits")
         require(body_accessories, (
             'addOrReplaceChild("lanyard_left"', 'addOrReplaceChild("lanyard_right"',
             'addOrReplaceChild("id_badge"', 'addOrReplaceChild("pendant_chain_left"',
@@ -115,10 +136,12 @@ def main() -> int:
         ), "3D ID lanyards, pendant necklace and single-wrist watch")
         require(client_events, (
             "NPC_BODY_ACCESSORY_LAYER", "NpcBodyAccessoryLayer::createLayer",
-        ), "Registered body-accessory model layer")
+            "NPC_OUTFIT_DETAIL_LAYER", "NpcOutfitDetailLayer::createLayer",
+        ), "Registered body-accessory and outfit-detail model layers")
         require(npc_renderer, (
             "new NpcBodyAccessoryLayer", "NPC_BODY_ACCESSORY_LAYER",
-        ), "Attached 3D body-accessory layer to civilian renderer")
+            "new NpcOutfitDetailLayer", "NPC_OUTFIT_DETAIL_LAYER",
+        ), "Attached 3D body-accessory and outfit-detail layers to civilian renderer")
 
         if png_size("src/main/resources/assets/huhumn/textures/models/armor/city_cap_layer_1.png") != (64, 32):
             raise ValueError("City cap armor texture must remain 64x32")
@@ -134,8 +157,8 @@ def main() -> int:
 
         print(
             "Visual validation OK: 3D translucent glasses, hair hidden under hats, "
-            "reshaped player caps, 3D lanyard/watch/pendant, 64x32/128x64 armor textures "
-            "and optional Visceral body handoff."
+            "reshaped player caps, 3D lanyard/watch/pendant, raised 3D outfit tailoring, "
+            "64x32/128x64 armor textures and optional Visceral body handoff."
         )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:

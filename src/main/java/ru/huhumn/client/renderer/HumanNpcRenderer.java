@@ -20,6 +20,8 @@ public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, Player
         this.addLayer(new NpcHairLayer(this,
                 context.bakeLayer(HuhumnClientEvents.NPC_HAIR_LAYER),
                 context.bakeLayer(HuhumnClientEvents.NPC_HEADWEAR_LAYER)));
+        this.addLayer(new NpcOutfitDetailLayer(this,
+                context.bakeLayer(HuhumnClientEvents.NPC_OUTFIT_DETAIL_LAYER)));
         this.addLayer(new NpcBackpackLayer(this, context.bakeLayer(HuhumnClientEvents.NPC_BACKPACK_LAYER)));
         this.addLayer(new NpcBodyAccessoryLayer(this,
                 context.bakeLayer(HuhumnClientEvents.NPC_BODY_ACCESSORY_LAYER)));
