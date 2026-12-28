@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.65.0 — Seed-stable 3D footwear
+
+- Added a client-only `NpcFootwearLayer` with separate right/left shoe models. Each group copies its corresponding animated `PlayerModel` leg transform, so footwear follows walk/sprint cycles, sitting, recoil, knockdown and recovery.
+- Added five seed-stable styles: everyday sneakers, leather shoes, work boots, high-tops and running shoes. Police and tailored outfits receive leather shoes; reflective/workwear families receive work boots; other residents receive one of the five styles from their existing appearance seed.
+- Shoes use raised uppers and rubber/leather outsoles, with optional toe caps, three lace bars, a high-top ankle collar, loafer strap, running-shoe side stripes and a rear heel loop. Every optional part is reset before style selection to prevent model-part leakage between residents.
+- Added a dedicated 64×64 dynamic footwear atlas with separate UV patches and restrained material grain for upper, sole, toe, laces, collar, stripe and heel details. The footwear atlas has its own bounded LRU texture cache and uses existing seed/outfit values.
+- Registered the model layer through client-only render events and attached it to `HumanNpcRenderer`. No new resource PNGs, items, blocks, NBT fields, persistence migrations, packet layouts, network protocol changes, required dependencies, appearance rolls or saved appearance IDs. Protocol remains **8**.
+- **Verified:** GitHub Actions run **#545** (ID `52337489721`), source commit `6bbf069bf1d1aa8866c5cf2baa8b70fee6959268` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18067782174`: `huhumn-0.65.0.jar`, **399,765 bytes**, SHA-256 `a873bc10b7c17565412ad8824f77834a97e2cea23360972427c82abbc95a6908`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** inspect shoes in the live client for UV orientation, toe/sole proportions, clipping with hems and terrain, and consistency across body widths and all NPC poses. CI compiles and starts a dedicated server but does not render the Minecraft client.
+
 ## 0.64.0 — Clean NPC eyes and refined hair/clothing textures
 
 - Replaced the six seed-selected live eye algorithms with a single consistent layout: each eye occupies exactly two pixels on the vanilla 8×8 face UV, one off-white sclera pixel and one seed-selected iris-colour pixel. Both sides use mirrored placement. Removed extra pupil/highlight noise, random freckles/moles, isolated nose marks and scattered blush pixels that made faces look speckled.

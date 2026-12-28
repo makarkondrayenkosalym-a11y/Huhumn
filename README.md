@@ -1,20 +1,24 @@
-# Huhumn
+## Current release: 0.65.0
 
-## Current release: 0.64.0
+The 0.65.0 appearance update adds a separate client-only 3D footwear layer. Residents now receive one of five deterministic shoe styles: everyday sneakers, leather shoes, rugged work boots, high-tops or running shoes. Police and tailored outfits use the polished leather style; reflective/workwear outfits use work boots; other residents receive a style derived from their existing appearance seed.
 
-The 0.64.0 appearance polish fixes the noisy NPC faces. In the live 8×8 face UV, each eye is now exactly two adjacent pixels: a warm off-white sclera and a seed-selected iris colour. Both eyes use the same simple layout across residents; the old six random eye shapes, extra pupil/highlight pixels, random moles/freckles, tiny nose specks and scattered blush pixels are removed. Eyebrows and mouths still carry restrained expression differences, and face-shape variants remain.
+Each shoe has a raised upper and sole, with style-specific toe caps, laces, high-top collars, loafer straps, side stripes or heel loops. The right and left shoe models copy their corresponding animated leg transforms, so they follow walking, running, bench sitting, recoil and knockdown poses. A dedicated 64×64 material atlas provides low-contrast, seed-matched leather, textile, rubber and trim colours; a bounded texture cache releases old GPU textures.
 
-The contract-board dossier portrait now uses the same deterministic iris colour and a matching larger, clean eye design instead of a separate six-style pixel algorithm. Its face no longer receives random specks around the eyes. This keeps the resident in-world and their portrait visually consistent.
+The layer is registered on the client and uses the existing generated appearance seed/outfit IDs without adding new wardrobe rolls. Existing skin textures, hair, simplified two-pixel eyes and raised upper-body outfit details remain. No new items/blocks, NBT fields, persistence migrations, packet layout, network protocol or required dependencies were added. Protocol remains **8**. See `docs/APPEARANCE.md` for the footwear model notes and client test checklist.
 
-Hair atlas shading now uses continuous, hairstyle-aware strands rather than static-like per-pixel grain: flowing highlights for straight/long styles, compact clusters for curls, diagonal ribbons for braids, a curved wrap for buns and angled tufts for short crops. Dossier hair receives matching directional highlights. Clothing UVs use a subtle, regularly staggered diagonal weave instead of sparse random speckles; the raised 3D outfit details introduced in 0.63.0 remain in place.
+**Verified:** [GitHub Actions run #545](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52337489721), source commit `6bbf069bf1d1aa8866c5cf2baa8b70fee6959268` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
 
-Appearance remains deterministic. Existing face/outfit/hair/headwear IDs, seed-roll order, saved NPC data, packet layout, network protocol and required dependencies are unchanged. Protocol remains **8**. See `docs/APPEARANCE.md` for the renderer notes and live-client checklist.
+**Artifact:** `18067782174`, `huhumn-0.65.0.jar`, **399,765 bytes**, SHA-256 `a873bc10b7c17565412ad8824f77834a97e2cea23360972427c82abbc95a6908`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.65.0**.
 
-**Verified:** [GitHub Actions run #543](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52334642403), tested source/validator commit `41e4e4ed6f6743c251c4b442564737c578164fe8` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+**Manual tests still required:** inspect all five shoe styles from the front, outer/inner sides, rear and below; make sure soles sit flush with the ground and toe boxes do not clip into stairs/slabs or the trouser hem; test all five body-width profiles and both legs through walking, sprinting, sitting, recoil, knockdown and recovery. Confirm police shoes and work boots match their outfits, and check crowded scenes for shoe parts leaking between NPCs. CI compiles and starts a dedicated server, but cannot render the client or guarantee freedom from every visual intersection.
 
-**Artifact:** `18065818986`, `huhumn-0.64.0.jar`, **394,654 bytes**, SHA-256 `a7a727350be2a17702bad4de3a2d5292bba7797e50256bd754c78583fea207f8`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.64.0**.
+### Previous verified release: 0.64.0
 
-**Manual tests still required:** inspect the simple two-pixel eyes at normal Minecraft camera distance and close-up, check every iris colour on light/dark skin, confirm glasses/headwear do not obscure the new eyes, and compare the dossier portrait with the resident in-world. Inspect all 18 hairstyles and the updated fabric weave on each outfit family from front/profile/rear, including movement, slim/classic bodies and multiplayer rendering. CI compiles and starts a dedicated server, but cannot render the Minecraft client or catch every UV/clipping issue.
+The 0.64.0 appearance polish replaced the noisy eye algorithms with a consistent two-pixel eye on the live 8×8 face UV: one warm off-white sclera pixel and one seed-selected iris-colour pixel. Extra pupil/highlight specks, random moles/freckles, nose marks and scattered blush were removed. Dossier portraits use the same seed-derived eye colour and a matching larger eye design.
+
+Hair atlases use directed highlights for straight/long styles, compact curls, diagonal braid ribbons, bun wraps and short crops. Clothing UVs use a subtle diagonal weave rather than sparse random speckles. Face, hairstyle, outfit and headwear IDs and saved appearance seeds remain unchanged.
+
+**Verified:** [GitHub Actions run #543](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52334642403) — **success**. All seven validators, Java 17 Gradle build, dedicated server startup and artifact upload passed. Artifact `18065818986`, `huhumn-0.64.0.jar`, **394,654 bytes**, SHA-256 `a7a727350be2a17702bad4de3a2d5292bba7797e50256bd754c78583fea207f8`.
 
 ### Previous verified release: 0.63.0
 
