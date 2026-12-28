@@ -262,7 +262,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(3.90F, -6.2F, -0.8F, 1.0F, 2.4F, 1.6F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Beret: lifted, softly sloped crown, stitched band and side button.
+        // Beret: low, softly sloped crown, stitched band and side button.
         headwear.addOrReplaceChild("beret_crown",
                 CubeListBuilder.create().texOffs(40, 0)
                         .addBox(-4.55F, -10.25F, -4.55F, 9.10F, 2.70F, 9.10F, new CubeDeformation(0.20F)),
@@ -276,7 +276,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(-0.4F, -10.52F, -0.4F, 0.8F, 0.38F, 0.8F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Fedora: lifted pinched crown with a continuous wraparound brim and ribbon.
+        // Fedora: pinched crown with a full wraparound brim and ribbon.
         headwear.addOrReplaceChild("fedora_crown",
                 CubeListBuilder.create().texOffs(40, 0)
                         .addBox(-4.15F, -10.25F, -4.15F, 8.30F, 2.75F, 8.30F, new CubeDeformation(0.12F)),
@@ -327,7 +327,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(3.35F, -4.3F, -4.65F, 1.0F, 0.9F, 0.5F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Cowboy hat: raised crown, contrasting band and continuous wide brim.
+        // Cowboy hat: high crown, contrasting band and wide four-sided brim.
         headwear.addOrReplaceChild("cowboy_crown",
                 CubeListBuilder.create().texOffs(40, 0)
                         .addBox(-4.20F, -10.25F, -4.20F, 8.40F, 2.80F, 8.40F, new CubeDeformation(0.10F)),
@@ -500,7 +500,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(-4.4F, -7.62F, -5.25F, 8.8F, 0.30F, 1.72F, new CubeDeformation(0.03F)),
                 PartPose.ZERO);
 
-        // Bowler: raised rounded crown with a continuous compact brim.
+        // Bowler: softly rounded crown with a compact four-panel brim.
         headwear.addOrReplaceChild("bowler_crown",
                 CubeListBuilder.create().texOffs(80, 96)
                         .addBox(-4.15F, -10.10F, -4.15F, 8.30F, 2.75F, 8.30F, new CubeDeformation(0.45F)),
