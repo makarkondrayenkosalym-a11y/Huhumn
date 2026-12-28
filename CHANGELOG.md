@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.55.0 — Witness testimony, headwear overhaul and Visceral handoff
+
+- Police case files now store up to 12 first-hand witness statements. Each record persists the witness UUID/name, whether that witness actually identified the suspect, an observation-reliability score based on distance and light, and the observation tick. Existing case NBT without the optional Witnesses list loads unchanged.
+- `/huhumn cases inspect <id>` now prints the witness count, number of witnesses who identified the suspect, average observation reliability and each witness entry. Repeat entries for the same witness are merged without losing improved certainty/reliability.
+- Glasses were rebuilt as a single aligned head assembly: opaque 3D frames plus separate translucent 3D lens planes using the same head transform. Duplicate flat lens pixels were removed so the lenses no longer appear detached from the rims.
+- Corrected NPC headwear crowns, bands and brims across beret, fedora, newsboy, ushanka, cowboy, trucker, dock beanie, chef toque, police cap, gambler hat, trilby and bowler. Several crowns had been hidden inside the head; wide-brim designs now use continuous geometry instead of disconnected front/back/side strips. Hair locks are hidden where they would clip through a hat.
+- Reworked the player city cap and gambler hat geometry, raised the crowns/peaks, adjusted UV placement and replaced both armor-layer textures. Russian item/dossier text now says `Шляпа картёжника`.
+- Added six seed-stable face structures (round, narrow, square, raised cheekbones, broad nose and angular) on top of the original expression set. NPC skin textures and contract dossier portraits share the same face-structure variant. Hair materials now use style-specific strand patterns for ponytail, bun, curls, braids, bob and short crop.
+- Added optional Visceral handoff: when Forge mod ID `visceral` is loaded, Huhumn skips its own static body spawn, cancels legacy Huhumn body entities loaded from old saves, and disables the old sanitation-cleanup role for this body path. No new required dependency or network packet was introduced; protocol remains **8**.
+- **Verified:** GitHub Actions run #516 (ID `52261379734`), tested source commit `9e2989a096ab5e9b95bfb5b61bf94b9fee9956cd` — success. RU/EN localization, PNG integrity, career/suspicion regression, persistent casebook regression, new headwear/glasses/Visceral regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed.
+- Artifact `18036087160`: `huhumn-0.55.0.jar`, **361,392 bytes**, SHA-256 `9ecf1107484c1529b246dc06bbd68955191534f93cdc3f498d2dba975f772370`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual client checks still required:** glasses alignment at different angles, every headwear style on NPCs, player city cap/gambler hat, dossier-vs-skin face parity and actual Visceral ragdoll replacement. CI does not render the client or confirm the live optional-mod interaction.
+
 ## 0.54.0 — Persistent police cases and scene investigation
 
 - Added `CrimeCaseSavedData`, stored in the overworld data store and shared across dimensions. Case IDs, suspect UUIDs, scene coordinates, victim names, witness certainty, evidence flags, officer counts and resolution state persist across server restarts.

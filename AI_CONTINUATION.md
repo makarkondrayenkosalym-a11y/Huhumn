@@ -13,19 +13,21 @@
 7. Отличай компиляцию от проверки в игре. Не утверждай, что механика проверена в Minecraft, если не запускал клиент/сервер с модом.
 8. В конце каждого этапа оставляй здесь и в `CHANGELOG.md` версию, SHA коммита, изменения, результат CI, ссылку/ID сборки, известные ограничения и следующий конкретный шаг.
 
-## Актуальное состояние на 28 декабря 2026 года — Huhumn 0.54.0 (CI verified, manual crime-scenario tests pending)
+## Актуальное состояние на 28 декабря 2026 года — Huhumn 0.55.0 (CI verified, visual client checks pending)
 
-- Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — **только main**.
-- Текущая версия в `gradle.properties`: **0.54.0**, продолжение после успешно проверенной 0.53.0. Сетевой Protocol остаётся **8**; старые packet layouts и NBT memory keys не менялись.
-- Добавлен `CrimeCaseSavedData` — `SavedData` в overworld data storage, общий для измерений, с ограничением 128 дел. Сохраняет ID, dimension, координаты, crime type, victim name, suspect UUID/name только при реальном опознании, время репорта, факт найденного тела, осмотр, число офицеров и закрытие.
-- Каждый direct identified report или anonymous witness report при включённой полиции открывает отдельное дело. Anonymous case не содержит suspect UUID и не приписывает игроку вину.
-- Полицейские, вызванные на анонимное сообщение, получают сохранённое задание `PoliceInvestigationGoal`: идут к координатам места, проводят примерно пятисекундный осмотр, отмечают сцену и обнаруженное тело. Задание записывается в NBT офицера.
-- При успешном аресте закрываются только незакрытые дела с UUID задержанного. Одна лишь анонимная запись не является основанием для закрытия/обвинения.
-- Администраторские команды: `/huhumn cases` — последние десять дел текущего измерения; `/huhumn cases inspect <id>` — подробности одного дела.
-- Добавлены новые RU/EN строки и отдельный `tools/validate_crime_cases.py`, который запускается GitHub Actions.
-- **CI verified:** run #507 (ID `52250535710`) completed successfully on source commit `b4e3486f361543dde6aadf3955243a403c4b4d05`; all static validations, Java build, dedicated-server startup and JAR upload passed.
-- **Verified artifact:** `18032615415`, `huhumn-0.54.0.jar`, 354992 bytes, SHA-256 `d652d02cb7ad8b62cdeebed26dde970f0b7acdf1e4131bb8af2610f8474de009`, MC 1.20.1 / Forge 47.3.10.
-- **Manual client testing still required:** проверить маршрут офицера в загруженном городе, осмотр в пять секунд, сохранение кейса/назначения после перезагрузки и закрытие дела после сдачи подозреваемого. Не утверждать, что эти игровые сценарии подтверждены только CI.
+- Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — **только main**. Версия в `gradle.properties`: **0.55.0**. Network protocol остаётся **8**.
+- **Текущий успешный CI:** run #516, ID `52261379734`, source commit `9e2989a096ab5e9b95bfb5b61bf94b9fee9956cd`. Прошли локализации, PNG CRC/dimensions, career/suspicion regression, persistent casebook regression, visual/headwear/glasses/Visceral regression, Java 17 Gradle build, dedicated Forge server startup и JAR upload.
+- **Артефакт:** ID `18036087160`, `huhumn-0.55.0.jar`, **361392 bytes**, SHA-256 `9ecf1107484c1529b246dc06bbd68955191534f93cdc3f498d2dba975f772370`. JAR metadata: MC 1.20.1 / Forge 47.3.10.
+- Журнал преступлений сохраняет до 12 показаний очевидцев на дело: UUID/имя, реальное опознание, надёжность наблюдения (дистанция/освещение), время. Старые NBT-записи без Witnesses list читаются без миграции. `/huhumn cases inspect <id>` показывает сводку и отдельные показания.
+- Очки: отдельная translucent 3D линза рядом с 3D оправой; всё копирует один head transform. Не возвращать плоскую дублирующую линзу на skin UV.
+- NPC hats: raised crowns and aligned bands, continuous brims for fedora/cowboy/bowler; styles include beret, newsboy, ushanka, trucker, dock beanie, chef toque, police cap, gambler, trilby and bowler. Текущая геометрия — **79 3D-частей**, UV в пределах 128×128; career validator проверяет количество частей. Сначала сохраняй эти проверки при любых новых изменениях.
+- Player hats: обновлены `CityCapArmorModel`, `GamblerHatArmorModel` и armor textures 64×32 / 128×64. Название `gambler_hat` по-русски — «Шляпа картёжника».
+- Faces: faceVariant 10–15 добавляется поздним RNG-roll после старых wardrobe choices, чтобы не сдвигать прошлые clothing/accessory IDs. Skin и dossier portrait должны использовать те же шесть структур.
+- Hair: отдельные strand patterns для ponytail/bun/curls/braids/bob/crop; длинные боковые/задние lock parts скрываются под головными уборами.
+- Visceral handoff: VisceralCompat проверяет optional Forge mod ID visceral; если найден, Huhumn пропускает static corpse spawn, отменяет загрузку legacy Huhumn body entity и отключает sanitation cleanup role для старого тела. Внешний JAR Visceral не был доступен для инспекции в текущей среде, поэтому точный mods.toml ID и взаимодействие ragdoll нужно подтвердить в клиенте. Не добавлять Visceral как обязательную зависимость.
+- **Ещё не проверено вручную в Minecraft-клиенте:** очки спереди/сбоку, все 28 headwear styles со всех ракурсов, городская кепка и шляпа картёжника на игроке, skin/dossier parity всех face shapes, Huhumn NPC death с установленным Visceral (один ragdoll, нет парящего статичного дубля). Dedicated-server CI не подтверждает рендер клиента или фактический optional-mod handoff.
+- Следующий этап: после визуального теста проверить головные уборы на Alex/Steve arms, clipping при ходьбе/сгибании, UV/теневые артефакты и фактическую загрузку Visceral ID. Затем продолжить новые вариации одежды/аксессуаров и polish NPC skins.
+
 
 > Ниже сохранены исторические handoff для 0.51.0 и более ранних версий. Актуальное состояние разработки — этот блок и README.md.
 
