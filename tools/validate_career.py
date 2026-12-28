@@ -914,9 +914,9 @@ def main() -> int:
             "tryClaimCleanup", "CorpseLifetimeTicks",
         ), "Persistent resident body and bounded cleanup claims")
         require(corpse_renderer, (
-            "new NpcHairLayer", "new NpcBackpackLayer",
             "NpcSkinTexture.getTexture(entity)", "HUMAN_NPC_SLIM_LAYER",
-        ), "Corpse renderer preserves resident hair, headwear and slim model")
+            "HumanCorpseModel",
+        ), "Seed-matched body renderer with classic/slim model support")
 
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
