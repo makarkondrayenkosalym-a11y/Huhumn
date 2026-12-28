@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks for resident bench-rest AI, collision safety and save recovery."""
+"""Regression checks for resident bench-rest and personality-driven conversation AI."""
 from __future__ import annotations
 
 import sys

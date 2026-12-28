@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.62.0 — Personality-driven resident conversations
+
+- Conversation frequency now reflects the existing resident personality. Per-attempt initiation/acceptance chances: Calm 48%, Friendly 82%, Nervous 30%, Bold 64%, Lazy 24%, Curious 76%. Both the initiator and the potential partner make their own personality roll before a conversation begins.
+- The pair's shared personality duration bonus adjusts the existing 100–179 tick base; the resulting conversation is clamped to **70–240 ticks** (about 3.5–12 seconds). Friendly/curious pairs tend to talk longer, while nervous pairs tend to finish sooner; lazy residents engage rarely but can linger once a conversation starts.
+- Replaced the single generic conversation cue with personality-flavoured particles: hearts (Friendly), clouds (Nervous), notes (Bold), smoke (Lazy), enchantment glints (Curious) and happy-villager particles (Calm). The lower-UUID resident emits one sparse pair cue for both NPCs.
+- Added six distinct, restrained client-side gesture styles: expressive hands, guarded posture, broader gestures, slow movement, curious head tilt and calm nods. The existing synchronized `SOCIAL_TALKING` flag drives the animation.
+- Kept the original `NpcPersonality` enum order unchanged so saved ordinals retain their meaning. Network protocol remains **8**; no new NBT fields, config options, required dependencies, packet changes or additional periodic scans.
+- **Verified:** GitHub Actions run **#538** (ID `52286779636`), source commit `c46163c6ce395203d92bc868855854682cf14198` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18046916037`: `huhumn-0.62.0.jar`, **390,433 bytes**, SHA-256 `e443b2d86c87cd12354f8baa9be05c242f363d44e79f8add5c82324061f61435`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** compare per-personality conversation rates, gesture silhouettes and particle placement in a live client; verify pair duration extremes and interruption behaviour; test dense streets, multiplayer synchronization and chunk reload. CI does not render the client or benchmark real multiplayer behaviour.
+
 ## 0.61.0 — Paired resident conversations
 
 - Extended the existing acquaintance system with brief conversations between familiar permanent civilians. The initiator approaches a known nearby resident and both pause face-to-face for 100–179 ticks (about 5–9 seconds).
