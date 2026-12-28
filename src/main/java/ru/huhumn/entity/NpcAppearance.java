@@ -89,6 +89,10 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
         }
         // Sanitation staff are rare, seed-stable and wear the existing reflective work vest.
         if (Math.floorMod(seed >>> 7, 100) < 3) outfit = 23;
+        // Six extra face structures are rolled after all legacy wardrobe choices, preserving
+        // every existing clothing/accessory decision and all ten original expressions.
+        int extendedFaceRoll = wardrobe.nextInt(100);
+        if (extendedFaceRoll < 30) face = 10 + wardrobe.nextInt(6);
         return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
 

@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Regression checks for Huhumn's NPC headwear, glasses and optional ragdoll handoff."""
+from __future__ import annotations
+
+import json
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path: str) -> str:
+    file = ROOT / path
+    if not file.is_file():
+        raise ValueError(f"Missing required file: {path}")
+    return file.read_text(encoding="utf-8")
+
+
+def png_size(path: str) -> tuple[int, int]:
+    data = (ROOT / path).read_bytes()
+    if data[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10]):
+        raise ValueError(f"{path} is not a valid PNG")
+    if len(data) < 24:
+        raise ValueError(f"{path} is truncated")
+    return struct.unpack(">II", data[16:24])
+
+
+def require(source: str, tokens: tuple[str, ...], label: str) -> None:
+    missing = [token for token in tokens if token not in source]
+    if missing:
+        raise ValueError(f"{label} missing markers: {', '.join(missing)}")
+
+
+def main() -> int:
+    try:
+        hair = read("src/main/java/ru/huhumn/client/renderer/NpcHairLayer.java")
+        skin = read("src/main/java/ru/huhumn/client/renderer/NpcSkinTexture.java")
+        cap = read("src/main/java/ru/huhumn/client/renderer/CityCapArmorModel.java")
+        gambler = read("src/main/java/ru/huhumn/client/renderer/GamblerHatArmorModel.java")
+        compat = read("src/main/java/ru/huhumn/compat/VisceralCompat.java")
+        main_class = read("src/main/java/ru/huhumn/Huhumn.java")
+        npc = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
+        ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
+        en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
+
+        require(hair, (
+            'getChild("glasses_lenses")', 'entityTranslucent(headwearTexture)',
+            'addOrReplaceChild("glasses_lenses"', 'this.glassesLenses.visible = glasses',
+            'setSides(!hood && !wearingHat)',
+        ), "3D glasses and hair/headwear layering")
+        appearance = read("src/main/java/ru/huhumn/entity/NpcAppearance.java")
+        portrait = read("src/main/java/ru/huhumn/client/renderer/NpcPortraitTexture.java")
+        require(skin, (
+            "drawGlassesLensAtlas(", "variant == 10", "case 9, 10 ->",
+            "Math.floorMod(style + seed / 17", "case 14", "case 15", "case 17",
+            "int faceShape = variant >= 10 && variant <= 15", "case 6 -> {",
+        ), "Aligned lens texture, hair and six additional face structures")
+        require(appearance, (
+            "int extendedFaceRoll = wardrobe.nextInt(100)",
+            "extendedFaceRoll < 30", "face = 10 + wardrobe.nextInt(6)",
+        ), "Six deterministic additional face structures")
+        require(portrait, (
+            "faceShape=variant>=10&&variant<=15?variant-9:0", "case 6 ->",
+        ), "Matching dossier face shapes")
+        require(cap, (
+            "addBox(-4.0F, -9.65F, -4.0F",
+            ".texOffs(30, 0)",
+            "addBox(-2.2F, -7.52F",
+        ), "Player city-cap geometry")
+        require(gambler, (
+            "addBox(-5.28F, -7.78F, -5.28F",
+            "addBox(-4.10F, -10.00F, -4.10F",
+            'addOrReplaceChild("gambler_top"',
+        ), "Player gambler-hat geometry")
+        require(hair, (
+            'addOrReplaceChild("fedora_brim"',
+            'addOrReplaceChild("cowboy_brim"',
+            'addOrReplaceChild("bowler_brim"',
+            "addBox(-4.55F, -10.25F, -4.55F",
+            "addBox(-4.15F, -10.10F, -4.15F",
+            "addBox(-4.05F, -10.00F, -4.05F",
+            "addBox(-4.15F, -10.10F, -4.15F",
+            "addBox(-4.05F, -10.00F, -4.05F",
+            "addBox(-4.08F, -10.10F, -4.08F",
+            "addBox(-4.38F, -9.60F, -4.38F",
+            "addBox(-4.28F, -9.70F, -4.28F",
+            "addBox(-4.35F, -9.65F, -4.35F",
+            "addBox(-4.25F, -9.95F, -4.25F",
+            "addBox(-4.22F, -9.65F, -4.22F",
+        ), "Continuous NPC brims and raised full hat crowns")
+        require(compat, (
+            'MOD_ID = "visceral"', "ModList.get().isLoaded",
+            "shouldDelegateNpcBodies()",
+        ), "Optional Visceral detection")
+        require(main_class, (
+            "onLegacyCorpseJoin(EntityJoinLevelEvent event)",
+            "VisceralCompat.shouldDelegateNpcBodies()",
+            "event.getEntity() instanceof HumanCorpseEntity",
+        ), "Legacy corpse suppression and death handoff")
+        require(npc, (
+            "VisceralCompat.shouldDelegateNpcBodies()",
+        ), "Sanitation AI respects delegated body ownership")
+
+        if png_size("src/main/resources/assets/huhumn/textures/models/armor/city_cap_layer_1.png") != (64, 32):
+            raise ValueError("City cap armor texture must remain 64x32")
+        if png_size("src/main/resources/assets/huhumn/textures/models/armor/gambler_hat_layer_1.png") != (128, 64):
+            raise ValueError("Gambler hat armor texture must remain 128x64")
+
+        if ru.get("item.huhumn.gambler_hat") != "Шляпа картёжника":
+            raise ValueError("Russian gambler-hat item name must be 'Шляпа картёжника'")
+        if ru.get("career.huhumn.headwear.gambler_hat") != "Шляпа картёжника":
+            raise ValueError("Russian dossier name must use 'Шляпа картёжника'")
+        if set(ru) != set(en):
+            raise ValueError("RU and EN localization keys differ")
+
+        print(
+            "Visual validation OK: 3D translucent glasses, hair hidden under hats, "
+            "reshaped player caps, 64x32/128x64 armor textures and optional Visceral body handoff."
+        )
+        return 0
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        print(f"Visual validation failed: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

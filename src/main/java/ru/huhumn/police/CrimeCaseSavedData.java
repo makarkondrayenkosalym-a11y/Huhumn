@@ -327,12 +327,16 @@ public final class CrimeCaseSavedData extends SavedData {
             for (int i = 0; i < witnessStatements.size(); i++) {
                 WitnessStatement existing = witnessStatements.get(i);
                 if (existing.uuid.equals(statement.uuid)) {
-                    WitnessStatement merged = new WitnessStatement(existing.uuid, existing.name,
-                            existing.identifiedSuspect || statement.identifiedSuspect,
-                            Math.max(existing.reliability, statement.reliability),
-                            Math.min(existing.recordedAt, statement.recordedAt));
-                    witnessStatements.set(i, merged);
-                    return false;
+                    boolean identified = existing.identifiedSuspect || statement.identifiedSuspect;
+                    int reliability = Math.max(existing.reliability, statement.reliability);
+                    long recordedAt = Math.min(existing.recordedAt, statement.recordedAt);
+                    boolean changed = identified != existing.identifiedSuspect
+                            || reliability != existing.reliability || recordedAt != existing.recordedAt;
+                    if (changed) {
+                        witnessStatements.set(i, new WitnessStatement(existing.uuid, existing.name,
+                                identified, reliability, recordedAt));
+                    }
+                    return changed;
                 }
             }
             if (witnessStatements.size() >= MAX_WITNESSES_PER_CASE) return false;

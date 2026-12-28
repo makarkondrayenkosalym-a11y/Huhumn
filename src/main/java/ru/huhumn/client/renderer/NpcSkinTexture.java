@@ -111,17 +111,34 @@ public final class NpcSkinTexture {
     private static ResourceLocation createHairTexture(HumanNpcEntity entity, String key) {
         int seed = entity.getAppearanceSeed();
         NpcAppearance appearance = entity.getAppearance();
-        int[] base = NpcAgeGroup.tintHair(HAIR[Math.floorMod(appearance.hairStyle() + seed / 17, HAIR.length)], seed);
-        int[] highlight = shade(base, 1.16F);
-        int[] mid = shade(base, 0.91F);
-        int[] shadow = shade(base, 0.68F);
+        int style = Math.floorMod(appearance.hairStyle(), NpcAppearance.HAIR_STYLES);
+        int[] base = NpcAgeGroup.tintHair(HAIR[Math.floorMod(style + seed / 17, HAIR.length)], seed);
+        int[] highlight = shade(base, 1.22F);
+        int[] mid = shade(base, 0.94F);
+        int[] shadow = shade(base, 0.70F);
+        int[] deep = shade(base, 0.52F);
         NativeImage image = new NativeImage(64, 64, true);
         for (int y = 0; y < 64; y++) {
             for (int x = 0; x < 64; x++) {
-                int strand = Math.floorMod(x + y / 3 + (seed >>> 4), 17);
+                int shifted = x + (seed >>> 4);
+                int flow = switch (style) {
+                    case 12 -> shifted + y * 2;       // ponytail: long vertical strands
+                    case 13 -> shifted * 2 + y;       // bun: curved, wrapped texture
+                    case 14 -> x / 2 + y / 2;         // curls: compact alternating clusters
+                    case 15 -> shifted + y * 3;       // braids: diagonal woven bands
+                    case 16 -> shifted + y / 2;       // bob: smooth hanging strands
+                    case 17 -> shifted * 2 + y;       // short crop: broken, angled tufts
+                    default -> shifted + y / 3;
+                };
+                int strand = Math.floorMod(flow, style == 14 ? 7 : style == 15 ? 9 : 13);
                 int grain = (x * 13 + y * 7 + (seed >>> 2)) & 15;
                 int[] color = base;
-                if (strand == 0 || grain == 0) color = highlight;
+                if (style == 14 && strand == 0) color = highlight;
+                else if (style == 14 && (strand == 3 || grain == 1)) color = deep;
+                else if (style == 15 && strand == 0) color = highlight;
+                else if (style == 15 && (strand == 4 || strand == 5)) color = shadow;
+                else if (style == 17 && (strand == 0 || grain == 0)) color = highlight;
+                else if (strand == 0 || grain == 0) color = highlight;
                 else if (strand == 1 || strand == 2 || grain == 1) color = shadow;
                 else if (grain == 2 || grain == 3) color = mid;
                 image.setPixelRGBA(x, y, rgba(color, 255));
@@ -193,6 +210,7 @@ public final class NpcSkinTexture {
         if (variant >= 25 && variant <= 27) drawNewHeadwearAtlas(image, variant, seed, cloth);
         boolean eyewear = variant == 9 || variant == 10 || entity.getAppearance().faceVariant() == 5;
         drawFaceAccessoryAtlas(image, eyewear, seed);
+        if (eyewear) drawGlassesLensAtlas(image, variant == 10, seed);
         // Wide crown boxes reach U=64..76. Continue the rear panel rather than sampling
         // neighbouring player-skin UVs, face pixels or transparent atlas edges.
         for (int y = 0; y < 32; y++) {
@@ -269,6 +287,26 @@ public final class NpcSkinTexture {
             rect128(img,91,98,1,14,shadow);
             rect128(img,100,98,2,2,new int[]{170,145,111});
             for (int x=82;x<108;x+=6) px(img,x,111,rgba(highlight,255));
+        }
+    }
+
+    /** Alpha-backed lens pixels for the matching 3D lens planes in NpcHairLayer. */
+    private static void drawGlassesLensAtlas(NativeImage img, boolean sunglasses, int seed) {
+        int[] tint = sunglasses ? new int[]{54, 80, 96} : new int[]{150, 190, 202};
+        int alpha = sunglasses ? 216 : 150;
+        for (int y = 32; y < 48; y++) {
+            for (int x = 112; x < 128; x++) {
+                int variation = ((x * 3 + y * 5 + (seed >>> 6)) & 7) == 0 ? 12 : 0;
+                img.setPixelRGBA(x, y, rgba(
+                        Math.min(255, tint[0] + variation),
+                        Math.min(255, tint[1] + variation),
+                        Math.min(255, tint[2] + variation), alpha));
+            }
+        }
+        // Thin reflective streaks, deliberately away from the frame edges.
+        for (int offset = 0; offset < 2; offset++) {
+            img.setPixelRGBA(114 + offset, 34, rgba(226, 239, 234, 230));
+            img.setPixelRGBA(122 + offset, 34, rgba(226, 239, 234, 230));
         }
     }
 
@@ -1014,14 +1052,9 @@ public final class NpcSkinTexture {
                 rect(img,48,12,8,3,straw);
                 rect(img,56,12,8,3,strawDark);
             }
-            case 9 -> { // clear lenses under the real 3D frames
-                rect(img,41,12,2,1,new int[]{145,181,190});
-                rect(img,45,12,2,1,new int[]{145,181,190});
-            }
-            case 10 -> { // tinted lenses under the real 3D frames
-                rect(img,41,12,2,2,new int[]{48,72,83});
-                rect(img,45,12,2,2,new int[]{48,72,83});
-                px(img,41,12,rgba(180,212,208,255));
+            case 9, 10 -> {
+                // Lenses are rendered as translucent 3D geometry aligned with the frame.
+                // Do not paint a second, flat lens on the outer skin UV.
             }
             case 11 -> { // fabric face covering; wraps around the cheek edge
                 int[] mask = new int[]{83,105,111};
@@ -1214,17 +1247,53 @@ public final class NpcSkinTexture {
     private static void drawFaceDetails(NativeImage img, int variant, int[] skin, int[] hair,
                                         boolean female, int seed) {
         int expression = Math.floorMod(variant, 10);
+        int faceShape = variant >= 10 && variant <= 15 ? variant - 9 : 0;
         int eyeStyle = Math.floorMod(seed >>> 12, 6);
         int[] iris = EYE_COLORS[Math.floorMod(seed >>> 3, EYE_COLORS.length)];
         int[] pupil = shade(iris, 0.48F);
         int[] sclera = new int[]{241, 231, 211};
         int[] brow = shade(hair, 0.82F);
+        int[] shadow = shade(skin, 0.76F);
+        int[] cheek = shade(skin, 1.08F);
         int[] lowerLid = shade(skin, 0.78F);
         int[] mouth = new int[]{115, 55, 55};
 
         // Vanilla's 8x8 face UV is tiny, so eyes use paired 2x2 pixel clusters rather than isolated dots.
         rect(img, 9, 10, 2, 1, brow);
         rect(img, 13, 10, 2, 1, brow);
+        switch (faceShape) {
+            case 1 -> { // round cheeks and a softer jaw
+                rect(img, 8, 13, 1, 2, cheek); rect(img, 15, 13, 1, 2, cheek);
+                px(img, 10, 14, rgba(shade(skin, .90F), 255));
+                px(img, 13, 14, rgba(shade(skin, .90F), 255));
+            }
+            case 2 -> { // longer, narrower lower face
+                rect(img, 8, 13, 1, 2, shadow); rect(img, 15, 13, 1, 2, shadow);
+                px(img, 11, 14, rgba(shade(skin, .92F), 255));
+                px(img, 12, 14, rgba(shade(skin, .92F), 255));
+            }
+            case 3 -> { // square jaw, slightly stronger cheek structure
+                rect(img, 8, 14, 1, 2, shadow); rect(img, 15, 14, 1, 2, shadow);
+                rect(img, 10, 14, 1, 1, shade(skin, 1.12F));
+                rect(img, 13, 14, 1, 1, shade(skin, 1.12F));
+            }
+            case 4 -> { // raised cheekbones and a subtle nose bridge
+                px(img, 9, 13, rgba(shade(skin, 1.13F), 255));
+                px(img, 14, 13, rgba(shade(skin, 1.13F), 255));
+                px(img, 12, 11, rgba(shade(skin, 1.12F), 255));
+            }
+            case 5 -> { // broad nose and fuller lower cheeks
+                rect(img, 11, 12, 2, 1, shade(skin, .82F));
+                px(img, 10, 14, rgba(cheek, 255));
+                px(img, 13, 14, rgba(cheek, 255));
+            }
+            case 6 -> { // angular cheek and narrow mouth area
+                px(img, 9, 14, rgba(shadow, 255));
+                px(img, 14, 14, rgba(shadow, 255));
+                rect(img, 11, 14, 2, 1, shade(skin, .88F));
+            }
+            default -> { }
+        }
         switch (expression) {
             case 1 -> { px(img, 9, 9, rgba(brow,255)); px(img, 14, 9, rgba(brow,255)); }
             case 2 -> { rect(img, 9, 11, 2, 1, shade(brow,.82F)); rect(img, 13, 11, 2, 1, shade(brow,.82F)); }
@@ -1270,7 +1339,7 @@ public final class NpcSkinTexture {
             }
         }
 
-        px(img,12,13,rgba(shade(skin,1.10F),255));
+        px(img,12,13,rgba(shade(skin, faceShape == 5 ? 1.16F : 1.10F),255));
         px(img,11,13,rgba(shade(skin,.92F),255));
         px(img,13,13,rgba(shade(skin,.88F),255));
 

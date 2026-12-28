@@ -40,39 +40,39 @@ public final class CityCapArmorModel extends HumanoidModel<LivingEntity> {
         root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.ZERO);
         root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.ZERO);
 
-        // Crown sits only 1.3 pixels down the head, not as a full cube around the skull.
+        // The crown finishes above the brow instead of extending halfway down the forehead.
         head.addOrReplaceChild("crown",
-                CubeListBuilder.create().texOffs(32, 0)
-                        .addBox(-3.85F, -9.15F, -3.85F, 7.7F, 2.4F, 7.7F,
+                CubeListBuilder.create().texOffs(30, 0)
+                        .addBox(-4.0F, -9.65F, -4.0F, 8.0F, 1.95F, 8.0F,
                                 new CubeDeformation(0.16F)),
                 PartPose.ZERO);
 
         // Three thin visor segments make the front brim slightly rounded instead of a box.
         head.addOrReplaceChild("visor_center",
                 CubeListBuilder.create().texOffs(0, 18)
-                        .addBox(-2.2F, -6.95F, -5.75F, 4.4F, 0.28F, 2.5F,
+                        .addBox(-2.2F, -7.52F, -5.78F, 4.4F, 0.28F, 2.52F,
                                 new CubeDeformation(0.06F)),
                 PartPose.ZERO);
         head.addOrReplaceChild("visor_left",
                 CubeListBuilder.create().texOffs(16, 18)
-                        .addBox(-4.3F, -6.82F, -5.45F, 2.3F, 0.25F, 2.05F,
+                        .addBox(-4.3F, -7.44F, -5.48F, 2.3F, 0.25F, 2.08F,
                                 new CubeDeformation(0.04F)),
                 PartPose.ZERO);
         head.addOrReplaceChild("visor_right",
                 CubeListBuilder.create().texOffs(26, 18)
-                        .addBox(2.0F, -6.82F, -5.45F, 2.3F, 0.25F, 2.05F,
+                        .addBox(2.0F, -7.44F, -5.48F, 2.3F, 0.25F, 2.08F,
                                 new CubeDeformation(0.04F)),
                 PartPose.ZERO);
         head.addOrReplaceChild("visor_underlay",
                 CubeListBuilder.create().texOffs(0, 24)
-                        .addBox(-4.3F, -6.64F, -5.42F, 8.6F, 0.10F, 2.05F,
+                        .addBox(-4.3F, -7.26F, -5.44F, 8.6F, 0.10F, 2.08F,
                                 CubeDeformation.NONE),
                 PartPose.ZERO);
 
         // Small fabric-covered top button and a restrained embroidered front badge.
         head.addOrReplaceChild("top_button",
                 CubeListBuilder.create().texOffs(40, 18)
-                        .addBox(-0.3F, -9.34F, -0.3F, 0.6F, 0.20F, 0.6F,
+                        .addBox(-0.34F, -9.83F, -0.34F, 0.68F, 0.20F, 0.68F,
                                 CubeDeformation.NONE),
                 PartPose.ZERO);
         head.addOrReplaceChild("front_badge",

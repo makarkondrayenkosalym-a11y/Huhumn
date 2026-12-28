@@ -628,6 +628,10 @@ REQUIRED_KEYS.update({
     "event.huhumn.police_case_opened",
     "event.huhumn.police_evidence_collected",
     "event.huhumn.police_cases_closed",
+    "command.huhumn.cases.witness_summary",
+    "command.huhumn.cases.witness_entry",
+    "command.huhumn.cases.witness_identified",
+    "command.huhumn.cases.witness_unidentified",
 })
 
 if __name__ == "__main__":

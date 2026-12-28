@@ -155,10 +155,38 @@ public final class NpcPortraitTexture {
 
     private static void drawFace(NativeImage img,int[] skin,int[] hair,int variant,boolean female,int seed) {
         int[] shadow=shade(skin,.76F), cheek=shade(skin,1.07F);
+        int faceShape=variant>=10&&variant<=15?variant-9:0;
         fill(img,18,21,22,31,shadow); fill(img,42,21,46,31,shadow);
         fill(img,20,17,44,40,skin); fill(img,21,18,43,38,skin);
         fill(img,20,23,22,29,cheek); fill(img,42,23,44,29,cheek);
         fill(img,22,35,42,39,shade(skin,.92F));
+        switch(faceShape) {
+            case 1 -> {
+                fill(img,19,27,22,32,cheek); fill(img,42,27,45,32,cheek);
+                fill(img,24,37,40,39,shade(skin,.90F));
+            }
+            case 2 -> {
+                fill(img,20,25,22,35,shadow); fill(img,42,25,44,35,shadow);
+                fill(img,27,37,37,40,shade(skin,.86F));
+            }
+            case 3 -> {
+                fill(img,19,32,23,37,shadow); fill(img,41,32,45,37,shadow);
+                fill(img,23,36,41,40,shade(skin,.82F));
+            }
+            case 4 -> {
+                fill(img,22,29,25,32,cheek); fill(img,39,29,42,32,cheek);
+                fill(img,31,29,33,34,shade(skin,1.12F));
+            }
+            case 5 -> {
+                fill(img,29,29,35,34,shade(skin,.82F));
+                fill(img,23,31,26,34,cheek); fill(img,38,31,41,34,cheek);
+            }
+            case 6 -> {
+                fill(img,21,30,24,36,shadow); fill(img,40,30,43,36,shadow);
+                fill(img,28,37,36,40,shade(skin,.86F));
+            }
+            default -> { }
+        }
 
         int[] iris=EYES[Math.floorMod(seed>>>3,EYES.length)];
         int[] pupil=shade(iris,.46F);
@@ -177,7 +205,7 @@ public final class NpcPortraitTexture {
         drawPortraitEye(img,24,25,iris,pupil,sclera,eyeStyle);
         drawPortraitEye(img,34,25,iris,pupil,sclera,eyeStyle);
 
-        fill(img,30,30,34,34,shade(skin,1.08F));
+        fill(img,30,30,34,34,shade(skin,faceShape==5?1.14F:1.08F));
         pixel(img,31,32,rgba(shade(skin,.78F),255));
         switch(Math.floorMod(variant,10)) {
             case 1,5,6 -> { fill(img,29,35,35,36,new int[]{150,76,76}); pixel(img,34,34,rgba(new int[]{150,76,76},255)); }

@@ -52,6 +52,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import ru.huhumn.Huhumn;
+import ru.huhumn.compat.VisceralCompat;
 import ru.huhumn.career.CareerManager;
 import ru.huhumn.career.CareerProgression;
 import ru.huhumn.population.UrbanPopulationManager;
@@ -1743,7 +1744,10 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     public boolean isSanitationWorker() {
-        return !isPoliceOfficer() && Math.floorMod(getAppearanceSeed() >>> 7, 100) < 3;
+        // This worker only cleans Huhumn's legacy static bodies. Visceral owns the
+        // physical body lifecycle when present, so spawning a second cleanup system is pointless.
+        return !VisceralCompat.shouldDelegateNpcBodies()
+                && !isPoliceOfficer() && Math.floorMod(getAppearanceSeed() >>> 7, 100) < 3;
     }
 
     public boolean isCorpse() { return false; }

@@ -445,6 +445,8 @@ def main() -> int:
             "extendedHeadwearRoll < 7", "headwear = 14 + wardrobe.nextInt(10)",
             "HAIR_STYLES = 18", "int extendedHairRoll = wardrobe.nextInt(100)",
             "extendedHairRoll < 24", "hair = 12 + wardrobe.nextInt(6)",
+            "int extendedFaceRoll = wardrobe.nextInt(100)",
+            "extendedFaceRoll < 30", "face = 10 + wardrobe.nextInt(6)",
         ), "64 seed-derived outfits and 27 deterministic headwear IDs")
         require(npc_hair_layer, (
             "beret_crown", "fedora_crown", "newsboy_crown", "ushanka_left_flap",
@@ -468,8 +470,8 @@ def main() -> int:
         headwear_boxes = re.findall(
             r'headwear\.addOrReplaceChild\("([^"]+)",\s*CubeListBuilder\.create\(\)\.texOffs\((\d+),\s*(\d+)\)\s*\.addBox\((?:[^,]+,\s*){3}([\d.]+)F,\s*([\d.]+)F,\s*([\d.]+)F',
             npc_hair_layer)
-        if len(headwear_boxes) != 88:
-            raise ValueError(f"Expected 88 headwear geometry parts, found {len(headwear_boxes)}")
+        if len(headwear_boxes) != 79:
+            raise ValueError(f"Expected 79 headwear geometry parts, found {len(headwear_boxes)}")
         headwear_uv_extents = [
             (name, int(u) + 2 * (float(width) + float(depth)),
              int(v) + 2 * (float(height) + float(depth)))

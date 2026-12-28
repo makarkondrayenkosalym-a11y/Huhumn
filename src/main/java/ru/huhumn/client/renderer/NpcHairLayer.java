@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import ru.huhumn.entity.HumanNpcEntity;
 
 /** Adds lightweight, seed-selected 3D hair shapes on top of the generated skin. */
@@ -25,13 +26,11 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
             "sunhat_front", "sunhat_back", "sunhat_left", "sunhat_right",
             "beanie_pompom", "headphones_left", "headphones_right",
             "beret_crown", "beret_band", "beret_button",
-            "fedora_crown", "fedora_band", "fedora_brim_front", "fedora_brim_back",
-            "fedora_brim_left", "fedora_brim_right",
+            "fedora_crown", "fedora_band", "fedora_brim",
             "newsboy_crown", "newsboy_peak", "newsboy_button",
             "ushanka_crown", "ushanka_left_flap", "ushanka_right_flap",
             "ushanka_left_ear", "ushanka_right_ear",
-            "cowboy_crown", "cowboy_band", "cowboy_brim_front", "cowboy_brim_back",
-            "cowboy_brim_left", "cowboy_brim_right",
+            "cowboy_crown", "cowboy_band", "cowboy_brim",
             "trucker_crown", "trucker_bill", "trucker_mesh_back",
             "cycling_shell", "cycling_brow", "cycling_vent_left", "cycling_vent_center", "cycling_vent_right",
             "dock_beanie_crown", "dock_beanie_cuff",
@@ -43,8 +42,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
             "glasses_right_top", "glasses_right_bottom", "glasses_right_outer", "glasses_right_inner",
             "glasses_bridge", "glasses_temple_left", "glasses_temple_right", "earring_left", "earring_right",
             "trilby_crown", "trilby_band", "trilby_peak",
-            "bowler_crown", "bowler_band", "bowler_brim_front", "bowler_brim_back",
-            "bowler_brim_left", "bowler_brim_right"
+            "bowler_crown", "bowler_band", "bowler_brim"
     };
 
     private static final String[] PONYTAIL_PARTS = {
@@ -72,12 +70,14 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
 
     private final ModelPart hair;
     private final ModelPart headwear;
+    private final ModelPart glassesLenses;
 
     public NpcHairLayer(RenderLayerParent<HumanNpcEntity, PlayerModel<HumanNpcEntity>> parent,
                         ModelPart hairRoot, ModelPart headwearRoot) {
         super(parent);
         this.hair = hairRoot.getChild("hair");
         this.headwear = headwearRoot.getChild("headwear");
+        this.glassesLenses = headwearRoot.getChild("glasses_lenses");
     }
 
     public static LayerDefinition createHairLayer() {
@@ -177,6 +177,16 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition headwear = mesh.getRoot().addOrReplaceChild(
                 "headwear", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition glassesLenses = mesh.getRoot().addOrReplaceChild(
+                "glasses_lenses", CubeListBuilder.create(), PartPose.ZERO);
+        glassesLenses.addOrReplaceChild("left_lens",
+                CubeListBuilder.create().texOffs(112, 32)
+                        .addBox(-3.28F, -4.84F, -4.26F, 2.50F, 1.22F, 0.04F, CubeDeformation.NONE),
+                PartPose.ZERO);
+        glassesLenses.addOrReplaceChild("right_lens",
+                CubeListBuilder.create().texOffs(112, 32)
+                        .addBox(0.78F, -4.84F, -4.26F, 2.50F, 1.22F, 0.04F, CubeDeformation.NONE),
+                PartPose.ZERO);
         // Add-ons sit on the outer skin head layer. The crown and colour/pattern are
         // painted into the dedicated head-overlay UV by NpcSkinTexture.
         headwear.addOrReplaceChild("baseball_bill",
@@ -252,50 +262,39 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(3.90F, -6.2F, -0.8F, 1.0F, 2.4F, 1.6F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Beret: low, softly sloped crown, stitched band and side button.
+        // Beret: lifted, softly sloped crown, stitched band and side button.
         headwear.addOrReplaceChild("beret_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-4.45F, -8.28F, -4.45F, 8.9F, 1.95F, 8.9F, new CubeDeformation(0.22F)),
+                        .addBox(-4.55F, -10.25F, -4.55F, 9.10F, 2.70F, 9.10F, new CubeDeformation(0.20F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("beret_band",
                 CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-4.32F, -7.12F, -4.32F, 8.64F, 0.44F, 8.64F, new CubeDeformation(0.07F)),
+                        .addBox(-4.45F, -8.05F, -4.45F, 8.90F, 0.52F, 8.90F, new CubeDeformation(0.07F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("beret_button",
                 CubeListBuilder.create().texOffs(44, 1)
-                        .addBox(-0.4F, -8.52F, -0.4F, 0.8F, 0.38F, 0.8F, CubeDeformation.NONE),
+                        .addBox(-0.4F, -10.52F, -0.4F, 0.8F, 0.38F, 0.8F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Fedora: pinched crown with a full wraparound brim and ribbon.
+        // Fedora: lifted pinched crown with a continuous wraparound brim and ribbon.
         headwear.addOrReplaceChild("fedora_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-3.2F, -9.58F, -3.2F, 6.4F, 2.75F, 6.4F, new CubeDeformation(0.08F)),
+                        .addBox(-4.15F, -10.25F, -4.15F, 8.30F, 2.75F, 8.30F, new CubeDeformation(0.12F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("fedora_band",
                 CubeListBuilder.create().texOffs(40, 8)
-                        .addBox(-3.27F, -7.25F, -3.27F, 6.54F, 0.42F, 6.54F, new CubeDeformation(0.04F)),
+                        .addBox(-4.35F, -8.03F, -4.35F, 8.70F, 0.50F, 8.70F, new CubeDeformation(0.04F)),
                 PartPose.ZERO);
-        headwear.addOrReplaceChild("fedora_brim_front",
+        headwear.addOrReplaceChild("fedora_brim",
                 CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-5.0F, -7.0F, -5.15F, 10.0F, 0.42F, 1.45F, CubeDeformation.NONE),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("fedora_brim_back",
-                CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-5.0F, -7.0F, 3.70F, 10.0F, 0.42F, 1.45F, CubeDeformation.NONE),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("fedora_brim_left",
-                CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-5.15F, -7.0F, -3.70F, 1.45F, 0.42F, 7.40F, CubeDeformation.NONE),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("fedora_brim_right",
-                CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(3.70F, -7.0F, -3.70F, 1.45F, 0.42F, 7.40F, CubeDeformation.NONE),
+                        .addBox(-5.05F, -7.62F, -5.05F, 10.10F, 0.36F, 10.10F,
+                                new CubeDeformation(0.03F)),
                 PartPose.ZERO);
 
         // Newsboy cap: rounded eight-panel crown and a short front peak.
         headwear.addOrReplaceChild("newsboy_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-4.38F, -8.52F, -4.38F, 8.76F, 2.10F, 8.76F, new CubeDeformation(0.18F)),
+                        .addBox(-4.38F, -9.60F, -4.38F, 8.76F, 2.10F, 8.76F, new CubeDeformation(0.18F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("newsboy_peak",
                 CubeListBuilder.create().texOffs(32, 8)
@@ -303,13 +302,13 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                 PartPose.ZERO);
         headwear.addOrReplaceChild("newsboy_button",
                 CubeListBuilder.create().texOffs(44, 1)
-                        .addBox(-0.42F, -8.73F, -0.42F, 0.84F, 0.32F, 0.84F, CubeDeformation.NONE),
+                        .addBox(-0.42F, -9.78F, -0.42F, 0.84F, 0.32F, 0.84F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
         // Ushanka: padded crown plus two long, visible ear flaps and end tabs.
         headwear.addOrReplaceChild("ushanka_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-4.28F, -8.36F, -4.28F, 8.56F, 2.16F, 8.56F, new CubeDeformation(0.12F)),
+                        .addBox(-4.28F, -9.70F, -4.28F, 8.56F, 2.35F, 8.56F, new CubeDeformation(0.12F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("ushanka_left_flap",
                 CubeListBuilder.create().texOffs(32, 8)
@@ -328,36 +327,25 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                         .addBox(3.35F, -4.3F, -4.65F, 1.0F, 0.9F, 0.5F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
-        // Cowboy hat: high crown, contrasting band and wide four-sided brim.
+        // Cowboy hat: raised crown, contrasting band and continuous wide brim.
         headwear.addOrReplaceChild("cowboy_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-3.22F, -9.38F, -3.2F, 6.44F, 2.48F, 6.4F, new CubeDeformation(0.08F)),
+                        .addBox(-4.20F, -10.25F, -4.20F, 8.40F, 2.80F, 8.40F, new CubeDeformation(0.10F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("cowboy_band",
                 CubeListBuilder.create().texOffs(40, 8)
-                        .addBox(-3.28F, -7.42F, -3.28F, 6.56F, 0.38F, 6.56F, CubeDeformation.NONE),
+                        .addBox(-4.35F, -8.00F, -4.35F, 8.70F, 0.50F, 8.70F, CubeDeformation.NONE),
                 PartPose.ZERO);
-        headwear.addOrReplaceChild("cowboy_brim_front",
+        headwear.addOrReplaceChild("cowboy_brim",
                 CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-5.25F, -7.05F, -5.18F, 10.5F, 0.38F, 1.65F, CubeDeformation.NONE),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("cowboy_brim_back",
-                CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-5.25F, -7.05F, 3.53F, 10.5F, 0.38F, 1.65F, CubeDeformation.NONE),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("cowboy_brim_left",
-                CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-5.18F, -7.55F, -3.55F, 1.65F, 0.8F, 7.1F, CubeDeformation.NONE),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("cowboy_brim_right",
-                CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(3.53F, -7.55F, -3.55F, 1.65F, 0.8F, 7.1F, CubeDeformation.NONE),
+                        .addBox(-5.24F, -7.62F, -5.24F, 10.48F, 0.42F, 10.48F,
+                                new CubeDeformation(0.04F)),
                 PartPose.ZERO);
 
         // Trucker cap: solid front crown, mesh rear and long curved bill.
         headwear.addOrReplaceChild("trucker_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-4.35F, -8.32F, -4.35F, 8.7F, 2.12F, 8.7F, new CubeDeformation(0.12F)),
+                        .addBox(-4.35F, -9.65F, -4.35F, 8.7F, 2.15F, 8.7F, new CubeDeformation(0.12F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("trucker_bill",
                 CubeListBuilder.create().texOffs(32, 8)
@@ -393,11 +381,11 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         // Short dockworker beanie with a clearly modelled folded cuff.
         headwear.addOrReplaceChild("dock_beanie_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-4.25F, -8.18F, -4.25F, 8.5F, 2.0F, 8.5F, new CubeDeformation(0.08F)),
+                        .addBox(-4.25F, -9.95F, -4.25F, 8.5F, 2.45F, 8.5F, new CubeDeformation(0.08F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("dock_beanie_cuff",
                 CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-4.48F, -7.10F, -4.48F, 8.96F, 0.82F, 8.96F, new CubeDeformation(0.06F)),
+                        .addBox(-4.48F, -8.05F, -4.48F, 8.96F, 0.55F, 8.96F, new CubeDeformation(0.06F)),
                 PartPose.ZERO);
 
         // Sports visor: separate sweatband and extended shade.
@@ -413,11 +401,11 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         // Chef toque: pleated tall crown, firm sweatband and two raised pleats.
         headwear.addOrReplaceChild("chef_toque_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-3.75F, -10.58F, -3.75F, 7.5F, 3.65F, 7.5F, new CubeDeformation(0.24F)),
+                        .addBox(-4.22F, -10.58F, -4.22F, 8.44F, 3.65F, 8.44F, new CubeDeformation(0.24F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("chef_toque_band",
                 CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-3.95F, -7.15F, -3.95F, 7.9F, 0.56F, 7.9F, CubeDeformation.NONE),
+                        .addBox(-4.36F, -7.42F, -4.36F, 8.72F, 0.56F, 8.72F, CubeDeformation.NONE),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("chef_toque_pleat_left",
                 CubeListBuilder.create().texOffs(40, 0)
@@ -431,33 +419,33 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         // Police/OVD peaked cap: structured crown, service band, short visor and cockade.
         headwear.addOrReplaceChild("police_cap_crown",
                 CubeListBuilder.create().texOffs(40, 0)
-                        .addBox(-4.22F, -8.34F, -4.22F, 8.44F, 1.9F, 8.44F, new CubeDeformation(0.10F)),
+                        .addBox(-4.22F, -9.65F, -4.22F, 8.44F, 2.15F, 8.44F, new CubeDeformation(0.10F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("police_cap_band",
                 CubeListBuilder.create().texOffs(40, 8)
-                        .addBox(-4.38F, -7.15F, -4.38F, 8.76F, 0.62F, 8.76F, CubeDeformation.NONE),
+                        .addBox(-4.38F, -8.05F, -4.38F, 8.76F, 0.55F, 8.76F, CubeDeformation.NONE),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("police_cap_peak",
                 CubeListBuilder.create().texOffs(32, 8)
-                        .addBox(-4.55F, -6.72F, -5.12F, 9.1F, 0.38F, 1.82F, CubeDeformation.NONE),
+                        .addBox(-4.55F, -7.52F, -5.12F, 9.1F, 0.38F, 1.82F, CubeDeformation.NONE),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("police_cap_badge",
                 CubeListBuilder.create().texOffs(40, 8)
-                        .addBox(-0.58F, -7.84F, -4.61F, 1.16F, 0.9F, 0.28F, CubeDeformation.NONE),
+                        .addBox(-0.58F, -8.10F, -4.61F, 1.16F, 0.9F, 0.28F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
         // Gambler's wide-brim hat: tapered crown, ribbon, four-part brim and feather.
         headwear.addOrReplaceChild("gambler_crown",
                 CubeListBuilder.create().texOffs(80, 0)
-                        .addBox(-3.7F, -8.62F, -3.7F, 7.4F, 2.25F, 7.4F,
+                        .addBox(-4.05F, -10.00F, -4.05F, 8.10F, 2.40F, 8.10F,
                                 new CubeDeformation(0.08F)), PartPose.ZERO);
         headwear.addOrReplaceChild("gambler_band",
                 CubeListBuilder.create().texOffs(80, 48)
-                        .addBox(-3.82F, -7.15F, -3.82F, 7.64F, 0.56F, 7.64F,
+                        .addBox(-4.18F, -8.00F, -4.18F, 8.36F, 0.52F, 8.36F,
                                 CubeDeformation.NONE), PartPose.ZERO);
         headwear.addOrReplaceChild("gambler_brim",
                 CubeListBuilder.create().texOffs(80, 72)
-                        .addBox(-5.12F, -6.92F, -5.12F, 10.24F, 0.30F, 10.24F,
+                        .addBox(-5.12F, -7.78F, -5.12F, 10.24F, 0.30F, 10.24F,
                                 new CubeDeformation(0.04F)), PartPose.ZERO);
         headwear.addOrReplaceChild("gambler_feather_stem",
                 CubeListBuilder.create().texOffs(112, 48)
@@ -469,7 +457,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
                                 new CubeDeformation(0.04F)),
                 PartPose.offsetAndRotation(0, 0, 0, 0.0F, 0.0F, -0.25F));
 
-        // Thin real geometry for eyeglass rims; lens tint remains on the face overlay.
+        // The frame and lens are separate depth layers, but share the same 3D head transform.
         headwear.addOrReplaceChild("glasses_left_top", CubeListBuilder.create().texOffs(112, 0)
                 .addBox(-3.55F,-5.05F,-4.30F,3.05F,0.20F,0.16F,CubeDeformation.NONE),PartPose.ZERO);
         headwear.addOrReplaceChild("glasses_left_bottom", CubeListBuilder.create().texOffs(112, 0)
@@ -501,41 +489,30 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         // Trilby: compact pinched crown with a short, sharply defined front brim.
         headwear.addOrReplaceChild("trilby_crown",
                 CubeListBuilder.create().texOffs(80, 64)
-                        .addBox(-3.5F, -8.45F, -3.5F, 7.0F, 2.0F, 7.0F, new CubeDeformation(0.12F)),
+                        .addBox(-4.08F, -10.10F, -4.08F, 8.16F, 2.70F, 8.16F, new CubeDeformation(0.08F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("trilby_band",
-                CubeListBuilder.create().texOffs(96, 64)
-                        .addBox(-3.62F, -7.0F, -3.62F, 7.24F, 0.45F, 7.24F, CubeDeformation.NONE),
+                CubeListBuilder.create().texOffs(94, 64)
+                        .addBox(-4.22F, -8.00F, -4.22F, 8.44F, 0.50F, 8.44F, CubeDeformation.NONE),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("trilby_peak",
                 CubeListBuilder.create().texOffs(80, 88)
-                        .addBox(-4.0F, -6.88F, -5.12F, 8.0F, 0.26F, 1.62F, new CubeDeformation(0.03F)),
+                        .addBox(-4.4F, -7.62F, -5.25F, 8.8F, 0.30F, 1.72F, new CubeDeformation(0.03F)),
                 PartPose.ZERO);
 
-        // Bowler: softly rounded crown with a compact four-panel brim.
+        // Bowler: raised rounded crown with a continuous compact brim.
         headwear.addOrReplaceChild("bowler_crown",
                 CubeListBuilder.create().texOffs(80, 96)
-                        .addBox(-4.0F, -8.55F, -4.0F, 8.0F, 2.05F, 8.0F, new CubeDeformation(0.72F)),
+                        .addBox(-4.15F, -10.10F, -4.15F, 8.30F, 2.75F, 8.30F, new CubeDeformation(0.45F)),
                 PartPose.ZERO);
         headwear.addOrReplaceChild("bowler_band",
-                CubeListBuilder.create().texOffs(96, 96)
-                        .addBox(-3.88F, -7.08F, -3.88F, 7.76F, 0.44F, 7.76F, CubeDeformation.NONE),
+                CubeListBuilder.create().texOffs(94, 96)
+                        .addBox(-4.25F, -8.00F, -4.25F, 8.50F, 0.50F, 8.50F, CubeDeformation.NONE),
                 PartPose.ZERO);
-        headwear.addOrReplaceChild("bowler_brim_front",
+        headwear.addOrReplaceChild("bowler_brim",
                 CubeListBuilder.create().texOffs(80, 104)
-                        .addBox(-4.65F, -6.92F, -5.52F, 9.3F, 0.24F, 1.9F, new CubeDeformation(0.03F)),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("bowler_brim_back",
-                CubeListBuilder.create().texOffs(80, 104)
-                        .addBox(-4.65F, -6.92F, 3.62F, 9.3F, 0.24F, 1.9F, new CubeDeformation(0.03F)),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("bowler_brim_left",
-                CubeListBuilder.create().texOffs(104, 104)
-                        .addBox(-5.52F, -6.92F, -3.62F, 1.9F, 0.24F, 7.24F, new CubeDeformation(0.03F)),
-                PartPose.ZERO);
-        headwear.addOrReplaceChild("bowler_brim_right",
-                CubeListBuilder.create().texOffs(104, 104)
-                        .addBox(3.62F, -6.92F, -3.62F, 1.9F, 0.24F, 7.24F, new CubeDeformation(0.03F)),
+                        .addBox(-4.85F, -7.52F, -4.85F, 9.70F, 0.28F, 9.70F,
+                                new CubeDeformation(0.03F)),
                 PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 128, 128);
@@ -557,6 +534,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
 
         this.hair.copyFrom(getParentModel().head);
         this.headwear.copyFrom(getParentModel().head);
+        this.glassesLenses.copyFrom(getParentModel().head);
         setVisible("cap", false);
         setVisible("fringe_left", false);
         setVisible("fringe_right", false);
@@ -571,19 +549,19 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         switch (hairStyle) {
             case 1 -> setVisible("fringe_left", !wearingHat && !hood);
             case 2 -> setVisible("fringe_right", !wearingHat && !hood);
-            case 3 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood); setVisible("back_long", !hood); }
+            case 3 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood && !wearingHat); setVisible("back_long", !hood && !wearingHat); }
             case 5 -> setVisible("fringe_center", !wearingHat && !hood);
             case 6 -> setVisible("fringe_full", !wearingHat && !hood);
             case 7 -> { setVisible("fringe_left", !wearingHat && !hood); setVisible("fringe_right", !wearingHat && !hood); }
-            case 8 -> { setSides(!hood); setVisible("back_long", !hood); }
-            case 9 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood); setVisible("back_long", !hood); }
+            case 8 -> { setSides(!hood && !wearingHat); setVisible("back_long", !hood && !wearingHat); }
+            case 9 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood && !wearingHat); setVisible("back_long", !hood && !wearingHat); }
             case 10 -> { setVisible("fringe_center", !wearingHat && !hood); setVisible("mohawk", !wearingHat && !hood); }
-            case 11 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood); }
+            case 11 -> { setVisible("fringe_full", !wearingHat && !hood); setSides(!hood && !wearingHat); }
             case 12 -> {
                 setVisible("fringe_left", !wearingHat && !hood);
                 setSides(!hood && !wearingHat);
                 for (String part : PONYTAIL_PARTS) {
-                    setHairPart(part, !hood && headwearStyle != 23);
+                    setHairPart(part, !hood && !wearingHat && headwearStyle != 23);
                 }
             }
             case 13 -> {
@@ -600,7 +578,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
             case 15 -> {
                 setVisible("fringe_center", !wearingHat && !hood);
                 setSides(!hood && !wearingHat);
-                for (String part : BRAID_PARTS) setHairPart(part,!hood);
+                for (String part : BRAID_PARTS) setHairPart(part,!hood && !wearingHat);
             }
             case 16 -> {
                 setVisible("fringe_left", !wearingHat && !hood);
@@ -649,13 +627,13 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         boolean beret = wearingHat && headwearStyle == 14;
         for (String part : new String[]{"beret_crown","beret_band","beret_button"}) setHeadwearPart(part, beret);
         boolean fedora = wearingHat && headwearStyle == 15;
-        for (String part : new String[]{"fedora_crown","fedora_band","fedora_brim_front","fedora_brim_back","fedora_brim_left","fedora_brim_right"}) setHeadwearPart(part, fedora);
+        for (String part : new String[]{"fedora_crown","fedora_band","fedora_brim"}) setHeadwearPart(part, fedora);
         boolean newsboy = wearingHat && headwearStyle == 16;
         for (String part : new String[]{"newsboy_crown","newsboy_peak","newsboy_button"}) setHeadwearPart(part, newsboy);
         boolean ushanka = wearingHat && headwearStyle == 17;
         for (String part : new String[]{"ushanka_crown","ushanka_left_flap","ushanka_right_flap","ushanka_left_ear","ushanka_right_ear"}) setHeadwearPart(part, ushanka);
         boolean cowboy = wearingHat && headwearStyle == 18;
-        for (String part : new String[]{"cowboy_crown","cowboy_band","cowboy_brim_front","cowboy_brim_back","cowboy_brim_left","cowboy_brim_right"}) setHeadwearPart(part, cowboy);
+        for (String part : new String[]{"cowboy_crown","cowboy_band","cowboy_brim"}) setHeadwearPart(part, cowboy);
         boolean trucker = wearingHat && headwearStyle == 19;
         for (String part : new String[]{"trucker_crown","trucker_bill","trucker_mesh_back"}) setHeadwearPart(part, trucker);
         boolean cycling = wearingHat && headwearStyle == 20;
@@ -675,6 +653,7 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         for (String part : new String[]{"glasses_left_top","glasses_left_bottom","glasses_left_outer","glasses_left_inner",
                 "glasses_right_top","glasses_right_bottom","glasses_right_outer","glasses_right_inner",
                 "glasses_bridge","glasses_temple_left","glasses_temple_right"}) setHeadwearPart(part, glasses);
+        this.glassesLenses.visible = glasses;
 
         boolean earrings = !entity.isPoliceOfficer()
                 && Math.floorMod(entity.getAppearanceSeed() >>> 24, 100) < 8;
@@ -683,13 +662,18 @@ public final class NpcHairLayer extends RenderLayer<HumanNpcEntity, PlayerModel<
         boolean trilby = wearingHat && headwearStyle == 26;
         for (String part : new String[]{"trilby_crown","trilby_band","trilby_peak"}) setHeadwearPart(part, trilby);
         boolean bowler = wearingHat && headwearStyle == 27;
-        for (String part : new String[]{"bowler_crown","bowler_band","bowler_brim_front","bowler_brim_back",
-                "bowler_brim_left","bowler_brim_right"}) setHeadwearPart(part, bowler);
+        for (String part : new String[]{"bowler_crown","bowler_band","bowler_brim"}) setHeadwearPart(part, bowler);
 
         boolean policeCap = entity.isPoliceOfficer();
         for (String part : new String[]{"police_cap_crown","police_cap_band","police_cap_peak","police_cap_badge"}) setHeadwearPart(part, policeCap);
+        ResourceLocation headwearTexture = NpcSkinTexture.getHeadwearTexture(entity);
         this.headwear.render(poseStack,
-                buffer.getBuffer(RenderType.entityCutoutNoCull(NpcSkinTexture.getHeadwearTexture(entity))),
+                buffer.getBuffer(RenderType.entityCutoutNoCull(headwearTexture)),
+                packedLight, OverlayTexture.NO_OVERLAY);
+        // The translucent lens plane sits just behind the metal frame, preventing the old
+        // skin-overlay lens pixels from appearing detached from the 3D rims.
+        this.glassesLenses.render(poseStack,
+                buffer.getBuffer(RenderType.entityTranslucent(headwearTexture)),
                 packedLight, OverlayTexture.NO_OVERLAY);
     }
 

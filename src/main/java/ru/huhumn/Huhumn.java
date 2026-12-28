@@ -27,6 +27,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -38,6 +39,7 @@ import ru.huhumn.population.UrbanPopulationManager;
 import ru.huhumn.police.PoliceManager;
 import ru.huhumn.police.CrimeCaseSavedData;
 import ru.huhumn.compat.TaCZCompat;
+import ru.huhumn.compat.VisceralCompat;
 import ru.huhumn.combat.GunfireReactionManager;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -396,6 +398,18 @@ public class Huhumn {
                         }))));
     }
 
+    /**
+     * Old Huhumn static bodies may be present in saves created before the Visceral bridge.
+     * With Visceral installed, they are hidden so they cannot float beside its real ragdoll.
+     */
+    @SubscribeEvent
+    public void onLegacyCorpseJoin(EntityJoinLevelEvent event) {
+        if (VisceralCompat.shouldDelegateNpcBodies()
+                && event.getEntity() instanceof HumanCorpseEntity) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
         CareerManager.copyOnClone(event.getOriginal(), event.getEntity());
@@ -468,12 +482,17 @@ public class Huhumn {
             attacker = null;
         }
 
-        HumanCorpseEntity body = Huhumn.HUMAN_CORPSE.get().create(level);
-        if (body != null) {
-            body.copyIdentityFrom(deceased);
-            body.moveTo(deceased.getX(), deceased.getY(), deceased.getZ(), deceased.getYRot(), 0.0F);
-            body.setDeltaMovement(0.0D, 0.0D, 0.0D);
-            if (!level.addFreshEntity(body)) body = null;
+        // Visceral already creates the physics body for this death. Do not layer a second
+        // stationary Huhumn entity over it; keep the old fallback only without that mod.
+        HumanCorpseEntity body = null;
+        if (!VisceralCompat.shouldDelegateNpcBodies()) {
+            body = Huhumn.HUMAN_CORPSE.get().create(level);
+            if (body != null) {
+                body.copyIdentityFrom(deceased);
+                body.moveTo(deceased.getX(), deceased.getY(), deceased.getZ(), deceased.getYRot(), 0.0F);
+                body.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                if (!level.addFreshEntity(body)) body = null;
+            }
         }
 
         // The entire local crowd hears/sees the fatal incident and runs. Direct sight of
