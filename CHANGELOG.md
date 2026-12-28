@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.66.0 — 3D footwear on persistent corpses
+
+- Generalized `NpcFootwearLayer` to `NpcFootwearLayer<T extends HumanNpcEntity>`, retaining one implementation for the living NPC renderer and the `HumanCorpseEntity` renderer.
+- Attached the existing footwear layer to `HumanCorpseRenderer`, reusing the already-registered client model layer, existing five shoe styles, deterministic outfit/seed selection and bounded material atlas. No second appearance roll or separate corpse texture cache is introduced.
+- Both shoes copy their matching parent-model leg transform. On a persistent Huhumn corpse, the same footwear now follows the settled corpse leg pose; on a living resident it continues to follow the normal animated leg pose.
+- The corpse inherits its source resident's identity, so the shoe style is preserved across the resident-to-corpse handoff. This change only covers Huhumn's own persistent corpse renderer; Visceral's separately managed ragdoll renderer is not modified.
+- No new items, blocks, PNG assets, model-layer IDs, NBT fields, persistence migrations, packet layouts, network protocol changes, required dependencies, appearance rolls or saved appearance IDs. Protocol remains **8**.
+- Updated the version assertions in career, population and social-life regression validators for 0.66.0.
+- **Verified:** GitHub Actions run **#549** (ID `52358033391`), tested main commit `f327d554fb431f998bd7078b4c2bf8e556d43872` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18077695127`: `huhumn-0.66.0.jar`, **399,887 bytes**, SHA-256 `9219e620073f8fafec79648d40c2b83abbf09d5366ee85f6317ef5029614bb85`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** compare the living resident and its corpse in the actual client, ensuring shoe style identity is preserved and both shoe groups align with the corpse's prone legs. CI compiles and starts a dedicated server but cannot render the corpse model.
+
 ## 0.65.0 — Seed-stable 3D footwear
 
 - Added a client-only `NpcFootwearLayer` with separate right/left shoe models. Each group copies its corresponding animated `PlayerModel` leg transform, so footwear follows walk/sprint cycles, sitting, recoil, knockdown and recovery.
