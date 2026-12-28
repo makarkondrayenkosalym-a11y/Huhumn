@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.67.0 — Sculpted hairstyles and higher-detail hair materials
+
+- Replaced most of the shared 8×8 hair colour patch with a dedicated 128×128 dynamic atlas. Sixteen 32×32 material panels provide independent directional strand flow for crown, fringe, temples, nape, curls, braids and tied styles.
+- Improved the procedural material with connected highlights, layered mid-tones and deeper strand shadows. Curls retain compact clumps, braids have diagonal woven crossings, buns have curved wrap flow, short crops have angled tufts, and long cuts use gently bent parallel strands. No random pixel speckle is added.
+- Added a rounded two-stage crown, three separate curved forelocks, upper/lower locks on both temples and three distinct rear/nape locks. Their shapes overlap the head slightly to create a continuous hair silhouette rather than a flat sheet.
+- Replaced the old single-cube side tabs with the new sculpted temple locks. Existing ponytail, bun, afro/curl, braid, bob and crop pieces now use separate atlas islands instead of sharing the same small UV area.
+- Preserved all 18 saved hairstyle values, the appearance seed order, age tinting, headwear choices and outfit identity. No new appearance rolls, saved IDs, NBT fields, persistence migrations, packet layouts, network protocol changes, required dependencies, items or blocks. Protocol remains **8**.
+- **Verified:** GitHub Actions run **#553** (ID `52367561758`), tested main commit `9bbddeedfd1416c53cb97ed70a6fb3aed144a61e` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18080906890`: `huhumn-0.67.0.jar`, **401,608 bytes**, SHA-256 `508db4de73032abceaf5a06deb9a0be5d0577c351e35e77d8b3b73e6c15de700`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** review every hairstyle and hair colour in the actual client from front/profile/rear/above; check temple and nape coverage, crown proportions, clipping with hats/hoods and texture orientation. CI builds the mod and starts a dedicated server but cannot render the client.
+
 ## 0.66.0 — 3D footwear on persistent corpses
 
 - Generalized `NpcFootwearLayer` to `NpcFootwearLayer<T extends HumanNpcEntity>`, retaining one implementation for the living NPC renderer and the `HumanCorpseEntity` renderer.

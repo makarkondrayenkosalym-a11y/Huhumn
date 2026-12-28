@@ -1,16 +1,24 @@
-## Current release: 0.66.0
+## Current release: 0.67.0
 
-The 0.66.0 appearance update extends the 0.65.0 seed-stable 3D footwear to Huhumn's persistent corpse renderer. The same left/right shoe models now appear on both living residents and their saved body entities. The footwear layer is generic over `HumanNpcEntity`, so `HumanNpcEntity` and its `HumanCorpseEntity` subtype use the same geometry, style selection and material texture cache.
+The 0.67.0 appearance update rebuilds the NPC hair silhouette so it reads as shaped hair rather than a flat cap or cloth flap. The client renderer now uses a dedicated **128×128 hair atlas** with 16 separate 32×32 material panels. Each panel has its own strand direction and restrained light/shadow flow; curls, braids, buns and short crops keep their own pattern instead of repeating one tiny 8×8 patch across every 3D part.
 
-A corpse keeps the resident's existing appearance seed and outfit identity, so its shoes retain the same one-of-five style chosen for that resident: everyday sneakers, leather shoes, work boots, high-tops or running shoes. The shoe groups copy the corresponding leg transforms in each renderer; this includes the corpse model's settled prone pose as well as normal walk/run, sitting, recoil and knockdown poses.
+The head now gets a rounded two-stage crown, three curved forelocks, split upper/lower temple locks and three separate rear/nape locks. Older flat side tabs are hidden in favour of the sculpted side locks. Existing ponytail, bun, curl, braid, bob and short-crop geometry now samples separate UV islands from the expanded atlas. Fine connected highlights add strand definition without bringing back random pixel noise.
 
-The five existing shoe styles keep their raised uppers/outsoles and style-specific toe caps, laces, high-top collars, loafer straps, side stripes or heel loops. Police/tailored looks still use leather shoes and workwear still receives boots. No new appearance rolls, IDs, model-layer registrations, texture atlases, items, blocks, NBT fields, persistence migrations, packet layout, network protocol or required dependencies were added. Protocol remains **8**. The update covers Huhumn's own `HumanCorpseRenderer`; it does not change the separate ragdoll renderer supplied by Visceral.
+All **18 existing hairstyle choices** and the saved appearance seed sequence remain unchanged. No new appearance rolls, IDs, NBT fields, persistence migrations, packet layout, network protocol or required dependencies were added. The existing hair and headwear model registrations remain client-only; the hair atlas is independent from the separate 128×128 headwear atlas.
 
-**Verified:** [GitHub Actions run #549](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52358033391), tested commit `f327d554fb431f998bd7078b4c2bf8e556d43872` (code commit `42aa342e00ca99b9a079e0d37c1d85ebe9293c2e`) — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+**Verified:** [GitHub Actions run #553](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52367561758), tested main commit `9bbddeedfd1416c53cb97ed70a6fb3aed144a61e` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
 
-**Artifact:** `18077695127`, `huhumn-0.66.0.jar`, **399,887 bytes**, SHA-256 `9219e620073f8fafec79648d40c2b83abbf09d5366ee85f6317ef5029614bb85`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.66.0**. GitHub artifact ZIP SHA-256: `f9c22559887ad91cbac818f3a9fcda6ee5cf0f25ba81005bfb885ad52fd12efd`.
+**Artifact:** `18080906890`, `huhumn-0.67.0.jar`, **401,608 bytes**, SHA-256 `508db4de73032abceaf5a06deb9a0be5d0577c351e35e77d8b3b73e6c15de700`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.67.0**. GitHub artifact ZIP SHA-256: `b916a6d731c8f05fe99db7f21f1bae54ae9dd4c6202cd114621b4abdb31c203e`.
 
-**Manual tests still required:** spawn a resident, confirm all five shoe styles on living NPCs, then inspect the matching persistent Huhumn corpse from front/side/rear and verify its shoes retain the same appearance style and sit correctly on the prone legs. Recheck foot contact, leg pose, clipping, UV orientation, stairs/slabs and both slim/classic body widths. The CI smoke-test checks dedicated-server startup but does not render the client. If Visceral handles the death ragdoll, its own renderer still needs a separate compatibility review.
+**Manual tests still required:** inspect all 18 hairstyles from the front, both profiles, rear and above at close and normal camera distances. Check the curved hairline, crown height, side-lock fit, nape coverage, texture direction, all hair colours and age tints, and layering with every headwear style and hoodie. The CI smoke-test validates dedicated-server startup but does not render the Minecraft client.
+
+### Previous verified release: 0.66.0
+
+Version 0.66.0 attached the existing seed-stable 3D footwear layer to Huhumn's persistent corpse renderer. A corpse retains the same shoe style as its source resident and the footwear follows the settled prone leg pose. Visceral's separate ragdoll renderer is not modified.
+
+**Verified:** [GitHub Actions run #549](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52358033391) — **success**.
+
+**Artifact:** `18077695127`, `huhumn-0.66.0.jar`, **399,887 bytes**, SHA-256 `9219e620073f8fafec79648d40c2b83abbf09d5366ee85f6317ef5029614bb85`.
 
 ### Previous verified release: 0.65.0
 
