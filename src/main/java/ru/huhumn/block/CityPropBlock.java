@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import ru.huhumn.Huhumn;
 import ru.huhumn.career.CareerManager;
 import ru.huhumn.entity.BenchSeatEntity;
+import ru.huhumn.entity.HumanNpcEntity;
 
 import java.util.List;
 
@@ -36,6 +37,14 @@ public class CityPropBlock extends Block {
     public enum Kind { BENCH, TRASH_BIN, STREET_LAMP, BUS_STOP_SIGN, TRAFFIC_CONE, MAILBOX, FIRE_HYDRANT, PARKING_METER }
     static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private final Kind kind;
+
+    public boolean isBenchBlock() {
+        return kind == Kind.BENCH;
+    }
+
+    public Direction getBenchFacing(BlockState state) {
+        return isBenchBlock() && state.hasProperty(FACING) ? state.getValue(FACING) : null;
+    }
 
     protected CityPropBlock(Kind kind, Properties properties) {
         super(properties);
@@ -178,7 +187,10 @@ public class CityPropBlock extends Block {
                         BenchSeatEntity.class, new AABB(pos).inflate(0.25D, 0.2D, 0.25D));
                 BenchSeatEntity occupied = seats.stream()
                         .filter(existing -> !existing.getPassengers().isEmpty()).findFirst().orElse(null);
-                if (occupied != null) {
+                boolean occupiedByResident = !level.getEntitiesOfClass(
+                        HumanNpcEntity.class, new AABB(pos).inflate(0.35D, 1.15D, 0.35D),
+                        npc -> npc.isBenchRestingAt(pos)).isEmpty();
+                if (occupied != null || occupiedByResident) {
                     player.displayClientMessage(Component.translatable("interaction.huhumn.bench_occupied"), true);
                 } else {
                     BenchSeatEntity seat = seats.stream().findFirst().orElse(null);

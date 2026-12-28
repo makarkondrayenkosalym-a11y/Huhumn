@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.PoiTypeTags;
@@ -34,6 +35,8 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.AxeItem;
@@ -52,13 +55,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import ru.huhumn.Huhumn;
+import ru.huhumn.block.CityPropBlock;
 import ru.huhumn.compat.VisceralCompat;
 import ru.huhumn.career.CareerManager;
 import ru.huhumn.career.CareerProgression;
 import ru.huhumn.population.UrbanPopulationManager;
 import ru.huhumn.police.PoliceManager;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -110,6 +116,8 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SURRENDER_TICKS =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> BENCH_RESTING =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
     private static final int MAX_SURRENDER_TICKS = 160;
@@ -127,6 +135,9 @@ public class HumanNpcEntity extends PathfinderMob {
     private BlockPos lastVisitedRoutinePoi;
     private long lastVisitedRoutinePoiGameTime = Long.MIN_VALUE;
     private long nextRoutineDestinationSearchTick = Long.MIN_VALUE;
+    private long nextBenchSearchGameTime = Long.MIN_VALUE;
+    private BlockPos benchRestPosition;
+    private BlockPos benchRestApproachPosition;
     private long angryUntilGameTime = 0L;
     private long witnessSprintUntilGameTime = Long.MIN_VALUE;
     private UUID followingPlayer;
@@ -157,6 +168,10 @@ public class HumanNpcEntity extends PathfinderMob {
 
     private static final long FOLLOW_DURATION_TICKS = 2400L;
     private static final double FOLLOW_MAX_DISTANCE_SQR = 4096.0D;
+    private static final int BENCH_SEARCH_RADIUS = 10;
+
+    private record BenchCandidate(BlockPos bench, BlockPos approach, Direction facing,
+                                  double distanceSqr) {}
 
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
@@ -291,10 +306,13 @@ public class HumanNpcEntity extends PathfinderMob {
         // Real homes, workstations and village bells provide meaningful daily destinations.
         // Random strolling remains a fallback when no suitable POI is nearby.
         this.goalSelector.addGoal(7, new DailyDestinationGoal());
+        // Persistent residents occasionally use actual city benches during their social hours.
+        // The goal is bounded, yields to danger, and never creates a saved passenger entity.
+        this.goalSelector.addGoal(8, new BenchRestGoal());
         // A small civilian-life detail: selected residents pause for a cigarette now and then.
         // This is a low-priority idle activity and always yields to danger, combat and travel.
-        this.goalSelector.addGoal(8, new SmokingGoal());
-        this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
+        this.goalSelector.addGoal(9, new SmokingGoal());
+        this.goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
                 return !HumanNpcEntity.this.isSmoking()
@@ -307,9 +325,9 @@ public class HumanNpcEntity extends PathfinderMob {
                 return !HumanNpcEntity.this.isSmoking() && super.canContinueToUse();
             }
         });
-        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
-        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, HumanNpcEntity.class, 7.0F));
+        this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -1727,6 +1745,7 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(POLICE_OFFICER, false);
         this.entityData.define(SMOKING, false);
         this.entityData.define(SURRENDER_TICKS, 0);
+        this.entityData.define(BENCH_RESTING, false);
     }
 
     private void generateIdentity() {
@@ -1805,6 +1824,18 @@ public class HumanNpcEntity extends PathfinderMob {
 
     public boolean isSmoking() {
         return entityData.get(SMOKING);
+    }
+
+    public boolean isBenchResting() {
+        return entityData.get(BENCH_RESTING);
+    }
+
+    public boolean isBenchRestingAt(BlockPos pos) {
+        return isBenchResting() && pos != null && pos.equals(benchRestPosition);
+    }
+
+    private void setBenchResting(boolean resting) {
+        entityData.set(BENCH_RESTING, resting);
     }
 
     private void setSmoking(boolean smoking) {
@@ -2140,6 +2171,14 @@ public class HumanNpcEntity extends PathfinderMob {
         tag.putInt("InjuryTicks", entityData.get(INJURY_TICKS));
         tag.putFloat("InjurySeverity", entityData.get(INJURY_SEVERITY));
         tag.putBoolean("AmbientPopulation", ambientPopulation);
+        // A seated resident is restored on the ground in front of the bench after a reload;
+        // the transient no-gravity pose must never survive a chunk save as a floating NPC.
+        tag.putBoolean("BenchResting", isBenchResting());
+        if (isBenchResting() && benchRestApproachPosition != null) {
+            tag.putInt("BenchRestApproachX", benchRestApproachPosition.getX());
+            tag.putInt("BenchRestApproachY", benchRestApproachPosition.getY());
+            tag.putInt("BenchRestApproachZ", benchRestApproachPosition.getZ());
+        }
         tag.putBoolean("PoliceOfficer", isPoliceOfficer());
         if (policeInvestigationPosition != null && policeInvestigationCaseId > 0) {
             tag.putInt("PoliceInvestigationCaseId", policeInvestigationCaseId);
@@ -2198,6 +2237,25 @@ public class HumanNpcEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        boolean wasBenchResting = tag.getBoolean("BenchResting");
+        setNoGravity(false);
+        setBenchResting(false);
+        benchRestPosition = null;
+        benchRestApproachPosition = null;
+        if (wasBenchResting) {
+            if (tag.contains("BenchRestApproachX") && tag.contains("BenchRestApproachY")
+                    && tag.contains("BenchRestApproachZ")) {
+                BlockPos approach = new BlockPos(tag.getInt("BenchRestApproachX"),
+                        tag.getInt("BenchRestApproachY"), tag.getInt("BenchRestApproachZ"));
+                if (level().hasChunkAt(approach)) {
+                    setPos(approach.getX() + 0.5D, approach.getY(), approach.getZ() + 0.5D);
+                } else {
+                    setPos(getX(), getY() - 0.5D, getZ());
+                }
+            } else {
+                setPos(getX(), getY() - 0.5D, getZ());
+            }
+        }
         cachedAppearance = null;
         cachedAppearanceSeed = Integer.MIN_VALUE;
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
@@ -2337,6 +2395,279 @@ public class HumanNpcEntity extends PathfinderMob {
         this.applyPersonalityAttributes();
         this.updateInjuryMovementModifier();
         this.refreshDimensions();
+    }
+
+
+    /**
+     * Gives permanent residents occasional, visible downtime on the mod's city benches.
+     * Searches only already-loaded blocks, approaches the open side of the seat, and uses
+     * an entity pose rather than a passenger anchor so the resident remains independently saved.
+     */
+    private final class BenchRestGoal extends Goal {
+        private BlockPos benchPosition;
+        private BlockPos approachPosition;
+        private Direction seatFacing;
+        private boolean resting;
+        private long travelDeadline;
+        private long restDeadline;
+        private long nextRepathTick;
+        private int pathAttempts;
+
+        private BenchRestGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            long now = level().getGameTime();
+            if (now < nextBenchSearchGameTime || ambientPopulation || isPoliceOfficer()
+                    || isKnockedDown() || isSurrendering() || isRetaliating()
+                    || getTarget() != null || followingPlayer != null || isSprinting()
+                    || !onGround() || isInWaterOrBubble() || hurtTime > 0
+                    || !getNavigation().isDone() || !isWithinDailyActivityWindow()
+                    || getRoutine().destinationAt(level().getDayTime()) != NpcRoutine.Destination.MEETING
+                    || witnessSprintUntilGameTime > now || deathShockUntilGameTime > now
+                    || panicFleeUntilGameTime > now) {
+                return false;
+            }
+
+            // Spread expensive scans over several in-game minutes and keep bench visits uncommon.
+            nextBenchSearchGameTime = now + 2_400L + random.nextInt(2_400);
+            if (random.nextInt(3) != 0) {
+                return false;
+            }
+
+            BenchCandidate candidate = findNearbyBenchCandidate();
+            if (candidate == null) {
+                return false;
+            }
+            benchPosition = candidate.bench();
+            approachPosition = candidate.approach();
+            seatFacing = candidate.facing();
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            long now = level().getGameTime();
+            if (benchPosition == null || approachPosition == null || seatFacing == null
+                    || !isAlive() || isKnockedDown() || isSurrendering() || isRetaliating()
+                    || getTarget() != null || followingPlayer != null || hurtTime > 0
+                    || witnessSprintUntilGameTime > now || deathShockUntilGameTime > now
+                    || panicFleeUntilGameTime > now
+                    || !isWithinDailyActivityWindow() || !isBenchStillPresent()) {
+                return false;
+            }
+            return resting ? now < restDeadline : now < travelDeadline;
+        }
+
+        @Override
+        public void start() {
+            long now = level().getGameTime();
+            travelDeadline = now + 600L;
+            nextRepathTick = now;
+            pathAttempts = 0;
+            resting = false;
+            setSprinting(false);
+            tryMoveToApproach();
+        }
+
+        private void tryMoveToApproach() {
+            if (approachPosition == null) return;
+            boolean started = getNavigation().moveTo(
+                    approachPosition.getX() + 0.5D,
+                    approachPosition.getY(),
+                    approachPosition.getZ() + 0.5D,
+                    0.78D);
+            nextRepathTick = level().getGameTime() + 40L;
+            if (!started) {
+                pathAttempts++;
+            }
+        }
+
+        @Override
+        public void tick() {
+            if (benchPosition == null || approachPosition == null || seatFacing == null) return;
+            long now = level().getGameTime();
+
+            if (!resting) {
+                double approachX = approachPosition.getX() + 0.5D;
+                double approachY = approachPosition.getY();
+                double approachZ = approachPosition.getZ() + 0.5D;
+                if (distanceToSqr(approachX, approachY, approachZ) <= 2.25D) {
+                    beginBenchRest(now);
+                    return;
+                }
+
+                if (getNavigation().isDone() && now >= nextRepathTick) {
+                    if (pathAttempts >= 2 || now >= travelDeadline) {
+                        benchPosition = null;
+                        return;
+                    }
+                    tryMoveToApproach();
+                }
+                return;
+            }
+
+            // Keep the seat pose stable without mounting a disposable entity or changing save ownership.
+            Vec3 seat = seatPosition(benchPosition, seatFacing);
+            getNavigation().stop();
+            setPos(seat.x, seat.y, seat.z);
+            setDeltaMovement(Vec3.ZERO);
+            setYRot(seatFacing.toYRot());
+            setYBodyRot(seatFacing.toYRot());
+            setYHeadRot(seatFacing.toYRot());
+            getLookControl().setLookAt(seat.x + seatFacing.getStepX() * 3.0D,
+                    seat.y + 1.25D, seat.z + seatFacing.getStepZ() * 3.0D, 10.0F, 10.0F);
+        }
+
+        private void beginBenchRest(long now) {
+            if (!isBenchStillPresent() || !isBenchAvailable()) {
+                benchPosition = null;
+                return;
+            }
+            Vec3 seat = seatPosition(benchPosition, seatFacing);
+            AABB targetBox = getBoundingBox().move(
+                    seat.x - getX(), seat.y - getY(), seat.z - getZ());
+            if (!level().noCollision(this, targetBox)) {
+                benchPosition = null;
+                return;
+            }
+
+            getNavigation().stop();
+            setPos(seat.x, seat.y, seat.z);
+            setDeltaMovement(Vec3.ZERO);
+            setNoGravity(true);
+            setBenchResting(true);
+            benchRestPosition = benchPosition.immutable();
+            benchRestApproachPosition = approachPosition.immutable();
+            setYRot(seatFacing.toYRot());
+            setYBodyRot(seatFacing.toYRot());
+            setYHeadRot(seatFacing.toYRot());
+            setSprinting(false);
+            restDeadline = now + 180L + random.nextInt(240);
+            resting = true;
+        }
+
+        private boolean isBenchStillPresent() {
+            if (!level().hasChunkAt(benchPosition)) return false;
+            BlockState state = level().getBlockState(benchPosition);
+            return state.getBlock() instanceof CityPropBlock bench
+                    && bench.isBenchBlock() && bench.getBenchFacing(state) != null;
+        }
+
+        private boolean isBenchAvailable() {
+            AABB area = new AABB(benchPosition).inflate(0.35D, 1.15D, 0.35D);
+            boolean occupiedByResident = !level().getEntitiesOfClass(
+                    HumanNpcEntity.class, area,
+                    other -> other != HumanNpcEntity.this && other.isAlive()
+                            && other.isBenchRestingAt(benchPosition)).isEmpty();
+            if (occupiedByResident) return false;
+
+            AABB seatArea = new AABB(benchPosition).inflate(0.25D, 0.25D, 0.25D);
+            return level().getEntitiesOfClass(BenchSeatEntity.class, seatArea,
+                    seat -> !seat.getPassengers().isEmpty()).isEmpty();
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+            boolean wasResting = resting || isBenchResting();
+            if (wasResting) {
+                setNoGravity(false);
+                setBenchResting(false);
+                if (approachPosition != null && level().hasChunkAt(approachPosition)) {
+                    setPos(approachPosition.getX() + 0.5D,
+                            approachPosition.getY(),
+                            approachPosition.getZ() + 0.5D);
+                }
+                setDeltaMovement(Vec3.ZERO);
+            }
+            benchRestPosition = null;
+            benchRestApproachPosition = null;
+            benchPosition = null;
+            approachPosition = null;
+            seatFacing = null;
+            resting = false;
+        }
+    }
+
+    private BenchCandidate findNearbyBenchCandidate() {
+        List<BenchCandidate> candidates = new ArrayList<>();
+        int radius = BENCH_SEARCH_RADIUS;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    cursor.set(getBlockX() + dx, getBlockY() + dy, getBlockZ() + dz);
+                    if (!level().hasChunkAt(cursor)) continue;
+
+                    BlockPos benchPosition = cursor.immutable();
+                    BlockState state = level().getBlockState(benchPosition);
+                    if (!(state.getBlock() instanceof CityPropBlock bench) || !bench.isBenchBlock()) {
+                        continue;
+                    }
+                    double distanceSqr = distanceToSqr(
+                            benchPosition.getX() + 0.5D,
+                            benchPosition.getY() + 0.5D,
+                            benchPosition.getZ() + 0.5D);
+                    if (distanceSqr < 16.0D || distanceSqr > (double) radius * radius) continue;
+
+                    Direction baseFacing = bench.getBenchFacing(state);
+                    if (baseFacing == null) continue;
+                    Direction[] possibleFacing = {
+                            baseFacing, baseFacing.getOpposite(),
+                            baseFacing.getClockWise(), baseFacing.getCounterClockWise()
+                    };
+                    for (Direction facing : possibleFacing) {
+                        BlockPos approach = benchPosition.relative(facing);
+                        if (!level().hasChunkAt(approach)
+                                || !level().hasChunkAt(approach.below())
+                                || !level().hasChunkAt(approach.above())) {
+                            continue;
+                        }
+                        BlockState approachFloor = level().getBlockState(approach.below());
+                        if (!approachFloor.isFaceSturdy(level(), approach.below(), Direction.UP)
+                                || !level().getBlockState(approach).isAir()
+                                || !level().getBlockState(approach.above()).isAir()) {
+                            continue;
+                        }
+
+                        Vec3 seat = seatPosition(benchPosition, facing);
+                        AABB seatBox = getBoundingBox().move(
+                                seat.x - getX(), seat.y - getY(), seat.z - getZ());
+                        if (!level().noCollision(this, seatBox)) continue;
+
+                        AABB seatArea = new AABB(benchPosition).inflate(0.35D, 1.15D, 0.35D);
+                        if (!level().getEntitiesOfClass(HumanNpcEntity.class, seatArea,
+                                other -> other != this && other.isAlive()
+                                        && other.isBenchRestingAt(benchPosition)).isEmpty()) {
+                            continue;
+                        }
+                        AABB playerSeatArea = new AABB(benchPosition).inflate(0.25D, 0.25D, 0.25D);
+                        if (!level().getEntitiesOfClass(BenchSeatEntity.class, playerSeatArea,
+                                seatEntity -> !seatEntity.getPassengers().isEmpty()).isEmpty()) {
+                            continue;
+                        }
+
+                        candidates.add(new BenchCandidate(benchPosition, approach, facing, distanceSqr));
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) return null;
+        candidates.sort(Comparator.comparingDouble(BenchCandidate::distanceSqr));
+        // Choosing among the three closest free benches prevents every resident selecting one seat.
+        return candidates.get(random.nextInt(Math.min(3, candidates.size())));
+    }
+
+    private static Vec3 seatPosition(BlockPos bench, Direction facing) {
+        return new Vec3(
+                bench.getX() + 0.5D + facing.getStepX() * 0.20D,
+                bench.getY() + 0.50D,
+                bench.getZ() + 0.5D + facing.getStepZ() * 0.20D);
     }
 
     /**

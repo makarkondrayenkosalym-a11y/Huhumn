@@ -35,6 +35,9 @@ jobs:
       - name: Validate anchor-driven city population
         run: python3 tools/validate_population.py
 
+      - name: Validate resident social and bench routines
+        run: python3 tools/validate_social_life.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:

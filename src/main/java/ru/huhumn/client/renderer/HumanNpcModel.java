@@ -55,6 +55,26 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             return;
         }
 
+        if (entity.isBenchResting()) {
+            // Seated pose: knees forward, shoulders relaxed and a small idle head movement.
+            float breathing = Mth.sin(ageInTicks * 0.12F) * 0.018F;
+            this.body.xRot = 0.025F + breathing;
+            this.body.zRot = 0.0F;
+            this.head.xRot += Mth.sin(ageInTicks * 0.08F) * 0.018F;
+            this.rightArm.xRot = -0.22F;
+            this.leftArm.xRot = -0.22F;
+            this.rightArm.yRot = -0.06F;
+            this.leftArm.yRot = 0.06F;
+            this.rightArm.zRot = -0.035F;
+            this.leftArm.zRot = 0.035F;
+            this.rightLeg.xRot = -1.42F;
+            this.leftLeg.xRot = -1.42F;
+            this.rightLeg.yRot = 0.08F;
+            this.leftLeg.yRot = -0.08F;
+            syncOuterLayers();
+            return;
+        }
+
         float injury = entity.getInjuryBlend();
         if (injury > 0.01F) {
             float side = Mth.sin(entity.getHitDirection() * ((float) Math.PI / 180.0F));
