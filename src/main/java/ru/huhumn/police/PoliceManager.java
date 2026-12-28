@@ -107,7 +107,6 @@ public final class PoliceManager {
                 if (nearby.distanceToSqr(scene) <= 48.0D * 48.0D) {
                     nearby.sendSystemMessage(message);
                     nearby.sendSystemMessage(caseNotice);
-                    nearby.sendSystemMessage(caseNotice);
                 }
             }
         }
@@ -142,6 +141,7 @@ public final class PoliceManager {
             for (Player nearby : level.players()) {
                 if (nearby.distanceToSqr(scene) <= 48.0D * 48.0D) {
                     nearby.sendSystemMessage(message);
+                    nearby.sendSystemMessage(caseNotice);
                 }
             }
         }
