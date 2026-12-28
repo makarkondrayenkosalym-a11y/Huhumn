@@ -1,16 +1,16 @@
 # Huhumn
 
-## Current release: 0.58.0
+## Current release: 0.59.0
 
-The 0.58.0 population update makes the City Population Hub safer to use in large districts. A new shared scan limiter allows at most **10 expensive district checks per second per Overworld** by default. When several loaded hubs become due together, only one receives the scan slot; the others reschedule a short retry instead of running their own searches in the same burst. This rate-limits the block-density scan and nearby-entity query as well as preventing simultaneous candidate checks. The existing separate 80-tick successful-spawn cooldown is unchanged.
+The 0.59.0 city-population update makes retries from nearby City Population Hubs less synchronized. When another hub owns the shared scan slot, a waiting hub now retries after a randomized **20–39 game ticks** (base 20 plus 0–19 random ticks), rather than using a fixed per-position retry phase. This does not raise the global scan or arrival rate: the separate global scan limiter remains **2 ticks** by default (up to 10 expensive district checks per second per Overworld), and the successful-spawn cooldown remains **80 ticks**. The admin command `/huhumn natural status` now reports the active state, configured radius, local NPC cap, hub interval and both global cooldowns.
 
 The hub's visual model now uses five custom 16×16 pixel-art textures: a painted steel casing, a blue city-map display, an amber push button, and separate green-active/red-inactive indicator lamps. The block remains orientable, craftable and right-click toggleable.
 
 The 0.57.0 anchor-driven design remains: only a placed active hub requests arrivals; scheduled block ticks avoid an always-running block-entity ticker; the manager only checks loaded chunks; NPCs appear on safe constructed streets away from players and unobstructed forward view; the local cap counts manually placed NPCs; and temporary passers-by are removed after the area is no longer near players. Protocol remains **8**, and no new required dependencies or NPC save fields were added.
 
-**Verified:** [GitHub Actions run #525](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52277502075), tested source commit 6cdee31aacc6be00d9c05902738fc3c2a939d750 — **success**. RU/EN localisation, PNG integrity, career/suspicion regressions, persistent casebook, headwear/glasses/Visceral checks, city-population validator, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed. Artifact 18042098964 contains huhumn-0.58.0.jar, **376,657 bytes**, SHA-256 04a04222714deb14fe8bfca2f9bd000171f9e75efa40e7a9213dcc18b72386ee. JAR metadata confirms Minecraft **1.20.1** and Forge **47.3.10**.
+**Verified:** [GitHub Actions run #529](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52280318606), tested source commit `09d14e6793cbd477d884842a9ce102cc88f3f78e` — **success**. All six regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed. Artifact `18044301376` contains `huhumn-0.59.0.jar`, **377,117 bytes**, SHA-256 `734e2c39242939e32bfd8d72da32700e4973e97c8bc9942392a218ff26fe34c9`. JAR metadata confirms Minecraft **1.20.1** and Forge **47.3.10**.
 
-**Manual tests still required:** compare server load with 1, 10 and many hubs, verify retry fairness when many hubs are loaded, test several players looking at the same streets, confirm the green/red lamp and new pixel textures in-game, and check chunk unload/reload scheduling. CI validates code, compilation, resources and dedicated-server startup; it does not measure real multiplayer tick cost or render the client.
+**Manual tests still required:** verify retry fairness and no starvation with 1, 10 and 50+ hubs; test several players looking at the same streets; run `/huhumn natural status` in RU and EN; inspect the green/red lamp and custom pixel textures in-game; and check chunk unload/reload scheduling. CI validates code, compilation, resources and dedicated-server startup; it does not measure real multiplayer tick cost or render the client.
 
 ### Previous verified release: 0.53.0
 

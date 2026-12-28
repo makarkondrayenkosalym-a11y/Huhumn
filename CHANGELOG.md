@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.59.0 — Less synchronized city-hub retries and admin diagnostics
+
+- Replaced the fixed per-position retry phase with randomized backoff: each hub denied the global district-scan token retries after 20–39 game ticks (`20 + RandomSource.nextInt(20)`). This reduces retry synchronization between nearby hubs without increasing the scan throughput or successful-spawn rate.
+- Expanded `/huhumn natural status`: it now reports the enabled state, configured hub radius, per-hub population cap, per-hub check interval, global district-scan cooldown and global successful-spawn cooldown. The new status line is localized in Russian and English.
+- Added regression checks for the randomized retry range and status-command wiring; added the status localization key to the localization validator allowlist; updated version expectations in the career and population validators.
+- Kept the shared 2-tick district-scan limiter, 80-tick successful-spawn cooldown, local population cap, saved scheduled block ticks, loaded-chunk-only scanning, network protocol **8**, existing packet layout and NPC save data. No new required dependencies or migration steps.
+- **Verified:** GitHub Actions run **#529** (ID `52280318606`), tested source commit `09d14e6793cbd477d884842a9ce102cc88f3f78e` — **success**. Translation, PNG, career/suspicion, police casebook, visual/Visceral and population validators passed; Java 17 Gradle build and dedicated Forge server startup smoke-test passed; JAR upload succeeded.
+- Artifact `18044301376`: `huhumn-0.59.0.jar`, **377,117 bytes**, SHA-256 `734e2c39242939e32bfd8d72da32700e4973e97c8bc9942392a218ff26fe34c9`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** verify in-client hub appearance and status lamp, localized admin output, retry fairness/no starvation under many simultaneously loaded hubs, multi-player visibility, chunk unload/reload and real server tick cost. CI smoke-tests dedicated-server startup but does not benchmark multiplayer or render the client.
+
 ## 0.58.0 — Bounded district scanning and custom hub artwork
 
 - Added a second, global rate limiter for expensive ambient-population checks. By default, `global_scan_cooldown_ticks=2` permits no more than one district scan every two game ticks (10 per second) per Overworld. The token is claimed before the local NPC query and street-candidate/block-density work, not just before the final spawn.
