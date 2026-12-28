@@ -9,16 +9,20 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import ru.huhumn.entity.HumanCorpseEntity;
+import ru.huhumn.entity.HumanNpcEntity;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 
 /** Persistent, bounded police casebook stored in the overworld data store. */
 public final class CrimeCaseSavedData extends SavedData {
     private static final String DATA_NAME = "huhumn_crime_cases";
     private static final int MAX_CASES = 128;
+    private static final int MAX_WITNESSES_PER_CASE = 12;
     private final List<CaseRecord> cases = new ArrayList<>();
     private int nextCaseId = 1;
 
@@ -37,14 +41,25 @@ public final class CrimeCaseSavedData extends SavedData {
                 CompoundTag entry = list.getCompound(i);
                 int id = entry.getInt("Id");
                 if (id <= 0) continue;
-                data.cases.add(new CaseRecord(id, entry.getString("Dimension"),
+                CaseRecord record = new CaseRecord(id, entry.getString("Dimension"),
                         entry.getInt("X"), entry.getInt("Y"), entry.getInt("Z"),
                         safeCrimeType(entry.getString("CrimeType")), entry.getString("VictimName"),
                         entry.hasUUID("Suspect") ? entry.getUUID("Suspect") : null,
                         entry.getString("SuspectName"), entry.getLong("ReportedAt"),
                         entry.getBoolean("IdentifiedWitness"), entry.getBoolean("BodyLocated"),
                         entry.getBoolean("SceneExamined"), entry.getBoolean("Closed"),
-                        entry.getString("CloseReason"), Math.max(0, Math.min(6, entry.getInt("Officers")))));
+                        entry.getString("CloseReason"), Math.max(0, Math.min(6, entry.getInt("Officers"))));
+                ListTag witnessList = entry.getList("Witnesses", Tag.TAG_COMPOUND);
+                for (int w = 0; w < witnessList.size() && record.witnessStatements.size() < MAX_WITNESSES_PER_CASE; w++) {
+                    CompoundTag witnessTag = witnessList.getCompound(w);
+                    if (!witnessTag.hasUUID("WitnessId")) continue;
+                    record.addWitnessStatement(new WitnessStatement(
+                            witnessTag.getUUID("WitnessId"), witnessTag.getString("Name"),
+                            witnessTag.getBoolean("IdentifiedSuspect"),
+                            clamp(witnessTag.getInt("Reliability"), 0, 100),
+                            Math.max(0L, witnessTag.getLong("RecordedAt"))));
+                }
+                data.cases.add(record);
             }
         }
         if (!data.cases.isEmpty()) {
@@ -72,6 +87,38 @@ public final class CrimeCaseSavedData extends SavedData {
         trimCases();
         setDirty();
         return id;
+    }
+
+    /** Adds bounded first-hand witness accounts to a case without changing its suspect identity. */
+    public int addWitnessStatements(int caseId, List<HumanNpcEntity> witnesses,
+                                    List<HumanNpcEntity> identifyingWitnesses, Vec3 scene) {
+        CaseRecord record = find(caseId);
+        if (record == null || record.closed || witnesses == null || witnesses.isEmpty() || scene == null) return 0;
+        Set<UUID> identified = new HashSet<>();
+        if (identifyingWitnesses != null) {
+            for (HumanNpcEntity witness : identifyingWitnesses) {
+                if (witness != null) identified.add(witness.getUUID());
+            }
+        }
+        int added = 0;
+        for (HumanNpcEntity witness : witnesses) {
+            if (witness == null || !witness.isAlive() || witness.isPoliceOfficer()) continue;
+            double distance = Math.sqrt(witness.distanceToSqr(scene));
+            int clarity = 100 - (int) Math.round(distance * 3.2D);
+            int brightness = witness.level().getMaxLocalRawBrightness(witness.blockPosition());
+            if (brightness < 4) clarity -= 30;
+            else if (brightness < 7) clarity -= 18;
+            else if (brightness < 11) clarity -= 8;
+            boolean identifiedSuspect = identified.contains(witness.getUUID());
+            if (identifiedSuspect) clarity = Math.max(clarity, 85);
+            clarity = clamp(clarity, 5, 100);
+            String name = witness.getNpcName();
+            if (name.length() > 64) name = name.substring(0, 64);
+            if (record.addWitnessStatement(new WitnessStatement(witness.getUUID(), name,
+                    identifiedSuspect, clarity, witness.level().getGameTime()))) added++;
+        }
+        if (added > 0) setDirty();
+        return added;
     }
 
     public void markDispatched(int caseId, int officerCount) {
@@ -183,10 +230,46 @@ public final class CrimeCaseSavedData extends SavedData {
             entry.putBoolean("Closed", record.closed);
             entry.putString("CloseReason", record.closeReason);
             entry.putInt("Officers", record.officersDispatched);
+            ListTag witnessList = new ListTag();
+            for (WitnessStatement witness : record.witnessStatements) {
+                CompoundTag witnessTag = new CompoundTag();
+                witnessTag.putUUID("WitnessId", witness.uuid);
+                witnessTag.putString("Name", witness.name);
+                witnessTag.putBoolean("IdentifiedSuspect", witness.identifiedSuspect);
+                witnessTag.putInt("Reliability", witness.reliability);
+                witnessTag.putLong("RecordedAt", witness.recordedAt);
+                witnessList.add(witnessTag);
+            }
+            entry.put("Witnesses", witnessList);
             list.add(entry);
         }
         tag.put("CaseFiles", list);
         return tag;
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    public static final class WitnessStatement {
+        private final UUID uuid;
+        private final String name;
+        private final boolean identifiedSuspect;
+        private final int reliability;
+        private final long recordedAt;
+
+        private WitnessStatement(UUID uuid, String name, boolean identifiedSuspect,
+                                 int reliability, long recordedAt) {
+            this.uuid = uuid;
+            String safeName = name == null ? "Unknown" : name;
+            this.name = safeName.length() > 64 ? safeName.substring(0, 64) : safeName;
+            this.identifiedSuspect = identifiedSuspect;
+            this.reliability = clamp(reliability, 0, 100);
+            this.recordedAt = Math.max(0L, recordedAt);
+        }
+        public String getName() { return name; }
+        public boolean identifiedSuspect() { return identifiedSuspect; }
+        public int getReliability() { return reliability; }
     }
 
     public static final class CaseRecord {
@@ -204,6 +287,7 @@ public final class CrimeCaseSavedData extends SavedData {
         private boolean closed;
         private String closeReason;
         private int officersDispatched;
+        private final List<WitnessStatement> witnessStatements = new ArrayList<>();
 
         private CaseRecord(int id, String dimension, int x, int y, int z, String crimeType,
                            String victimName, UUID suspectId, String suspectName, long reportedAt,
@@ -224,6 +308,37 @@ public final class CrimeCaseSavedData extends SavedData {
         public String getSuspectName() { return suspectName; }
         public boolean hasKnownSuspect() { return suspectId != null; }
         public int getOfficersDispatched() { return officersDispatched; }
+        public List<WitnessStatement> getWitnessStatements() {
+            return Collections.unmodifiableList(new ArrayList<>(witnessStatements));
+        }
+        public int getWitnessCount() { return witnessStatements.size(); }
+        public int getIdentifiedWitnessCount() {
+            int count = 0;
+            for (WitnessStatement witness : witnessStatements) if (witness.identifiedSuspect) count++;
+            return count;
+        }
+        public int getAverageWitnessReliability() {
+            if (witnessStatements.isEmpty()) return 0;
+            int total = 0;
+            for (WitnessStatement witness : witnessStatements) total += witness.reliability;
+            return Math.round((float) total / witnessStatements.size());
+        }
+        private boolean addWitnessStatement(WitnessStatement statement) {
+            for (int i = 0; i < witnessStatements.size(); i++) {
+                WitnessStatement existing = witnessStatements.get(i);
+                if (existing.uuid.equals(statement.uuid)) {
+                    WitnessStatement merged = new WitnessStatement(existing.uuid, existing.name,
+                            existing.identifiedSuspect || statement.identifiedSuspect,
+                            Math.max(existing.reliability, statement.reliability),
+                            Math.min(existing.recordedAt, statement.recordedAt));
+                    witnessStatements.set(i, merged);
+                    return false;
+                }
+            }
+            if (witnessStatements.size() >= MAX_WITNESSES_PER_CASE) return false;
+            witnessStatements.add(statement);
+            return true;
+        }
         public boolean hasBodyEvidence() { return bodyLocated; }
         public boolean isSceneExamined() { return sceneExamined; }
         public int getEvidenceScore() {
@@ -232,6 +347,7 @@ public final class CrimeCaseSavedData extends SavedData {
             if (bodyLocated) score += 30;
             if (sceneExamined) score += 25;
             if (closed) score += 10;
+            score += Math.min(20, witnessStatements.size() * 5);
             return Math.min(100, score);
         }
         public String getStatusKey() {

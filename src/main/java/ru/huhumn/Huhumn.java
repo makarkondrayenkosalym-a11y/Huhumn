@@ -65,6 +65,7 @@ import ru.huhumn.block.PaperCupBlock;
 import ru.huhumn.entity.BenchSeatEntity;
 import net.minecraftforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -331,6 +332,18 @@ public class Huhumn {
                                                             record.getEvidenceScore(), record.getOfficersDispatched(),
                                                             record.getX(), record.getY(), record.getZ(),
                                                             record.hasBodyEvidence(), record.isSceneExamined()), false);
+                                            context.getSource().sendSuccess(
+                                                    () -> Component.translatable("command.huhumn.cases.witness_summary",
+                                                            record.getWitnessCount(), record.getIdentifiedWitnessCount(),
+                                                            record.getAverageWitnessReliability()), false);
+                                            for (CrimeCaseSavedData.WitnessStatement witness : record.getWitnessStatements()) {
+                                                Component recognition = Component.translatable(witness.identifiedSuspect()
+                                                        ? "command.huhumn.cases.witness_identified"
+                                                        : "command.huhumn.cases.witness_unidentified");
+                                                context.getSource().sendSuccess(
+                                                        () -> Component.translatable("command.huhumn.cases.witness_entry",
+                                                                witness.getName(), recognition, witness.getReliability()), false);
+                                            }
                                             return 1;
                                         }))))
                 .then(Commands.literal("police")
@@ -480,12 +493,15 @@ public class Huhumn {
         int remainingMurderRumorSlots = 3;
         boolean attackerIdentifiedByWitness = false;
         boolean sceneObservedByCivilian = false;
+        List<HumanNpcEntity> sceneWitnesses = new ArrayList<>();
+        List<HumanNpcEntity> identifyingWitnesses = new ArrayList<>();
 
         for (HumanNpcEntity witness : witnesses) {
             boolean maySpeak = remainingSpeechSlots > 0;
             boolean seesVictim = witness.hasLineOfSight(deceased);
             if (seesVictim && !witness.isPoliceOfficer()) {
                 sceneObservedByCivilian = true;
+                sceneWitnesses.add(witness);
             }
             // Seeing both victim and offender is required to identify the killer.
             Player identifiedAttacker = null;
@@ -496,7 +512,10 @@ public class Huhumn {
             if (body != null && seesVictim && !witness.isSanitationWorker()) {
                 body.markDiscoveredBy(witness.getUUID());
             }
-            if (identifiedAttacker != null) attackerIdentifiedByWitness = true;
+            if (identifiedAttacker != null) {
+                attackerIdentifiedByWitness = true;
+                identifyingWitnesses.add(witness);
+            }
             witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak);
             if (maySpeak) remainingSpeechSlots--;
 
@@ -507,11 +526,12 @@ public class Huhumn {
             }
         }
         if (attacker != null && attackerIdentifiedByWitness) {
-            PoliceManager.reportCrime(level, attacker, deceased.position(), "murder");
+            PoliceManager.reportCrime(level, attacker, deceased.position(), "murder",
+                    sceneWitnesses, identifyingWitnesses);
         } else if (attacker != null && sceneObservedByCivilian) {
             // The death was witnessed, but no civilian had a clear view of the offender.
             // Send officers to the scene without leaking the killer's identity to the police.
-            PoliceManager.reportUnidentifiedCrime(level, deceased.position(), "murder");
+            PoliceManager.reportUnidentifiedCrime(level, deceased.position(), "murder", sceneWitnesses);
         }
         CareerManager.onTargetDeath(level, deceased, attacker);
     }

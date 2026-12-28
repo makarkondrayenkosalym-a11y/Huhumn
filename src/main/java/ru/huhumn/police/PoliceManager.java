@@ -21,6 +21,7 @@ import ru.huhumn.police.CrimeCaseSavedData;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
 
 /**
  * Session-toggleable local police response. Officers are ordinary Huhumn humans with a
@@ -81,6 +82,11 @@ public final class PoliceManager {
      * The per-chunk cooldown keeps crowds and repeated incidents from spawning endless patrols.
      */
     public static int reportUnidentifiedCrime(ServerLevel level, Vec3 scene, String crimeType) {
+        return reportUnidentifiedCrime(level, scene, crimeType, List.of());
+    }
+
+    public static int reportUnidentifiedCrime(ServerLevel level, Vec3 scene, String crimeType,
+                                              List<HumanNpcEntity> witnesses) {
         if (!isEnabled() || scene == null) return 0;
 
         long now = level.getGameTime();
@@ -97,6 +103,7 @@ public final class PoliceManager {
         trimUnidentifiedReports();
         CrimeCaseSavedData caseData = CrimeCaseSavedData.get(level);
         int caseId = caseData.createCase(level, scene, crimeType, null, false);
+        caseData.addWitnessStatements(caseId, witnesses, List.of(), scene);
         int spawned = dispatchInternal(level, scene, null, 2, MAX_OFFICERS_NEAR_SCENE, caseId);
         caseData.markDispatched(caseId, spawned);
         if (spawned > 0) {
@@ -118,6 +125,12 @@ public final class PoliceManager {
      * prevents a crowd or repeated damage ticks from summoning an endless police force.
      */
     public static int reportCrime(ServerLevel level, Player suspect, Vec3 scene, String crimeType) {
+        return reportCrime(level, suspect, scene, crimeType, List.of(), List.of());
+    }
+
+    public static int reportCrime(ServerLevel level, Player suspect, Vec3 scene, String crimeType,
+                                  List<HumanNpcEntity> witnesses,
+                                  List<HumanNpcEntity> identifyingWitnesses) {
         if (!isEnabled() || suspect == null || !suspect.isAlive()) return 0;
 
         long now = level.getGameTime();
@@ -129,6 +142,7 @@ public final class PoliceManager {
 
         CrimeCaseSavedData caseData = CrimeCaseSavedData.get(level);
         int caseId = caseData.createCase(level, scene, crimeType, suspect, true);
+        caseData.addWitnessStatements(caseId, witnesses, identifyingWitnesses, scene);
         int spawned = dispatchInternal(level, scene, suspect, 2, MAX_OFFICERS_NEAR_SCENE, caseId);
         caseData.markDispatched(caseId, spawned);
         if (spawned > 0) {

@@ -526,6 +526,7 @@ public class HumanNpcEntity extends PathfinderMob {
         int remainingResponseSlots = Math.max(0, MAX_LOCAL_BRAWL_RESPONDERS - activeResponders);
         int remainingSpeechSlots = 2;
         int remainingRumorSlots = 3;
+        java.util.List<HumanNpcEntity> identifyingWitnesses = new java.util.ArrayList<>();
 
         for (HumanNpcEntity witness : witnesses) {
             if (witness.getTarget() == player && witness.angryUntilGameTime > now) {
@@ -535,6 +536,9 @@ public class HumanNpcEntity extends PathfinderMob {
             boolean maySpeak = newIncident && remainingSpeechSlots > 0;
             boolean joinedFight = witness.rememberWitnessedCrime(
                     player, this, remainingResponseSlots > 0, maySpeak, crimeType);
+            if (witness.getSuspicionStage(player) == SuspicionStage.IDENTIFIED) {
+                identifyingWitnesses.add(witness);
+            }
             if (maySpeak) remainingSpeechSlots--;
             if (joinedFight) remainingResponseSlots--;
             if (newIncident && remainingRumorSlots > 0
@@ -543,7 +547,7 @@ public class HumanNpcEntity extends PathfinderMob {
             }
         }
         if (!witnesses.isEmpty()) {
-            PoliceManager.reportCrime(serverLevel, player, position(), crimeType);
+            PoliceManager.reportCrime(serverLevel, player, position(), crimeType, witnesses, identifyingWitnesses);
         }
     }
 

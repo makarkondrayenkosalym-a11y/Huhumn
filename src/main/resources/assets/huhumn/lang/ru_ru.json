@@ -455,6 +455,9 @@
   "case.huhumn.status.closed": "дело закрыто",
   "event.huhumn.police_case_opened": "Полиция зарегистрировала дело #%s.",
   "event.huhumn.police_evidence_collected": "Офицер завершил осмотр дела #%s. Сила доказательств: %s%%.",
-  "event.huhumn.police_cases_closed": "После ареста закрыто дел: %s."
-
+  "event.huhumn.police_cases_closed": "После ареста закрыто дел: %s.",
+  "command.huhumn.cases.witness_summary": "Показания: %s; опознали подозреваемого: %s; средняя достоверность наблюдения: %s%%.",
+  "command.huhumn.cases.witness_entry": "Свидетель %s · %s · достоверность наблюдения: %s%%.",
+  "command.huhumn.cases.witness_identified": "опознал подозреваемого",
+  "command.huhumn.cases.witness_unidentified": "видел происшествие, но не опознал человека"
 }

@@ -455,6 +455,9 @@
   "case.huhumn.status.closed": "case closed",
   "event.huhumn.police_case_opened": "Police opened case #%s.",
   "event.huhumn.police_evidence_collected": "Officer completed scene examination for case #%s. Evidence strength: %s%%.",
-  "event.huhumn.police_cases_closed": "Cases closed after arrest: %s."
-
+  "event.huhumn.police_cases_closed": "Cases closed after arrest: %s.",
+  "command.huhumn.cases.witness_summary": "Witness accounts: %s; identified the suspect: %s; average observation reliability: %s%%.",
+  "command.huhumn.cases.witness_entry": "Witness %s · %s · observation reliability: %s%%.",
+  "command.huhumn.cases.witness_identified": "identified the suspect",
+  "command.huhumn.cases.witness_unidentified": "saw the incident but could not identify the person"
 }

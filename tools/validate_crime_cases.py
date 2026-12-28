@@ -37,11 +37,13 @@ def main() -> int:
             'DATA_NAME = "huhumn_crime_cases"', '"CaseFiles"',
             "MAX_CASES = 128", "createCase(", "markDispatched(",
             "markSceneExamined(", "closeCasesForSuspect(",
-            "getEvidenceScore()", "getStatusKey()",
+            "getEvidenceScore()", "getStatusKey()", "Witnesses",
+            "addWitnessStatements(", "getWitnessCount()", "getWitnessStatements()",
+            "getAverageWitnessReliability()", "identifiedSuspect",
         ), "Persistent bounded casebook and evidence scoring")
         require(police, (
             "CrimeCaseSavedData.get(level)", "dispatchInternal(",
-            "beginPoliceInvestigation(", "completeSceneInvestigation(",
+            "beginPoliceInvestigation(", "completeSceneInvestigation(", "addWitnessStatements(",
             'closeCasesForSuspect(suspect.getUUID(), "arrested")',
         ), "Police dispatch, case lifecycle and arrest integration")
         require(npc, (
@@ -49,11 +51,13 @@ def main() -> int:
             "policeInvestigationCaseId", "PoliceInvestigationUntil",
             "PoliceManager.completeSceneInvestigation",
             "beginPoliceInvestigation(BlockPos scene, int caseId)",
+            "identifyingWitnesses", "WitnessStatement",
         ), "Persistent officer assignment and on-site examination AI")
         require(main_class, (
             'Commands.literal("cases")', 'Commands.literal("inspect")',
             "CrimeCaseSavedData.get(level).getRecent",
             "CrimeCaseSavedData.get(level).getCase",
+            "command.huhumn.cases.witness_summary", "command.huhumn.cases.witness_entry",
         ), "Administrator casebook commands")
         require(workflow, "tools/validate_crime_cases.py",
                 "CI runs the crime casebook regression validator")
@@ -61,7 +65,9 @@ def main() -> int:
         expected = set("""command.huhumn.cases.empty command.huhumn.cases.title
 command.huhumn.cases.entry command.huhumn.cases.not_found
 command.huhumn.cases.unknown_suspect command.huhumn.cases.unknown_victim
-command.huhumn.cases.detail case.huhumn.status.reported
+command.huhumn.cases.detail command.huhumn.cases.witness_summary
+command.huhumn.cases.witness_entry command.huhumn.cases.witness_identified
+command.huhumn.cases.witness_unidentified case.huhumn.status.reported
 case.huhumn.status.dispatched case.huhumn.status.evidence
 case.huhumn.status.closed event.huhumn.police_case_opened
 event.huhumn.police_evidence_collected event.huhumn.police_cases_closed""".split())
