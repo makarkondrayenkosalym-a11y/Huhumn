@@ -419,7 +419,9 @@ def main() -> int:
         require(main_class, (
             "CIGARETTE", "CigaretteItem", "ITEMS_TAB", "output.accept(CIGARETTE.get())",
             "isWearingStreetDisguise(Player player)", "EquipmentSlot.HEAD", "EquipmentSlot.CHEST",
-            "!isWearingStreetDisguise(attacker)",
+            "calculateIdentificationChance(witness, attacker, deceased)",
+            "attackerToVictim > 12.0D",
+            "chance = Math.min(0.10F, chance)",
             "COFFEE", "CoffeeItem", "PAPER_CUP", "CITY_PAPER_CUP", "PaperCupBlock",
             "CITY_NEWSPAPER", "CityNewspaperItem", "DeferredRegister<Block> BLOCKS", "BLOCKS.register(modBus)",
             "CITY_BENCH", "CITY_TRASH_BIN", "CITY_STREET_LAMP", "CITY_BUS_STOP_SIGN",
@@ -897,6 +899,24 @@ def main() -> int:
                      "event.huhumn.death_accuse_4"), "Russian corpse and varied dialogue translations")
         require(en, ("event.huhumn.corpse_found_1", "event.huhumn.body_removed",
                      "event.huhumn.death_accuse_4"), "English corpse and varied dialogue translations")
+
+        require(main_class, (
+            "calculateIdentificationChance(HumanNpcEntity witness, Player attacker",
+            "attackerToVictim > 12.0D",
+            "witnessDistance > 24.0D",
+            "chance = Math.min(0.10F, chance)",
+            "body.markDiscoveredBy(witness.getUUID())",
+            "if (body != null && seesVictim && !witness.isSanitationWorker())",
+            "HUMAN_CORPSE.get().create(level)",
+        ), "Distance/light/headwear-aware witnesses and visible corpse memory")
+        require(corpse, (
+            "DEFAULT_LIFETIME_TICKS = 6000", "claimPublicNotice",
+            "tryClaimCleanup", "CorpseLifetimeTicks",
+        ), "Persistent resident body and bounded cleanup claims")
+        require(corpse_renderer, (
+            "new NpcHairLayer", "new NpcBackpackLayer",
+            "NpcSkinTexture.getTexture(entity)", "HUMAN_NPC_SLIM_LAYER",
+        ), "Corpse renderer preserves resident hair, headwear and slim model")
 
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "
