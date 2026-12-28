@@ -436,8 +436,16 @@ public final class NpcPortraitTexture {
             fill(img,29,51,35,59,new int[]{192,207,204});fill(img,30,52,34,54,new int[]{43,48,53});
             pixel(img,32,56,rgba(new int[]{207,176,102},255));
         } else if(appearance.bodyAccessoryVariant()==4) {
-            fill(img,12,53,17,56,new int[]{43,48,53});fill(img,47,53,52,56,new int[]{43,48,53});
-            fill(img,13,52,16,56,new int[]{190,190,179});fill(img,48,52,51,56,new int[]{190,190,179});
+            // The dossier mirrors the same single-wrist choice as the live 3D accessory.
+            if ((seed & 1) == 0) {
+                fill(img,47,53,52,56,new int[]{43,48,53});
+                fill(img,48,52,51,56,new int[]{190,190,179});
+                pixel(img,49,53,rgba(new int[]{207,176,102},255));
+            } else {
+                fill(img,12,53,17,56,new int[]{43,48,53});
+                fill(img,13,52,16,56,new int[]{190,190,179});
+                pixel(img,14,53,rgba(new int[]{207,176,102},255));
+            }
         } else if(appearance.bodyAccessoryVariant()==5) {
             fill(img,26,43,38,45,new int[]{190,190,179});fill(img,29,44,35,48,new int[]{207,176,102});
         }

@@ -41,6 +41,9 @@ def main() -> int:
         compat = read("src/main/java/ru/huhumn/compat/VisceralCompat.java")
         main_class = read("src/main/java/ru/huhumn/Huhumn.java")
         npc = read("src/main/java/ru/huhumn/entity/HumanNpcEntity.java")
+        body_accessories = read("src/main/java/ru/huhumn/client/renderer/NpcBodyAccessoryLayer.java")
+        client_events = read("src/main/java/ru/huhumn/client/HuhumnClientEvents.java")
+        npc_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
 
@@ -102,6 +105,21 @@ def main() -> int:
             "VisceralCompat.shouldDelegateNpcBodies()",
         ), "Sanitation AI respects delegated body ownership")
 
+        require(body_accessories, (
+            'addOrReplaceChild("lanyard_left"', 'addOrReplaceChild("lanyard_right"',
+            'addOrReplaceChild("id_badge"', 'addOrReplaceChild("pendant_chain_left"',
+            'addOrReplaceChild("pendant_chain_right"', 'addOrReplaceChild("pendant_gem"',
+            'addOrReplaceChild("watch_band"', 'addOrReplaceChild("watch_face"',
+            "getAppearanceSeed() & 1", "getParentModel().rightArm",
+            "getParentModel().leftArm", "NpcSkinTexture.getTexture(entity)",
+        ), "3D ID lanyards, pendant necklace and single-wrist watch")
+        require(client_events, (
+            "NPC_BODY_ACCESSORY_LAYER", "NpcBodyAccessoryLayer::createLayer",
+        ), "Registered body-accessory model layer")
+        require(npc_renderer, (
+            "new NpcBodyAccessoryLayer", "NPC_BODY_ACCESSORY_LAYER",
+        ), "Attached 3D body-accessory layer to civilian renderer")
+
         if png_size("src/main/resources/assets/huhumn/textures/models/armor/city_cap_layer_1.png") != (64, 32):
             raise ValueError("City cap armor texture must remain 64x32")
         if png_size("src/main/resources/assets/huhumn/textures/models/armor/gambler_hat_layer_1.png") != (128, 64):
@@ -116,7 +134,8 @@ def main() -> int:
 
         print(
             "Visual validation OK: 3D translucent glasses, hair hidden under hats, "
-            "reshaped player caps, 64x32/128x64 armor textures and optional Visceral body handoff."
+            "reshaped player caps, 3D lanyard/watch/pendant, 64x32/128x64 armor textures "
+            "and optional Visceral body handoff."
         )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:

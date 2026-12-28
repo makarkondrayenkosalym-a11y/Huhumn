@@ -1713,10 +1713,14 @@ public final class NpcSkinTexture {
             px(img,23,27,rgba(gold,255));rect(img,23,28,2,1,new int[]{87,119,124});
         } else if(accessory==4) {
             int[] strap=Math.floorMod(seed>>>12,3)==0?new int[]{111,65,46}:dark;
-            rect(img,44,27,4,2,strap);rect(img,45,26,2,2,silver);
-            px(img,45,27,rgba(gold,255));px(img,46,27,rgba(dark,255));
-            rect(img,36,59,4,2,strap);rect(img,37,58,2,2,silver);
-            px(img,37,59,rgba(gold,255));px(img,38,59,rgba(dark,255));
+            // Keep one watch per resident, matching the side selected by the 3D wrist model.
+            if ((seed & 1) == 0) {
+                rect(img,44,27,4,2,strap);rect(img,45,26,2,2,silver);
+                px(img,45,27,rgba(gold,255));px(img,46,27,rgba(dark,255));
+            } else {
+                rect(img,36,59,4,2,strap);rect(img,37,58,2,2,silver);
+                px(img,37,59,rgba(gold,255));px(img,38,59,rgba(dark,255));
+            }
         } else if(accessory==5) {
             px(img,21,20,rgba(gold,255));px(img,22,21,rgba(silver,255));px(img,23,22,rgba(gold,255));
             px(img,24,22,rgba(gold,255));px(img,25,21,rgba(silver,255));px(img,26,20,rgba(gold,255));
