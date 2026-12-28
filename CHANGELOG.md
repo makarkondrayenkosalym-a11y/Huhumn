@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.60.0 — Resident bench-rest behaviour
+
+- Added a low-frequency `BenchRestGoal` for permanent civilians. During their active social/meeting period, residents occasionally find and rest on existing Huhumn city benches; ambient passers-by and police are excluded.
+- Bench searches use a 10-block radius and already-loaded chunks only. An NPC approaches a free side of the bench after validating floor/headroom and collision, avoids seats already used by another resting resident or player passenger, and also avoids resting near hostile monsters. It chooses among the three nearest available candidates.
+- The resident sits for 180–419 ticks with a synchronized player-like seated animation, then stands at the clear approach point. The goal uses randomized cooldown and UUID-based initial staggering to avoid synchronizing scans across a loaded crowd.
+- Residents do not become passengers of a disposable seat entity. `BenchResting` and the approach coordinates are saved; on reload, no-gravity and the transient seated state are cleared and the resident is restored on the ground in front of the bench. Player bench interaction now recognises a resting resident as occupying the seat.
+- Added `tools/validate_social_life.py` and a dedicated workflow step. Existing career, population and localization checks were updated for the new goal priorities/version. Network protocol remains **8**; no required dependency or config migration was added.
+- **Verified:** GitHub Actions run **#534** (ID `52282895269`), tested source commit `bdfc944d2fbae4bb6869c5d39986b4f99ba7ba38` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18044453996`: `huhumn-0.60.0.jar`, **386,202 bytes**, SHA-256 `5e92e9c2e9f4b956a1e22458fe6a5f0c8de5c073af84bdf1eaa8c96f46f6bbdb`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** verify actual in-game seated alignment, facing variants, seat occupancy, danger interruptions, chunk save/unload/reload during a rest and multiplayer pose synchronization. CI starts a dedicated server but does not render the client or measure multiplayer behaviour.
+
 ## 0.59.0 — Less synchronized city-hub retries and admin diagnostics
 
 - Replaced the fixed per-position retry phase with randomized backoff: each hub denied the global district-scan token retries after 20–39 game ticks (`20 + RandomSource.nextInt(20)`). This reduces retry synchronization between nearby hubs without increasing the scan throughput or successful-spawn rate.
