@@ -839,7 +839,7 @@ def main() -> int:
             "witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak)",
             "witness.hasLineOfSight(deceased)",
             "boolean sceneObservedByCivilian = false;",
-            'PoliceManager.reportUnidentifiedCrime(level, deceased.position(), "murder");',
+            'PoliceManager.reportUnidentifiedCrime(level, deceased.position(), "murder", sceneWitnesses);',
         ), "Crowd-wide fatality reactions, direct identification and anonymous scene reports")
         require(police, (
             "UNIDENTIFIED_SCENE_COOLDOWN_TICKS = 1200L",
