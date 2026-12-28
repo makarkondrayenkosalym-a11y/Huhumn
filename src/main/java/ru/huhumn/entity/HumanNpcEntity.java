@@ -2238,7 +2238,7 @@ public class HumanNpcEntity extends PathfinderMob {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         boolean wasBenchResting = tag.getBoolean("BenchResting");
-        setNoGravity(false);
+        if (wasBenchResting) setNoGravity(false);
         setBenchResting(false);
         benchRestPosition = null;
         benchRestApproachPosition = null;
@@ -2420,6 +2420,11 @@ public class HumanNpcEntity extends PathfinderMob {
         @Override
         public boolean canUse() {
             long now = level().getGameTime();
+            if (nextBenchSearchGameTime == Long.MIN_VALUE) {
+                // Initial jitter prevents all nearby residents from scanning the same street grid after a reload.
+                nextBenchSearchGameTime = now + 200L
+                        + Math.floorMod(getUUID().getLeastSignificantBits(), 1_200L);
+            }
             if (now < nextBenchSearchGameTime || ambientPopulation || isPoliceOfficer()
                     || isKnockedDown() || isSurrendering() || isRetaliating()
                     || getTarget() != null || followingPlayer != null || isSprinting()
@@ -2427,7 +2432,9 @@ public class HumanNpcEntity extends PathfinderMob {
                     || !getNavigation().isDone() || !isWithinDailyActivityWindow()
                     || getRoutine().destinationAt(level().getDayTime()) != NpcRoutine.Destination.MEETING
                     || witnessSprintUntilGameTime > now || deathShockUntilGameTime > now
-                    || panicFleeUntilGameTime > now) {
+                    || panicFleeUntilGameTime > now
+                    || !level().getEntitiesOfClass(Monster.class,
+                            getBoundingBox().inflate(8.0D), Monster::isAlive).isEmpty()) {
                 return false;
             }
 
@@ -2529,7 +2536,7 @@ public class HumanNpcEntity extends PathfinderMob {
             Vec3 seat = seatPosition(benchPosition, seatFacing);
             AABB targetBox = getBoundingBox().move(
                     seat.x - getX(), seat.y - getY(), seat.z - getZ());
-            if (!level().noCollision(this, targetBox)) {
+            if (!level().noCollision(HumanNpcEntity.this, targetBox)) {
                 benchPosition = null;
                 return;
             }
