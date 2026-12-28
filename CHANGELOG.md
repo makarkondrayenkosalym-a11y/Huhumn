@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.61.0 — Paired resident conversations
+
+- Extended the existing acquaintance system with brief conversations between familiar permanent civilians. The initiator approaches a known nearby resident and both pause face-to-face for 100–179 ticks (about 5–9 seconds).
+- Reuses the bounded acquaintance map and existing nearby-resident scan; no second persistent relationship database or recurring world-wide scan was added. The candidate must be a non-police, non-ambient resident with familiarity at least 25, a clear line of sight and no active movement/danger activity. UUID ordering prevents both sides from initiating the same pair simultaneously.
+- Added a synchronized `SOCIAL_TALKING` state, a light talking gesture on the NPC model and sparse `HAPPY_VILLAGER` particles above both residents. A completed conversation adds a small familiarity increase to both sides.
+- Conversations end on timeout, damage, danger response, combat, knockdown, surrender, follow behaviour, a conflicting idle activity, loss of line of sight or separation. Daily navigation, bench rest, smoking and casual strolls yield while the resident is talking. Conversation links and timers are transient and are not written to NPC save data.
+- Network protocol remains **8**. No new items, config options, required dependencies, save migration or packet layout changes.
+- **Verified:** GitHub Actions run **#536** (ID `52285427828`), source commit `5dde9e81da5593b1e420dc4ad5e4e7ef12129fcd` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18045109943`: `huhumn-0.61.0.jar`, **388,586 bytes**, SHA-256 `3af03cc03cda526e935584ef027d217e6cfebe9aefa07cbabed6ea270e25c194`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** inspect both residents' gestures and particle placement in a live client, verify natural stopping distance and line-of-sight interruptions, test attacks and danger interruptions, watch for overlap in crowded groups, and check multiplayer synchronization plus chunk unload/reload. CI does not render the client or benchmark live crowd behaviour.
+
 ## 0.60.0 — Resident bench-rest behaviour
 
 - Added a low-frequency `BenchRestGoal` for permanent civilians. During their active social/meeting period, residents occasionally find and rest on existing Huhumn city benches; ambient passers-by and police are excluded.

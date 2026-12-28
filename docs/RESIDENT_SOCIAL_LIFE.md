@@ -1,6 +1,19 @@
-# Resident Social Life — Bench Rest
+# Resident Social Life — Conversations and Bench Rest
 
 Huhumn 0.60.0 adds occasional bench-rest behaviour to **permanent civilian residents**. This is separate from the City Population Hub: it does not create residents, change hub spawn rates or alter the existing routine system.
+
+## Short conversations between acquaintances
+
+Huhumn 0.61.0 adds a visible pause to the existing acquaintance behaviour. It does not create another social-memory store or add a new recurring neighbourhood scan.
+
+- Only permanent civilian residents participate. Ambient passers-by and police are excluded.
+- The initiating resident must be in its normal daily activity window, idle and outside combat, following, smoking, bench-resting, panic or injury states. It chooses a nearby resident whose existing acquaintance record has familiarity of at least 25.
+- Candidate selection is limited to the existing 10-block vicinity. UUID ordering means only the lower UUID may initiate the pair; both NPCs must be available, have line of sight and be within the approach range.
+- The initiator approaches at a walking speed. At conversational distance both residents stop and face one another for 100–179 ticks (about 5–9 seconds). Their synced talking flag drives a subtle head/hand gesture; sparse happy-villager particles provide a visible speech cue. A completed exchange slightly increases both residents' familiarity.
+- Ordinary walking, destination travel, bench rest, smoking and strolling yield during a conversation. The exchange ends on timeout, damage, combat, panic/death-shock, surrender/knockdown, following a player, losing line of sight, moving apart or leaving the active routine window.
+- The pair link and timer are transient and are not saved to NBT. A chunk/world reload therefore clears the temporary talking pose instead of leaving a stale partner reference. Network protocol remains **8**.
+
+This feature does not yet show text dialogue over residents. The particles and gestures are visual cues; actual dialogue variety and group conversations remain future work.
 
 ## When a resident may rest
 
