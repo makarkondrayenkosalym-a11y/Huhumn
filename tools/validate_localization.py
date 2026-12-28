@@ -69,6 +69,7 @@ REQUIRED_KEYS = {
     "command.huhumn.police_cleared",
     "command.huhumn.enabled",
     "command.huhumn.disabled",
+    "command.huhumn.natural_status",
     "dialogue.huhumn.police_officer",
     "dialogue.huhumn.suspicion_watchful",
     "dialogue.huhumn.suspicion_suspicious",
