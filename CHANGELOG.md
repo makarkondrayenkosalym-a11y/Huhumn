@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.58.0 — Bounded district scanning and custom hub artwork
+
+- Added a second, global rate limiter for expensive ambient-population checks. By default, `global_scan_cooldown_ticks=2` permits no more than one district scan every two game ticks (10 per second) per Overworld. The token is claimed before the local NPC query and street-candidate/block-density work, not just before the final spawn.
+- The manager returns an explicit `RETRY_SOON` result when another hub owns the scan slot. The hub reschedules a retry after 20–29 ticks using a position-based offset, rather than losing its turn for an entire 240-tick interval or allowing every hub to scan simultaneously.
+- Kept the independent successful-spawn cooldown at 80 ticks, the 12-NPC local district cap, the five candidate attempts, the no-force-load guarantee, view/line-of-sight filtering and the vanilla scheduled-block-tick approach. The scan cooldown map is weakly keyed by `ServerLevel` and cleared on server stop.
+- Replaced the population hub's flat vanilla material references with five custom 16×16 textures: steel cabinet, blue city-map screen, amber control button, green active indicator and red inactive indicator. Active and paused models use their respective signal textures.
+- **Verified:** GitHub Actions run #525 (ID 52277502075), tested source commit `6cdee31aacc6be00d9c05902738fc3c2a939d750` — **success**. Localization, PNG integrity, career/suspicion regression, persistent casebook, headwear/glasses/Visceral, new population validator, Java 17 Gradle build, dedicated Forge server startup and JAR upload all passed.
+- Artifact 18042098964: `huhumn-0.58.0.jar`, **376,657 bytes**, SHA-256 `04a04222714deb14fe8bfca2f9bd000171f9e75efa40e7a9213dcc18b72386ee`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** verify real in-game block appearance, lamp state, 10/s fairness under many simultaneous hubs, multi-player visibility, and actual server tick cost. CI starts a dedicated server but does not benchmark multiplayer performance or render the client.
+
 ## 0.57.0 — Scheduled city-population hubs
 
 - Replaced the old player-centred ambient spawner with a craftable City Population Hub block. The first arrival is delayed and staggered by block position; right-click toggles the hub off/on, and the active/inactive models use separate status-light colours.
