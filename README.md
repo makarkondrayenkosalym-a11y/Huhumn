@@ -1,16 +1,20 @@
 # Huhumn
 
-## Current release: 0.52.0
+## Current development version: 0.53.0 (verification pending)
 
-The 0.52.0 player-disguise update adds two wearable street-clothing pieces to the city armory: an urban face mask for the head slot and a dark hoodie for the chest slot. Both items use custom inventory icons and a shared cosmetic streetwear armour material with zero defence.
+The 0.53.0 city-life update expands murder witness logic into a probability model. A witness now needs a line of sight and a useful viewing distance; darkness, a shooter far from the victim, and the urban mask/hoodie reduce direct identification. A complete disguise still carries a small chance of recognition at close range, while a distinctive gambler hat or city cap remains memorable. An unidentified incident can still lead to an anonymous police investigation.
 
-When both pieces are equipped at the moment a civilian is killed, nearby witnesses do not directly identify the attacker by sight. The crowd still reacts to the fatal incident, civilians can report an unidentified scene, and police can investigate without receiving a suspect identity. The disguise does not erase suspicion or memories already accumulated by witnesses, and it does not conceal gunfire reactions or unrelated crimes.
+Civilian deaths now leave a persistent, prone body with the resident's generated skin, clothing and identity. Residents can discover a body later, panic and raise an anonymous report. Rare sanitation workers in reflective vests approach discovered bodies and remove them after a short cleanup task. Bodies disappear automatically after five in-game minutes if nobody cleans them.
 
-The mask costs 75 career credits and the hoodie costs 125. The items are registered in the main creative tab and are available through the existing server-authoritative armory purchase flow. The network protocol remains **8**; no packet layout or saved-data fields were changed.
+Residents now have deterministic young-adult, adult, middle-aged and senior profiles. The old narrow height values are migrated to a wider seed-based range; existing residents retain their identity seed, while height, body width and grey hair create more visible differences. Death dialogue and corpse-discovery callouts now have multiple localized variations.
 
-**Verified:** [GitHub Actions run #496](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52145656877), code commit `522f96cc9e3e9a8f55e591c967c72de9a217ce59` — **success**. Passed RU/EN localisation, PNG integrity, career/suspicion regression, Java 17 Gradle build, dedicated Forge server startup and JAR upload. Artifact **17990827122** contains `huhumn-0.52.0.jar`, **325,921 bytes**, SHA-256 `376e514a2638cdac0589410725adfa40f8b34408c1ceb7814536b091d85c798a`. JAR metadata confirms Minecraft 1.20.1 and Forge 47.3.10.
+The update preserves protocol **8**, existing contract packets, career data and required dependencies. No existing item ID or network packet layout is changed.
 
-**Still requires manual client testing:** inspect mask/hoodie fit and texture placement on the player from all directions, confirm helmet/chestplate rendering and inventory icons in-game, and test the witness flow with both items equipped and with only one item equipped. Dedicated-server startup does not validate client rendering.
+**Verification status:** the 0.53.0 source and regression checks have been committed; GitHub Actions must complete the Java 17 Gradle build, dedicated-server startup test and JAR upload before this is called a verified release.
+
+**Still requires manual client testing:** inspect prone body alignment on classic/slim resident models, confirm headwear/held-item placement, test witness probabilities in daylight/night and from long range, and verify a sanitation worker's cleanup animation and body removal in a live world.
+
+### Previous verified release: 0.52.0
 
 ### Previous verified release: 0.51.0
 

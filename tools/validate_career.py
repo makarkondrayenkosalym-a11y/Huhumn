@@ -81,6 +81,10 @@ def main() -> int:
         city_bench = read("src/main/java/ru/huhumn/block/CityBenchBlock.java")
         bench_seat = read("src/main/java/ru/huhumn/entity/BenchSeatEntity.java")
         paper_cup_block = read("src/main/java/ru/huhumn/block/PaperCupBlock.java")
+        age_group = read("src/main/java/ru/huhumn/entity/NpcAgeGroup.java")
+        corpse = read("src/main/java/ru/huhumn/entity/HumanCorpseEntity.java")
+        corpse_model = read("src/main/java/ru/huhumn/client/renderer/HumanCorpseModel.java")
+        corpse_renderer = read("src/main/java/ru/huhumn/client/renderer/HumanCorpseRenderer.java")
 
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
@@ -869,6 +873,30 @@ def main() -> int:
             for board in bench_model.get("elements", [])[:3]:
                 if board.get("from", [None])[0] != 0 or board.get("to", [None])[0] != 16:
                     raise ValueError(f"{bench_model_name} must extend bench boards to both block edges")
+
+        require(age_group, ("YOUNG_ADULT", "MIDDLE_AGED", "SENIOR",
+                             "heightScaleFromSeed", "greyHairBlend", "tintHair"),
+                "Seed-stable age, hair and height profiles")
+        require(entity, ("NpcAgeGroup.heightScaleFromSeed(getAppearanceSeed())",
+                         '"HeightProfileVersion"', "class CorpseDiscoveryGoal extends Goal",
+                         "isSanitationWorker()", "witnessCorpseFound(target)"),
+                "Legacy resident height migration and corpse discovery/cleaner AI")
+        require(corpse, ("DEFAULT_LIFETIME_TICKS = 6000", "hasBeenDiscoveredBy",
+                         "markDiscoveredBy", "claimPublicNotice", "tryClaimCleanup",
+                         "CorpseLifetimeTicks"),
+                "Saved body lifetime, discovery memory and one-worker cleanup claim")
+        require(corpse_model, ("Mth.HALF_PI", "rightArm.xRot", "leftLeg.xRot"), "Prone corpse model")
+        require(corpse_renderer, ("NpcSkinTexture.getTexture(entity)", "HUMAN_NPC_SLIM_LAYER",
+                                  "HumanCorpseModel"), "Seed-matched body renderer")
+        require(main_class, ("calculateIdentificationChance", "attackerToVictim > 12.0D",
+                             "witnessDistance > 24.0D", "chance *= 0.035F",
+                             "body.markDiscoveredBy(witness.getUUID())",
+                             "HUMAN_CORPSE.get().create(level)"),
+                "Distance/light/disguise-aware murder witnesses and persistent body spawn")
+        require(ru, ("event.huhumn.corpse_found_1", "event.huhumn.body_removed",
+                     "event.huhumn.death_accuse_4"), "Russian corpse and varied dialogue translations")
+        require(en, ("event.huhumn.corpse_found_1", "event.huhumn.body_removed",
+                     "event.huhumn.death_accuse_4"), "English corpse and varied dialogue translations")
 
         print(
             "Career validation OK: persistent suspicion, cross-dimension contract UUIDs, "

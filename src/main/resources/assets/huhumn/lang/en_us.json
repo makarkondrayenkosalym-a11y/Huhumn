@@ -420,5 +420,27 @@
   "item.huhumn.urban_hoodie": "Dark hoodie",
   "item.huhumn.urban_hoodie.tooltip": "The second part of the disguise. Wear it together with the urban face mask.",
   "gui.huhumn.gear.description.urban_mask": "Covers your face at a murder scene · pair with the dark hoodie",
-  "gui.huhumn.gear.description.urban_hoodie": "Dark street clothing · pair with the urban face mask"
+  "gui.huhumn.gear.description.urban_hoodie": "Dark street clothing · pair with the urban face mask",
+  "event.huhumn.death_accuse_1": "%s: Hey! I saw what you did to %s!",
+  "event.huhumn.death_accuse_2": "%s: It was you! Stay away from me!",
+  "event.huhumn.death_accuse_3": "%s: I remember your face. Murderer!",
+  "event.huhumn.death_accuse_4": "%s: Somebody stop them! They killed %s!",
+  "event.huhumn.death_grief_1": "%s: No... %s was a good person...",
+  "event.huhumn.death_grief_2": "%s: I knew %s. This is awful...",
+  "event.huhumn.death_grief_3": "%s: Please tell me they're still alive...",
+  "event.huhumn.death_grief_4": "%s: I only spoke with %s a little while ago...",
+  "event.huhumn.death_panic_1": "%s: RUN! It's not safe here!",
+  "event.huhumn.death_panic_2": "%s: Somebody call the police!",
+  "event.huhumn.death_panic_3": "%s: No, no, no! I'm getting out of here!",
+  "event.huhumn.death_panic_4": "%s: Don't just stand there! Get off the street!",
+  "event.huhumn.death_shock_1": "%s: What happened to %s?..",
+  "event.huhumn.death_shock_2": "%s: This can't be real... %s...",
+  "event.huhumn.death_shock_3": "%s: Somebody, help them!",
+  "event.huhumn.death_shock_4": "%s: I don't want to look...",
+  "event.huhumn.corpse_found_1": "%s: There's a body here — %s! We need the police!",
+  "event.huhumn.corpse_found_2": "%s: Help! I found someone who died — %s!",
+  "event.huhumn.corpse_found_3": "%s: It's %s... Who could have done this?",
+  "event.huhumn.corpse_found_4": "%s: Don't touch anything! Someone died here, %s!",
+  "event.huhumn.body_removed": "City sanitation worker %s cleared the body from the street."
+
 }

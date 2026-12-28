@@ -87,11 +87,13 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
             else if (lateAccessoryRoll < 8) bodyAccessory = 4;  // wristwatch
             else if (lateAccessoryRoll < 11) bodyAccessory = 5; // pendant necklace
         }
+        // Sanitation staff are rare, seed-stable and wear the existing reflective work vest.
+        if (Math.floorMod(seed >>> 7, 100) < 3) outfit = 23;
         return new NpcAppearance(body, hair, face, outfit, skin, headwear, bodyAccessory);
     }
 
     public enum BodyType {
-        SLIM(0.96F), AVERAGE(1.0F), FULL(1.045F), ATHLETIC(1.025F), MUSCULAR(1.06F);
+        SLIM(0.91F), AVERAGE(1.0F), FULL(1.12F), ATHLETIC(1.045F), MUSCULAR(1.09F);
         private final float widthScale;
         BodyType(float widthScale) { this.widthScale = widthScale; }
         public float widthScale() { return widthScale; }

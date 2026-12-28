@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.53.0 — Witness quality, persistent bodies and resident age profiles
+
+- Replaced all-or-nothing sight identification with distance, lighting and shooter-to-victim checks. A full urban mask/hoodie disguise reduces direct identification to a rare close-range chance; mask-only and hoodie-only outfits provide partial concealment. Distinctive city/gambler hats remain memorable.
+- Added a persistent prone body entity for deceased Huhumn residents. It keeps the resident's generated identity/skin and selected held items, survives chunk saves, and expires after five in-game minutes if no cleaner reaches it.
+- Added corpse discovery AI: residents who encounter a body later react, flee and can make one anonymous police report. A bounded per-body discovery list prevents repeated reactions after reloads.
+- Added rare sanitation workers in reflective work vests. They approach bodies, claim one cleanup task at a time, spend five seconds cleaning, and remove the body with a restrained cloud effect.
+- Added four seed-stable age profiles and a wider height range. Existing residents migrate from the old near-identical height range; middle-aged and senior residents receive progressively greyer hair in live skins and dossier portraits. Body-width variation is also more visible.
+- Expanded death and body-discovery dialogue into multiple Russian/English variants. Preserved network protocol **8** and all existing career packet layouts.
+- **Verification pending:** GitHub Actions Java 17 build, localization/PNG/career regression checks, dedicated-server startup and JAR artifact upload.
+- **Manual client checks still required:** body pose and collision from all angles, corpse persistence after save/reload, worker cleanup timing, and witness chances at varied light and distances.
+
 ## 0.52.0 — Player streetwear and witness disguise
 
 - Added two player-wearable street items: `urban_mask` in the head slot and `urban_hoodie` in the chest slot. Both use a cosmetic leather-repairable armour material with zero defence, item models, 32×32 pixel-art inventory icons and a 64×32 player armour-layer texture.

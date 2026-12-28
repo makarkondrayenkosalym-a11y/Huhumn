@@ -19,7 +19,7 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
                           float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 
-        if (entity.isKnockedDown()) {
+        if (entity.isCorpse() || entity.isKnockedDown()) {
             // Keep the familiar vanilla swimming/prone silhouette, but stop the swimming arm cycle.
             // A tiny breathing motion avoids a completely frozen mannequin while the entity recovers.
             float settle = Mth.sin(ageInTicks * 0.16F) * 0.025F;

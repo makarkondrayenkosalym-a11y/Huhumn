@@ -420,5 +420,27 @@
   "item.huhumn.urban_hoodie": "Тёмное худи",
   "item.huhumn.urban_hoodie.tooltip": "Второй элемент маскировки. Надень вместе с городской маской.",
   "gui.huhumn.gear.description.urban_mask": "Закрывает лицо при убийстве · нужна пара с тёмным худи",
-  "gui.huhumn.gear.description.urban_hoodie": "Тёмная верхняя одежда · нужна пара с городской маской"
+  "gui.huhumn.gear.description.urban_hoodie": "Тёмная верхняя одежда · нужна пара с городской маской",
+  "event.huhumn.death_accuse_1": "%s: Эй! Я видел, кто это сделал с %s!",
+  "event.huhumn.death_accuse_2": "%s: Это был ты! Не подходи ко мне!",
+  "event.huhumn.death_accuse_3": "%s: Я запомнил твоё лицо. Убийца!",
+  "event.huhumn.death_accuse_4": "%s: Кто-нибудь, остановите его! Он убил %s!",
+  "event.huhumn.death_grief_1": "%s: Нет... %s был хорошим человеком...",
+  "event.huhumn.death_grief_2": "%s: Я знал %s. Это ужасно...",
+  "event.huhumn.death_grief_3": "%s: Пожалуйста, скажите, что он ещё жив...",
+  "event.huhumn.death_grief_4": "%s: Мы ведь только недавно разговаривали с %s...",
+  "event.huhumn.death_panic_1": "%s: БЕГИТЕ! Здесь опасно!",
+  "event.huhumn.death_panic_2": "%s: Кто-нибудь вызовите полицию!",
+  "event.huhumn.death_panic_3": "%s: Нет, нет, нет! Я ухожу отсюда!",
+  "event.huhumn.death_panic_4": "%s: Не стойте! Уходите с улицы!",
+  "event.huhumn.death_shock_1": "%s: Что здесь произошло с %s?..",
+  "event.huhumn.death_shock_2": "%s: Это не может быть правдой... %s...",
+  "event.huhumn.death_shock_3": "%s: Кто-нибудь, помогите ему!",
+  "event.huhumn.death_shock_4": "%s: Я не хочу это видеть...",
+  "event.huhumn.corpse_found_1": "%s: Здесь тело %s! Нужно вызвать полицию!",
+  "event.huhumn.corpse_found_2": "%s: Помогите! Я нашёл погибшего человека — %s!",
+  "event.huhumn.corpse_found_3": "%s: Это %s... Кто мог такое сделать?",
+  "event.huhumn.corpse_found_4": "%s: Не трогайте ничего! Здесь погиб человек, %s!",
+  "event.huhumn.body_removed": "Городской уборщик %s убрал тело с улицы."
+
 }

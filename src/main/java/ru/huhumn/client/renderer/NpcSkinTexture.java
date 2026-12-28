@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
+import ru.huhumn.entity.NpcAgeGroup;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -110,7 +111,7 @@ public final class NpcSkinTexture {
     private static ResourceLocation createHairTexture(HumanNpcEntity entity, String key) {
         int seed = entity.getAppearanceSeed();
         NpcAppearance appearance = entity.getAppearance();
-        int[] base = HAIR[Math.floorMod(appearance.hairStyle() + seed / 17, HAIR.length)];
+        int[] base = NpcAgeGroup.tintHair(HAIR[Math.floorMod(appearance.hairStyle() + seed / 17, HAIR.length)], seed);
         int[] highlight = shade(base, 1.16F);
         int[] mid = shade(base, 0.91F);
         int[] shadow = shade(base, 0.68F);
@@ -310,7 +311,7 @@ public final class NpcSkinTexture {
         int seed = entity.getAppearanceSeed();
         NpcAppearance a = entity.getAppearance();
         int[] skin = SKIN[Math.floorMod(a.skinVariant(), SKIN.length)];
-        int[] hair = HAIR[Math.floorMod(a.hairStyle() + seed / 17, HAIR.length)];
+        int[] hair = NpcAgeGroup.tintHair(HAIR[Math.floorMod(a.hairStyle() + seed / 17, HAIR.length)], seed);
         int[] shirt = entity.isPoliceOfficer()
                 ? new int[]{38, 58, 91}
                 : a.outfitVariant() >= 48

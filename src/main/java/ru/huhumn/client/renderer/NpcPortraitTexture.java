@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import ru.huhumn.entity.NpcAppearance;
+import ru.huhumn.entity.NpcAgeGroup;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -72,7 +73,7 @@ public final class NpcPortraitTexture {
     private static NativeImage createPortrait(int seed, boolean female) {
         NpcAppearance appearance = NpcAppearance.fromSeed(seed);
         int[] skin = SKIN[Math.floorMod(appearance.skinVariant(), SKIN.length)];
-        int[] hair = HAIR[Math.floorMod(appearance.hairStyle() + seed / 17, HAIR.length)];
+        int[] hair = NpcAgeGroup.tintHair(HAIR[Math.floorMod(appearance.hairStyle() + seed / 17, HAIR.length)], seed);
         int[] shirt = appearance.outfitVariant() >= 48
                 ? EXTENDED_SHIRTS[Math.floorMod(appearance.outfitVariant() - 48 + (seed >>> 5),
                         EXTENDED_SHIRTS.length)]

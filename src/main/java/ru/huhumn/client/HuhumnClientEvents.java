@@ -15,6 +15,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ru.huhumn.Huhumn;
 import ru.huhumn.client.renderer.HumanNpcRenderer;
+import ru.huhumn.client.renderer.HumanCorpseRenderer;
 import ru.huhumn.client.renderer.NpcHairLayer;
 import ru.huhumn.client.renderer.NpcBackpackLayer;
 import ru.huhumn.client.renderer.CityCapArmorModel;
@@ -71,6 +72,7 @@ public final class HuhumnClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Huhumn.HUMAN_NPC.get(), HumanNpcRenderer::new);
+        event.registerEntityRenderer(Huhumn.HUMAN_CORPSE.get(), HumanCorpseRenderer::new);
         event.registerEntityRenderer(Huhumn.BENCH_SEAT.get(), BenchSeatRenderer::new);
     }
 }

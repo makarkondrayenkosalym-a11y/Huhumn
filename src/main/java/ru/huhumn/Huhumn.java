@@ -42,6 +42,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import ru.huhumn.entity.HumanNpcEntity;
+import ru.huhumn.entity.HumanCorpseEntity;
 import ru.huhumn.career.CareerManager;
 import ru.huhumn.network.ContractBoardRequestPacket;
 import ru.huhumn.network.ContractBoardDataPacket;
@@ -91,6 +92,14 @@ public class Huhumn {
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(10)
                     .build("human_npc"));
+
+    public static final RegistryObject<EntityType<HumanCorpseEntity>> HUMAN_CORPSE =
+            ENTITIES.register("human_corpse", () -> EntityType.Builder
+                    .of(HumanCorpseEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 0.45F)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .build("human_corpse"));
 
     public static final RegistryObject<EntityType<BenchSeatEntity>> BENCH_SEAT =
             ENTITIES.register("bench_seat", () -> EntityType.Builder
@@ -334,8 +343,8 @@ public class Huhumn {
     }
 
     /**
-     * A mask and hood reduce direct identification from one fatal incident. They do not erase
-     * prior witness memory, remove existing suspicion or conceal gunfire and other crimes.
+     * The mask and hood hide the face but do not erase suspicion already earned.
+     * A witness also needs a useful view, enough light, and a reasonably close shooter.
      */
     private boolean isWearingStreetDisguise(Player player) {
         return player != null
@@ -343,9 +352,41 @@ public class Huhumn {
                 && player.getItemBySlot(EquipmentSlot.CHEST).is(URBAN_HOODIE.get());
     }
 
+    private float calculateIdentificationChance(HumanNpcEntity witness, Player attacker,
+                                                HumanNpcEntity victim) {
+        if (witness == null || attacker == null || victim == null || attacker.isInvisible()) return 0.0F;
+        double witnessDistance = Math.sqrt(witness.distanceToSqr(attacker));
+        double attackerToVictim = Math.sqrt(attacker.distanceToSqr(victim));
+        if (witnessDistance > 24.0D || attackerToVictim > 24.0D) return 0.0F;
+        float distanceFactor;
+        if (witnessDistance <= 5.0D) distanceFactor = 0.96F;
+        else if (witnessDistance <= 9.0D) distanceFactor = 0.78F;
+        else if (witnessDistance <= 13.0D) distanceFactor = 0.52F;
+        else if (witnessDistance <= 17.0D) distanceFactor = 0.25F;
+        else distanceFactor = 0.08F;
+        int brightness = witness.level().getMaxLocalRawBrightness(witness.blockPosition());
+        float lightFactor = brightness >= 11 ? 1.0F
+                : brightness >= 7 ? 0.74F : brightness >= 4 ? 0.48F : 0.24F;
+        float chance = distanceFactor * lightFactor;
+        if (attackerToVictim > 12.0D) chance *= 0.22F;
+        if (attackerToVictim > 19.0D) chance *= 0.12F;
+        boolean mask = attacker.getItemBySlot(EquipmentSlot.HEAD).is(URBAN_MASK.get());
+        boolean hood = attacker.getItemBySlot(EquipmentSlot.CHEST).is(URBAN_HOODIE.get());
+        if (mask && hood) chance *= 0.035F;
+        else if (mask) chance *= 0.16F;
+        else if (hood) chance *= 0.76F;
+        else if (attacker.getItemBySlot(EquipmentSlot.HEAD).is(GAMBLER_HAT.get())
+                || attacker.getItemBySlot(EquipmentSlot.HEAD).is(CITY_CAP.get())) {
+            // Distinctive hats leave a memorable silhouette even when the face is not clear.
+            chance = Math.min(0.30F, chance * 1.12F);
+        }
+        return Math.max(0.0F, Math.min(0.98F, chance));
+    }
+
     @SubscribeEvent
     public void onHumanNpcDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof HumanNpcEntity deceased)
+                || deceased.isCorpse()
                 || deceased.level().isClientSide
                 || !(deceased.level() instanceof ServerLevel level)) {
             return;
@@ -359,6 +400,14 @@ public class Huhumn {
             attacker = player;
         } else {
             attacker = null;
+        }
+
+        HumanCorpseEntity body = Huhumn.HUMAN_CORPSE.get().create(level);
+        if (body != null) {
+            body.copyIdentityFrom(deceased);
+            body.moveTo(deceased.getX(), deceased.getY(), deceased.getZ(), deceased.getYRot(), 0.0F);
+            body.setDeltaMovement(0.0D, 0.0D, 0.0D);
+            if (!level.addFreshEntity(body)) body = null;
         }
 
         // The entire local crowd hears/sees the fatal incident and runs. Direct sight of
@@ -386,8 +435,12 @@ public class Huhumn {
                 sceneObservedByCivilian = true;
             }
             // Seeing both victim and offender is required to identify the killer.
-            Player identifiedAttacker = attacker != null && !isWearingStreetDisguise(attacker)
-                    && seesVictim && witness.hasLineOfSight(attacker) ? attacker : null;
+            Player identifiedAttacker = null;
+            if (attacker != null && seesVictim && witness.hasLineOfSight(attacker)) {
+                float chance = calculateIdentificationChance(witness, attacker, deceased);
+                if (level.getRandom().nextFloat() < chance) identifiedAttacker = attacker;
+            }
+            if (body != null && !witness.isSanitationWorker()) body.markDiscoveredBy(witness.getUUID());
             if (identifiedAttacker != null) attackerIdentifiedByWitness = true;
             witness.witnessNpcDeath(deceased, identifiedAttacker, maySpeak);
             if (maySpeak) remainingSpeechSlots--;
@@ -410,6 +463,7 @@ public class Huhumn {
 
     private void createAttributes(EntityAttributeCreationEvent event) {
         event.put(HUMAN_NPC.get(), HumanNpcEntity.createAttributes().build());
+        event.put(HUMAN_CORPSE.get(), HumanNpcEntity.createAttributes().build());
     }
 
 }

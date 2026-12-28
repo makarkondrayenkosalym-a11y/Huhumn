@@ -141,6 +141,7 @@ public class HumanNpcEntity extends PathfinderMob {
     private double panicEscapeSpeed = 1.0D;
     private boolean panicSprint;
     private Vec3 deathShockPosition = Vec3.ZERO;
+    private long nextCorpseScanGameTime = Long.MIN_VALUE;
     // Ambient city passers-by are managed separately from hand-placed persistent NPCs.
     private boolean ambientPopulation;
     private ItemStack mainHandBeforeSmoking = ItemStack.EMPTY;
@@ -243,6 +244,8 @@ public class HumanNpcEntity extends PathfinderMob {
         this.goalSelector.addGoal(4, new DeathShockGoal());
         // A civilian may accompany a trusted player, but this goal yields to panic, threats and combat.
         this.goalSelector.addGoal(5, new FollowPlayerGoal());
+        // Residents investigate bodies after the initial panic; rare sanitation workers clean them.
+        this.goalSelector.addGoal(6, new CorpseDiscoveryGoal());
         this.goalSelector.addGoal(2, new AvoidEntityGoal<Player>(this, Player.class, 10.0F,
                 1.30D, 1.60D,
                 entity -> entity instanceof Player target && shouldAvoidPlayer(target)) {
@@ -304,6 +307,10 @@ public class HumanNpcEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (isCorpse()) {
+            if (!level().isClientSide) tickCorpseState();
+            return;
+        }
         if (level().isClientSide || !isAlive()) {
             return;
         }
@@ -795,26 +802,56 @@ public class HumanNpcEntity extends PathfinderMob {
 
     private void broadcastDeathReaction(HumanNpcEntity deceased, Player attacker, int familiarity) {
         NpcPersonality personality = getPersonality();
-        Component reaction;
-        if (attacker != null && (personality == NpcPersonality.BOLD || familiarity >= 45)) {
-            reaction = Component.translatable("event.huhumn.death_accuse",
-                    getNpcName(), deceased.getNpcName());
-        } else if (familiarity >= 20) {
-            reaction = Component.translatable("event.huhumn.death_grief",
-                    getNpcName(), deceased.getNpcName());
-        } else if (personality == NpcPersonality.NERVOUS
-                || personality == NpcPersonality.FRIENDLY) {
-            reaction = Component.translatable("event.huhumn.death_panic", getNpcName());
-        } else {
-            reaction = Component.translatable("event.huhumn.death_shock",
-                    getNpcName(), deceased.getNpcName());
-        }
+        String key;
+        if (attacker != null && (personality == NpcPersonality.BOLD || familiarity >= 45)) key = "event.huhumn.death_accuse_";
+        else if (familiarity >= 20) key = "event.huhumn.death_grief_";
+        else if (personality == NpcPersonality.NERVOUS || personality == NpcPersonality.FRIENDLY) key = "event.huhumn.death_panic_";
+        else key = "event.huhumn.death_shock_";
+        int variant = 1 + random.nextInt(4);
+        Component reaction = key.endsWith("panic_")
+                ? Component.translatable(key + variant, getNpcName())
+                : Component.translatable(key + variant, getNpcName(), deceased.getNpcName());
 
         // Deliver a single, localized line to nearby players; the event handler caps this at
         // two speakers per fatality so a large crowd does not flood the chat.
         for (Player nearbyPlayer : level().players()) {
             if (nearbyPlayer.distanceToSqr(this) <= 24.0D * 24.0D) {
                 nearbyPlayer.sendSystemMessage(reaction);
+            }
+        }
+    }
+
+    /** A resident who discovers a body later can react and make an anonymous call. */
+    private void witnessCorpseFound(HumanCorpseEntity corpse) {
+        if (corpse == null || isCorpse() || isPoliceOfficer() || !isAlive() || level().isClientSide) return;
+        long now = level().getGameTime();
+        setTarget(null);
+        followingPlayer = null;
+        followUntilGameTime = Long.MIN_VALUE;
+        deathShockPosition = corpse.position();
+        Vec3 away = position().subtract(corpse.position());
+        if (away.lengthSqr() < 1.0E-4D) {
+            away = new Vec3(random.nextBoolean() ? 1.0D : -1.0D, 0.0D,
+                    random.nextBoolean() ? 1.0D : -1.0D);
+        }
+        away = away.normalize();
+        panicEscapePosition = position().add(away.scale(7.0D + random.nextDouble() * 5.0D));
+        panicLookAtPosition = corpse.position();
+        panicEscapeSpeed = 1.35D + random.nextDouble() * 0.18D;
+        panicSprint = true;
+        panicFleeUntilGameTime = now + 100L + random.nextInt(81);
+        setSprinting(true);
+        getNavigation().moveTo(panicEscapePosition.x, panicEscapePosition.y,
+                panicEscapePosition.z, panicEscapeSpeed);
+        if (corpse.claimPublicNotice()) {
+            int variant = 1 + random.nextInt(4);
+            Component line = Component.translatable("event.huhumn.corpse_found_" + variant,
+                    getNpcName(), corpse.getNpcName());
+            for (Player nearby : level().players()) {
+                if (nearby.distanceToSqr(corpse) <= 28.0D * 28.0D) nearby.sendSystemMessage(line);
+            }
+            if (level() instanceof ServerLevel serverLevel) {
+                PoliceManager.reportUnidentifiedCrime(serverLevel, corpse.position(), "murder");
             }
         }
     }
@@ -1657,13 +1694,46 @@ public class HumanNpcEntity extends PathfinderMob {
     }
 
     private void generateIdentity() {
-        this.entityData.set(HEIGHT_SCALE, 0.96F + this.random.nextFloat() * 0.08F);
         this.entityData.set(APPEARANCE_SEED, this.random.nextInt());
+        this.entityData.set(HEIGHT_SCALE, NpcAgeGroup.heightScaleFromSeed(getAppearanceSeed()));
         cachedAppearance = null;
         cachedAppearanceSeed = Integer.MIN_VALUE;
         this.entityData.set(GENDER, this.random.nextInt(2));
         this.entityData.set(PERSONALITY, (byte) this.random.nextInt(NpcPersonality.values().length));
         setCustomName(Component.literal(NpcNameGenerator.generate(getAppearanceSeed(), isFemale())));
+    }
+
+    public NpcAgeGroup getAgeGroup() {
+        return NpcAgeGroup.fromSeed(getAppearanceSeed());
+    }
+
+    public boolean isSanitationWorker() {
+        return !isPoliceOfficer() && Math.floorMod(getAppearanceSeed() >>> 7, 100) < 3;
+    }
+
+    public boolean isCorpse() { return false; }
+
+    protected void tickCorpseState() {
+        // Overridden by HumanCorpseEntity.
+    }
+
+    /** Copies immutable identity data into a body entity without copying its memories or AI. */
+    public void copyIdentityFrom(HumanNpcEntity source) {
+        if (source == null || level().isClientSide) return;
+        entityData.set(HEIGHT_SCALE, source.getHeightScale());
+        entityData.set(APPEARANCE_SEED, source.getAppearanceSeed());
+        entityData.set(GENDER, source.entityData.get(GENDER));
+        entityData.set(PERSONALITY, source.entityData.get(PERSONALITY));
+        cachedAppearance = null;
+        cachedAppearanceSeed = Integer.MIN_VALUE;
+        setPoliceOfficer(source.isPoliceOfficer());
+        setCustomName(source.getCustomName());
+        setItemSlot(EquipmentSlot.HEAD, source.getItemBySlot(EquipmentSlot.HEAD).copy());
+        setItemSlot(EquipmentSlot.CHEST, source.getItemBySlot(EquipmentSlot.CHEST).copy());
+        setItemSlot(EquipmentSlot.LEGS, source.getItemBySlot(EquipmentSlot.LEGS).copy());
+        setItemSlot(EquipmentSlot.FEET, source.getItemBySlot(EquipmentSlot.FEET).copy());
+        setPersistenceRequired();
+        refreshDimensions();
     }
 
     public float getHeightScale() {
@@ -2017,6 +2087,7 @@ public class HumanNpcEntity extends PathfinderMob {
             setItemSlot(EquipmentSlot.MAINHAND, temporaryCigarette);
         }
         tag.putFloat("HeightScale", getHeightScale());
+        tag.putInt("HeightProfileVersion", 1);
         tag.putInt("AppearanceSeed", getAppearanceSeed());
         tag.putInt("Gender", this.entityData.get(GENDER));
         tag.putByte("Personality", this.entityData.get(PERSONALITY));
@@ -2082,12 +2153,15 @@ public class HumanNpcEntity extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         cachedAppearance = null;
         cachedAppearanceSeed = Integer.MIN_VALUE;
-        if (tag.contains("HeightScale")) {
-            float savedHeightScale = tag.getFloat("HeightScale");
-            if (!Float.isFinite(savedHeightScale)) savedHeightScale = 1.0F;
-            this.entityData.set(HEIGHT_SCALE, Mth.clamp(savedHeightScale, 0.92F, 1.08F));
-        }
         if (tag.contains("AppearanceSeed")) this.entityData.set(APPEARANCE_SEED, tag.getInt("AppearanceSeed"));
+        if (tag.getInt("HeightProfileVersion") >= 1 && tag.contains("HeightScale")) {
+            float savedHeightScale = tag.getFloat("HeightScale");
+            if (!Float.isFinite(savedHeightScale)) savedHeightScale = NpcAgeGroup.heightScaleFromSeed(getAppearanceSeed());
+            this.entityData.set(HEIGHT_SCALE, Mth.clamp(savedHeightScale, 0.82F, 1.14F));
+        } else {
+            // Migrate old residents once: their former 0.92–1.08 range made almost everyone look alike.
+            this.entityData.set(HEIGHT_SCALE, NpcAgeGroup.heightScaleFromSeed(getAppearanceSeed()));
+        }
         if (tag.contains("Gender")) this.entityData.set(GENDER, tag.getInt("Gender"));
         if (tag.contains("Personality")) this.entityData.set(PERSONALITY, tag.getByte("Personality"));
         this.ambientPopulation = tag.getBoolean("AmbientPopulation");
@@ -2537,6 +2611,80 @@ public class HumanNpcEntity extends PathfinderMob {
      * A short shock response: look toward the place where a familiar civilian fell and pause
      * ordinary movement. Higher-priority threat and combat goals can interrupt it immediately.
      */
+    /** Finds nearby bodies. Rare reflective-vest residents perform a short cleanup task. */
+    private final class CorpseDiscoveryGoal extends Goal {
+        private HumanCorpseEntity target;
+        private int repathDelay;
+        private int cleanupTicks;
+        private CorpseDiscoveryGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+
+        @Override public boolean canUse() {
+            if (isCorpse() || isPoliceOfficer() || isKnockedDown() || isSurrendering()
+                    || isRetaliating() || getTarget() != null
+                    || level().getGameTime() < nextCorpseScanGameTime) return false;
+            nextCorpseScanGameTime = level().getGameTime() + 40L + random.nextInt(41);
+            java.util.List<HumanCorpseEntity> bodies = level().getEntitiesOfClass(
+                    HumanCorpseEntity.class, getBoundingBox().inflate(14.0D),
+                    body -> body.isAlive() && body.distanceToSqr(HumanNpcEntity.this) <= 196.0D
+                            && hasLineOfSight(body)
+                            && (isSanitationWorker() || !body.hasBeenDiscoveredBy(getUUID())));
+            target = bodies.stream()
+                    .min(Comparator.comparingDouble(body -> HumanNpcEntity.this.distanceToSqr(body)))
+                    .orElse(null);
+            if (target != null && isSanitationWorker()
+                    && !target.tryClaimCleanup(getUUID(), level().getGameTime())) target = null;
+            return target != null;
+        }
+        @Override public boolean canContinueToUse() {
+            return target != null && target.isAlive() && !isRetaliating() && getTarget() == null
+                    && !isKnockedDown() && !isSurrendering() && distanceToSqr(target) <= 256.0D
+                    && (isSanitationWorker()
+                        ? target.tryClaimCleanup(getUUID(), level().getGameTime())
+                        : !target.hasBeenDiscoveredBy(getUUID()));
+        }
+        @Override public void start() { repathDelay = 0; cleanupTicks = 0; }
+        @Override public void tick() {
+            if (target == null || !target.isAlive()) return;
+            getLookControl().setLookAt(target, 20.0F, 20.0F);
+            if (distanceToSqr(target) > 9.0D) {
+                if (repathDelay-- <= 0 || !getNavigation().isInProgress()) {
+                    getNavigation().moveTo(target, isSanitationWorker() ? 0.82D : 0.92D);
+                    repathDelay = 10;
+                }
+                return;
+            }
+            getNavigation().stop();
+            if (!isSanitationWorker()) {
+                target.markDiscoveredBy(getUUID());
+                witnessCorpseFound(target);
+                target = null;
+                return;
+            }
+            if (!target.tryClaimCleanup(getUUID(), level().getGameTime())) { target = null; return; }
+            cleanupTicks++;
+            if (cleanupTicks >= 100) {
+                net.minecraft.core.BlockPos bodyPos = target.blockPosition();
+                target.discard();
+                if (level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(ParticleTypes.CLOUD,
+                            bodyPos.getX() + 0.5D, bodyPos.getY() + 0.25D, bodyPos.getZ() + 0.5D,
+                            12, 0.32D, 0.12D, 0.32D, 0.015D);
+                    Component notice = Component.translatable("event.huhumn.body_removed", getNpcName());
+                    for (Player nearby : serverLevel.players()) {
+                        if (nearby.distanceToSqr(Vec3.atCenterOf(bodyPos)) <= 24.0D * 24.0D) nearby.sendSystemMessage(notice);
+                    }
+                }
+                target = null;
+            }
+        }
+        @Override public void stop() {
+            getNavigation().stop();
+            if (target != null && isSanitationWorker()) target.releaseCleanupClaim(getUUID());
+            target = null;
+            cleanupTicks = 0;
+        }
+    }
+
     private final class DeathShockGoal extends Goal {
         private DeathShockGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
