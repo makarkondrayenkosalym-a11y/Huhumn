@@ -1,10 +1,26 @@
 # Huhumn
 
-## Current release: 0.63.0
+## Current release: 0.64.0
 
-The 0.63.0 appearance update adds a client-side 3D outfit-detail layer over the existing deterministic 64×64 NPC skin system. Selected outfits now have raised geometry instead of relying only on painted pixels: tailored coats/blazers receive angled lapels, collars, a tie and buttons; zip/fleece/cardigan looks gain collars, raised pockets and zipper details; hoodies gain a rear hood shell, drawstrings and a kangaroo pocket; workwear gains utility pockets, shoulder tabs, a radio and reflective bands; police uniforms gain epaulettes, a collar and a raised front placket.
+The 0.64.0 appearance polish fixes the noisy NPC faces. In the live 8×8 face UV, each eye is now exactly two adjacent pixels: a warm off-white sclera and a seed-selected iris colour. Both eyes use the same simple layout across residents; the old six random eye shapes, extra pupil/highlight pixels, random moles/freckles, tiny nose specks and scattered blush pixels are removed. Eyebrows and mouths still carry restrained expression differences, and face-shape variants remain.
 
-The layer selects details from the already-saved `outfitVariant` and uses each NPC's existing generated skin texture, so its fabric colours stay matched to that resident. Geometry copies the animated torso transform and is registered only on the client. Existing appearance seeds, 64 outfit IDs, hairstyles, face variants, headwear, accessories, NBT data, packets, network protocol and required dependencies are unchanged. See `docs/APPEARANCE.md` for the supported outfit families and the live-client test checklist.
+The contract-board dossier portrait now uses the same deterministic iris colour and a matching larger, clean eye design instead of a separate six-style pixel algorithm. Its face no longer receives random specks around the eyes. This keeps the resident in-world and their portrait visually consistent.
+
+Hair atlas shading now uses continuous, hairstyle-aware strands rather than static-like per-pixel grain: flowing highlights for straight/long styles, compact clusters for curls, diagonal ribbons for braids, a curved wrap for buns and angled tufts for short crops. Dossier hair receives matching directional highlights. Clothing UVs use a subtle, regularly staggered diagonal weave instead of sparse random speckles; the raised 3D outfit details introduced in 0.63.0 remain in place.
+
+Appearance remains deterministic. Existing face/outfit/hair/headwear IDs, seed-roll order, saved NPC data, packet layout, network protocol and required dependencies are unchanged. Protocol remains **8**. See `docs/APPEARANCE.md` for the renderer notes and live-client checklist.
+
+**Verified:** [GitHub Actions run #543](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52334642403), tested source/validator commit `41e4e4ed6f6743c251c4b442564737c578164fe8` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+
+**Artifact:** `18065818986`, `huhumn-0.64.0.jar`, **394,654 bytes**, SHA-256 `a7a727350be2a17702bad4de3a2d5292bba7797e50256bd754c78583fea207f8`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10** and mod version **0.64.0**.
+
+**Manual tests still required:** inspect the simple two-pixel eyes at normal Minecraft camera distance and close-up, check every iris colour on light/dark skin, confirm glasses/headwear do not obscure the new eyes, and compare the dossier portrait with the resident in-world. Inspect all 18 hairstyles and the updated fabric weave on each outfit family from front/profile/rear, including movement, slim/classic bodies and multiplayer rendering. CI compiles and starts a dedicated server, but cannot render the Minecraft client or catch every UV/clipping issue.
+
+### Previous verified release: 0.63.0
+
+The 0.63.0 appearance update adds a client-side 3D outfit-detail layer over the existing deterministic 64×64 NPC skin system. Selected outfits have raised geometry instead of relying only on painted pixels: tailored coats/blazers receive angled lapels, collars, a tie and buttons; zip/fleece/cardigan looks gain collars, raised pockets and zipper details; hoodies gain a rear hood shell, drawstrings and a kangaroo pocket; workwear gains utility pockets, shoulder tabs, a radio and reflective bands; police uniforms gain epaulettes, a collar and a raised front placket.
+
+The layer selects details from the already-saved `outfitVariant` and uses each NPC's existing generated skin texture, so its fabric colours stay matched to that resident. Geometry copies the animated torso transform and is registered only on the client. Existing appearance seeds, 64 outfit IDs, hairstyles, face variants, headwear, accessories, NBT data, packets, network protocol and required dependencies are unchanged.
 
 The 0.62.0 personality-driven conversation system remains included, as do the 0.61.0 paired conversations and 0.60.0 bench-rest routines. The city-hub retry fairness and `/huhumn natural status` diagnostics remain included. Protocol remains **8**.
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.64.0 — Clean NPC eyes and refined hair/clothing textures
+
+- Replaced the six seed-selected live eye algorithms with a single consistent layout: each eye occupies exactly two pixels on the vanilla 8×8 face UV, one off-white sclera pixel and one seed-selected iris-colour pixel. Both sides use mirrored placement. Removed extra pupil/highlight noise, random freckles/moles, isolated nose marks and scattered blush pixels that made faces look speckled.
+- Kept face-shape variants and restrained expression differences. Eyebrows now use a clean two-pixel stroke with only their vertical position changing by expression; the mouth still carries the basic expression.
+- Updated dossier portraits to use the same deterministic eye colour and a matching larger two-row eye layout; removed their independent six-style eye algorithms and random face specks.
+- Reworked the 64×64 hair texture atlas to use deliberate directional shading: smooth flowing strands for straight/long hair, compact clumps for curls, diagonal ribbons for braids, curved wrapped shading for buns and angled tufts for short crops. Portrait hair now has connected strand highlights rather than sparse decorative dots.
+- Replaced clothing's sparse pseudo-random speckles with a subtle staggered diagonal textile weave. The 0.63.0 raised 3D clothing details and all existing wardrobe families remain.
+- No appearance-seed order changes, ID changes, new NBT fields, persistence migrations, packet layout changes, protocol changes, required dependencies or new item/block IDs. Network protocol remains **8**.
+- **Verified:** GitHub Actions run **#543** (ID `52334642403`), tested commit `41e4e4ed6f6743c251c4b442564737c578164fe8` — **success**. All seven regression/resource validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18065818986`: `huhumn-0.64.0.jar`, **394,654 bytes**, SHA-256 `a7a727350be2a17702bad4de3a2d5292bba7797e50256bd754c78583fea207f8`. Minecraft 1.20.1 / Forge 47.3.10.
+- **Manual checks still required:** inspect eye pixels in the live client and compare dossier portraits; test all iris colours, skin tones, hairstyles, accessories and clothing surfaces at near and normal distances. Check the texture result from front/profile/rear and on slim/classic bodies. CI compiles and starts a dedicated server but does not render the client or guarantee freedom from every UV/clipping issue.
+
 ## 0.63.0 — Raised 3D outfit details for NPCs
 
 - Added a client-only `NpcOutfitDetailLayer` that builds raised geometry on top of the existing generated player-layout skin. It uses the parent torso transform, so details follow body rotation and movement rather than floating independently.
