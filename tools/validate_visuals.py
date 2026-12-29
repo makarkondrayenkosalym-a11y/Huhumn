@@ -109,8 +109,7 @@ def main() -> int:
             "int braid = Math.floorMod(x + y * 2 + strandOffset, 12)",
             "int curl = Math.floorMod((x / 4) + (y / 4) * 3 + strandOffset, 8)",
             "Fine, connected strand glints add texture without introducing pixel noise.",
-            "Alternating rows shift the weave into a tiny diagonal textile pattern",
-        ), "128x128 directional hair atlas and low-noise woven clothing texture")
+        ), "128x128 directional hair atlas and material-aware low-noise clothing texture")
         for forbidden in ("eyeStyle", "int mark", "female && expression % 4"):
             if forbidden in live_face:
                 raise ValueError(f"Live face still contains noisy feature: {forbidden}")
