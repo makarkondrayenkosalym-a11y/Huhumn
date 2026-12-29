@@ -1,3 +1,16 @@
+## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.76.1 (implementation committed; CI pending)
+
+- Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только main. Цель: Minecraft 1.20.1 / Forge 47.3.10 / Java 17; версия 0.76.1; network protocol **12**.
+- Сохранён 0.76.0: all-side материал одежды на фронт/зад/боковые UV торса, рукава/внешние слои и обе штанины; редкие overhead walk-by bubbles без чата и новых NBT полей.
+- Новая анимация HumanNpcModel добавляет к ванильному циклу ног лёгкий перенос веса корпуса/плеч, компенсацию головы и малый foot-impact bob. В простое — мягкое дыхание с фазой от существующего appearance seed. Не менялись seed, NBT, entity data, packets и обязательные зависимости.
+- Анимация применяется только после отдельных ранних ветвей corpse/knockdown, surrender и bench-resting; социальные жесты, травма и sprint остаются поверх обычного gait.
+- Regression validation дополнен регистрацией spawn egg, living attributes, client-only renderer и base/hair/headwear model layers. В 0.76.0 CI #578 дошёл до социального валидатора и остановился на устаревшем mod_version=0.75.0; это была ошибка проверки версии. Нужно дождаться нового workflow для 0.76.1.
+- Важно: наличие spawn egg/attributes/renderer/model layers проверяется исходниками, но полноценный клиентский spawn не воспроизводится dedicated-server smoke-test. При сохраняющемся crash запросить crash-report/latest.log и исправлять по точному stack trace, не делать вид, что известная причина найдена.
+- Ручная проверка: spawn egg на клиенте в новом/старом мире; движение NPC, поворот, idle breathing, sprint, bench, surrender, knockdown; classic/slim; headwear/hair; walk-by speech bubbles; многопользовательская синхронизация.
+- Не помечать релиз успешным до прохождения всех validators, Java 17 Gradle build, dedicated Forge server startup smoke-test и JAR upload. Записать точный commit/run/artifact ID/JAR hash.
+
+> Ниже сохранён handoff 0.76.0 и более ранних версий.
+
 ## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.76.0 (implementation committed; CI pending)
 
 - Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только `main`. Цель: Minecraft 1.20.1 / Forge 47.3.10 / Java 17; текущая версия `0.76.0`. Network protocol остаётся **12**.

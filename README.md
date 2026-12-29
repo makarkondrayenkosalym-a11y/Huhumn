@@ -1,3 +1,15 @@
+## Current release: 0.76.1
+
+Huhumn 0.76.1 keeps the 0.76.0 all-side clothing materials and ambient speech bubbles, and adds a more natural movement layer over Minecraft's normal humanoid walk cycle. NPCs now have subtle hip/shoulder weight transfer, a steadier head, small foot-impact motion and seed-phased breathing while standing. Existing seated, surrender, knockdown, injury, social gesture and sprint poses remain separate and retain priority.
+
+The spawn/render registration checks now explicitly cover the NPC spawn egg, living-entity attributes, the client-only renderer event, and the base/hair/headwear model layers. This is a regression audit, not a substitute for testing the actual Minecraft client with the user's crash report.
+
+Network protocol remains **12**. No new packet fields, appearance rolls, persistent NBT values or required dependencies were added. Existing worlds and NPC identities remain compatible.
+
+**Build status:** CI verification pending. Automatic validators, Java 17 Gradle build and dedicated Forge server startup must pass before this release is considered ready.
+
+**Manual client review required:** test the spawn egg in a fresh world and an existing world, then inspect walking, sprinting, idle breathing, sitting, surrendering and knocked-down NPCs. Dedicated-server startup does not exercise the client renderer.
+
 ## Current release: 0.76.0
 
 Huhumn 0.76.0 adds a material-aware finish to the generated 64×64 NPC skin. The finish is applied independently to the torso front/back/sides, both sleeves and their outer layers, and all four trouser-leg surfaces. Denim receives a restrained diagonal twill, knitwear gets fine ribs, coated outerwear gets a directional grain, and uniforms use a tighter weave. Transparent pixels, exposed skin and the separate 3D footwear atlas are left untouched. Existing appearance seeds and UV layout are preserved.

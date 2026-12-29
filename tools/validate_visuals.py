@@ -191,6 +191,19 @@ def main() -> int:
             "getAppearanceSeed() & 1", "getParentModel().rightArm",
             "getParentModel().leftArm", "NpcSkinTexture.getTexture(entity)",
         ), "3D ID lanyards, pendants, scarf, tie and isolated wrist accessories")
+        require(main_class, (
+            "new ForgeSpawnEggItem(",
+            "HUMAN_NPC, 0xB58A68, 0x4B3428",
+            "event.put(HUMAN_NPC.get(), HumanNpcEntity.createAttributes().build())",
+        ), "Registered NPC spawn egg and living-entity attributes")
+        require(client_events, (
+            "@Mod.EventBusSubscriber(modid = Huhumn.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)",
+            "event.registerLayerDefinition(HUMAN_NPC_LAYER",
+            "event.registerLayerDefinition(NPC_HAIR_LAYER",
+            "event.registerLayerDefinition(NPC_HEADWEAR_LAYER",
+            "event.registerEntityRenderer(Huhumn.HUMAN_NPC.get(), HumanNpcRenderer::new)",
+        ), "Client renderer and every required NPC model layer registered before first spawn")
+
         require(client_events, (
             "NPC_BODY_ACCESSORY_LAYER", "NpcBodyAccessoryLayer::createLayer",
             "NPC_OUTFIT_DETAIL_LAYER", "NpcOutfitDetailLayer::createLayer",

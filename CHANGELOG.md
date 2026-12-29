@@ -1,3 +1,14 @@
+## 0.76.1 — Natural NPC gait and spawn/render regression checks
+
+- Added a subtle movement layer over the vanilla humanoid animation: body weight transfer, shoulder/hip sway, a steadier head and small foot-impact movement.
+- Added deterministic idle breathing with a phase derived from each NPC's existing appearance seed; no new identity or save fields.
+- Preserved the existing seated, surrender, knockdown, injury, social-conversation and sprint animation branches.
+- Extended regression validation to cover the registered spawn egg, NPC living attributes, client-only renderer, and base/hair/headwear model-layer registration.
+- Updated the stale social-life validator's expected version; the earlier CI failure was a validator version mismatch, not a Java compilation or in-game spawn failure.
+- Network protocol remains **12**; no NBT, packet layout, required dependency or appearance-seed roll changed.
+- CI verification pending; do not treat 0.76.1 as a verified release until all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload succeed.
+- A real client spawn test and visual gait review remain necessary. A crash report is still needed to diagnose any client-specific crash that persists.
+
 ## 0.76.0 — All-side NPC materials and ambient greetings
 
 - Replaced the partial clothing texture finish with a material-aware pass across the torso front/back/sides, both sleeves and outer sleeve layers, and all four trouser-leg UV surfaces.

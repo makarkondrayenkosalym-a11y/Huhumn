@@ -75,6 +75,26 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             return;
         }
 
+        // Preserve vanilla leg swing, then add a small full-body weight transfer so
+        // the resident feels grounded instead of moving like a rigid player mannequin.
+        float walkBlend = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
+        float gaitPhase = limbSwing * 0.6662F;
+        float sideWeight = Mth.sin(gaitPhase) * walkBlend;
+        float footImpact = (Mth.cos(gaitPhase * 2.0F) + 1.0F) * 0.5F;
+        float idleBlend = 1.0F - walkBlend;
+        float identityPhase = (entity.getAppearanceSeed() & 1023) * (6.2831855F / 1024.0F);
+        float breathing = Mth.sin(ageInTicks * 0.10F + identityPhase) * 0.012F * idleBlend;
+
+        this.body.xRot += breathing + walkBlend * (0.022F + footImpact * 0.012F);
+        this.body.yRot += sideWeight * 0.028F;
+        this.body.zRot += sideWeight * 0.012F;
+        // The head stays relatively steady while the shoulders and hips move underneath it.
+        this.head.xRot += Mth.sin(ageInTicks * 0.16F + identityPhase) * 0.008F * idleBlend
+                + (footImpact - 0.5F) * 0.010F * walkBlend;
+        this.head.yRot -= sideWeight * 0.014F;
+        this.rightArm.zRot -= sideWeight * 0.015F;
+        this.leftArm.zRot += sideWeight * 0.015F;
+
         float injury = entity.getInjuryBlend();
         if (injury > 0.01F) {
             float side = Mth.sin(entity.getHitDirection() * ((float) Math.PI / 180.0F));

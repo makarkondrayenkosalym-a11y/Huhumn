@@ -30,8 +30,8 @@ def main() -> int:
         personality = read("src/main/java/ru/huhumn/entity/NpcPersonality.java")
         renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
 
-        if "mod_version=0.75.0" not in gradle:
-            raise ValueError("Resident social-life validation must match mod version 0.75.0")
+        if "mod_version=0.76.1" not in gradle:
+            raise ValueError("Resident social-life validation must match mod version 0.76.1")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",
@@ -158,6 +158,16 @@ def main() -> int:
             "public double conversationChance()",
             "public int conversationDurationBonus()",
         ), "Stable personality IDs and social tuning")
+        require(model, (
+            "float walkBlend = Mth.clamp(limbSwingAmount, 0.0F, 1.0F)",
+            "float gaitPhase = limbSwing * 0.6662F",
+            "float sideWeight = Mth.sin(gaitPhase) * walkBlend",
+            "float footImpact = (Mth.cos(gaitPhase * 2.0F) + 1.0F) * 0.5F",
+            "float identityPhase = (entity.getAppearanceSeed() & 1023)",
+            "float breathing = Mth.sin(ageInTicks * 0.10F + identityPhase)",
+            "this.body.yRot += sideWeight * 0.028F",
+            "this.head.yRot -= sideWeight * 0.014F",
+        ), "Natural walk weight transfer, head stabilization and identity-phased idle breathing")
         require(model, (
             "if (entity.isSociallyTalking())",
             "case FRIENDLY ->",
