@@ -365,6 +365,18 @@ REQUIRED_KEYS.update({
     "city.huhumn.parking_meter.info",
 })
 
+REQUIRED_KEYS.update({
+    "item.huhumn.undercover_jacket",
+    "item.huhumn.cargo_trousers",
+    "item.huhumn.witness_envelope",
+    "item.huhumn.witness_envelope.tooltip",
+    "gui.huhumn.gear.description.undercover_jacket",
+    "gui.huhumn.gear.description.cargo_trousers",
+    "gui.huhumn.gear.description.witness_envelope",
+    "interaction.huhumn.witness_envelope_accepted",
+    "interaction.huhumn.witness_envelope_refused",
+})
+
 
 def load_language(language: str) -> dict[str, str]:
     path = LANG_DIR / f"{language}.json"
