@@ -9,7 +9,24 @@
 - The contract board and target dossier display contract tier, objective and possible bonus. The active-contract card retains the assigned tier/objective.
 - Updated the bounded contract-board packet and raised network protocol from **10** to **11**. Older active contracts without tier/objective NBT fields migrate as legacy jobs without an extra objective.
 - Retained 0.73.0 extraction, clean streak, witness grading, rank progression, and dense hub-based population defaults.
-- Automated build and server smoke-test status will be appended after GitHub Actions completes; client layout and live gameplay still need manual verification.
+- **Verified:** GitHub Actions run **#574** (`52473872707`), tested commit `b1be2e426efa069edf0689c9184a1d80d2f50470` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18125281351`: `huhumn-0.74.0.jar`, **431,793 bytes**, SHA-256 `ea64d7fae64e9322ed385712f1b15ab1c1be76b355f4455f8c12d4f3b6bfad5a`. ZIP SHA-256 `3397c335b54e0be7d6c90f903308b573554c5d147b287176ce2f761058276609`.
+- **Manual gameplay testing remains required:** test all three optional objectives, rank unlocks, objective failure preserving main payout, successful extraction, old-save migration and compact-screen rendering. CI does not simulate a live populated district or render the client UI.
+
+## 0.73.0 — Killer career extraction and denser city districts
+
+- Reworked contracts into a two-stage operation: after the target dies, the contract remains active and the player must extract at least **64 blocks** from the scene within **2,400 ticks (120 seconds)**.
+- Safe extraction additionally requires no living police NPC within **24 blocks** of the player. Changing dimension, dying during extraction or letting the deadline expire fails the operation. Pending grade/reward/XP and scene location are persisted on the player's career data.
+- Career records and payouts are finalized only after successful extraction. Safe exit grants **35 credits + 15 XP**.
+- Added a persistent consecutive Ghost/Clean streak. Every third successful operation grants **75 credits + 25 XP**; Exposed, failed and abandoned contracts reset it. The career board displays the current streak and extraction timer/progress, and XP rank changes trigger a promotion message.
+- Contract offers now show the target's daily routine hours alongside the existing dossier/personality information.
+- Raised the default city population setting to density **3**. A fresh config provides a local cap of **42 residents**, **56-block** hub radius, **80-tick** hub checks and **12** candidate attempts per check. The global scan cooldown remains **2 ticks**; anchor-only, loaded-chunk-only scanning and no player-centred scanner are preserved.
+- Existing Forge config values remain saved. An older `huhumn-common.toml` may retain density 2; set `urban_population.spawn_density=3` to activate dense mode. Existing base-cap 12 then scales to 36, while a fresh default base-cap 14 scales to 42.
+- Extended the versioned contract-board data packet with extraction state/countdown and current streak. Network protocol moves from **9** to **10**; both client and server need the same mod version.
+- Added matching Russian/English extraction, streak, rank-up and updated contract-board translations. No new required dependencies or game items/blocks were introduced.
+- **Verified:** GitHub Actions run **#572** (`52471078455`), final tested source commit `d8d74d2ce91041a9cddfafbd3518ecc5acc71666` — **success**. All seven validators, Java 17 build, dedicated Forge server smoke-test and JAR upload passed.
+- Artifact `18123842278`: `huhumn-0.73.0.jar`, **429,167 bytes**, SHA-256 `e9f44388d113f8fae16244784b21eced379c613c6a230d259624136006225fa9`. ZIP SHA-256 `6038d0122b55969c10040fad1c00d047e819356a60cca5bebe44185d2de1679f`.
+- **Manual gameplay testing still required:** contract extraction success/failure, police-distance condition, death and dimension transitions, saved career state and streak milestone; verify dense population and server performance in a real city. CI does not simulate a live populated district or render the client UI.
 
 ## 0.72.0 — Context-aware small talk and persistent conversation memory
 

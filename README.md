@@ -8,7 +8,29 @@ The board and target dossier now show tier, objective and possible bonus before 
 
 The dense-city defaults from 0.73.0 remain unchanged: fresh configs use density 3, local cap 42 residents and bounded hub-based spawning. Existing huhumn-common.toml values are preserved.
 
-**Automated verification:** pending GitHub Actions for this source update. A successful build and dedicated-server smoke test will be recorded here after Actions finishes. Manual live-client checks are still required for board layout, dossier scrolling and the complete contract/extraction loop.
+**Verified:** [GitHub Actions run #574](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52473872707), tested commit `b1be2e426efa069edf0689c9184a1d80d2f50470` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+
+**Artifact:** `18125281351`, `huhumn-0.74.0.jar`, **431,793 bytes**, SHA-256 `ea64d7fae64e9322ed385712f1b15ab1c1be76b355f4455f8c12d4f3b6bfad5a`. Artifact ZIP SHA-256: `3397c335b54e0be7d6c90f903308b573554c5d147b287176ce2f761058276609`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10**, mod version **0.74.0**.
+
+**Manual gameplay review still required:** try one contract of each objective type, verify rank unlocks, miss an objective and confirm the base reward is kept, then complete safe extraction and confirm challenge payouts. Check compact-screen board/dossier layout and old-save active-contract migration. The dedicated-server smoke-test does not render the client UI or simulate a live city.
+
+### Previous verified release: 0.73.0 — Killer career extraction and denser city districts
+
+Huhumn 0.73.0 turns a successful contract into a two-stage operation. Taking down the contracted resident no longer pays out immediately: the player must leave the scene by at least **64 blocks** within **120 seconds** and have no police officer within **24 blocks**. Safe extraction then finalizes the contract and grants an extra **35 credits + 15 XP**. Failure by timeout, dimension change or death during extraction records a failed contract and breaks the clean streak. All pending state is saved in the player's career NBT.
+
+Ghost and Clean contracts build a consecutive clean-operation streak. Every third successful contract adds **75 credits + 25 XP**; an exposed result, failure or abandonment resets the streak. The board now displays the streak and an extraction countdown/progress bar. The contract offer also displays the resident's routine hours, giving players a reason to study a target before accepting the job. Existing seven career ranks and perk thresholds remain; the board announces when earned XP promotes the player.
+
+The city population default is raised to density **3 (dense city)**. With a fresh default configuration this scales a hub district to **42 residents**, a **56-block** radius, **80-tick (4-second)** hub checks and up to **12 candidate positions** per check. The global expensive-scan limiter remains at **2 ticks**, city hubs remain the only spawn anchors, and the manager still never force-loads chunks or runs a player-centred scanner.
+
+**Important for existing installations:** Forge keeps values already saved in `huhumn-common.toml`. To use the dense profile, make sure `urban_population.spawn_density=3`. If an older file still has `max_npcs_per_anchor=12`, density 3 yields **36** local residents; a fresh config uses the new base value 14 and yields **42**. Other saved tuning values are also preserved.
+
+The contract-board packet now carries extraction state, remaining time and clean streak. Network protocol is **10**; the client and server must both use Huhumn 0.73.0. Existing player career NBT receives safe defaults for the new fields; no new dependencies, blocks or items are required.
+
+**Verified:** [GitHub Actions run #572](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52471078455), final tested source commit `d8d74d2ce91041a9cddfafbd3518ecc5acc71666` (feature commit `3aebcbf970ae7c02ca8bd9ea0e5933570264763c`) — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+
+**Artifact:** `18123842278`, `huhumn-0.73.0.jar`, **429,167 bytes**, SHA-256 `e9f44388d113f8fae16244784b21eced379c613c6a230d259624136006225fa9`. Artifact ZIP SHA-256: `6038d0122b55969c10040fad1c00d047e819356a60cca5bebe44185d2de1679f`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10**, mod version **0.73.0**.
+
+**Manual gameplay review still required:** try a complete contract from acceptance through spyglass surveillance, completion and extraction; check death, timeout, police proximity, dimension change and save/reload; complete three Ghost/Clean contracts and confirm the milestone payout; test exposed/failure streak resets and rank-up notification. In a built city, test a hub with a fresh config and an older `huhumn-common.toml`, verify the population cap and observe server tick performance. CI starts a dedicated server, but it does not simulate a live city or visually test the client UI.
 
 ### Previous verified release: 0.72.0
 
