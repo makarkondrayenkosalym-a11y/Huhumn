@@ -255,6 +255,24 @@ def main() -> int:
             "syncBoard(player)",
         ), "Career resolution and timing bonus")
 
+        require(career, (
+            "EXTRACTION_RADIUS_BLOCKS = 64",
+            "EXTRACTION_TIME_LIMIT_TICKS = 2_400",
+            "EXTRACTION_REWARD_CREDITS = 35",
+            "CLEAN_STREAK_MILESTONE = 3",
+            "tickExtraction(player)",
+            "hasNearbyPolice(player)",
+            "completeExtraction(player, data)",
+            "failExtraction(player, data)",
+            '"ExtractionDimension"',
+            '"ExtractionDeadline"',
+            '"PendingGrade"',
+            'data.putInt("CurrentStreak", 0)',
+            'data.putInt("BestStreak"',
+            '"career.huhumn.extraction_started"',
+            '"career.huhumn.extraction_failed"',
+            "copyOnClone(Player original, Player replacement, boolean wasDeath)",
+        ), "Contract extraction, death/timeout failure, persistent clean streak and rank promotion")
         require(board_packet, (
             "offer.female()",
             "offer.bodyType()",
@@ -312,8 +330,8 @@ def main() -> int:
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "9":
-            raise ValueError("Network protocol must be 9 after adding synchronized resident speech bubbles")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "10":
+            raise ValueError("Network protocol must be 10 after adding contract extraction fields")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -321,15 +339,15 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.72.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.72.0")
+        if "mod_version=0.73.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.73.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
             raise ValueError("Huhumn must only claim supported Forge 47.x releases")
 
         require(main_class, (
-            'private static final String PROTOCOL_VERSION = "9";',
+            'private static final String PROTOCOL_VERSION = "10";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
             "CityCapArmorMaterial", "CityCapArmorItem", "GAMBLER_HAT", "GamblerHatArmorItem",
@@ -365,7 +383,8 @@ def main() -> int:
         ), "Whitelisted credit/XP gear shop")
         require(board_packet, (
             "board.stakeoutTicks()", "board.stakeoutComplete()",
-            "STAKEOUT_REQUIRED_TICKS", "stakeoutTicks, stakeoutComplete",
+            "board.extractionActive()", "board.extractionTicksRemaining()", "board.currentStreak()",
+            "EXTRACTION_TIME_LIMIT_TICKS", "extractionTicksRemaining, currentStreak",
         ), "Stakeout progress synchronized through the versioned career board packet")
         require(progression, (
             "RANK_THRESHOLDS={0,60,150,300,600,1100,1800}",
@@ -405,6 +424,8 @@ def main() -> int:
         require(board_screen, (
             "CareerProgression.perkTranslationKey(xp)", "String perk=",
             "board.stakeoutComplete()", "board.stakeoutTicks()",
+            "board.extractionActive()", "gui.huhumn.contracts.extraction_progress",
+            "o.routine().hoursTranslationKey()", "board.currentStreak()",
             "gui.huhumn.contracts.stakeout_progress",
             "int first=top+104",
         ), "Visible career perks, stakeout progress and updated contract-board layout")
@@ -754,7 +775,7 @@ def main() -> int:
             "int appearanceSeed = buffer.readInt()",
             "headwearVariant, appearanceSeed",
         ), "Contract packet serializes the portrait identity seed")
-        require(main_class, ('private static final String PROTOCOL_VERSION = "9";',),
+        require(main_class, ('private static final String PROTOCOL_VERSION = "10";',),
                 "Portrait packet protocol compatibility")
         require(dossier, (
             "NpcPortraitTexture.getTexture(offer.appearanceSeed(), offer.female())",

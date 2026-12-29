@@ -768,6 +768,21 @@ REQUIRED_KEYS.update({
     "bubble.huhumn.followup",
 })
 
+REQUIRED_KEYS.update({
+    "career.huhumn.extraction_started",
+    "career.huhumn.extraction_failed",
+    "career.huhumn.extraction_death",
+    "career.huhumn.extraction_bonus",
+    "career.huhumn.streak_bonus",
+    "career.huhumn.rank_up",
+    "gui.huhumn.contracts.extraction_header",
+    "gui.huhumn.contracts.extraction_hint",
+    "gui.huhumn.contracts.extraction_progress",
+    "gui.huhumn.contracts.profile",
+    "gui.huhumn.contracts.rank",
+    "gui.huhumn.contracts.briefing",
+})
+
 if __name__ == "__main__":
     raise SystemExit(main())
 
