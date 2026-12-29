@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.72.0 — Context-aware small talk and persistent conversation memory
+
+- Added four contextual small-talk categories: local weather (rain, storm or clear), time of day, the resident's existing daily routine (home/work/meeting) and nearby residential street activity (busy/quiet).
+- Added independent dialogue for all six existing personalities across each topic, with localized Russian and English text.
+- Residents remember the last topic and its context per player. After a later visit, they can make one follow-up line about that topic once, then select a different subject to avoid immediate category repetition.
+- Persisted the conversation topic, context and timestamps in the resident's existing player-memory NBT. Old saves safely default missing fields; only allowlisted topic/context values are restored.
+- Throttled repeated interactions inside five seconds so rapid clicks do not reroll small-talk topics or repeatedly grant relationship gains.
+- The neighborhood activity query runs only when a player talks to a resident, scans a bounded nearby area, and excludes ambient pedestrians and police; no per-tick city scan was added.
+- Added 48 matching RU/EN localization keys and expanded the social-life regression validator. No new item/block, required dependency, packet or synchronized entity-data field; network protocol remains **9**.
+- **Verified:** GitHub Actions run **#569** (`52468373149`), final tested source commit `4cf1cce98258e9046b4c7f3252a5d5fa4fc9b6be` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18120909996`: `huhumn-0.72.0.jar`, **425,719 bytes**, SHA-256 `2a48697c51b75057aec6cc0371e06ba7b13c3965bf978050c701d576a8e3a13c`. Artifact ZIP SHA-256 `c7066be5bafc60b3b2a1b39e8910707da8aa351639f62c6f203779216e242ab0`.
+- **Manual client review still required:** verify real in-game bubble layout and conversation balance, weather/time/context selection, each personality, follow-up timing and save/reload persistence, RU/EN text and old-world compatibility. CI does not render a graphical client.
+
+## 0.71.0 — Reusable burner phone for contract access
+
+- Added a reusable burner phone. Using it opens the existing server-authoritative contract board from anywhere, reusing the normal rate-limited board request.
+- Added the phone to career gear for **120 credits**, with item model, texture, recipe and matching RU/EN name, tooltip and shop description.
+- Retained legacy 16px clothing-icon support in resource validation.
+- **Verified:** GitHub Actions run **#567** (`52466975237`) — all seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+
 ## 0.70.0 — Context-aware NPC speech bubbles
 
 - Added a short, localized speech line above a resident when the player interacts with them. The full dialogue is still sent to the interacting player's chat, prefixed with the NPC's name.

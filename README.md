@@ -1,4 +1,24 @@
-## Current release: 0.70.0
+## Current release: 0.72.0
+
+Huhumn 0.72.0 expands conversations beyond generic greetings. After the first meeting, residents can bring up the current weather (rain, storm or clear skies), time of day, their own daily routine (work, home or meeting people), or how busy their street is. Each topic has separate dialogue for all six personalities: calm, friendly, nervous, bold, lazy and curious.
+
+Residents remember the last small-talk topic and its context separately for each player. On a later visit they can make a one-time follow-up about that conversation, then move to another topic instead of repeating the same category. Topic memory and timestamps are stored in the resident's existing player-memory NBT; old saves load with safe defaults. Repeated clicks inside five seconds do not reroll topics or farm relationship gains. The short bubble remains tied to an actual player interaction.
+
+The new context query is performed only when a player talks to a resident, not in the NPC tick loop. It samples nearby persistent residents while excluding ambient pedestrians and police. No new items, blocks, required dependencies or network packet/entity-data fields are introduced. Network protocol remains **9**.
+
+**Verified:** [GitHub Actions run #569](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52468373149), final tested source commit `4cf1cce98258e9046b4c7f3252a5d5fa4fc9b6be` (feature commit `b4694ec9d605753e4e4d552f081c803b33d6153c`) — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+
+**Artifact:** `18120909996`, `huhumn-0.72.0.jar`, **425,719 bytes**, SHA-256 `2a48697c51b75057aec6cc0371e06ba7b13c3965bf978050c701d576a8e3a13c`. Artifact ZIP SHA-256: `c7066be5bafc60b3b2a1b39e8910707da8aa351639f62c6f203779216e242ab0`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10**, mod version **0.72.0**.
+
+**Manual client review still required:** try each personality and each topic during rain, thunder, clear weather and different day periods; compare busy and quiet streets; leave and revisit an NPC to test one-time follow-up; save/reload and confirm topic memory survives; test old worlds and RU/EN text. CI verifies dedicated-server startup and compilation, not graphical rendering or in-world dialogue balance.
+
+### Previous verified release: 0.71.0
+
+The 0.71.0 city-career update added a reusable burner phone. Using it opens the existing server-authoritative contract board from the player's current location; the phone reuses the established rate-limited board request and is available through the gear shop for 120 credits. It does not duplicate contract logic or bypass server-side validation. A legacy 16px clothing-icon validation was also retained for compatibility.
+
+**Verified:** [GitHub Actions run #567](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52466975237) — all seven validators, Java 17 build, dedicated Forge server startup and JAR upload passed.
+
+### Previous verified release: 0.70.0
 
 Huhumn 0.70.0 adds short, localized speech bubbles above residents when the player talks to them. The full response is still sent to the interacting player's chat with the resident's name. Bubbles are synchronized as translated chat components, shown for **70 game ticks (3.5 seconds)**, and cleared by the server; they are transient and are not written to resident NBT.
 
