@@ -17,7 +17,7 @@ import java.util.List;
 
 public final class ContractBoardScreen extends Screen {
     private static final int PANEL=0xF0171B20, CARD=0xFF252C33, HOVER=0xFF303A43;
-    private static final int GOLD=0xFFB08A55, MUTED=0xFF9FA8B2, ROW_HEIGHT=32, ROW_STEP=35;
+    private static final int GOLD=0xFFB08A55, MUTED=0xFF9FA8B2, ROW_HEIGHT=36, ROW_STEP=39;
     private static final ResourceLocation RETICLE=new ResourceLocation(Huhumn.MOD_ID,"textures/gui/reticle.png");
     private static final ResourceLocation MEDAL=new ResourceLocation(Huhumn.MOD_ID,"textures/gui/rank_medal.png");
     private static CareerManager.Board lastKnownBoard;
@@ -28,7 +28,7 @@ public final class ContractBoardScreen extends Screen {
     public ContractBoardScreen(){super(Component.translatable("gui.huhumn.contracts.title"));
         if(lastKnownBoard!=null){board=lastKnownBoard;receivedServerData=true;}}
     private static CareerManager.Board emptyBoard(){
-        return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0,0,false,false,0,0);
+        return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0,0,false,false,0,0,0,3);
     }
     public static void clearCachedBoard(){lastKnownBoard=null;GearShopScreen.clearCache();SupplyShopScreen.clearCache();}
     private int panelWidth(){return Math.max(1,Math.min(560,width-16));}
@@ -110,6 +110,13 @@ public final class ContractBoardScreen extends Screen {
         g.blit(RETICLE,left+24,y+13,0,0,16,16,16,16);
         g.drawString(font,Component.translatable("gui.huhumn.contracts.active_header"),left+47,y+11,0xFFDCC49C,false);
         g.drawString(font,board.activeName(),left+47,y+29,0xFFF3F0EA,false);
+        if (board.activeChallenge() <= 2) {
+            String meta = Component.translatable("gui.huhumn.contracts.active_meta",
+                    Component.translatable(CareerManager.tierTranslationKey(board.activeTier())),
+                    Component.translatable(CareerManager.challengeTranslationKey(board.activeChallenge()))).getString();
+            g.drawString(font, font.plainSubstrByWidth(meta, right-left-54),
+                    left+24, y+43, 0xFFD5C19A, false);
+        }
         if(!board.extractionActive()){
             g.drawString(font,Component.translatable("gui.huhumn.contracts.active_hint"),left+24,y+55,0xFFBEC5CE,false);
             g.drawString(font,Component.translatable("gui.huhumn.contracts.active_cancel_hint"),left+24,y+73,MUTED,false);
@@ -154,6 +161,12 @@ public final class ContractBoardScreen extends Screen {
             String detail=Component.translatable("gui.huhumn.contracts.profile",gender,body,
                     personality,o.distance(),Component.translatable(o.routine().hoursTranslationKey())).getString();
             g.drawString(font,font.plainSubstrByWidth(detail,Math.max(1,right-left-244)),left+43,y+17,MUTED,false);
+            String meta = Component.translatable("gui.huhumn.contracts.offer_meta",
+                    Component.translatable(CareerManager.tierTranslationKey(o.tier())),
+                    Component.translatable(CareerManager.challengeTranslationKey(o.challenge())),
+                    CareerManager.challengeRewardPercent(o.challenge())).getString();
+            g.drawString(font, font.plainSubstrByWidth(meta, Math.max(1, right-left-244)),
+                    left+43, y+27, o.tier() >= 2 ? 0xFFFFCF85 : 0xFF9FA8B2, false);
             int dx=right-190,ax=right-104;
             g.fill(dx,y+6,dx+78,y+26,mx>=dx&&mx<=dx+78&&my>=y+6&&my<=y+26?0xFF465361:0xFF343D47);
             g.drawCenteredString(font,Component.translatable("gui.huhumn.contracts.dossier"),dx+39,y+12,0xFFE2E5E9);

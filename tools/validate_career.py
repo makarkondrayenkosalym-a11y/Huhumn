@@ -273,6 +273,12 @@ def main() -> int:
             '"career.huhumn.extraction_failed"',
             "copyOnClone(Player original, Player replacement, boolean wasDeath)",
         ), "Contract extraction, death/timeout failure, persistent clean streak and rank promotion")
+        require(career, (
+            "tierRewardPercent(int tier)", "tierExperienceBonus(int tier)",
+            "challengeRewardPercent(int challenge)", "challengeExperienceBonus(int challenge)",
+            '"ActiveTier"', '"ActiveChallenge"', '"PendingChallengeComplete"',
+            '"PendingChallengeCredits"', '"PendingChallengeXp"',
+        ), "Rank-unlocked contract tiers and persistent bonus objectives")
         require(board_packet, (
             "offer.female()",
             "offer.bodyType()",
@@ -284,12 +290,16 @@ def main() -> int:
             "clamp(buffer.readVarInt(), 0, 63)",
             "clamp(buffer.readVarInt(), 0, 27)",
             "offer.headwearVariant()",
-        ), "Career board packet with full bounded appearance payload")
+            "offer.tier()", "offer.challenge()", "board.activeTier()", "board.activeChallenge()",
+            "clamp(buffer.readVarInt(), 0, 3)", "clamp(buffer.readVarInt(), 0, 2)",
+        ), "Career board packet with appearance and tier/objective payload")
 
         require(dossier, (
             'case 12 -> "ponytail"', 'case 13 -> "bun"', 'case 14 -> "curly"',
             'case 15 -> "braids"', 'case 16 -> "bob"', 'case 17 -> "textured_crop"',
             "offer.routine()", "headwearKey(offer.headwearVariant())",
+            "offer.tier()", "CareerManager.challengeRewardPercent(offer.challenge())",
+            '"gui.huhumn.dossier.contract_tier"', '"gui.huhumn.dossier.challenge"',
             "routine.hoursTranslationKey()",
             "ROUTINE_CONTRACT_BONUS",
             "private static final int COMPACT_LINE_HEIGHT = 9",
@@ -330,8 +340,8 @@ def main() -> int:
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "10":
-            raise ValueError("Network protocol must be 10 after adding contract extraction fields")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "11":
+            raise ValueError("Network protocol must be 11 after adding tiered contract objectives")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -339,8 +349,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.73.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.73.0")
+        if "mod_version=0.74.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.74.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -426,6 +436,8 @@ def main() -> int:
             "board.stakeoutComplete()", "board.stakeoutTicks()",
             "board.extractionActive()", "gui.huhumn.contracts.extraction_progress",
             "o.routine().hoursTranslationKey()", "board.currentStreak()",
+            "o.tier()", "o.challenge()", "board.activeTier()", "board.activeChallenge()",
+            '"gui.huhumn.contracts.offer_meta"', '"gui.huhumn.contracts.active_meta"',
             "gui.huhumn.contracts.stakeout_progress",
             "int first=top+104",
         ), "Visible career perks, stakeout progress and updated contract-board layout")

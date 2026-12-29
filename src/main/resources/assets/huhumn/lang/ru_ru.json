@@ -581,5 +581,19 @@
   "career.huhumn.rank_up": "Повышение ранга карьеры: %s.",
   "gui.huhumn.contracts.extraction_header": "ОТХОД С МЕСТА",
   "gui.huhumn.contracts.extraction_hint": "Уйди на 64 блока и держись подальше от полиции.",
-  "gui.huhumn.contracts.extraction_progress": "До завершения отхода: %s сек."
+  "gui.huhumn.contracts.extraction_progress": "До завершения отхода: %s сек.",
+  "career.huhumn.tier.street": "Уличный",
+  "career.huhumn.tier.professional": "Профессиональный",
+  "career.huhumn.tier.elite": "Элитный",
+  "career.huhumn.tier.black": "Чёрный",
+  "career.huhumn.challenge.stakeout": "Полная разведка через подзорную трубу",
+  "career.huhumn.challenge.routine": "Выбрать время активности цели",
+  "career.huhumn.challenge.ghost": "Пройти без свидетелей и тревоги",
+  "career.huhumn.challenge.none": "Без дополнительной цели",
+  "career.huhumn.challenge.completed": "Дополнительная цель выполнена: +%s кредитов и +%s XP.",
+  "career.huhumn.challenge.missed": "Дополнительная цель не выполнена — основная награда сохранена.",
+  "gui.huhumn.contracts.offer_meta": "%s · %s · бонус +%s%%",
+  "gui.huhumn.contracts.active_meta": "Класс: %s · задача: %s",
+  "gui.huhumn.dossier.contract_tier": "Уровень контракта: %s",
+  "gui.huhumn.dossier.challenge": "Доп. цель: %s (бонус +%s%%)"
 }

@@ -380,6 +380,23 @@ REQUIRED_KEYS.update({
     "interaction.huhumn.witness_envelope_refused",
 })
 
+REQUIRED_KEYS.update({
+    "career.huhumn.tier.street",
+    "career.huhumn.tier.professional",
+    "career.huhumn.tier.elite",
+    "career.huhumn.tier.black",
+    "career.huhumn.challenge.stakeout",
+    "career.huhumn.challenge.routine",
+    "career.huhumn.challenge.ghost",
+    "career.huhumn.challenge.none",
+    "career.huhumn.challenge.completed",
+    "career.huhumn.challenge.missed",
+    "gui.huhumn.contracts.offer_meta",
+    "gui.huhumn.contracts.active_meta",
+    "gui.huhumn.dossier.contract_tier",
+    "gui.huhumn.dossier.challenge",
+})
+
 
 def load_language(language: str) -> dict[str, str]:
     path = LANG_DIR / f"{language}.json"

@@ -58,7 +58,7 @@ public final class CareerManager {
 
     public record Offer(UUID id, String name, int personality, int distance, int reward,
                         boolean female, int bodyType, int hairStyle, int outfitVariant,
-                        int headwearVariant, int appearanceSeed) {
+                        int headwearVariant, int appearanceSeed, int tier, int challenge) {
         public NpcRoutine routine() {
             return NpcRoutine.fromAppearance(bodyType, hairStyle, outfitVariant, personality, female);
         }
@@ -72,7 +72,7 @@ public final class CareerManager {
                         int clean, int exposed, int failed, int abandoned,
                         int stakeoutTicks, boolean stakeoutComplete,
                         boolean extractionActive, int extractionTicksRemaining,
-                        int currentStreak) {}
+                        int currentStreak, int activeTier, int activeChallenge) {}
 
     public static Board createBoard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
@@ -99,6 +99,11 @@ public final class CareerManager {
                 ? data.getLong("ExtractionDeadline") - level.getGameTime() : 0L;
         int extractionTicksRemaining = (int) Math.max(0L,
                 Math.min(EXTRACTION_TIME_LIMIT_TICKS, extractionRemaining));
+        int activeTier = activeTarget == null ? 0
+                : clampTier(data.contains("ActiveTier") ? data.getInt("ActiveTier") : 0);
+        // Old saves may contain an active contract created before optional objectives existed.
+        int activeChallenge = activeTarget == null ? 3
+                : data.contains("ActiveChallenge") ? clampChallenge(data.getInt("ActiveChallenge")) : 3;
         return new Board(List.copyOf(offers), activeTarget, safeName(data.getString(ACTIVE_NAME)),
                 nonNegative(data, "Experience"), nonNegative(data, "Credits"),
                 nonNegative(data, "Completed"), nonNegative(data, "Ghost"),
@@ -106,7 +111,7 @@ public final class CareerManager {
                 nonNegative(data, "Failed"), nonNegative(data, "Abandoned"),
                 Math.min(STAKEOUT_REQUIRED_TICKS, nonNegative(data, "StakeoutTicks")),
                 data.getBoolean("StakeoutComplete"), extractionActive, extractionTicksRemaining,
-                nonNegative(data, "CurrentStreak"));
+                nonNegative(data, "CurrentStreak"), activeTier, activeChallenge);
     }
 
     private static boolean isContractTarget(HumanNpcEntity npc) {
@@ -117,12 +122,18 @@ public final class CareerManager {
         int distance = Math.max(1, Math.round(player.distanceTo(npc)));
         int variation = Math.floorMod(npc.getUUID().hashCode() ^ player.getUUID().hashCode(), 56);
         int personalityBonus = npc.getPersonality() == NpcPersonality.BOLD ? 25 : 0;
-        int reward = 100 + Math.round(distance * 1.25F) + variation + personalityBonus;
+        int baseReward = 100 + Math.round(distance * 1.25F) + variation + personalityBonus;
+        int rank = CareerProgression.rankIndex(getExperience(player));
+        int highestUnlockedTier = Math.min(3, rank / 2);
+        int tierSeed = npc.getUUID().hashCode() ^ Integer.rotateLeft(player.getUUID().hashCode(), 7);
+        int tier = Math.floorMod(tierSeed, highestUnlockedTier + 1);
+        int challenge = Math.floorMod(npc.getUUID().hashCode() * 31 + player.getUUID().hashCode(), 3);
+        int reward = Math.max(1, baseReward * tierRewardPercent(tier) / 100);
         NpcAppearance appearance = NpcAppearance.fromSeed(npc.getAppearanceSeed());
         return new Offer(npc.getUUID(), safeName(npc.getNpcName()),
                 npc.getPersonality().ordinal(), distance, reward, npc.isFemale(),
                 appearance.bodyType().ordinal(), appearance.hairStyle(), appearance.outfitVariant(),
-                appearance.headwearVariant(), npc.getAppearanceSeed());
+                appearance.headwearVariant(), npc.getAppearanceSeed(), tier, challenge);
     }
 
     public static boolean accept(ServerPlayer player, UUID targetId) {
@@ -147,6 +158,8 @@ public final class CareerManager {
         data.putUUID(ACTIVE_TARGET, target.getUUID());
         data.remove(LEGACY_ACTIVE_DIMENSION);
         data.putInt(ACTIVE_REWARD, postedOffer.reward());
+        data.putInt("ActiveTier", postedOffer.tier());
+        data.putInt("ActiveChallenge", postedOffer.challenge());
         data.putString(ACTIVE_NAME, safeName(target.getNpcName()));
         data.putInt(ACTIVE_ROUTINE, target.getRoutine().ordinal());
         data.putInt("StakeoutTicks", 0);
@@ -247,6 +260,10 @@ public final class CareerManager {
                 nonNegative(data, "PendingXp") + EXTRACTION_REWARD_XP);
         boolean routineBonusEarned = data.getBoolean("PendingRoutineBonus");
         boolean stakeoutBonusEarned = data.getBoolean("PendingStakeoutBonus");
+        boolean challengeActive = data.getBoolean("PendingChallengeActive");
+        boolean challengeComplete = data.getBoolean("PendingChallengeComplete");
+        int challengeCredits = nonNegative(data, "PendingChallengeCredits");
+        int challengeXp = nonNegative(data, "PendingChallengeXp");
 
         int streakReward = 0;
         int streakXp = 0;
@@ -300,6 +317,14 @@ public final class CareerManager {
         if (newRank > oldRank) {
             player.sendSystemMessage(Component.translatable("career.huhumn.rank_up",
                     Component.translatable(CareerProgression.rankTranslationKey(newExperience))));
+        }
+        if (challengeActive) {
+            if (challengeComplete) {
+                player.sendSystemMessage(Component.translatable("career.huhumn.challenge.completed",
+                        challengeCredits, challengeXp));
+            } else {
+                player.sendSystemMessage(Component.translatable("career.huhumn.challenge.missed"));
+            }
         }
         syncBoard(player);
     }
@@ -417,6 +442,23 @@ public final class CareerManager {
                 reward = Math.min(100_000, reward + STAKEOUT_REWARD_CREDITS);
                 xp = Math.min(100_000, xp + STAKEOUT_REWARD_XP);
             }
+            int tier = data.contains("ActiveTier") ? clampTier(data.getInt("ActiveTier")) : 0;
+            int challenge = data.contains("ActiveChallenge") ? clampChallenge(data.getInt("ActiveChallenge")) : 3;
+            boolean challengeComplete = switch (challenge) {
+                case 0 -> stakeoutBonusEarned;
+                case 1 -> routineBonusEarned;
+                case 2 -> "ghost".equals(grade);
+                default -> false;
+            };
+            int challengeCredits = challengeComplete
+                    ? Math.max(10, reward * challengeRewardPercent(challenge) / 100) : 0;
+            int challengeXp = challengeComplete ? challengeExperienceBonus(challenge) : 0;
+            reward = Math.min(100_000, reward + challengeCredits);
+            xp = Math.min(100_000, xp + tierExperienceBonus(tier) + challengeXp);
+            data.putBoolean("PendingChallengeActive", challenge <= 2);
+            data.putBoolean("PendingChallengeComplete", challengeComplete);
+            data.putInt("PendingChallengeCredits", challengeCredits);
+            data.putInt("PendingChallengeXp", challengeXp);
             // Complete the contract only after the player leaves the scene.
             data.putBoolean("ExtractionActive", true);
             data.putInt("PendingReward", reward);
@@ -576,6 +618,31 @@ public final class CareerManager {
 
     private record GearSpec(Item item, int count, int cost, int requiredExperience) {}
 
+    public static int tierRewardPercent(int tier) {
+        return switch (clampTier(tier)) { case 1 -> 135; case 2 -> 175; case 3 -> 225; default -> 100; };
+    }
+    public static int tierExperienceBonus(int tier) {
+        return switch (clampTier(tier)) { case 1 -> 10; case 2 -> 22; case 3 -> 38; default -> 0; };
+    }
+    public static int challengeRewardPercent(int challenge) {
+        return switch (clampChallenge(challenge)) { case 0 -> 25; case 1 -> 30; case 2 -> 40; default -> 0; };
+    }
+    public static int challengeExperienceBonus(int challenge) {
+        return switch (clampChallenge(challenge)) { case 0 -> 15; case 1 -> 20; case 2 -> 25; default -> 0; };
+    }
+    public static String tierTranslationKey(int tier) {
+        return "career.huhumn.tier." + switch (clampTier(tier)) {
+            case 1 -> "professional"; case 2 -> "elite"; case 3 -> "black"; default -> "street";
+        };
+    }
+    public static String challengeTranslationKey(int challenge) {
+        return "career.huhumn.challenge." + switch (clampChallenge(challenge)) {
+            case 0 -> "stakeout"; case 1 -> "routine"; case 2 -> "ghost"; default -> "none";
+        };
+    }
+    private static int clampTier(int tier) { return Math.max(0, Math.min(3, tier)); }
+    private static int clampChallenge(int challenge) { return Math.max(0, Math.min(3, challenge)); }
+
     private static void syncBoard(ServerPlayer player) {
         Huhumn.NETWORK.send(PacketDistributor.PLAYER.with(() -> player),
                 new ContractBoardDataPacket(createBoard(player)));
@@ -629,6 +696,8 @@ public final class CareerManager {
         // Clean up this legacy field from contracts created by older versions.
         data.remove(LEGACY_ACTIVE_DIMENSION);
         data.remove(ACTIVE_REWARD);
+        data.remove("ActiveTier");
+        data.remove("ActiveChallenge");
         data.remove(ACTIVE_NAME);
         data.remove(ACTIVE_ROUTINE);
         data.remove("StakeoutTicks");
@@ -640,6 +709,10 @@ public final class CareerManager {
         data.remove("PendingGrade");
         data.remove("PendingRoutineBonus");
         data.remove("PendingStakeoutBonus");
+        data.remove("PendingChallengeActive");
+        data.remove("PendingChallengeComplete");
+        data.remove("PendingChallengeCredits");
+        data.remove("PendingChallengeXp");
         data.remove("ExtractionDimension");
         data.remove("ExtractionX");
         data.remove("ExtractionY");

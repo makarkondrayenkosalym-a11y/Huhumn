@@ -137,7 +137,12 @@ public final class TargetDossierScreen extends Screen {
                 Component.translatable("gui.huhumn.dossier.routine_bonus", CareerManager.ROUTINE_CONTRACT_BONUS),
                 Component.translatable("gui.huhumn.dossier.stakeout_note"),
                 Component.translatable("gui.huhumn.dossier.stakeout_bonus",
-                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP)
+                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP),
+                Component.translatable("gui.huhumn.dossier.contract_tier",
+                        Component.translatable(CareerManager.tierTranslationKey(offer.tier()))),
+                Component.translatable("gui.huhumn.dossier.challenge",
+                        Component.translatable(CareerManager.challengeTranslationKey(offer.challenge())),
+                        CareerManager.challengeRewardPercent(offer.challenge()))
         };
         int behaviourHeight = 8;
         for (int i = 0; i < behaviourLines.length; i++) {
@@ -148,7 +153,7 @@ public final class TargetDossierScreen extends Screen {
         graphics.fill(left + 12, behaviourTop, left + panelWidth - 12,
                 behaviourTop + behaviourHeight, 0xFF242A32);
         int behaviourY = behaviourTop + 4;
-        int[] behaviourColours = new int[]{0xFFD8C39C, 0xFFBEC5CE, 0xFFD7C18F, 0xFFBEC5CE, 0xFF9EBB87};
+        int[] behaviourColours = new int[]{0xFFD8C39C, 0xFFBEC5CE, 0xFFD7C18F, 0xFFBEC5CE, 0xFF9EBB87, 0xFFD5C19A, 0xFF9EBB87};
         for (int i = 0; i < behaviourLines.length; i++) {
             behaviourY = drawWrappedText(graphics, behaviourLines[i], left + 22,
                     behaviourY, behaviourWidth, behaviourColours[i]);
@@ -198,7 +203,7 @@ public final class TargetDossierScreen extends Screen {
         graphics.fill(left + 8, behaviourTop, left + panelWidth - 8,
                 behaviourTop + behaviourHeight, 0xFF242A32);
         int behaviourY = behaviourTop + 4;
-        int[] behaviourColours = new int[]{0xFFD8C39C, 0xFFBEC5CE, 0xFFBEC5CE, 0xFF9EBB87};
+        int[] behaviourColours = new int[]{0xFFD8C39C, 0xFFBEC5CE, 0xFFBEC5CE, 0xFF9EBB87, 0xFFD5C19A};
         for (int i = 0; i < behaviour.length; i++) {
             behaviourY = drawWrappedText(graphics, behaviour[i], left + 14,
                     behaviourY, contentWidth, behaviourColours[i]);
@@ -239,7 +244,10 @@ public final class TargetDossierScreen extends Screen {
                 Component.translatable("career.huhumn.personality.description." + personalityKey(offer.personality())),
                 Component.translatable("gui.huhumn.dossier.stakeout_note"),
                 Component.translatable("gui.huhumn.dossier.stakeout_bonus",
-                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP)
+                        CareerManager.STAKEOUT_REWARD_CREDITS, CareerManager.STAKEOUT_REWARD_XP),
+                Component.translatable("gui.huhumn.dossier.challenge",
+                        Component.translatable(CareerManager.challengeTranslationKey(offer.challenge())),
+                        CareerManager.challengeRewardPercent(offer.challenge()))
         };
     }
 

@@ -581,5 +581,19 @@
   "career.huhumn.rank_up": "Career rank promoted: %s.",
   "gui.huhumn.contracts.extraction_header": "LEAVE THE SCENE",
   "gui.huhumn.contracts.extraction_hint": "Move 64 blocks away and stay clear of police.",
-  "gui.huhumn.contracts.extraction_progress": "Time to extract: %s sec."
+  "gui.huhumn.contracts.extraction_progress": "Time to extract: %s sec.",
+  "career.huhumn.tier.street": "Street",
+  "career.huhumn.tier.professional": "Professional",
+  "career.huhumn.tier.elite": "Elite",
+  "career.huhumn.tier.black": "Black",
+  "career.huhumn.challenge.stakeout": "Complete the full spyglass stakeout",
+  "career.huhumn.challenge.routine": "Choose the target's active hours",
+  "career.huhumn.challenge.ghost": "Leave no witnesses or alert",
+  "career.huhumn.challenge.none": "No extra objective",
+  "career.huhumn.challenge.completed": "Bonus objective complete: +%s credits and +%s XP.",
+  "career.huhumn.challenge.missed": "Bonus objective missed — the main contract reward is kept.",
+  "gui.huhumn.contracts.offer_meta": "%s · %s · bonus +%s%%",
+  "gui.huhumn.contracts.active_meta": "Tier: %s · objective: %s",
+  "gui.huhumn.dossier.contract_tier": "Contract tier: %s",
+  "gui.huhumn.dossier.challenge": "Bonus objective: %s (+%s%%)"
 }

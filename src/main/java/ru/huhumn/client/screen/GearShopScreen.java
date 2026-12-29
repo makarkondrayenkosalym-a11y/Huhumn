@@ -55,7 +55,7 @@ public final class GearShopScreen extends Screen {
     }
 
     private static CareerManager.Board emptyBoard() {
-        return new CareerManager.Board(List.of(), null, "", 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, 0, 0);
+        return new CareerManager.Board(List.of(), null, "", 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, 0, 0, 0, 3);
     }
 
     public static void clearCache() { cachedBoard = null; }
