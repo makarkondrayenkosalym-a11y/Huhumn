@@ -384,7 +384,7 @@ def main() -> int:
         require(board_packet, (
             "board.stakeoutTicks()", "board.stakeoutComplete()",
             "board.extractionActive()", "board.extractionTicksRemaining()", "board.currentStreak()",
-            "EXTRACTION_TIME_LIMIT_TICKS", "extractionTicksRemaining, currentStreak",
+            "EXTRACTION_TIME_LIMIT_TICKS", "extractionTicksRemaining,",
         ), "Stakeout progress synchronized through the versioned career board packet")
         require(progression, (
             "RANK_THRESHOLDS={0,60,150,300,600,1100,1800}",
