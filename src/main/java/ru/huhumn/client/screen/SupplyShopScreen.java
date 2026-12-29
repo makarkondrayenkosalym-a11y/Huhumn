@@ -28,7 +28,7 @@ public final class SupplyShopScreen extends Screen {
         cachedBoard=board;
     }
     private static CareerManager.Board emptyBoard() {
-        return new CareerManager.Board(java.util.List.of(),null,"",0,0,0,0,0,0,0,0,0,false);
+        return new CareerManager.Board(java.util.List.of(),null,"",0,0,0,0,0,0,0,0,0,false,false,0,0);
     }
     public static void clearCache(){cachedBoard=null;}
     public static void receive(CareerManager.Board next) {

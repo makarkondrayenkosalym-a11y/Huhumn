@@ -1000,7 +1000,7 @@ def main() -> int:
             "64 civilian wardrobe styles, 27 headwear IDs, richer material grain, eight urban props and daily recycling, "
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
-            f"{len(packet_ids)} unique network IDs (protocol 9), "
+            f"{len(packet_ids)} unique network IDs (protocol 10), "
             f"{len(ru)} matching RU/EN translations; independent 128x128 hair and headwear atlases, "
             "plus one shared eight-profile facial-hair renderer for live skins and dossier portraits."
         )
