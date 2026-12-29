@@ -428,7 +428,7 @@ def main() -> int:
         if model.get("parent") != "item/template_spawn_egg":
             raise ValueError("Spawn egg item model must inherit item/template_spawn_egg")
 
-        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "city_cap", "urban_mask", "urban_hoodie", "undercover_jacket", "cargo_trousers", "witness_envelope", "burner_phone", "cigarette", "coffee", "paper_cup", "newspaper", "first_aid_kit", "adrenaline_injector"):
+        for item_id in ("tactical_helmet", "ballistic_vest", "field_trousers", "combat_boots", "city_cap", "urban_mask", "urban_hoodie", "burner_phone", "cigarette", "coffee", "paper_cup", "newspaper", "first_aid_kit", "adrenaline_injector"):
             model_path = ROOT / f"src/main/resources/assets/huhumn/models/item/{item_id}.json"
             if not model_path.is_file():
                 raise ValueError(f"Missing item model: {item_id}")
