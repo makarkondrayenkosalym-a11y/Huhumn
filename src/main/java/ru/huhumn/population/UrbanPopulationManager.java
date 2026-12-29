@@ -83,13 +83,13 @@ public final class UrbanPopulationManager {
                 .defineInRange("spawn_radius", 40, 16, 96);
         MAX_LOCAL_POPULATION = builder
                 .comment("Maximum living Huhumn NPCs in one hub's district, including manually placed NPCs.")
-                .defineInRange("max_npcs_per_anchor", 14, 1, 32);
+                .defineInRange("max_npcs_per_anchor", 16, 1, 32);
         SPAWN_INTERVAL_TICKS = builder
                 .comment("Minimum interval between checks for each loaded hub. Initial checks are staggered.")
-                .defineInRange("spawn_interval_ticks", 240, 40, 1200);
+                .defineInRange("spawn_interval_ticks", 180, 40, 1200);
         ATTEMPTS_PER_CHECK = builder
                 .comment("Maximum candidate street positions checked by one hub during one interval.")
-                .defineInRange("attempts_per_check", 6, 1, 12);
+                .defineInRange("attempts_per_check", 8, 1, 12);
         MINIMUM_BUILT_BLOCKS = builder
                 .comment("Minimum count of constructed blocks near a candidate position.")
                 .defineInRange("minimum_built_blocks", 48, 12, 180);
@@ -142,7 +142,7 @@ public final class UrbanPopulationManager {
     }
 
     public static int getSpawnIntervalTicks() {
-        return Math.max(40, SPAWN_INTERVAL_TICKS.get() / getSpawnDensityMultiplier());
+        return Math.max(40, (SPAWN_INTERVAL_TICKS.get() / getSpawnDensityMultiplier()) * 3 / 4);
     }
 
     public static int getSpawnRadius() {
@@ -150,12 +150,13 @@ public final class UrbanPopulationManager {
     }
 
     public static int getMaxLocalPopulation() {
-        return Math.min(48, MAX_LOCAL_POPULATION.get() * getSpawnDensityMultiplier());
+        return Math.min(48, MAX_LOCAL_POPULATION.get() * getSpawnDensityMultiplier()
+                + getSpawnDensityMultiplier() * 2);
     }
 
     public static int getAttemptsPerCheck() {
         return Math.min(16, ATTEMPTS_PER_CHECK.get()
-                + (getSpawnDensityMultiplier() - 1) * 3);
+                + (getSpawnDensityMultiplier() - 1) * 4);
     }
 
     public static int getInitialSpawnDelayTicks(BlockPos anchor) {

@@ -1,3 +1,13 @@
+## 0.76.2 — Faster, denser City Population Hub arrivals
+
+- Raised fresh-config base cap from 14 to **16** residents per hub, check interval from 240 to **180** ticks, and candidate attempts from 6 to **8**.
+- Density 3 now reaches a bounded local cap of **48 NPCs** and up to **16 candidate positions** per check.
+- Added a density-based cap allowance, increased density-scaled candidate attempts and shortened the effective hub interval by another 25%; this also improves worlds whose older config values Forge preserves.
+- Kept loaded-chunk-only scanning, built-up-area checks, distance and line-of-sight occlusion, resident/monster spacing, global scan cooldown and global successful-spawn cooldown.
+- No packet, entity-data, NBT, appearance seed or required dependency changes. Network protocol remains **12**.
+- CI verification pending; do not treat 0.76.2 as verified until all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload pass.
+- Manual review required for old/new configs, population cap, view-hidden spawning and server tick time at high district density.
+
 ## 0.76.1 — Natural NPC gait and spawn/render regression checks
 
 - Added a subtle movement layer over the vanilla humanoid animation: body weight transfer, shoulder/hip sway, a steadier head and small foot-impact movement.

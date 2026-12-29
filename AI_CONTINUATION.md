@@ -1,3 +1,17 @@
+## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.76.2 (implementation committed; CI pending)
+
+- Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только `main`. Цель: Minecraft 1.20.1 / Forge 47.3.10 / Java 17; версия `0.76.2`; protocol **12**.
+- 0.76.2 усиливает заселение районов от City Population Hub. Fresh config: base cap 16 (было 14), interval 180 ticks (было 240), attempts 8 (было 6). При density 3: local cap до 48 NPC, attempts до 16.
+- Density scaling специально усиливает и старые Forge configs: cap = base*density + density*2, attempts = base + (density-1)*4, interval = max(40, (baseInterval/density)*3/4). Это значит, что эффект не ограничен только свежими конфигами.
+- Все ограничения сохранены: никакого player-centred scanner, никакой force-load chunk; только активный/загруженный hub, built-area checks, player-distance/forward-view occlusion, resident/monster spacing, global scan cooldown 2 ticks и global successful-spawn cooldown.
+- Network protocol 12, NBT/entity data, appearance seed, dependencies не менялись. В 0.76.1 ранее добавлены natural gait/head stabilization/idle breathing, проверка spawn egg attributes и client model renderer registration; 0.76.0 включает all-side fabric textures и ambient walk-by bubbles.
+- CI 0.76.1 run #579: Gradle build уже success; на момент обновления был in progress dedicated-server startup smoke-test, проверить итог перед релизом. Новый commit 0.76.2 должен запустить отдельный CI run; не выдавать JAR до полного success и upload.
+- В загруженном пользователем лог-файле от 29.12.2026 crash Description 'Ticking entity' на `alien:tripod` (Alien Hexapod Stalker 1.2.5), class `com.makar.alien.entity.TripodEntity`, ID 681, position -94.5 65 43.5. NPE: Visceral mixin path calls into LivingEntity gravity attribute with null instance; suspected mod in crash report is Alien Hexapod Stalker. Это не Huhumn NPC и не доказывает Huhumn spawn crash. Не патчить Huhumn для чужого entity; отдельно запросить соответствующую пару Alien Hexapod/Visceral versions or source if user asks to fix that compatibility.
+- В том же логе GeckoLib reports fail to parse animations `sit`, `attack`, `dig2` with malformed MoLang expressions; это отдельные resource/animation warnings, не тот же stack, что серверный crash.
+- Manual testing for 0.76.2: old/new config, Hub rate, 48 cap, hidden spawning, chunk safety and server tick timings. Для client crash Huhumn требуется отдельный crash-report именно с `huhumn:human_npc` в `Entity being ticked`, не чужой tripod log.
+
+> Ниже сохранён handoff 0.76.1 и более ранних версий.
+
 ## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.76.1 (implementation committed; CI pending)
 
 - Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только main. Цель: Minecraft 1.20.1 / Forge 47.3.10 / Java 17; версия 0.76.1; network protocol **12**.

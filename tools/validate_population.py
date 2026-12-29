@@ -32,8 +32,8 @@ def main() -> int:
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
 
-        if "mod_version=0.76.1" not in gradle:
-            raise ValueError("Population hub validation must match mod version 0.76.1")
+        if "mod_version=0.76.2" not in gradle:
+            raise ValueError("Population hub validation must match mod version 0.76.2")
         if "TickEvent.PlayerTickEvent" in manager or "onPlayerTick" in manager:
             raise ValueError("Player-centred spawn scanner must stay removed")
         if "getChunkAt(" in manager or "getChunk(" in manager:
@@ -43,11 +43,15 @@ def main() -> int:
             "trySpawnFromAnchor(ServerLevel level, BlockPos anchor)",
             "ANCHOR_BLOCKS_ENABLED", "anchor_blocks_enabled",
             "SPAWN_DENSITY", 'defineInRange("spawn_density", 3, 1, 3)',
-            'defineInRange("max_npcs_per_anchor", 14, 1, 32)',
-            'defineInRange("attempts_per_check", 6, 1, 12)',
-            "getSpawnDensityMultiplier()", "Math.min(48, MAX_LOCAL_POPULATION.get() * getSpawnDensityMultiplier())",
-            "Math.max(40, SPAWN_INTERVAL_TICKS.get() / getSpawnDensityMultiplier())",
-            "getAttemptsPerCheck()", "getInitialSpawnDelayTicks(BlockPos anchor)",
+            'defineInRange("max_npcs_per_anchor", 16, 1, 32)',
+            'defineInRange("attempts_per_check", 8, 1, 12)',
+            'defineInRange("spawn_interval_ticks", 180, 40, 1200)',
+            "getSpawnDensityMultiplier()", "Math.min(48, MAX_LOCAL_POPULATION.get() * getSpawnDensityMultiplier()",
+            "+ getSpawnDensityMultiplier() * 2)",
+            "Math.max(40, (SPAWN_INTERVAL_TICKS.get() / getSpawnDensityMultiplier()) * 3 / 4)",
+            "getAttemptsPerCheck()", "Math.min(16, ATTEMPTS_PER_CHECK.get()",
+            "+ (getSpawnDensityMultiplier() - 1) * 4)",
+            "getInitialSpawnDelayTicks(BlockPos anchor)",
             "getActivationDelayTicks(BlockPos anchor)", "getMaxLocalPopulation()",
             "getGlobalSpawnCooldownTicks()", "GLOBAL_SCAN_COOLDOWN_TICKS.get()", "claimGlobalScanSlot",
             "SCAN_RETRY_JITTER_TICKS", "getScanRetryTicks(RandomSource random)",

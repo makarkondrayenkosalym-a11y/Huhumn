@@ -30,8 +30,8 @@ def main() -> int:
         personality = read("src/main/java/ru/huhumn/entity/NpcPersonality.java")
         renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
 
-        if "mod_version=0.76.1" not in gradle:
-            raise ValueError("Resident social-life validation must match mod version 0.76.1")
+        if "mod_version=0.76.2" not in gradle:
+            raise ValueError("Resident social-life validation must match mod version 0.76.2")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",

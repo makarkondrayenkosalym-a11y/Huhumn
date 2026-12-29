@@ -1,3 +1,15 @@
+## Current release: 0.76.2
+
+Huhumn 0.76.2 makes the City Population Hub fill districts more actively without turning it into an unbounded player-centred spawner. Fresh configs use a base local cap of 16 residents, an 180-tick hub check interval and eight candidate attempts per check. At density 3 the effective local cap reaches **48 NPCs** and each hub evaluates up to **16 candidate positions**.
+
+The density formulas also strengthen older saved configs: the cap receives a small density-based allowance, attempts increase with density, and the effective interval is shortened by a further 25%. A pre-existing config with density 3 therefore benefits even when Forge preserves its older base values. Existing safety rules remain: hubs only scan loaded chunks, require a built-up district, avoid nearby residents/monsters, keep spawn positions out of the player's immediate area and forward view, and share the global scan/spawn throttles.
+
+Version 0.76.1 movement improvements and 0.76.0 clothing materials/ambient speech remain. Network protocol is still **12**; no entity-data, packet, NBT, appearance-seed or dependency changes were made.
+
+**Build status:** CI verification pending. All validators, Java 17 Gradle build, dedicated Forge server startup and JAR upload must pass before this release is considered ready.
+
+**Manual checks:** activate a City Population Hub in a dense built district with a fresh config and an older `huhumn-common.toml`; compare arrival rate and local cap, confirm that no NPC appears in view or inside unsafe terrain, and watch server tick time as the district approaches 48 residents.
+
 ## Current release: 0.76.1
 
 Huhumn 0.76.1 keeps the 0.76.0 all-side clothing materials and ambient speech bubbles, and adds a more natural movement layer over Minecraft's normal humanoid walk cycle. NPCs now have subtle hip/shoulder weight transfer, a steadier head, small foot-impact motion and seed-phased breathing while standing. Existing seated, surrender, knockdown, injury, social gesture and sprint poses remain separate and retain priority.
