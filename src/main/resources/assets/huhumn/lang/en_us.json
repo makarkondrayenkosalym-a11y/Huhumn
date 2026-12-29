@@ -463,5 +463,14 @@
   "block.huhumn.city_population_hub": "City Population Hub",
   "block.huhumn.city_population_hub.enabled": "Population hub enabled. Civilians will arrive gradually and out of sight.",
   "block.huhumn.city_population_hub.disabled": "Population hub disabled. No new civilians will spawn here.",
-  "command.huhumn.natural_status": "Population: %1$s. Hub radius: %2$d blocks; local cap: %3$d residents; hub interval: %4$d ticks; global scan interval: %5$d ticks; global spawn interval: %6$d ticks; density multiplier: %7$dx. Command override lasts until the server stops."
+  "command.huhumn.natural_status": "Population: %1$s. Hub radius: %2$d blocks; local cap: %3$d residents; hub interval: %4$d ticks; global scan interval: %5$d ticks; global spawn interval: %6$d ticks; density multiplier: %7$dx. Command override lasts until the server stops.",
+  "item.huhumn.undercover_jacket": "Undercover street jacket",
+  "item.huhumn.cargo_trousers": "Urban cargo trousers",
+  "item.huhumn.witness_envelope": "Witness envelope",
+  "item.huhumn.witness_envelope.tooltip": "Crouch and use the envelope on a resident who heard a rumour. It cannot change a first-hand identification.",
+  "gui.huhumn.gear.description.undercover_jacket": "Alternative to the hoodie for a disguise · unlock: rank 2",
+  "gui.huhumn.gear.description.cargo_trousers": "Durable urban cargo trousers · unlock: rank 1",
+  "gui.huhumn.gear.description.witness_envelope": "Softens suspicion from a rumour, but never erases personal identification · rank 2",
+  "interaction.huhumn.witness_envelope_accepted": "The resident calms down and stops spreading the rumour.",
+  "interaction.huhumn.witness_envelope_refused": "This resident has no suitable rumour, or already knows you personally."
 }

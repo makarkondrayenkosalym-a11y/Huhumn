@@ -1833,6 +1833,27 @@ public final class NpcSkinTexture {
             px(img,21,20,rgba(gold,255));px(img,22,21,rgba(silver,255));px(img,23,22,rgba(gold,255));
             px(img,24,22,rgba(gold,255));px(img,25,21,rgba(silver,255));px(img,26,20,rgba(gold,255));
             rect(img,23,23,2,2,gold);px(img,24,24,rgba(new int[]{248,226,164},255));
+        } else if(accessory==6) {
+            int[][] scarfPalette={{132,54,49},{42,76,101},{76,93,65},{166,130,77},{79,68,82}};
+            int[] cloth=scarfPalette[Math.floorMod(seed>>>11,scarfPalette.length)];
+            int[] scarfLight=shade(cloth,1.30F),scarfDark=shade(cloth,.58F);
+            rect(img,20,20,8,2,scarfDark);rect(img,21,20,6,1,cloth);
+            rect(img,21,22,2,4,cloth);rect(img,25,22,2,4,scarfLight);
+            rect(img,22,24,1,2,scarfDark);rect(img,25,24,1,2,scarfDark);
+        } else if(accessory==7) {
+            int[][] tiePalette={{119,43,48},{39,57,88},{63,78,62},{95,73,53},{72,61,83}};
+            int[] cloth=tiePalette[Math.floorMod(seed>>>13,tiePalette.length)];
+            int[] tieLight=shade(cloth,1.24F),tieDark=shade(cloth,.62F);
+            rect(img,23,20,2,2,tieDark);rect(img,24,21,1,1,tieLight);
+            rect(img,24,22,2,7,cloth);rect(img,25,22,1,6,tieLight);
+            rect(img,24,29,2,2,tieDark);
+        } else if(accessory==8) {
+            int[] band=Math.floorMod(seed>>>9,3)==0?gold:Math.floorMod(seed>>>5,2)==0?dark:silver;
+            if((seed&1)==0) {
+                rect(img,48,27,4,2,band);rect(img,49,26,2,1,silver);px(img,50,27,rgba(gold,255));
+            } else {
+                rect(img,40,59,4,2,band);rect(img,41,58,2,1,silver);px(img,42,59,rgba(gold,255));
+            }
         }
     }
 

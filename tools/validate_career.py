@@ -346,6 +346,7 @@ def main() -> int:
             "private static GearSpec gearSpec(String id)",
             'case "tactical_helmet"', 'case "city_cap"', 'case "urban_mask"', 'case "urban_hoodie"', 'case "combat_boots"',
             'case "field_trousers"', 'case "ballistic_vest"',
+            'case "undercover_jacket"', 'case "cargo_trousers"', 'case "witness_envelope"',
             'case "first_aid_kit"', 'case "adrenaline_injector"', 'case "spyglass"', 'case "gambler_hat"',
             "Items.SPYGLASS", "STAKEOUT_REQUIRED_TICKS", "isStakeoutObservationValid",
             "onPlayerTick(TickEvent.PlayerTickEvent event)", "StakeoutComplete",
@@ -394,8 +395,8 @@ def main() -> int:
             "drawWrappedText(graphics, description", "font.split(component",
             "cw - 36 - buttonWidth - 14", "y + (ch - 23)",
             "new GearPurchasePacket(entry.id())", "updateButtons()", "scrollOffset",
-            '"urban_mask"', '"urban_hoodie"',
-        ), "Twelve-entry armory with player streetwear disguise and compact-screen scrolling")
+            '"urban_mask"', '"urban_hoodie"', '"undercover_jacket"', '"cargo_trousers"', '"witness_envelope"',
+        ), "Fifteen-entry armory with player streetwear disguise and compact-screen scrolling")
         require(board_screen, (
             "CareerProgression.perkTranslationKey(xp)", "String perk=",
             "board.stakeoutComplete()", "board.stakeoutTicks()",
@@ -416,8 +417,31 @@ def main() -> int:
             'return "huhumn:streetwear";', "SoundEvents.ARMOR_EQUIP_LEATHER",
             "Ingredient.of(Items.LEATHER)",
         ), "Cosmetic streetwear armor material")
+        require(streetgear_material, (
+            "implements ArmorMaterial", "UNDERCOVER_COAT", "URBAN_CARGO",
+            'return name;', "getDefenseForType", "SoundEvents.ARMOR_EQUIP_LEATHER",
+        ), "Undercover coat and cargo trouser armour material")
+        require(witness_envelope_item, (
+            "extends Item", "interactWithResident", "acceptWitnessEnvelope(player)",
+            "item.huhumn.witness_envelope.tooltip", "Component.translatable",
+        ), "Discreet envelope item interaction")
+        require(body_accessory_layer, (
+            "scarf_wrap", "tie_knot", "bracelet_band", "showScarf", "showTie",
+            "setWristAccessoryVisibility", 'getChild("bracelet_band").visible = bracelet',
+            'getChild("watch_band").visible = watch',
+        ), "3D scarf, necktie, bracelet and cross-NPC wrist visibility reset")
+        require(skin_texture, ("accessory==6", "accessory==7", "accessory==8"),
+                "Scarf, necktie and bracelet skin details")
+        require(portrait, ("appearance.bodyAccessoryVariant()==6", "appearance.bodyAccessoryVariant()==7",
+                           "appearance.bodyAccessoryVariant()==8"),
+                "Portrait accessory consistency with living NPCs")
+        streetgear_material = read("src/main/java/ru/huhumn/item/StreetGearArmorMaterial.java")
+        witness_envelope_item = read("src/main/java/ru/huhumn/item/WitnessEnvelopeItem.java")
+        body_accessory_layer = read("src/main/java/ru/huhumn/client/renderer/NpcBodyAccessoryLayer.java")
         require(main_class, (
             "CIGARETTE", "CigaretteItem", "ITEMS_TAB", "output.accept(CIGARETTE.get())",
+            "UNDERCOVER_JACKET", "URBAN_CARGO_TROUSERS", "WITNESS_ENVELOPE",
+            "StreetGearArmorMaterial", "WitnessEnvelopeItem",
             "isWearingStreetDisguise(Player player)", "EquipmentSlot.HEAD", "EquipmentSlot.CHEST",
             "calculateIdentificationChance(witness, attacker, deceased)",
             "attackerToVictim > 12.0D",
@@ -894,18 +918,39 @@ def main() -> int:
                          "markDiscoveredBy", "claimPublicNotice", "tryClaimCleanup",
                          "CorpseLifetimeTicks"),
                 "Saved body lifetime, discovery memory and one-worker cleanup claim")
+        require(witness_envelope_item, (
+            "interaction.huhumn.witness_envelope_accepted", "interaction.huhumn.witness_envelope_refused",
+            "stack.shrink(1)", "player.getAbilities().instabuild",
+        ), "Envelope consumes only after success and supports creative mode")
+        require(entity, (
+            "heldItem.is(Huhumn.WITNESS_ENVELOPE.get())",
+            "WitnessEnvelopeItem.interactWithResident(heldItem, player, this)",
+            "acceptWitnessEnvelope(Player player)", "memory.recognizedPlayer",
+            "memory.lastWitnessedCrimeWasRumor", "currentSuspicion - 22", "memory.trust + 10",
+        ), "Envelope can only soften a second-hand murder rumour")
         require(corpse_model, ("Mth.HALF_PI", "rightArm.xRot", "leftLeg.xRot"), "Prone corpse model")
         require(corpse_renderer, ("NpcSkinTexture.getTexture(entity)", "HUMAN_NPC_SLIM_LAYER",
                                   "HumanCorpseModel"), "Seed-matched body renderer")
         require(main_class, ("calculateIdentificationChance", "attackerToVictim > 12.0D",
-                             "witnessDistance > 24.0D", "chance *= 0.035F",
-                             "body.markDiscoveredBy(witness.getUUID())",
+                             "witnessDistance > 24.0D", "if (isWearingStreetDisguise(attacker))",
+                             "chance *= hood ? 0.035F : 0.05F", "if (attacker.isCrouching())",
+                             "chance *= 0.62F", "body.markDiscoveredBy(witness.getUUID())",
                              "HUMAN_CORPSE.get().create(level)"),
                 "Distance/light/disguise-aware murder witnesses and persistent body spawn")
         require(ru, ("event.huhumn.corpse_found_1", "event.huhumn.body_removed",
-                     "event.huhumn.death_accuse_4"), "Russian corpse and varied dialogue translations")
+                     "event.huhumn.death_accuse_4", "interaction.huhumn.witness_envelope_accepted",
+                     "interaction.huhumn.witness_envelope_refused", "item.huhumn.undercover_jacket",
+                     "item.huhumn.cargo_trousers", "item.huhumn.witness_envelope",
+                     "gui.huhumn.gear.description.undercover_jacket",
+                     "gui.huhumn.gear.description.cargo_trousers",
+                     "gui.huhumn.gear.description.witness_envelope"), "Russian gear and witness translations")
         require(en, ("event.huhumn.corpse_found_1", "event.huhumn.body_removed",
-                     "event.huhumn.death_accuse_4"), "English corpse and varied dialogue translations")
+                     "event.huhumn.death_accuse_4", "interaction.huhumn.witness_envelope_accepted",
+                     "interaction.huhumn.witness_envelope_refused", "item.huhumn.undercover_jacket",
+                     "item.huhumn.cargo_trousers", "item.huhumn.witness_envelope",
+                     "gui.huhumn.gear.description.undercover_jacket",
+                     "gui.huhumn.gear.description.cargo_trousers",
+                     "gui.huhumn.gear.description.witness_envelope"), "English gear and witness translations")
 
         require(main_class, (
             "calculateIdentificationChance(HumanNpcEntity witness, Player attacker",

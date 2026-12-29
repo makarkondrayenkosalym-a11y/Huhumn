@@ -149,6 +149,15 @@ public final class NpcBodyAccessoryLayer
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    private static void setWristAccessoryVisibility(ModelPart arm, boolean watch, boolean bracelet) {
+        arm.getChild("watch_band").visible = watch;
+        arm.getChild("watch_face").visible = watch;
+        arm.getChild("watch_dial").visible = watch;
+        arm.getChild("watch_crown").visible = watch;
+        arm.getChild("bracelet_band").visible = bracelet;
+        arm.getChild("bracelet_charm").visible = bracelet;
+    }
+
     private static void addBracelet(PartDefinition arm, int u, int v) {
         arm.addOrReplaceChild("bracelet_band",
                 CubeListBuilder.create().texOffs(u, v)
@@ -216,13 +225,9 @@ public final class NpcBodyAccessoryLayer
             this.leftArm.copyFrom(getParentModel().leftArm);
         }
 
-        if (showBracelet) {
-            ModelPart wrist = rightWrist ? this.rightArm : this.leftArm;
-            wrist.getChild("watch_band").visible = false;
-            wrist.getChild("watch_face").visible = false;
-            wrist.getChild("watch_dial").visible = false;
-            wrist.getChild("watch_crown").visible = false;
-        }
+        // RenderLayer parts are shared by all residents; reset both wrist variants on every draw.
+        setWristAccessoryVisibility(this.rightArm, showWatch && rightWrist, showBracelet && rightWrist);
+        setWristAccessoryVisibility(this.leftArm, showWatch && !rightWrist, showBracelet && !rightWrist);
         if (showWatch || showLanyard || showNecklace || showScarf || showTie || showBracelet) {
             this.accessories.render(poseStack,
                     buffer.getBuffer(RenderType.entityCutoutNoCull(NpcSkinTexture.getTexture(entity))),

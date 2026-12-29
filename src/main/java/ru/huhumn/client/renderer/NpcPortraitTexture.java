@@ -447,6 +447,25 @@ public final class NpcPortraitTexture {
             }
         } else if(appearance.bodyAccessoryVariant()==5) {
             fill(img,26,43,38,45,new int[]{190,190,179});fill(img,29,44,35,48,new int[]{207,176,102});
+        } else if(appearance.bodyAccessoryVariant()==6) {
+            int[][] palette={{132,54,49},{42,76,101},{76,93,65},{166,130,77},{79,68,82}};
+            int[] cloth=palette[Math.floorMod(seed>>>11,palette.length)];
+            fill(img,20,42,44,46,shade(cloth,.72F));
+            fill(img,23,44,28,57,cloth);fill(img,36,44,41,55,shade(cloth,1.18F));
+            fill(img,28,45,36,48,shade(cloth,.60F));
+        } else if(appearance.bodyAccessoryVariant()==7) {
+            int[][] palette={{119,43,48},{39,57,88},{63,78,62},{95,73,53},{72,61,83}};
+            int[] cloth=palette[Math.floorMod(seed>>>13,palette.length)];
+            fill(img,28,43,36,46,shade(cloth,.62F));
+            fill(img,29,46,35,59,cloth);fill(img,32,47,34,56,shade(cloth,1.22F));
+            fill(img,31,57,33,61,shade(cloth,.62F));
+        } else if(appearance.bodyAccessoryVariant()==8) {
+            int[] band=Math.floorMod(seed>>>9,3)==0?new int[]{207,176,102}:new int[]{190,190,179};
+            if((seed&1)==0) {
+                fill(img,47,53,52,56,band);fill(img,48,52,51,53,new int[]{190,190,179});
+            } else {
+                fill(img,12,53,17,56,band);fill(img,13,52,16,53,new int[]{190,190,179});
+            }
         }
         if(Math.floorMod(seed>>>24,100)<8) {
             int[][] metalPalette={{212,178,102},{194,198,203},{184,116,75},{220,207,167}};

@@ -55,6 +55,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import ru.huhumn.Huhumn;
+import ru.huhumn.item.WitnessEnvelopeItem;
 import ru.huhumn.block.CityPropBlock;
 import ru.huhumn.compat.VisceralCompat;
 import ru.huhumn.career.CareerManager;
@@ -1322,6 +1323,11 @@ public class HumanNpcEntity extends PathfinderMob {
             player.sendSystemMessage(Component.literal(getNpcName() + ": ")
                     .append(Component.translatable("dialogue.huhumn.npc_surrender")));
             return InteractionResult.CONSUME;
+        }
+
+        ItemStack heldItem = player.getItemInHand(hand);
+        if (heldItem.is(Huhumn.WITNESS_ENVELOPE.get())) {
+            return WitnessEnvelopeItem.interactWithResident(heldItem, player, this);
         }
 
         PlayerMemory memory = memoryFor(player.getUUID());
