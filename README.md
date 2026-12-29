@@ -8,7 +8,11 @@ The three complications affect gameplay rather than just the briefing: crowded s
 
 The contract board and dossier now display local activity, nearby resident count and the complication before acceptance; the active contract keeps showing the selected risk. The contract-board packet adds these fields and network protocol becomes **12**, so client and server must both use Huhumn 0.75.0. Old saves without environment tags load as standard conditions and continue their current contract normally.
 
-**Automated verification:** pending GitHub Actions for this source update. The build, all validators and dedicated-server smoke-test will be recorded after Actions completes. Manual checks remain necessary for live street counts, each complication, extraction clearance, crowd witness grading and small-screen UI.
+**Verified:** [GitHub Actions run #575](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52485123104), tested commit `c227ba1199affef88877cb277a166ec961678d81` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+
+**Artifact:** `18129761295`, `huhumn-0.75.0.jar`, **434,013 bytes**, SHA-256 `aa6d8071fa73639c7786ceb79192c5824c20d9a0b9562c070e993b6219687ef0`. ZIP SHA-256: `e3ec154104b44430e83c267ce2c19c385f8d3038dadc6fe4875391d05f113929`. JAR metadata confirms mod version **0.75.0**; Minecraft 1.20.1 / Forge 47.3.10 are the project build targets.
+
+Manual checks remain necessary for live street counts, each complication, extraction clearance, crowd witness grading and small-screen UI.
 
 
 ### Previous verified release: 0.74.0 — Rank-unlocked contract tiers and bonus objectives

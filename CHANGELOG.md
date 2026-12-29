@@ -10,7 +10,9 @@
 - Contract board, target dossier and active-contract card display street activity, nearby resident count and the fixed complication.
 - Extended the board packet and raised network protocol **11 → 12**. Older active saves without environment tags default to standard conditions; the bounded city query does not load chunks.
 - Preserved rank tiers, optional objectives, extraction, clean streak and dense anchor-based population defaults.
-- Automated build and dedicated-server smoke-test are pending the current Actions run; live client rendering and gameplay checks remain required.
+- **Verified:** GitHub Actions run **#575** (`52485123104`), tested commit `c227ba1199affef88877cb277a166ec961678d81` — **success**. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18129761295`: `huhumn-0.75.0.jar`, **434,013 bytes**, SHA-256 `aa6d8071fa73639c7786ceb79192c5824c20d9a0b9562c070e993b6219687ef0`. ZIP SHA-256 `e3ec154104b44430e83c267ce2c19c385f8d3038dadc6fe4875391d05f113929`.
+- Manual checks remain required for live street sampling, each complication, extraction conditions, and compact-screen rendering.
 
 
 ## 0.74.0 — Rank-unlocked contract tiers and bonus objectives

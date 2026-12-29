@@ -1,7 +1,9 @@
-## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.75.0 (build pending)
+## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.75.0 (CI verified; manual gameplay review pending)
 
 - Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только main. Версия **0.75.0**, Minecraft 1.20.1 / Forge 47.3.10 / Java 17. Network protocol **12**.
-- Родительский commit: 2c9c628cbef5334af420bd6373e0a0f7593034b7. Изменения 0.75.0 добавляют локальную оценку уличной активности и четыре осложнения контракта; после push запустить/проверить GitHub Actions, JAR, выделенный Forge server smoke-test.
+- Implementation commit: `c227ba1199affef88877cb277a166ec961678d81`; **GitHub Actions #575** (`52485123104`) — success. All seven validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact: ID `18129761295`, `huhumn-0.75.0.jar`, **434013 bytes**, SHA-256 `aa6d8071fa73639c7786ceb79192c5824c20d9a0b9562c070e993b6219687ef0`. ZIP SHA-256 `e3ec154104b44430e83c267ce2c19c385f8d3038dadc6fe4875391d05f113929`. Local paths: `/mnt/data/huhumn075/huhumn-0.75.0.jar`, `/mnt/data/Huhumn-0.75.0-artifact.zip`.
+- CI verified the server startup and artifact, but not live-client visuals or gameplay. Manual checks remain required.
 - **Street activity:** countNearbyResidents samples only the target's 24-block local AABB, caps count at 12, includes ambient civilians, excludes police and target, and does not request chunks. Activity categories: quiet (<3), steady (3–5), busy (6–12).
 - **Complications:** 0 standard, 1 crowded, 2 watchful, 3 patrol. Security-guard outfit role forces patrol. Busy local crowd takes priority over watchful target; Bold/Curious target yields watchful; some higher-tier offers can get patrol.
 - Gameplay effects: crowded expands witness-memory query to 80 blocks and line-of-sight scene-observer radius to 26 blocks; watchful tightens spyglass stakeout suspicion cap from 35 to 18; patrol increases police clearance during safe extraction from 24 to 36 blocks. Modifier and local count are stored in player career NBT at acceptance and remain fixed through extraction.
