@@ -595,7 +595,7 @@ def main() -> int:
             "case 14 ->", "case 15 ->", "case 16 ->",
             "case 17 ->", "case 18 ->", "case 19 ->", "case 20 ->", "case 21 ->",
             "case 22 ->", "case 23 ->", "drawPoliceCapHeadwear", "drawHairOuterLayer",
-            "drawFullBodyFinishing", "drawFabricMicrotexture(img, seed)",
+            "drawFullBodyFinishing", "drawAllSideClothingTexture(img, renderAppearance, seed)",
             "ribbonPalette", "case 56 -> { // denim hoodie", "case 57 -> { // cardigan",
             "case 58 -> { // courier field jacket", "case 59 -> { // summer shirt",
             "limb(img,4,52,pantsMid)", "limb(img,52,52,shirtMid)",
@@ -873,7 +873,7 @@ def main() -> int:
         require(skin_texture, (
             "Subtle cheek/jaw shading", "{28,24,21}", "{43,69,98}",
             "HEADWEAR_COLORS", "EYE_COLORS", "drawHairOuterLayer",
-            "drawFullBodyFinishing", "drawFabricMicrotexture(img, seed)",
+            "drawFullBodyFinishing", "drawAllSideClothingTexture(img, renderAppearance, seed)",
             "ribbonPalette", "case 56 -> { // denim hoodie", "case 57 -> { // cardigan",
             "case 58 -> { // courier field jacket", "case 59 -> { // summer shirt",
             "limb(img,4,52,pantsMid)", "limb(img,52,52,shirtMid)",
