@@ -1,12 +1,21 @@
-## Current release: 0.76.4
+## Current release: 0.76.5
 
-Huhumn 0.76.4 adds natural upper-body follow-through when a resident looks at a player or another NPC. The renderer shares a restrained portion of Minecraft's already-smoothed head-look angle with the torso and shoulders; the head keeps its full target-facing angle. Walking and conversation slightly strengthen the follow-through, while the maximum body turn and side lean remain deliberately small. Existing LookAtPlayerGoal, conversation partner look control, ambient greetings and random idle glances remain the sources of gaze targets.
+Huhumn 0.76.5 adds an individualized idle weight shift for residents who are standing calmly. Subtle body, shoulder, leg and head-settling movements use different deterministic phases derived from each NPC's existing appearance seed, so a group no longer sways in perfect unison. The motion fades smoothly as walking begins and stays out of conversations, smoking, sprinting, injury and damage reactions. Existing gaze tracking remains visible.
 
-Version 0.76.3 gait improvements, 0.76.2 City Population Hub density changes, and 0.76.0 clothing materials/ambient speech remain included. The update changes only client-side model pose math: no new AI goal, tick loop, synchronized entity field, packet, NBT, model geometry, appearance seed or required dependency is added. Network protocol remains **12**.
+This is client-side model animation only: no new AI goal, recurring scan, tick loop, entity-data field, packet, NBT value, model geometry, appearance-seed roll or dependency is added. Network protocol remains **12**. Huhumn 0.76.4 upper-body gaze follow-through, 0.76.3 gait, 0.76.2 City Population Hub density changes and 0.76.0 clothing materials/ambient greetings remain included.
 
-**Build status:** CI verification pending. Automatic validators, Java 17 Gradle build, dedicated Forge server startup and artifact upload must all pass before this release is considered ready.
+**Build status:** CI verification pending. Automatic validators, Java 17 Gradle build, dedicated Forge server startup and JAR upload must all pass before 0.76.5 is considered ready.
 
-**Manual client review required:** observe NPCs turning to players, conversation partners, and passing targets at rest and while walking. Confirm head aim remains accurate, torso turn is subtle, and seated, surrender, knocked-down, sprint, injury and damage poses remain unchanged.
+**Manual client review required:** watch groups of idle residents from front and side, approach them to check the fade into walking, and confirm conversation, smoking, injury, damage, surrender, knockdown and seated poses remain unchanged. Dedicated-server startup does not exercise client animation rendering.
+
+## Previous release: 0.76.4 — Natural torso and shoulder follow-through
+
+Huhumn 0.76.4 shares a restrained fraction of the existing smoothed head-look angle with the torso and shoulders while keeping the head aimed at the target. Walking and active conversation subtly strengthen the body follow-through. No AI scan, tick loop, network, NBT, geometry or dependency changes were added; protocol remains **12**.
+
+**Verified:** GitHub Actions run #582 (https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52570815201) passed all validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload. Artifact 18165234239, huhumn-0.76.4.jar, 435,986 bytes; SHA-256 2a4df704f2926f6622d032c43b7c5bfb7ae44c0daf41e63c1c2ca9b857635801.
+
+Manual client visual review of target gaze, head/body alignment and special poses is still required; dedicated-server startup does not render animations.
+
 
 ## Current release: 0.76.3
 

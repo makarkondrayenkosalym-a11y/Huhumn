@@ -1,3 +1,12 @@
+## 0.76.5 — Individualized natural idle weight shift
+
+- Added a slow idle-only weight shift across torso, shoulders, legs and head, with restrained rotations that preserve the existing vanilla gaze direction.
+- Derived independent motion phases from each resident's existing appearance seed so crowds do not sway in sync.
+- Blended the effect out as walking begins and suppress it during conversations, smoking, sprinting, injury and damage reactions; dedicated seated, surrender and knockdown pose branches remain untouched.
+- No new AI goal, recurring scan, ticking task, synchronized entity data, packets, NBT, model geometry, appearance-seed roll or required dependency. Network protocol remains **12**.
+- CI verification pending; do not treat 0.76.5 as verified until all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload succeed.
+- Manual client review remains necessary for idle crowd motion and transitions into/out of action poses.
+
 ## 0.76.4 — Natural torso and shoulder follow-through
 
 - Added a client-side upper-body look layer that shares a restrained part of the already-smoothed `netHeadYaw` with the torso and shoulders.
@@ -5,7 +14,7 @@
 - Walking and active conversation subtly strengthen the torso follow-through; body turn and side lean are clamped to small limits.
 - Reuses existing LookAtPlayerGoal, conversation partner look control, ambient greeting look control and random idle look; no additional AI scan or tick loop.
 - No new synchronized entity fields, packets, NBT, model geometry, appearance seed or required dependency changes. Network protocol remains **12**.
-- CI verification pending; do not treat 0.76.4 as verified until all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload succeed.
+- Verified by GitHub Actions run #582: all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload passed. Artifact huhumn-0.76.4.jar SHA-256: 2a4df704f2926f6622d032c43b7c5bfb7ae44c0daf41e63c1c2ca9b857635801.
 - Manual client review remains required for visual turn smoothness and all special-pose priorities.
 
 ## 0.76.3 — Grounded humanoid stride and synchronized sprint cycle

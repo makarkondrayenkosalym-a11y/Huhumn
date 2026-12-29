@@ -77,6 +77,7 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
 
         applyNaturalGait(entity, limbSwing, limbSwingAmount, ageInTicks);
         applyUpperBodyLook(entity, netHeadYaw, limbSwingAmount);
+        applyNaturalIdleMotion(entity, limbSwingAmount, ageInTicks);
 
         float injury = entity.getInjuryBlend();
         if (injury > 0.01F) {
@@ -218,6 +219,38 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
         this.body.zRot -= turnLean;
         this.rightArm.yRot += torsoTurn * 0.28F;
         this.leftArm.yRot += torsoTurn * 0.28F;
+    }
+
+
+    /**
+     * Adds a slow, identity-phased weight shift while a resident is standing calmly.
+     * The blend fades with movement, and active social, injury and action poses keep priority.
+     */
+    private void applyNaturalIdleMotion(HumanNpcEntity entity, float limbSwingAmount, float ageInTicks) {
+        float stillness = 1.0F - Mth.clamp(limbSwingAmount * 1.8F, 0.0F, 1.0F);
+        if (stillness < 0.15F || entity.isSociallyTalking() || entity.isSmoking()
+                || entity.isSprinting() || entity.getInjuryBlend() > 0.01F || entity.hurtTime > 0) {
+            return;
+        }
+
+        // Stable per-resident phase offsets stop a crowd from swaying in unison.
+        float identityPhase = (entity.getAppearanceSeed() & 1023) * (6.2831855F / 1024.0F);
+        float weightPhase = ageInTicks * 0.041F + identityPhase;
+        float settlePhase = ageInTicks * 0.067F + identityPhase * 0.73F;
+        float weightShift = Mth.sin(weightPhase) * 0.012F * stillness;
+        float shoulderSettle = Mth.sin(settlePhase) * 0.008F * stillness;
+        float headTilt = Mth.sin(ageInTicks * 0.029F + identityPhase * 1.17F)
+                * 0.010F * stillness;
+
+        // Small rotations only: the NPC remains upright and its vanilla gaze direction stays readable.
+        this.body.yRot += weightShift;
+        this.body.zRot += shoulderSettle;
+        this.body.xRot += Mth.cos(settlePhase * 0.82F) * 0.005F * stillness;
+        this.rightArm.zRot += shoulderSettle * 0.55F;
+        this.leftArm.zRot -= shoulderSettle * 0.55F;
+        this.rightLeg.xRot += weightShift * 0.42F;
+        this.leftLeg.xRot -= weightShift * 0.42F;
+        this.head.zRot += headTilt;
     }
 
     /**

@@ -1,18 +1,10 @@
-## Huhumn 0.76.4 — implementation committed; CI pending
+## Huhumn 0.76.5 — implementation committed; CI pending
 
-
-
-- Added `HumanNpcModel.applyUpperBodyLook(entity, netHeadYaw, limbSwingAmount)`. It shares a bounded fraction of the existing interpolated head-look angle with torso and both shoulders; head retains the vanilla target-facing angle.
-
-- Follow-through is slightly stronger while walking or speaking; body lean is clamped. Gaze sources remain existing LookAtPlayerGoal, social partner LookControl, ambient greeting LookControl and idle random-look behavior.
-
-- No new AI goals, ticking scans, synchronized entity fields, packet fields, NBT, model geometry, appearance seeds or dependencies. Protocol remains 12.
-
-- 0.76.3 stride/foot-clearance/sprint timing and 0.76.2 population cap/rate changes remain in the release.
-
-- Validate upper-body look markers and version checks, then full CI including dedicated-server smoke-test. Manual client visual review needed for target gaze, head/body alignment, walking turns and special poses.
-
-
+- Added HumanNpcModel.applyNaturalIdleMotion: low-amplitude weight shifting, shoulder settle and head tilt for calm standing residents.
+- Motion phase uses the existing appearance seed; residents do not move in sync. The blend fades with movement and yields to social conversation, smoking, sprinting, injury and hit reactions.
+- Corpse/knockdown, surrender, bench-resting and other dedicated pose branches remain earlier returns and are not modified.
+- Client-side model math only: no AI goals, scans, tick loops, synced data, packet/NBT, geometry, seed rolls or dependencies. Protocol remains 12.
+- 0.76.4 is verified: run #582 passed validators, build, dedicated-server smoke-test and artifact upload. JAR hash: 2a4df704f2926f6622d032c43b7c5bfb7ae44c0daf41e63c1c2ca9b857635801.
+- Validate the new idle markers and version checks, then full CI including dedicated-server smoke-test. Manual client visual review is still needed for idle crowd movement and state transitions.
 
 > Previous handoff and release history follow.
-
