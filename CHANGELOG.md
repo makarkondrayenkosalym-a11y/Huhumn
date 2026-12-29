@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.73.0 — Killer career extraction and denser city districts
+
+- Reworked contracts into a two-stage operation: after the target dies, the contract remains active and the player must extract at least **64 blocks** from the scene within **2,400 ticks (120 seconds)**.
+- Safe extraction additionally requires no living police NPC within **24 blocks** of the player. Changing dimension, dying during extraction or letting the deadline expire fails the operation. Pending grade/reward/XP and scene location are persisted on the player's career data.
+- Career records and payouts are finalized only after successful extraction. Safe exit grants **35 credits + 15 XP**.
+- Added a persistent consecutive Ghost/Clean streak. Every third successful operation grants **75 credits + 25 XP**; Exposed, failed and abandoned contracts reset it. The career board displays the current streak and extraction timer/progress, and XP rank changes trigger a promotion message.
+- Contract offers now show the target's daily routine hours alongside the existing dossier/personality information.
+- Raised the default city population setting to density **3**. A fresh config provides a local cap of **42 residents**, **56-block** hub radius, **80-tick** hub checks and **12** candidate attempts per check. The global scan cooldown remains **2 ticks**; anchor-only, loaded-chunk-only scanning and no player-centred scanner are preserved.
+- Existing Forge config values remain saved. An older `huhumn-common.toml` may retain density 2; set `urban_population.spawn_density=3` to activate dense mode. Existing base-cap 12 then scales to 36, while a fresh default base-cap 14 scales to 42.
+- Extended the versioned contract-board data packet with extraction state/countdown and current streak. Network protocol moves from **9** to **10**; both client and server need the same mod version.
+- Added matching Russian/English extraction, streak, rank-up and updated contract-board translations. No new required dependencies or game items/blocks were introduced.
+- **Verified:** GitHub Actions run **#572** (`52471078455`), final tested source commit `d8d74d2ce91041a9cddfafbd3518ecc5acc71666` — **success**. All seven validators, Java 17 build, dedicated Forge server smoke-test and JAR upload passed.
+- Artifact `18123842278`: `huhumn-0.73.0.jar`, **429,167 bytes**, SHA-256 `e9f44388d113f8fae16244784b21eced379c613c6a230d259624136006225fa9`. ZIP SHA-256 `6038d0122b55969c10040fad1c00d047e819356a60cca5bebe44185d2de1679f`.
+- **Manual gameplay testing still required:** contract extraction success/failure, police-distance condition, death and dimension transitions, saved career state and streak milestone; verify dense population and server performance in a real city. CI does not simulate a live populated district or render the client UI.
+
 ## 0.72.0 — Context-aware small talk and persistent conversation memory
 
 - Added four contextual small-talk categories: local weather (rain, storm or clear), time of day, the resident's existing daily routine (home/work/meeting) and nearby residential street activity (busy/quiet).
