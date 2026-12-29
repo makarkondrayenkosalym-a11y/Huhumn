@@ -160,17 +160,21 @@ def main() -> int:
             "this.hoodie.copyFrom(body)",
             "this.workwear.copyFrom(body)",
             "NpcSkinTexture.getTexture(entity)",
-            "outfit == 48 || outfit == 55 || outfit == 60 || outfit == 63",
+            "this.formal.visible = !isPolice && (outfit == 48 || outfit == 55);",
+            "this.outerwear.visible = !isPolice && (outfit == 60 || outfit == 63);",
             "outfit == 2 || outfit == 31 || outfit == 36 || outfit == 56",
-        ), "Raised 3D clothing details for formal, casual, hoodie, workwear and police outfits")
+        ), "Raised 3D clothing details for formal, casual, hoodie, workwear, outerwear and police outfits")
         require(body_accessories, (
             'addOrReplaceChild("lanyard_left"', 'addOrReplaceChild("lanyard_right"',
             'addOrReplaceChild("id_badge"', 'addOrReplaceChild("pendant_chain_left"',
             'addOrReplaceChild("pendant_chain_right"', 'addOrReplaceChild("pendant_gem"',
             'addOrReplaceChild("watch_band"', 'addOrReplaceChild("watch_face"',
+            '"scarf_wrap"', '"tie_knot"', '"bracelet_band"', '"bracelet_charm"',
+            "setWristAccessoryVisibility", 'getChild("watch_band").visible = watch',
+            'getChild("bracelet_band").visible = bracelet',
             "getAppearanceSeed() & 1", "getParentModel().rightArm",
             "getParentModel().leftArm", "NpcSkinTexture.getTexture(entity)",
-        ), "3D ID lanyards, pendant necklace and single-wrist watch")
+        ), "3D ID lanyards, pendants, scarf, tie and isolated wrist accessories")
         require(client_events, (
             "NPC_BODY_ACCESSORY_LAYER", "NpcBodyAccessoryLayer::createLayer",
             "NPC_OUTFIT_DETAIL_LAYER", "NpcOutfitDetailLayer::createLayer",
