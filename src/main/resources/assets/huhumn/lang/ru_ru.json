@@ -521,5 +521,8 @@
   "bubble.huhumn.first.curious": "Незнакомец?",
   "bubble.huhumn.repeat.curious": "Есть новости?",
   "bubble.huhumn.trust.curious": "Что интересного произошло?",
-  "bubble.huhumn.armed.curious": "Что за оружие у тебя?"
+  "bubble.huhumn.armed.curious": "Что за оружие у тебя?",
+  "item.huhumn.burner_phone": "Телефон-связной",
+  "item.huhumn.burner_phone.tooltip": "ПКМ открывает доску контрактов и запрашивает актуальные задания. Телефон многоразовый.",
+  "gui.huhumn.gear.description.burner_phone": "Телефон для доступа к контрактам из любой точки"
 }

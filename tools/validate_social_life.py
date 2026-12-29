@@ -30,8 +30,8 @@ def main() -> int:
         personality = read("src/main/java/ru/huhumn/entity/NpcPersonality.java")
         renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
 
-        if "mod_version=0.70.0" not in gradle:
-            raise ValueError("Resident speech-bubble update must be version 0.70.0")
+        if "mod_version=0.71.0" not in gradle:
+            raise ValueError("Resident speech-bubble update must be version 0.71.0")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",

@@ -321,8 +321,8 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.70.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.70.0")
+        if "mod_version=0.71.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.71.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
@@ -333,7 +333,9 @@ def main() -> int:
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
             "CityCapArmorMaterial", "CityCapArmorItem", "GAMBLER_HAT", "GamblerHatArmorItem",
-            "URBAN_MASK", "URBAN_HOODIE", "StreetwearArmorMaterial", "CREATIVE_TABS", "ITEMS_TAB",
+            "URBAN_MASK", "URBAN_HOODIE", "StreetwearArmorMaterial",
+            "UNDERCOVER_JACKET", "URBAN_CARGO_TROUSERS", "WITNESS_ENVELOPE",
+            "BURNER_PHONE", "BurnerPhoneItem", "CREATIVE_TABS", "ITEMS_TAB",
             "itemGroup.huhumn.items", "output.accept(CIGARETTE.get())", "output.accept(GAMBLER_HAT.get())",
             "FIRST_AID_KIT", "ADRENALINE_INJECTOR", "FirstAidKitItem", "AdrenalineInjectorItem",
         ), "Tactical equipment and consolidated main creative tab")
@@ -349,7 +351,7 @@ def main() -> int:
             "private static GearSpec gearSpec(String id)",
             'case "tactical_helmet"', 'case "city_cap"', 'case "urban_mask"', 'case "urban_hoodie"', 'case "combat_boots"',
             'case "field_trousers"', 'case "ballistic_vest"',
-            'case "undercover_jacket"', 'case "cargo_trousers"', 'case "witness_envelope"',
+            'case "undercover_jacket"', 'case "cargo_trousers"', 'case "witness_envelope"', 'case "burner_phone"',
             'case "first_aid_kit"', 'case "adrenaline_injector"', 'case "spyglass"', 'case "gambler_hat"',
             "Items.SPYGLASS", "STAKEOUT_REQUIRED_TICKS", "isStakeoutObservationValid",
             "onPlayerTick(TickEvent.PlayerTickEvent event)", "StakeoutComplete",

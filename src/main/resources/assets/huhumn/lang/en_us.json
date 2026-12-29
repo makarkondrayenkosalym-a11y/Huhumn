@@ -521,5 +521,8 @@
   "bubble.huhumn.first.curious": "A stranger?",
   "bubble.huhumn.repeat.curious": "Any news?",
   "bubble.huhumn.trust.curious": "Anything interesting happen?",
-  "bubble.huhumn.armed.curious": "What's that weapon you're carrying?"
+  "bubble.huhumn.armed.curious": "What's that weapon you're carrying?",
+  "item.huhumn.burner_phone": "Burner phone",
+  "item.huhumn.burner_phone.tooltip": "Right-click to open the contract board and request current offers. Reusable item.",
+  "gui.huhumn.gear.description.burner_phone": "Reusable phone that opens the contract board from anywhere"
 }

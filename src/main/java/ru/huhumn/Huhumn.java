@@ -59,6 +59,7 @@ import ru.huhumn.item.GamblerHatArmorMaterial;
 import ru.huhumn.item.StreetwearArmorMaterial;
 import ru.huhumn.item.StreetGearArmorMaterial;
 import ru.huhumn.item.WitnessEnvelopeItem;
+import ru.huhumn.item.BurnerPhoneItem;
 import ru.huhumn.item.CigaretteItem;
 import ru.huhumn.item.FirstAidKitItem;
 import ru.huhumn.item.AdrenalineInjectorItem;
@@ -156,6 +157,9 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> WITNESS_ENVELOPE =
             ITEMS.register("witness_envelope", () -> new WitnessEnvelopeItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(8)));
+    public static final RegistryObject<net.minecraft.world.item.Item> BURNER_PHONE =
+            ITEMS.register("burner_phone", () -> new BurnerPhoneItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
@@ -212,6 +216,7 @@ public class Huhumn {
                         output.accept(UNDERCOVER_JACKET.get());
                         output.accept(URBAN_CARGO_TROUSERS.get());
                         output.accept(WITNESS_ENVELOPE.get());
+                        output.accept(BURNER_PHONE.get());
                         output.accept(TACTICAL_HELMET.get());
                         output.accept(BALLISTIC_VEST.get());
                         output.accept(FIELD_TROUSERS.get());

@@ -426,6 +426,7 @@ public final class CareerManager {
                     CareerProgression.thresholdForRank(1));
             case "witness_envelope" -> new GearSpec(Huhumn.WITNESS_ENVELOPE.get(), 1, 65,
                     CareerProgression.thresholdForRank(2));
+            case "burner_phone" -> new GearSpec(Huhumn.BURNER_PHONE.get(), 1, 120, 0);
             case "combat_boots" -> new GearSpec(Huhumn.COMBAT_BOOTS.get(), 1, 110,
                     CareerProgression.thresholdForRank(1));
             case "field_trousers" -> new GearSpec(Huhumn.FIELD_TROUSERS.get(), 1, 150,

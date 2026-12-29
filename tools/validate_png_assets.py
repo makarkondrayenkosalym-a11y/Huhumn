@@ -88,7 +88,8 @@ def main() -> int:
                 ("textures/models/armor/streetgear_layer_1.png", (64, 32)),
                 ("textures/item/undercover_jacket.png", (16, 16)),
                 ("textures/item/cargo_trousers.png", (16, 16)),
-                ("textures/item/witness_envelope.png", (16, 16))):
+                ("textures/item/witness_envelope.png", (16, 16)),
+                ("textures/item/burner_phone.png", (32, 32))):
             path = ASSET_ROOT / relative
             if not path.is_file():
                 raise ValueError(f"Missing required clothing texture: {relative}")
