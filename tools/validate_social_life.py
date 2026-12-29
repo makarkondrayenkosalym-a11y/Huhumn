@@ -97,8 +97,9 @@ def main() -> int:
             "dialogueFor(Player player, PlayerMemory memory, boolean firstMeeting, boolean armed)",
             "bubble.huhumn.outfit_disguise",
             "bubble.huhumn.suspicion_alarmed",
-            "bubble.huhumn.first.",
-            "bubble.huhumn.repeat.",
+            'String group = firstMeeting ? "first" : "repeat";',
+            'Component.translatable("bubble.huhumn." + group + ".',
+
             "dialogue.huhumn.outfit_mask",
             "dialogue.huhumn.outfit_gambler_hat",
             "WitnessEnvelopeItem.interactWithResident(heldItem, player, this)",
