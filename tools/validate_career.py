@@ -60,6 +60,9 @@ def main() -> int:
         gambler_hat_model_json = json.loads(read("src/main/resources/assets/huhumn/models/item/gambler_hat.json"))
         armor_material = read("src/main/java/ru/huhumn/item/TacticalArmorMaterial.java")
         streetwear_material = read("src/main/java/ru/huhumn/item/StreetwearArmorMaterial.java")
+        streetgear_material = read("src/main/java/ru/huhumn/item/StreetGearArmorMaterial.java")
+        witness_envelope_item = read("src/main/java/ru/huhumn/item/WitnessEnvelopeItem.java")
+        body_accessory_layer = read("src/main/java/ru/huhumn/client/renderer/NpcBodyAccessoryLayer.java")
         smoking_item = read("src/main/java/ru/huhumn/item/CigaretteItem.java")
         first_aid_item = read("src/main/java/ru/huhumn/item/FirstAidKitItem.java")
         adrenaline_item = read("src/main/java/ru/huhumn/item/AdrenalineInjectorItem.java")
@@ -435,9 +438,6 @@ def main() -> int:
         require(portrait, ("appearance.bodyAccessoryVariant()==6", "appearance.bodyAccessoryVariant()==7",
                            "appearance.bodyAccessoryVariant()==8"),
                 "Portrait accessory consistency with living NPCs")
-        streetgear_material = read("src/main/java/ru/huhumn/item/StreetGearArmorMaterial.java")
-        witness_envelope_item = read("src/main/java/ru/huhumn/item/WitnessEnvelopeItem.java")
-        body_accessory_layer = read("src/main/java/ru/huhumn/client/renderer/NpcBodyAccessoryLayer.java")
         require(main_class, (
             "CIGARETTE", "CigaretteItem", "ITEMS_TAB", "output.accept(CIGARETTE.get())",
             "UNDERCOVER_JACKET", "URBAN_CARGO_TROUSERS", "WITNESS_ENVELOPE",
