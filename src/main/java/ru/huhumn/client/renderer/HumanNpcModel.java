@@ -76,6 +76,7 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
         }
 
         applyNaturalGait(entity, limbSwing, limbSwingAmount, ageInTicks);
+        applyUpperBodyLook(entity, netHeadYaw, limbSwingAmount);
 
         float injury = entity.getInjuryBlend();
         if (injury > 0.01F) {
@@ -195,6 +196,28 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             this.leftArm.zRot -= (0.06F - side * 0.10F) * recoil;
         }
         syncOuterLayers();
+    }
+
+    /**
+     * Shares a small part of the current gaze direction with the shoulders and torso.
+     * Vanilla LookControl already smooths netHeadYaw; this uses that interpolated value
+     * so head tracking never snaps and the head itself remains aimed at the target.
+     */
+    private void applyUpperBodyLook(HumanNpcEntity entity, float netHeadYaw, float limbSwingAmount) {
+        float clampedLookYaw = Mth.clamp(netHeadYaw, -70.0F, 70.0F);
+        float yawRadians = clampedLookYaw * ((float) Math.PI / 180.0F);
+        float walkingBlend = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
+        float conversationBlend = entity.isSociallyTalking() ? 1.0F : 0.0F;
+        float torsoShare = 0.16F + walkingBlend * 0.07F + conversationBlend * 0.05F;
+        float torsoTurn = yawRadians * torsoShare;
+        float turnLean = Mth.clamp(yawRadians * 0.018F, -0.022F, 0.022F);
+
+        // Independent model parts need their own small share of the same turn.
+        // Keep the head's vanilla look angle untouched so it continues to meet the target's gaze.
+        this.body.yRot += torsoTurn;
+        this.body.zRot -= turnLean;
+        this.rightArm.yRot += torsoTurn * 0.28F;
+        this.leftArm.yRot += torsoTurn * 0.28F;
     }
 
     /**

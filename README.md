@@ -1,3 +1,13 @@
+## Current release: 0.76.4
+
+Huhumn 0.76.4 adds natural upper-body follow-through when a resident looks at a player or another NPC. The renderer shares a restrained portion of Minecraft's already-smoothed head-look angle with the torso and shoulders; the head keeps its full target-facing angle. Walking and conversation slightly strengthen the follow-through, while the maximum body turn and side lean remain deliberately small. Existing LookAtPlayerGoal, conversation partner look control, ambient greetings and random idle glances remain the sources of gaze targets.
+
+Version 0.76.3 gait improvements, 0.76.2 City Population Hub density changes, and 0.76.0 clothing materials/ambient speech remain included. The update changes only client-side model pose math: no new AI goal, tick loop, synchronized entity field, packet, NBT, model geometry, appearance seed or required dependency is added. Network protocol remains **12**.
+
+**Build status:** CI verification pending. Automatic validators, Java 17 Gradle build, dedicated Forge server startup and artifact upload must all pass before this release is considered ready.
+
+**Manual client review required:** observe NPCs turning to players, conversation partners, and passing targets at rest and while walking. Confirm head aim remains accurate, torso turn is subtle, and seated, surrender, knocked-down, sprint, injury and damage poses remain unchanged.
+
 ## Current release: 0.76.3
 
 Huhumn 0.76.3 improves the visible human gait while retaining the vanilla humanoid animation as its base. A dedicated gait layer adds a restrained pelvis bounce, alternating foot clearance, small stride-dependent leg lift, shoulder counter-swing and a head that resists torso rotation. Sprint arm pumping now follows the actual movement phase rather than an unrelated wall-clock oscillation. The existing injury limp, conversation gestures, sitting, surrender, knockdown and recoil layers remain intact.

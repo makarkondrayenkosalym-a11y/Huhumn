@@ -1,3 +1,13 @@
+## 0.76.4 — Natural torso and shoulder follow-through
+
+- Added a client-side upper-body look layer that shares a restrained part of the already-smoothed `netHeadYaw` with the torso and shoulders.
+- Kept the head's full vanilla look angle so NPCs continue to meet the looked-at player's or conversation partner's gaze.
+- Walking and active conversation subtly strengthen the torso follow-through; body turn and side lean are clamped to small limits.
+- Reuses existing LookAtPlayerGoal, conversation partner look control, ambient greeting look control and random idle look; no additional AI scan or tick loop.
+- No new synchronized entity fields, packets, NBT, model geometry, appearance seed or required dependency changes. Network protocol remains **12**.
+- CI verification pending; do not treat 0.76.4 as verified until all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload succeed.
+- Manual client review remains required for visual turn smoothness and all special-pose priorities.
+
 ## 0.76.3 — Grounded humanoid stride and synchronized sprint cycle
 
 - Added a dedicated gait layer over the vanilla PlayerModel animation: restrained pelvis bounce, alternating foot clearance, small leg lift and shoulder counter-swing.
