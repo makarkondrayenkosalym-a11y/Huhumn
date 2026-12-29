@@ -1,3 +1,13 @@
+## Current release: 0.76.3
+
+Huhumn 0.76.3 improves the visible human gait while retaining the vanilla humanoid animation as its base. A dedicated gait layer adds a restrained pelvis bounce, alternating foot clearance, small stride-dependent leg lift, shoulder counter-swing and a head that resists torso rotation. Sprint arm pumping now follows the actual movement phase rather than an unrelated wall-clock oscillation. The existing injury limp, conversation gestures, sitting, surrender, knockdown and recoil layers remain intact.
+
+Version 0.76.2 city-population improvements and the 0.76.1 clothing/ambient-speech and movement layers remain included. No model geometry, synchronized entity data, packets, NBT fields, identity seeds or required dependencies changed; network protocol remains **12**.
+
+**Build status:** CI verification pending. Automatic validators, Java 17 Gradle build, dedicated Forge server startup and artifact upload must all pass before this release is considered ready.
+
+**Manual client review required:** inspect walk/run cycles from front and side, transitions into and out of movement, foot-ground contact, injury limp, clothing layers, and seated/social/surrender/knockdown priorities. Dedicated-server startup does not exercise client animation rendering.
+
 ## Current release: 0.76.2
 
 Huhumn 0.76.2 makes the City Population Hub fill districts more actively without turning it into an unbounded player-centred spawner. Fresh configs use a base local cap of 16 residents, an 180-tick hub check interval and eight candidate attempts per check. At density 3 the effective local cap reaches **48 NPCs** and each hub evaluates up to **16 candidate positions**.

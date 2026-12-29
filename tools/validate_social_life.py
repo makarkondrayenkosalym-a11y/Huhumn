@@ -30,8 +30,8 @@ def main() -> int:
         personality = read("src/main/java/ru/huhumn/entity/NpcPersonality.java")
         renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
 
-        if "mod_version=0.76.2" not in gradle:
-            raise ValueError("Resident social-life validation must match mod version 0.76.2")
+        if "mod_version=0.76.3" not in gradle:
+            raise ValueError("Resident social-life validation must match mod version 0.76.3")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",
@@ -167,6 +167,14 @@ def main() -> int:
             "float breathing = Mth.sin(ageInTicks * 0.10F + identityPhase)",
             "this.body.yRot += sideWeight * 0.028F",
             "this.head.yRot -= sideWeight * 0.014F",
+            "private void applyNaturalGait(",
+            "float sprintBlend = entity.isSprinting() ? 1.0F : 0.0F",
+            "float leftFootLift = Math.max(0.0F, Mth.cos(gaitPhase))",
+            "float rightFootLift = Math.max(0.0F, -Mth.cos(gaitPhase))",
+            "this.body.y -= pelvisBounce",
+            "this.leftLeg.y -= leftFootLift * 0.28F * strideScale",
+            "this.rightLeg.y -= rightFootLift * 0.28F * strideScale",
+            "float runCycle = Mth.sin(limbSwing * 0.6662F) * 0.22F",
         ), "Natural walk weight transfer, head stabilization and identity-phased idle breathing")
         require(model, (
             "if (entity.isSociallyTalking())",

@@ -1,3 +1,23 @@
+## Huhumn 0.76.3 — implementation committed; CI pending
+
+
+
+- New gait helper `HumanNpcModel.applyNaturalGait`: vanilla swing remains primary; added pelvis bounce, alternating foot clearance / leg pivot lift, hip and shoulder counter-sway, steadier head and stride-scaled sprint lean.
+
+- Sprint arm pump now derives from `limbSwing` phase instead of `ageInTicks`, keeping it synchronized with the walk cycle.
+
+- Existing sitting, surrender, knockdown/corpse, injury limp, smoking, social gestures and hit recoil branches remain intact.
+
+- City Population Hub density improvements from 0.76.2 remain: at density 3 the configured cap reaches 48 per hub district, scan/candidate rate is increased while global throttles and loaded-chunk-only safety remain.
+
+- Protocol remains 12; no synced fields, packets, NBT, appearance seeds, model geometry or dependency changes.
+
+- Validate social-life gait tokens, run full CI, confirm dedicated-server startup and artifact upload. Client-side animation/foot contact still requires visual test with Forge 1.20.1.
+
+
+
+> Previous handoff and release history follow.
+
 ## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.76.2 (implementation committed; CI pending)
 
 - Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только `main`. Цель: Minecraft 1.20.1 / Forge 47.3.10 / Java 17; версия `0.76.2`; protocol **12**.

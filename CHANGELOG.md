@@ -1,3 +1,13 @@
+## 0.76.3 — Grounded humanoid stride and synchronized sprint cycle
+
+- Added a dedicated gait layer over the vanilla PlayerModel animation: restrained pelvis bounce, alternating foot clearance, small leg lift and shoulder counter-swing.
+- Added head counter-rotation so the NPC's gaze stays steadier while the hips and shoulders move.
+- Sprint arm pumping now follows `limbSwing` so the arms stay synchronized with the actual step cycle instead of oscillating independently from world time.
+- Preserved the existing injury limp, social gestures, smoking pose, seated pose, surrender, knockdown and damage recoil layers.
+- No model geometry, synchronized entity data, packet schema, NBT, identity seed or required dependency changes. Network protocol remains **12**.
+- CI verification pending; do not treat 0.76.3 as verified until all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload succeed.
+- Manual client animation review is still required; dedicated-server smoke-test cannot verify visual gait or foot-ground contact.
+
 ## 0.76.2 — Faster, denser City Population Hub arrivals
 
 - Raised fresh-config base cap from 14 to **16** residents per hub, check interval from 240 to **180** ticks, and candidate attempts from 6 to **8**.

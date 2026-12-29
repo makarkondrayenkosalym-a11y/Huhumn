@@ -75,25 +75,7 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             return;
         }
 
-        // Preserve vanilla leg swing, then add a small full-body weight transfer so
-        // the resident feels grounded instead of moving like a rigid player mannequin.
-        float walkBlend = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
-        float gaitPhase = limbSwing * 0.6662F;
-        float sideWeight = Mth.sin(gaitPhase) * walkBlend;
-        float footImpact = (Mth.cos(gaitPhase * 2.0F) + 1.0F) * 0.5F;
-        float idleBlend = 1.0F - walkBlend;
-        float identityPhase = (entity.getAppearanceSeed() & 1023) * (6.2831855F / 1024.0F);
-        float breathing = Mth.sin(ageInTicks * 0.10F + identityPhase) * 0.012F * idleBlend;
-
-        this.body.xRot += breathing + walkBlend * (0.022F + footImpact * 0.012F);
-        this.body.yRot += sideWeight * 0.028F;
-        this.body.zRot += sideWeight * 0.012F;
-        // The head stays relatively steady while the shoulders and hips move underneath it.
-        this.head.xRot += Mth.sin(ageInTicks * 0.16F + identityPhase) * 0.008F * idleBlend
-                + (footImpact - 0.5F) * 0.010F * walkBlend;
-        this.head.yRot -= sideWeight * 0.014F;
-        this.rightArm.zRot -= sideWeight * 0.015F;
-        this.leftArm.zRot += sideWeight * 0.015F;
+        applyNaturalGait(entity, limbSwing, limbSwingAmount, ageInTicks);
 
         float injury = entity.getInjuryBlend();
         if (injury > 0.01F) {
@@ -182,11 +164,11 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
         if (entity.isSprinting()) {
             // A slight forward lean and opposing arm pump make fleeing read as a sprint,
             // not an ordinary walk with a faster navigation multiplier.
-            float runCycle = Mth.sin(ageInTicks * 0.95F) * 0.18F;
+            float runCycle = Mth.sin(limbSwing * 0.6662F) * 0.22F;
             this.body.xRot += 0.13F;
             this.head.xRot -= 0.06F;
-            this.rightArm.xRot += runCycle;
-            this.leftArm.xRot -= runCycle;
+            this.rightArm.xRot -= runCycle;
+            this.leftArm.xRot += runCycle;
             this.rightArm.zRot += 0.07F;
             this.leftArm.zRot -= 0.07F;
         }
@@ -213,6 +195,51 @@ public class HumanNpcModel extends PlayerModel<HumanNpcEntity> {
             this.leftArm.zRot -= (0.06F - side * 0.10F) * recoil;
         }
         syncOuterLayers();
+    }
+
+    /**
+     * Adds a grounded human stride over the vanilla humanoid cycle.
+     * Vanilla still drives the main arm/leg swing; this layer adds a small pelvis bounce,
+     * alternating foot clearance, shoulder counter-rotation and a head that resists torso sway.
+     */
+    private void applyNaturalGait(HumanNpcEntity entity, float limbSwing,
+                                  float limbSwingAmount, float ageInTicks) {
+        float walkBlend = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
+        float gaitPhase = limbSwing * 0.6662F;
+        float sideWeight = Mth.sin(gaitPhase) * walkBlend;
+        float footImpact = (Mth.cos(gaitPhase * 2.0F) + 1.0F) * 0.5F;
+        float idleBlend = 1.0F - walkBlend;
+        float identityPhase = (entity.getAppearanceSeed() & 1023) * (6.2831855F / 1024.0F);
+        float breathing = Mth.sin(ageInTicks * 0.10F + identityPhase) * 0.012F * idleBlend;
+        float sprintBlend = entity.isSprinting() ? 1.0F : 0.0F;
+        float strideScale = walkBlend * (1.0F + sprintBlend * 0.16F);
+
+        // One foot clears the ground while the other supports the body.
+        float leftFootLift = Math.max(0.0F, Mth.cos(gaitPhase));
+        float rightFootLift = Math.max(0.0F, -Mth.cos(gaitPhase));
+        float pelvisBounce = Math.abs(Mth.sin(gaitPhase)) * 0.032F * strideScale;
+
+        this.body.y -= pelvisBounce;
+        this.body.xRot += breathing + strideScale * (0.018F + footImpact * 0.014F)
+                + sprintBlend * walkBlend * 0.075F;
+        this.body.yRot += sideWeight * 0.028F;
+        this.body.zRot += sideWeight * 0.018F;
+
+        // Small hip translations make the swing leg lift instead of sliding through the floor.
+        this.leftLeg.y -= leftFootLift * 0.28F * strideScale;
+        this.rightLeg.y -= rightFootLift * 0.28F * strideScale;
+        this.leftLeg.xRot += leftFootLift * 0.045F * strideScale;
+        this.rightLeg.xRot += rightFootLift * 0.045F * strideScale;
+
+        // The head and shoulders counter the pelvis, keeping the gaze readable while walking.
+        this.head.xRot += Mth.sin(ageInTicks * 0.16F + identityPhase) * 0.008F * idleBlend
+                + (footImpact - 0.5F) * 0.010F * walkBlend;
+        this.head.yRot -= sideWeight * 0.014F;
+        this.head.zRot -= sideWeight * 0.006F;
+        this.rightArm.xRot -= sideWeight * 0.045F;
+        this.leftArm.xRot += sideWeight * 0.045F;
+        this.rightArm.zRot -= sideWeight * 0.020F;
+        this.leftArm.zRot += sideWeight * 0.020F;
     }
 
     /** Keep vanilla outer skin layers aligned with the final animated body parts. */
