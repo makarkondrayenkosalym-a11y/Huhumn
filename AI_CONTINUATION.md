@@ -1,3 +1,16 @@
+## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.76.0 (implementation committed; CI pending)
+
+- Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только `main`. Цель: Minecraft 1.20.1 / Forge 47.3.10 / Java 17; текущая версия `0.76.0`. Network protocol остаётся **12**.
+- 0.76.0 добавляет отдельный material pass на весь видимый 64×64 skin atlas: перед/зад/боковые поверхности торса, оба рукава и внешние рукавные слои, все поверхности обеих штанин. Denim, knit, coated outerwear и uniform получают разные спокойные направления текстуры; прозрачность, открытая кожа и отдельный 3D footwear atlas не затрагиваются.
+- Все варианты остаются seed-stable: `NpcAppearance`, старые roll внешности, NBT и UV-развёртка не менялись. Не добавлять новые сетевые или сохранённые поля без необходимости.
+- Добавлен серверный `tickAmbientGreeting()`: раз в 40 тиков проверяется ближайший видимый игрок в радиусе 5 блоков; спокойный житель иногда показывает короткую реплику над головой. Используется существующая `talkBubbleFor`, поэтому учитываются характер, знакомство, доверие, страх, подозрение, память о преступлениях и маскировка. Чат не спамится, новая player-memory запись не создаётся, cooldown 90–180 секунд transient.
+- Ambient greeting подавляется при драке, панике, сдаче, курении, разговоре NPC с NPC, сидении, спринте, получении урона или отсутствии line of sight. Новых переводов не нужно: используются существующие RU/EN keys.
+- Изменены `NpcSkinTexture`, `HumanNpcEntity`, `gradle.properties`, три version/regression validators, visual/social validators и project docs. CI ещё не проверен: сначала проверить статус workflow на commit 0.76.0; при ошибке изучить log и исправить, не помечая сборку успешной.
+- Ручная проверка клиента обязательна: текстуры одежды с front/back/left/right, classic/slim arms, normal viewing distance, headwear/hair overlap; затем walk-by greeting, cooldown, bubble expiry, crouch suppression, combat suppression, two-player visibility и RU/EN.
+- Не утверждать, что dedicated-server smoke-test проверил клиентский рендер. После успешного CI записать точный commit, run ID, artifact ID, JAR размер/SHA-256 и отдельно оставить ручные проверки.
+
+> Ниже сохранён handoff 0.75.0 и более ранних версий.
+
 ## Актуальное состояние на 29 декабря 2026 года — Huhumn 0.75.0 (CI verified; manual gameplay review pending)
 
 - Репозиторий: https://github.com/makarkondrayenkosalym-a11y/Huhumn. Рабочая ветка — только main. Версия **0.75.0**, Minecraft 1.20.1 / Forge 47.3.10 / Java 17. Network protocol **12**.

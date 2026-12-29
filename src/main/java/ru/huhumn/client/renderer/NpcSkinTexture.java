@@ -623,7 +623,7 @@ public final class NpcSkinTexture {
         if (entity.isPoliceOfficer()) {
             drawPoliceUniform(img, shirt);
         }
-        drawFabricMicrotexture(img, seed);
+        drawAllSideClothingTexture(img, renderAppearance, seed);
 
         DynamicTexture texture = new DynamicTexture(img);
         return Minecraft.getInstance().getTextureManager().register("huhumn/npc_" + key, texture);
@@ -881,33 +881,82 @@ public final class NpcSkinTexture {
     }
 
     /** Adds a restrained deterministic weave to cloth UVs without touching skin, hair or badges. */
-    private static void drawFabricMicrotexture(NativeImage img, int seed) {
-        int[][] regions = {
-                {16,20,24,12}, {16,36,24,12},
-                {40,20,24,12}, {40,36,24,12},
-                {32,52,16,9}
+    /**
+     * Adds a low-contrast, material-aware finish to every visible clothing UV island.
+     * Each body surface is treated independently: front/back/side torso panels, both
+     * sleeves (base and outer layers), and all four trouser leg surfaces. Skin, transparent
+     * pixels and the separately rendered footwear atlas are deliberately excluded.
+     */
+    private static void drawAllSideClothingTexture(NativeImage img, NpcAppearance appearance, int seed) {
+        int style = Math.floorMod(appearance.outfitVariant(), NpcAppearance.OUTFIT_VARIANTS);
+        int shirtMaterial = style == 57 ? 3
+                : (style == 16 || style == 18 || style == 26 || style == 33) ? 1
+                : (style == 19 || style == 21 || style == 27 || style == 36
+                    || style == 39 || style == 44 || style == 60 || style == 63) ? 2
+                : (style == 23 || style == 30 || style == 52 || style == 53) ? 4 : 0;
+        int trouserMaterial = (style == 16 || style == 18 || style == 26 || style == 33) ? 1 : 0;
+        // x/y/w/h plus material family: 0 = shirt/outerwear, 1 = trousers.
+        // Regions follow the 64x64 skin UV layout and stop before hands, shoes and transparent cuffs.
+        int[][] panels = {
+                {16, 20, 24, 12, 0}, // torso base: front, rear and both narrow sides
+                {16, 36, 24, 12, 0}, // torso outer layer: front, rear and sides
+                {40, 20, 16, 12, 0}, // right sleeve base: all four faces
+                {40, 36, 16, 9, 0},  // right sleeve outer layer
+                {32, 52, 16, 9, 0},  // left sleeve base
+                {48, 52, 16, 9, 0},  // left sleeve outer layer
+                {0, 20, 16, 9, 1},   // right trouser leg base
+                {0, 36, 16, 9, 1},   // right trouser leg outer layer
+                {16, 52, 16, 9, 1},  // left trouser leg base
+                {0, 52, 16, 9, 1}    // left trouser leg outer layer
         };
-        int phase = (seed >>> 5) & 7;
-        for (int[] region : regions) {
-            int right = Math.min(64, region[0] + region[2]);
-            int bottom = Math.min(64, region[1] + region[3]);
-            for (int y = region[1]; y < bottom; y++) {
-                for (int x = region[0]; x < right; x++) {
-                    int pixel = img.getPixelRGBA(x, y);
-                    int alpha = FastColor.ABGR32.alpha(pixel);
-                    if (alpha < 245) continue;
+        for (int i = 0; i < panels.length; i++) {
+            int[] panel = panels[i];
+            int material = panel[4] == 1 ? trouserMaterial : shirtMaterial;
+            applySurfaceMaterial(img, panel[0], panel[1], panel[2], panel[3],
+                    material, seed + i * 31);
+        }
+    }
 
-                    // Alternating rows shift the weave into a tiny diagonal textile pattern.
-                    int rowStagger = ((y + (seed >>> 3)) & 1) * 4;
-                    int weave = (x + rowStagger + phase) & 7;
-                    int delta = weave == 0 ? 4 : weave == 4 ? -3 : 0;
-                    if (delta == 0) continue;
-
-                    int red = Math.max(0, Math.min(255, FastColor.ABGR32.red(pixel) + delta));
-                    int green = Math.max(0, Math.min(255, FastColor.ABGR32.green(pixel) + delta));
-                    int blue = Math.max(0, Math.min(255, FastColor.ABGR32.blue(pixel) + delta));
-                    img.setPixelRGBA(x, y, rgba(red, green, blue, alpha));
+    /** Directional cloth grain: connected repeatable patterns, not random speckles. */
+    private static void applySurfaceMaterial(NativeImage img, int originX, int originY,
+                                             int width, int height, int material, int seed) {
+        int phase = seed >>> 4;
+        for (int y = originY; y < originY + height; y++) {
+            for (int x = originX; x < originX + width; x++) {
+                int pixel = img.getPixelRGBA(x, y);
+                int alpha = FastColor.ABGR32.alpha(pixel);
+                if (alpha < 245) continue;
+                int localX = x - originX;
+                int localY = y - originY;
+                int delta;
+                switch (material) {
+                    case 1 -> {
+                        int twill = Math.floorMod(localX + localY * 2 + phase, 9);
+                        delta = twill == 0 ? -3 : twill == 4 ? 2 : 0;
+                    }
+                    case 2 -> {
+                        int grain = Math.floorMod(localX + phase, 13);
+                        delta = grain == 0 ? 3 : grain == 1 ? 1 : grain == 7 ? -2 : 0;
+                    }
+                    case 3 -> {
+                        int rib = Math.floorMod(localY + phase, 4);
+                        delta = rib == 0 ? 2 : rib == 2 ? -2 : 0;
+                    }
+                    case 4 -> {
+                        int thread = Math.floorMod(localX + (localY & 1) * 2 + phase, 8);
+                        delta = thread == 0 ? -2 : thread == 4 ? 2 : 0;
+                    }
+                    default -> {
+                        int rowShift = ((localY + (seed >>> 3)) & 1) * 3;
+                        int weave = (localX + rowShift + phase) & 7;
+                        delta = weave == 0 ? 2 : weave == 4 ? -2 : 0;
+                    }
                 }
+                if (delta == 0) continue;
+                int red = Math.max(0, Math.min(255, FastColor.ABGR32.red(pixel) + delta));
+                int green = Math.max(0, Math.min(255, FastColor.ABGR32.green(pixel) + delta));
+                int blue = Math.max(0, Math.min(255, FastColor.ABGR32.blue(pixel) + delta));
+                img.setPixelRGBA(x, y, rgba(red, green, blue, alpha));
             }
         }
     }

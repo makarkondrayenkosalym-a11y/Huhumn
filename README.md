@@ -1,3 +1,15 @@
+## Current release: 0.76.0
+
+Huhumn 0.76.0 adds a material-aware finish to the generated 64×64 NPC skin. The finish is applied independently to the torso front/back/sides, both sleeves and their outer layers, and all four trouser-leg surfaces. Denim receives a restrained diagonal twill, knitwear gets fine ribs, coated outerwear gets a directional grain, and uniforms use a tighter weave. Transparent pixels, exposed skin and the separate 3D footwear atlas are left untouched. Existing appearance seeds and UV layout are preserved.
+
+Residents can now occasionally greet or comment on a visible player who walks nearby. The overhead bubble reuses the established personality, first/return meeting, trust, fear, suspicion, crime-memory and disguise dialogue; it does not send unsolicited chat messages. NPCs only do this while calm, standing and able to see the player, with a per-resident 90–180 second cooldown. Crouching, combat, panic, social conversations, smoking and other active behaviours suppress the greeting.
+
+Network protocol remains **12**: the update reuses the existing synchronized talk-bubble data and adds no packet fields, required dependencies or persistent NBT fields. The new cooldown is transient and old worlds keep their existing appearance identities.
+
+**Build status:** CI verification pending. Automatic validators, Java 17 Gradle build and dedicated Forge server startup must pass before this release is considered ready.
+
+**Manual client review required:** inspect every clothing surface on classic and slim NPCs from front, back and both profile angles; check texture readability at normal game distance, headwear/hair overlap, and confirm the new walk-by bubbles do not appear during combat or spam a stationary player. Dedicated-server startup does not test live client rendering.
+
 ## Current release: 0.75.0
 
 Huhumn 0.75.0 makes each contract reflect the target's actual nearby street activity. The board samples the loaded 24-block area around each offered resident, counts up to **12 nearby civilians**, and labels the street quiet, steady or busy. This is a bounded local query; it does not force-load chunks or scan the entire city.

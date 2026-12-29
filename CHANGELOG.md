@@ -1,3 +1,13 @@
+## 0.76.0 — All-side NPC materials and ambient greetings
+
+- Replaced the partial clothing texture finish with a material-aware pass across the torso front/back/sides, both sleeves and outer sleeve layers, and all four trouser-leg UV surfaces.
+- Added restrained directional patterns for cotton, denim twill, coated outerwear, knitwear and uniform fabric. The pass preserves the 64×64 player-skin UV layout and identity seed, skips transparent pixels, and does not tint exposed skin or the separate 3D footwear atlas.
+- NPCs now occasionally greet or comment on a visible nearby player with a short synchronized bubble above their head. The line reuses existing personality and memory priorities, so suspicion, fear, remembered crimes and outfit disguise can still affect what the resident says.
+- Ambient speech is throttled per resident, does not send unsolicited chat, does not create a new saved player-memory entry, and yields to combat, panic, surrender, smoking, bench-resting and resident-to-resident conversations.
+- No packet schema, NBT format, required dependency or appearance-seed roll changed. Network protocol remains **12**; old worlds remain compatible.
+- CI verification pending; do not treat 0.76.0 as a verified release until all validators, Java 17 Gradle build, dedicated-server smoke-test and JAR upload succeed.
+- Manual client verification remains necessary for all UV sides, classic/slim arm models, texture readability and ambient-bubble frequency/placement.
+
 # Changelog
 
 ## 0.75.0 — Live street activity and contract complications

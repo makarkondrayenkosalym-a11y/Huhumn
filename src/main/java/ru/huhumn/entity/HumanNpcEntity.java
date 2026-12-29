@@ -143,6 +143,8 @@ public class HumanNpcEntity extends PathfinderMob {
     private long socialConversationUntilGameTime = Long.MIN_VALUE;
     // A speech bubble is transient: its text is synchronized, but its expiry is not saved to NBT.
     private long talkBubbleUntilGameTime = Long.MIN_VALUE;
+    // Per-resident ambient speech throttle; transient and intentionally not saved to NBT.
+    private long nextAmbientGreetingGameTime = Long.MIN_VALUE;
     private long nextSocialConversationParticleGameTime = Long.MIN_VALUE;
     // Routine POI navigation is transient: destinations are rediscovered safely after a reload.
     private BlockPos lastVisitedRoutinePoi;
@@ -360,6 +362,7 @@ public class HumanNpcEntity extends PathfinderMob {
 
         tickTalkBubble();
         tickSocialConversation();
+        tickAmbientGreeting();
 
         // Ambient passers-by are temporary population, not permanent world entities. Keep them
         // while any player is nearby and remove them when the area unloads from human activity.
@@ -1971,6 +1974,36 @@ public class HumanNpcEntity extends PathfinderMob {
                 && player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.URBAN_MASK.get())
                 && (player.getItemBySlot(EquipmentSlot.CHEST).is(Huhumn.URBAN_HOODIE.get())
                     || player.getItemBySlot(EquipmentSlot.CHEST).is(Huhumn.UNDERCOVER_JACKET.get()));
+    }
+
+    /**
+     * Occasionally greets a visible passer-by with the same personality- and memory-aware
+     * short line used by direct interaction. It never writes to chat, does not create a
+     * persistent player-memory entry, and yields to danger, conversation and other actions.
+     */
+    private void tickAmbientGreeting() {
+        long now = level().getGameTime();
+        if (tickCount % 40 != 0 || now < nextAmbientGreetingGameTime || hasTalkBubble()
+                || isPoliceOfficer() || !isAlive() || isKnockedDown() || isSurrendering()
+                || isRetaliating() || isSociallyTalking() || isSmoking() || isBenchResting()
+                || isSprinting() || getTarget() != null || followingPlayer != null
+                || hurtTime > 0 || !onGround() || isInWaterOrBubble()) {
+            return;
+        }
+        Player nearby = level().getNearestPlayer(this, 5.0D);
+        if (nearby == null || !nearby.isAlive() || nearby.isSpectator()
+                || nearby.isShiftKeyDown() || distanceToSqr(nearby) > 25.0D
+                || !hasLineOfSight(nearby)) {
+            return;
+        }
+        // Reuse existing trust, fear, suspicion, disguise and first/return-visit dialogue.
+        // A temporary empty memory avoids filling the saved-memory list just by walking past.
+        PlayerMemory memory = playerMemories.get(nearby.getUUID());
+        if (memory == null) memory = new PlayerMemory();
+        boolean firstMeeting = memory.encounters == 0;
+        showTalkBubble(talkBubbleFor(nearby, memory, firstMeeting, isPlayerArmed(nearby), false));
+        nextAmbientGreetingGameTime = now + 1_800L + random.nextInt(1_800);
+        getLookControl().setLookAt(nearby, 28.0F, 28.0F);
     }
 
     private void showTalkBubble(Component text) {

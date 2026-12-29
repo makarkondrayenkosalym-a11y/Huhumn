@@ -86,6 +86,23 @@ def main() -> int:
             "int browY = switch (expression)",
         ), "Two-pixel white-and-colour eyes on every live NPC")
         require(skin, (
+            "drawAllSideClothingTexture(img, renderAppearance, seed)",
+            "private static void drawAllSideClothingTexture(",
+            "{16, 20, 24, 12, 0}",
+            "{16, 36, 24, 12, 0}",
+            "{40, 20, 16, 12, 0}",
+            "{48, 52, 16, 9, 0}",
+            "{0, 20, 16, 9, 1}",
+            "{16, 52, 16, 9, 1}",
+            "applySurfaceMaterial(img, panel[0], panel[1], panel[2], panel[3]",
+            "private static void applySurfaceMaterial(",
+            "case 1 ->",
+            "case 2 ->",
+            "case 3 ->",
+            "case 4 ->",
+        ), "Material-aware front/back/side texture pass for torso, both sleeves and all trouser faces")
+
+        require(skin, (
             "NativeImage image = new NativeImage(128, 128, true)",
             "drawHairMaterialPanel(image, panel[0], panel[1], 32, 32",
             "int strandOffset = (seed >>> 4) & 15",
