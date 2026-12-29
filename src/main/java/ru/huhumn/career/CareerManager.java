@@ -18,6 +18,7 @@ import ru.huhumn.Huhumn;
 import ru.huhumn.network.ContractBoardDataPacket;
 import ru.huhumn.entity.HumanNpcEntity;
 import ru.huhumn.entity.NpcAppearance;
+import ru.huhumn.entity.NpcOccupation;
 import ru.huhumn.entity.NpcPersonality;
 import ru.huhumn.entity.NpcRoutine;
 
@@ -54,11 +55,17 @@ public final class CareerManager {
     public static final int CLEAN_STREAK_REWARD_CREDITS = 75;
     public static final int CLEAN_STREAK_REWARD_XP = 25;
 
+    private static final int COMPLICATION_STANDARD = 0;
+    private static final int COMPLICATION_CROWDED = 1;
+    private static final int COMPLICATION_WATCHFUL = 2;
+    private static final int COMPLICATION_PATROL = 3;
+
     private CareerManager() {}
 
     public record Offer(UUID id, String name, int personality, int distance, int reward,
                         boolean female, int bodyType, int hairStyle, int outfitVariant,
-                        int headwearVariant, int appearanceSeed, int tier, int challenge) {
+                        int headwearVariant, int appearanceSeed, int tier, int challenge,
+                        int activityCount, int complication) {
         public NpcRoutine routine() {
             return NpcRoutine.fromAppearance(bodyType, hairStyle, outfitVariant, personality, female);
         }
@@ -72,7 +79,8 @@ public final class CareerManager {
                         int clean, int exposed, int failed, int abandoned,
                         int stakeoutTicks, boolean stakeoutComplete,
                         boolean extractionActive, int extractionTicksRemaining,
-                        int currentStreak, int activeTier, int activeChallenge) {}
+                        int currentStreak, int activeTier, int activeChallenge,
+                        int activeActivityCount, int activeComplication) {}
 
     public static Board createBoard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
@@ -111,7 +119,10 @@ public final class CareerManager {
                 nonNegative(data, "Failed"), nonNegative(data, "Abandoned"),
                 Math.min(STAKEOUT_REQUIRED_TICKS, nonNegative(data, "StakeoutTicks")),
                 data.getBoolean("StakeoutComplete"), extractionActive, extractionTicksRemaining,
-                nonNegative(data, "CurrentStreak"), activeTier, activeChallenge);
+                nonNegative(data, "CurrentStreak"), activeTier, activeChallenge,
+                activeTarget == null ? 0 : clampActivityCount(data.getInt("ActiveActivityCount")),
+                activeTarget == null ? COMPLICATION_STANDARD : clampComplication(
+                        data.contains("ActiveComplication") ? data.getInt("ActiveComplication") : COMPLICATION_STANDARD));
     }
 
     private static boolean isContractTarget(HumanNpcEntity npc) {
@@ -130,10 +141,40 @@ public final class CareerManager {
         int challenge = Math.floorMod(npc.getUUID().hashCode() * 31 + player.getUUID().hashCode(), 3);
         int reward = Math.max(1, baseReward * tierRewardPercent(tier) / 100);
         NpcAppearance appearance = NpcAppearance.fromSeed(npc.getAppearanceSeed());
+        int activityCount = countNearbyResidents(npc);
+        int complication = selectComplication(npc, appearance.outfitVariant(), activityCount, tier, tierSeed);
         return new Offer(npc.getUUID(), safeName(npc.getNpcName()),
                 npc.getPersonality().ordinal(), distance, reward, npc.isFemale(),
                 appearance.bodyType().ordinal(), appearance.hairStyle(), appearance.outfitVariant(),
-                appearance.headwearVariant(), npc.getAppearanceSeed(), tier, challenge);
+                appearance.headwearVariant(), npc.getAppearanceSeed(), tier, challenge, activityCount, complication);
+    }
+
+    /**
+     * Samples only the target's loaded local surroundings. The query is bounded to 24 blocks,
+     * counts temporary pedestrians as street activity, and never force-loads chunks.
+     */
+    private static int countNearbyResidents(HumanNpcEntity target) {
+        List<HumanNpcEntity> nearby = target.level().getEntitiesOfClass(
+                HumanNpcEntity.class,
+                target.getBoundingBox().inflate(24.0D),
+                resident -> resident != target && resident.isAlive() && !resident.isPoliceOfficer()
+                        && resident.distanceToSqr(target) <= 576.0D
+        );
+        return Math.min(12, nearby.size());
+    }
+
+    private static int selectComplication(HumanNpcEntity target, int outfitVariant,
+                                          int activityCount, int tier, int seed) {
+        if (NpcOccupation.fromOutfitVariant(outfitVariant) == NpcOccupation.SECURITY_GUARD) {
+            return COMPLICATION_PATROL;
+        }
+        if (activityCount >= 6) return COMPLICATION_CROWDED;
+        if (target.getPersonality() == NpcPersonality.BOLD
+                || target.getPersonality() == NpcPersonality.CURIOUS) {
+            return COMPLICATION_WATCHFUL;
+        }
+        if (tier >= 2 && Math.floorMod(seed, 4) == 0) return COMPLICATION_PATROL;
+        return COMPLICATION_STANDARD;
     }
 
     public static boolean accept(ServerPlayer player, UUID targetId) {
@@ -160,6 +201,8 @@ public final class CareerManager {
         data.putInt(ACTIVE_REWARD, postedOffer.reward());
         data.putInt("ActiveTier", postedOffer.tier());
         data.putInt("ActiveChallenge", postedOffer.challenge());
+        data.putInt("ActiveActivityCount", postedOffer.activityCount());
+        data.putInt("ActiveComplication", postedOffer.complication());
         data.putString(ACTIVE_NAME, safeName(target.getNpcName()));
         data.putInt(ACTIVE_ROUTINE, target.getRoutine().ordinal());
         data.putInt("StakeoutTicks", 0);
@@ -225,17 +268,20 @@ public final class CareerManager {
         double dy = player.getY() - data.getDouble("ExtractionY");
         double dz = player.getZ() - data.getDouble("ExtractionZ");
         double radiusSquared = (double) EXTRACTION_RADIUS_BLOCKS * EXTRACTION_RADIUS_BLOCKS;
-        if (dx * dx + dy * dy + dz * dz >= radiusSquared && !hasNearbyPolice(player)) {
+        if (dx * dx + dy * dy + dz * dz >= radiusSquared && !hasNearbyPolice(player, data)) {
             completeExtraction(player, data);
         } else if (now % 20L == 0L) {
             syncBoard(player);
         }
     }
 
-    private static boolean hasNearbyPolice(ServerPlayer player) {
+    private static boolean hasNearbyPolice(ServerPlayer player, CompoundTag data) {
+        int clearance = clampComplication(data.getInt("ActiveComplication")) == COMPLICATION_PATROL
+                ? 36 : 24;
         return !player.serverLevel().getEntitiesOfClass(HumanNpcEntity.class,
-                player.getBoundingBox().inflate(24.0D, 12.0D, 24.0D),
-                npc -> npc.isAlive() && npc.isPoliceOfficer()).isEmpty();
+                player.getBoundingBox().inflate(clearance, 12.0D, clearance),
+                npc -> npc.isAlive() && npc.isPoliceOfficer()
+                        && npc.distanceToSqr(player) <= (double) clearance * clearance).isEmpty();
     }
 
     private static void failExtraction(ServerPlayer player, CompoundTag data) {
@@ -334,8 +380,9 @@ public final class CareerManager {
         if (!root.contains(ROOT_KEY, Tag.TAG_COMPOUND)) return;
         CompoundTag data = root.getCompound(ROOT_KEY);
         if (!data.hasUUID(ACTIVE_TARGET) || data.getBoolean("StakeoutComplete")) return;
+        int complication = clampComplication(data.getInt("ActiveComplication"));
         if (!(player.serverLevel().getEntity(data.getUUID(ACTIVE_TARGET)) instanceof HumanNpcEntity target)
-                || !isStakeoutObservationValid(player, target)) {
+                || !isStakeoutObservationValid(player, target, complication)) {
             return;
         }
 
@@ -354,12 +401,14 @@ public final class CareerManager {
         }
     }
 
-    private static boolean isStakeoutObservationValid(ServerPlayer player, HumanNpcEntity target) {
+    private static boolean isStakeoutObservationValid(ServerPlayer player, HumanNpcEntity target,
+                                                       int complication) {
+        int suspicionLimit = complication == COMPLICATION_WATCHFUL ? 18 : 35;
         if (!target.isAlive() || target.isPoliceOfficer() || target.isAmbientPopulation()
                 || target.isSurrendering() || !target.isWithinDailyActivityWindow()
                 || !player.isCrouching() || player.isSprinting()
                 || !player.isUsingItem() || !player.getUseItem().is(Items.SPYGLASS)
-                || !player.hasLineOfSight(target) || target.getSuspicionOf(player) > 35) {
+                || !player.hasLineOfSight(target) || target.getSuspicionOf(player) > suspicionLimit) {
             return false;
         }
 
@@ -395,15 +444,20 @@ public final class CareerManager {
                 continue;
             }
 
-            // A witness may have fled after recognizing the player; preserve that memory for grading.
+            // Crowded streets retain a wider witness-memory search and visible-scene radius.
+            int complication = data.contains("ActiveComplication")
+                    ? clampComplication(data.getInt("ActiveComplication")) : COMPLICATION_STANDARD;
+            double witnessRadius = complication == COMPLICATION_CROWDED ? 80.0D : 64.0D;
+            double witnessRadiusSquared = witnessRadius * witnessRadius;
+            double observerRadiusSquared = complication == COMPLICATION_CROWDED ? 676.0D : 324.0D;
             List<HumanNpcEntity> memoryWitnesses = level.getEntitiesOfClass(
                     HumanNpcEntity.class,
-                    deceased.getBoundingBox().inflate(64.0D),
+                    deceased.getBoundingBox().inflate(witnessRadius),
                     witness -> witness != deceased && witness.isAlive() && !witness.isPoliceOfficer()
-                            && witness.distanceToSqr(deceased) <= 4096.0D
+                            && witness.distanceToSqr(deceased) <= witnessRadiusSquared
             );
             List<HumanNpcEntity> sceneObservers = memoryWitnesses.stream()
-                    .filter(witness -> witness.distanceToSqr(deceased) <= 324.0D
+                    .filter(witness -> witness.distanceToSqr(deceased) <= observerRadiusSquared
                             && witness.hasLineOfSight(deceased))
                     .toList();
             long acceptedAt = data.contains("AcceptedAt")
@@ -640,6 +694,20 @@ public final class CareerManager {
             case 0 -> "stakeout"; case 1 -> "routine"; case 2 -> "ghost"; default -> "none";
         };
     }
+    public static String activityTranslationKey(int activityCount) {
+        int count = clampActivityCount(activityCount);
+        return "career.huhumn.activity." + (count >= 6 ? "busy" : count >= 3 ? "steady" : "quiet");
+    }
+    public static String complicationTranslationKey(int complication) {
+        return "career.huhumn.complication." + switch (clampComplication(complication)) {
+            case COMPLICATION_CROWDED -> "crowded";
+            case COMPLICATION_WATCHFUL -> "watchful";
+            case COMPLICATION_PATROL -> "patrol";
+            default -> "standard";
+        };
+    }
+    private static int clampActivityCount(int count) { return Math.max(0, Math.min(12, count)); }
+    private static int clampComplication(int complication) { return Math.max(0, Math.min(3, complication)); }
     private static int clampTier(int tier) { return Math.max(0, Math.min(3, tier)); }
     private static int clampChallenge(int challenge) { return Math.max(0, Math.min(3, challenge)); }
 
@@ -698,6 +766,8 @@ public final class CareerManager {
         data.remove(ACTIVE_REWARD);
         data.remove("ActiveTier");
         data.remove("ActiveChallenge");
+        data.remove("ActiveActivityCount");
+        data.remove("ActiveComplication");
         data.remove(ACTIVE_NAME);
         data.remove(ACTIVE_ROUTINE);
         data.remove("StakeoutTicks");

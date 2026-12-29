@@ -261,7 +261,7 @@ def main() -> int:
             "EXTRACTION_REWARD_CREDITS = 35",
             "CLEAN_STREAK_MILESTONE = 3",
             "tickExtraction(player)",
-            "hasNearbyPolice(player)",
+            "hasNearbyPolice(player, data)",
             "completeExtraction(player, data)",
             "failExtraction(player, data)",
             '"ExtractionDimension"',
@@ -279,6 +279,17 @@ def main() -> int:
             '"ActiveTier"', '"ActiveChallenge"', '"PendingChallengeComplete"',
             '"PendingChallengeCredits"', '"PendingChallengeXp"',
         ), "Rank-unlocked contract tiers and persistent bonus objectives")
+        require(career, (
+            "countNearbyResidents(HumanNpcEntity target)",
+            "target.getBoundingBox().inflate(24.0D)",
+            "selectComplication(HumanNpcEntity target",
+            "COMPLICATION_CROWDED", "COMPLICATION_WATCHFUL", "COMPLICATION_PATROL",
+            "witnessRadius = complication == COMPLICATION_CROWDED ? 80.0D : 64.0D",
+            "observerRadiusSquared = complication == COMPLICATION_CROWDED ? 676.0D : 324.0D",
+            "suspicionLimit = complication == COMPLICATION_WATCHFUL ? 18 : 35",
+            '"ActiveActivityCount"', '"ActiveComplication"',
+            "hasNearbyPolice(ServerPlayer player, CompoundTag data)",
+        ), "Bounded street activity and target-specific contract complications")
         require(board_packet, (
             "offer.female()",
             "offer.bodyType()",
@@ -291,6 +302,9 @@ def main() -> int:
             "clamp(buffer.readVarInt(), 0, 27)",
             "offer.headwearVariant()",
             "offer.tier()", "offer.challenge()", "board.activeTier()", "board.activeChallenge()",
+            "offer.activityCount()", "offer.complication()",
+            "board.activeActivityCount()", "board.activeComplication()",
+            "clamp(buffer.readVarInt(), 0, 12)", "clamp(buffer.readVarInt(), 0, 3)",
             "clamp(buffer.readVarInt(), 0, 3)", "clamp(buffer.readVarInt(), 0, 2)",
         ), "Career board packet with appearance and tier/objective payload")
 
@@ -299,7 +313,9 @@ def main() -> int:
             'case 15 -> "braids"', 'case 16 -> "bob"', 'case 17 -> "textured_crop"',
             "offer.routine()", "headwearKey(offer.headwearVariant())",
             "offer.tier()", "CareerManager.challengeRewardPercent(offer.challenge())",
+            "offer.activityCount()", "offer.complication()",
             '"gui.huhumn.dossier.contract_tier"', '"gui.huhumn.dossier.challenge"',
+            '"gui.huhumn.dossier.environment"',
             "routine.hoursTranslationKey()",
             "ROUTINE_CONTRACT_BONUS",
             "private static final int COMPACT_LINE_HEIGHT = 9",
@@ -340,8 +356,8 @@ def main() -> int:
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "11":
-            raise ValueError("Network protocol must be 11 after adding tiered contract objectives")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "12":
+            raise ValueError("Network protocol must be 12 after adding city activity and target complications")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -349,15 +365,15 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.74.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.74.0")
+        if "mod_version=0.75.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.75.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
             raise ValueError("Huhumn must only claim supported Forge 47.x releases")
 
         require(main_class, (
-            'private static final String PROTOCOL_VERSION = "11";',
+            'private static final String PROTOCOL_VERSION = "12";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
             "CityCapArmorMaterial", "CityCapArmorItem", "GAMBLER_HAT", "GamblerHatArmorItem",
@@ -437,7 +453,9 @@ def main() -> int:
             "board.extractionActive()", "gui.huhumn.contracts.extraction_progress",
             "o.routine().hoursTranslationKey()", "board.currentStreak()",
             "o.tier()", "o.challenge()", "board.activeTier()", "board.activeChallenge()",
+            "o.activityCount()", "o.complication()", "board.activeActivityCount()", "board.activeComplication()",
             '"gui.huhumn.contracts.offer_meta"', '"gui.huhumn.contracts.active_meta"',
+            '"gui.huhumn.contracts.offer_environment"', "int first=top+104",
             "gui.huhumn.contracts.stakeout_progress",
             "int first=top+104",
         ), "Visible career perks, stakeout progress and updated contract-board layout")
@@ -787,7 +805,7 @@ def main() -> int:
             "int appearanceSeed = buffer.readInt()",
             "headwearVariant, appearanceSeed",
         ), "Contract packet serializes the portrait identity seed")
-        require(main_class, ('private static final String PROTOCOL_VERSION = "11";',),
+        require(main_class, ('private static final String PROTOCOL_VERSION = "12";',),
                 "Portrait packet protocol compatibility")
         require(dossier, (
             "NpcPortraitTexture.getTexture(offer.appearanceSeed(), offer.female())",
@@ -1012,7 +1030,7 @@ def main() -> int:
             "64 civilian wardrobe styles, 27 headwear IDs, richer material grain, eight urban props and daily recycling, "
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
-            f"{len(packet_ids)} unique network IDs (protocol 11), "
+            f"{len(packet_ids)} unique network IDs (protocol 12), "
             f"{len(ru)} matching RU/EN translations; independent 128x128 hair and headwear atlases, "
             "plus one shared eight-profile facial-hair renderer for live skins and dossier portraits."
         )

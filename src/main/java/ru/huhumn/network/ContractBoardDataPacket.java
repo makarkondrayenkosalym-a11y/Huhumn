@@ -36,6 +36,8 @@ public final class ContractBoardDataPacket {
             buffer.writeInt(offer.appearanceSeed());
             buffer.writeVarInt(offer.tier());
             buffer.writeVarInt(offer.challenge());
+            buffer.writeVarInt(offer.activityCount());
+            buffer.writeVarInt(offer.complication());
         }
         buffer.writeBoolean(board.activeTarget() != null);
         if (board.activeTarget() != null) buffer.writeUUID(board.activeTarget());
@@ -55,6 +57,8 @@ public final class ContractBoardDataPacket {
         buffer.writeVarInt(board.currentStreak());
         buffer.writeVarInt(board.activeTier());
         buffer.writeVarInt(board.activeChallenge());
+        buffer.writeVarInt(board.activeActivityCount());
+        buffer.writeVarInt(board.activeComplication());
     }
 
     public static ContractBoardDataPacket decode(FriendlyByteBuf buffer) {
@@ -74,8 +78,11 @@ public final class ContractBoardDataPacket {
             int appearanceSeed = buffer.readInt();
             int tier = clamp(buffer.readVarInt(), 0, 3);
             int challenge = clamp(buffer.readVarInt(), 0, 2);
+            int activityCount = clamp(buffer.readVarInt(), 0, 12);
+            int complication = clamp(buffer.readVarInt(), 0, 3);
             offers.add(new CareerManager.Offer(id, name, personality, distance, reward,
-                    female, bodyType, hairStyle, outfitVariant, headwearVariant, appearanceSeed, tier, challenge));
+                    female, bodyType, hairStyle, outfitVariant, headwearVariant, appearanceSeed,
+                    tier, challenge, activityCount, complication));
         }
         UUID active = buffer.readBoolean() ? buffer.readUUID() : null;
         String activeName = buffer.readUtf(64);
@@ -94,11 +101,13 @@ public final class ContractBoardDataPacket {
         int currentStreak = clamp(buffer.readVarInt(), 0, 999);
         int activeTier = clamp(buffer.readVarInt(), 0, 3);
         int activeChallenge = clamp(buffer.readVarInt(), 0, 3);
+        int activeActivityCount = clamp(buffer.readVarInt(), 0, 12);
+        int activeComplication = clamp(buffer.readVarInt(), 0, 3);
         return new ContractBoardDataPacket(new CareerManager.Board(
                 List.copyOf(offers), active, activeName, experience, credits,
                 completed, ghost, clean, exposed, failed, abandoned,
                 stakeoutTicks, stakeoutComplete, extractionActive, extractionTicksRemaining,
-                currentStreak, activeTier, activeChallenge));
+                currentStreak, activeTier, activeChallenge, activeActivityCount, activeComplication));
     }
 
     public static void handle(ContractBoardDataPacket packet, Supplier<NetworkEvent.Context> supplier) {

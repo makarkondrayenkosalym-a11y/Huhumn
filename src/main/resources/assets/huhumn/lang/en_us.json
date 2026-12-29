@@ -593,7 +593,16 @@
   "career.huhumn.challenge.completed": "Bonus objective complete: +%s credits and +%s XP.",
   "career.huhumn.challenge.missed": "Bonus objective missed — the main contract reward is kept.",
   "gui.huhumn.contracts.offer_meta": "%s · %s · bonus +%s%%",
-  "gui.huhumn.contracts.active_meta": "Tier: %s · objective: %s",
+  "gui.huhumn.contracts.active_meta": "Tier: %s · %s · %s · %s nearby · %s",
   "gui.huhumn.dossier.contract_tier": "Contract tier: %s",
-  "gui.huhumn.dossier.challenge": "Bonus objective: %s (+%s%%)"
+  "gui.huhumn.dossier.challenge": "Bonus objective: %s (+%s%%)",
+  "career.huhumn.activity.quiet": "Quiet street",
+  "career.huhumn.activity.steady": "Steady foot traffic",
+  "career.huhumn.activity.busy": "Busy street",
+  "career.huhumn.complication.standard": "Routine conditions",
+  "career.huhumn.complication.crowded": "Crowded witnesses",
+  "career.huhumn.complication.watchful": "Watchful target",
+  "career.huhumn.complication.patrol": "Nearby patrol",
+  "gui.huhumn.contracts.offer_environment": "%s · %s nearby · %s",
+  "gui.huhumn.dossier.environment": "Street activity: %s · %s residents nearby · risk: %s"
 }

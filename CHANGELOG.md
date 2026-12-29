@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.75.0 — Live street activity and contract complications
+
+- Contract offers now sample up to **12 nearby civilian residents** in a bounded **24-block** local query, producing a quiet, steady or busy street-activity label.
+- Added four fixed contract complications: standard, crowded witnesses, watchful target and nearby patrol. The modifier is derived from local crowd, deterministic occupation/personality and tier, then persisted at acceptance.
+- Crowded streets expand contract witness-memory search from **64 to 80 blocks** and visible-scene observer radius from **18 to 26 blocks**.
+- Watchful targets reduce the allowed suspicion during spyglass stakeout from **35 to 18**.
+- Patrol contracts require no police officer within **36 blocks** during extraction instead of 24; security-guard targets receive this modifier.
+- Contract board, target dossier and active-contract card display street activity, nearby resident count and the fixed complication.
+- Extended the board packet and raised network protocol **11 → 12**. Older active saves without environment tags default to standard conditions; the bounded city query does not load chunks.
+- Preserved rank tiers, optional objectives, extraction, clean streak and dense anchor-based population defaults.
+- Automated build and dedicated-server smoke-test are pending the current Actions run; live client rendering and gameplay checks remain required.
+
+
 ## 0.74.0 — Rank-unlocked contract tiers and bonus objectives
 
 - Added four contract tiers — Street, Professional, Elite and Black — unlocked progressively by the seven existing career ranks. Every second rank opens the next tier; Legend unlocks Black contracts.

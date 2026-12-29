@@ -397,6 +397,19 @@ REQUIRED_KEYS.update({
     "gui.huhumn.dossier.challenge",
 })
 
+REQUIRED_KEYS.update({
+    "career.huhumn.activity.quiet",
+    "career.huhumn.activity.steady",
+    "career.huhumn.activity.busy",
+    "career.huhumn.complication.standard",
+    "career.huhumn.complication.crowded",
+    "career.huhumn.complication.watchful",
+    "career.huhumn.complication.patrol",
+    "gui.huhumn.contracts.offer_environment",
+    "gui.huhumn.contracts.active_meta",
+    "gui.huhumn.dossier.environment",
+})
+
 
 def load_language(language: str) -> dict[str, str]:
     path = LANG_DIR / f"{language}.json"

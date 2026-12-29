@@ -1,4 +1,17 @@
-## Current release: 0.74.0
+## Current release: 0.75.0
+
+Huhumn 0.75.0 makes each contract reflect the target's actual nearby street activity. The board samples the loaded 24-block area around each offered resident, counts up to **12 nearby civilians**, and labels the street quiet, steady or busy. This is a bounded local query; it does not force-load chunks or scan the entire city.
+
+Offers now receive one fixed complication based on the visible target role/personality and nearby crowd: **Crowded witnesses**, **Watchful target**, **Nearby patrol**, or standard conditions. The complication and activity count are stored when the contract is accepted and remain unchanged until it is completed or abandoned.
+
+The three complications affect gameplay rather than just the briefing: crowded streets expand the witness-memory search from **64 to 80 blocks** and the visible-scene radius from **18 to 26 blocks**; watchful targets reduce the allowed suspicion during spyglass stakeout from **35 to 18**; patrol contracts require police to be at least **36 blocks** away during extraction instead of 24. Security-guard targets receive the patrol modifier; busy streets can receive the crowd modifier. Existing target grading, safe-extraction payout, rank tiers and optional bonus objectives remain server-authoritative.
+
+The contract board and dossier now display local activity, nearby resident count and the complication before acceptance; the active contract keeps showing the selected risk. The contract-board packet adds these fields and network protocol becomes **12**, so client and server must both use Huhumn 0.75.0. Old saves without environment tags load as standard conditions and continue their current contract normally.
+
+**Automated verification:** pending GitHub Actions for this source update. The build, all validators and dedicated-server smoke-test will be recorded after Actions completes. Manual checks remain necessary for live street counts, each complication, extraction clearance, crowd witness grading and small-screen UI.
+
+
+### Previous verified release: 0.74.0 — Rank-unlocked contract tiers and bonus objectives
 
 Huhumn 0.74.0 expands the contract career into four rank-unlocked tiers: **Street**, **Professional**, **Elite** and **Black**. Recruit and Runner ranks see Street contracts; Contractor and Operator unlock Professional; Specialist and Phantom unlock Elite; Legend unlocks Black. Tier rewards scale to **100%, 135%, 175% and 225%** of the base offer, with additional XP for higher tiers. The tier roll is stable for the player/NPC pair at a given career rank, so refreshing the board does not reshuffle an offer.
 

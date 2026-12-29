@@ -593,7 +593,16 @@
   "career.huhumn.challenge.completed": "Дополнительная цель выполнена: +%s кредитов и +%s XP.",
   "career.huhumn.challenge.missed": "Дополнительная цель не выполнена — основная награда сохранена.",
   "gui.huhumn.contracts.offer_meta": "%s · %s · бонус +%s%%",
-  "gui.huhumn.contracts.active_meta": "Класс: %s · задача: %s",
+  "gui.huhumn.contracts.active_meta": "Класс: %s · %s · %s · %s чел. · %s",
   "gui.huhumn.dossier.contract_tier": "Уровень контракта: %s",
-  "gui.huhumn.dossier.challenge": "Доп. цель: %s (бонус +%s%%)"
+  "gui.huhumn.dossier.challenge": "Доп. цель: %s (бонус +%s%%)",
+  "career.huhumn.activity.quiet": "Тихая улица",
+  "career.huhumn.activity.steady": "Обычная активность",
+  "career.huhumn.activity.busy": "Многолюдно",
+  "career.huhumn.complication.standard": "Обычная обстановка",
+  "career.huhumn.complication.crowded": "Плотная толпа",
+  "career.huhumn.complication.watchful": "Настороженная цель",
+  "career.huhumn.complication.patrol": "Патруль поблизости",
+  "gui.huhumn.contracts.offer_environment": "%s · рядом %s чел. · %s",
+  "gui.huhumn.dossier.environment": "Уличная обстановка: %s · рядом %s жителей · риск: %s"
 }
