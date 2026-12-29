@@ -1776,7 +1776,12 @@ public class HumanNpcEntity extends PathfinderMob {
                         ? "bubble.huhumn.heard_murder" : "";
                 default -> "";
             };
-            if (!key.isBlank()) return Component.translatable(key);
+            if (!key.isBlank()) {
+                if ("murder".equals(memory.lastWitnessedCrimeType)) {
+                    return Component.translatable(key, memory.lastRumoredMurderNpcName);
+                }
+                return Component.translatable(key);
+            }
         }
 
         int suspicion = getDecayedSuspicion(memory, now);
