@@ -28,7 +28,7 @@ public final class ContractBoardScreen extends Screen {
     public ContractBoardScreen(){super(Component.translatable("gui.huhumn.contracts.title"));
         if(lastKnownBoard!=null){board=lastKnownBoard;receivedServerData=true;}}
     private static CareerManager.Board emptyBoard(){
-        return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0,0,false);
+        return new CareerManager.Board(List.of(),null,"",0,0,0,0,0,0,0,0,0,false,false,0,0);
     }
     public static void clearCachedBoard(){lastKnownBoard=null;GearShopScreen.clearCache();SupplyShopScreen.clearCache();}
     private int panelWidth(){return Math.max(1,Math.min(560,width-16));}
@@ -96,7 +96,8 @@ public final class ContractBoardScreen extends Screen {
     }
     private void drawRank(GuiGraphics g,int left,int top,int pw){
         int xp=board.experience();String rank=Component.translatable(CareerProgression.rankTranslationKey(xp)).getString();
-        String label=Component.translatable("gui.huhumn.contracts.rank",rank,CareerProgression.xpToNext(xp)).getString();
+        String label=Component.translatable("gui.huhumn.contracts.rank",rank,
+                CareerProgression.xpToNext(xp),board.currentStreak()).getString();
         g.drawString(font,font.plainSubstrByWidth(label,pw-30),left+14,top+70,0xFFD5C19A,false);
         int x=left+14,y=top+82,w=pw-28;g.fill(x,y,x+w,y+4,0xFF090D11);
         int fill=Math.max(0,Math.min(w,Math.round(w*CareerProgression.progress(xp))));
@@ -109,18 +110,36 @@ public final class ContractBoardScreen extends Screen {
         g.blit(RETICLE,left+24,y+13,0,0,16,16,16,16);
         g.drawString(font,Component.translatable("gui.huhumn.contracts.active_header"),left+47,y+11,0xFFDCC49C,false);
         g.drawString(font,board.activeName(),left+47,y+29,0xFFF3F0EA,false);
-        g.drawString(font,Component.translatable("gui.huhumn.contracts.active_hint"),left+24,y+55,0xFFBEC5CE,false);
-        g.drawString(font,Component.translatable("gui.huhumn.contracts.active_cancel_hint"),left+24,y+73,MUTED,false);
-        String stakeout=board.stakeoutComplete()
-                ? Component.translatable("gui.huhumn.contracts.stakeout_ready").getString()
-                : Component.translatable("gui.huhumn.contracts.stakeout_progress",
-                        board.stakeoutTicks()*100/CareerManager.STAKEOUT_REQUIRED_TICKS).getString();
-        g.drawString(font,font.plainSubstrByWidth(stakeout,right-left-54),
-                left+24,y+87,board.stakeoutComplete()?0xFF9EBB87:0xFFD5C19A,false);
-        int sx=left+24,sy=y+103,sw=Math.max(1,right-left-48);
-        g.fill(sx,sy,sx+sw,sy+4,0xFF11161B);
-        int sf=Math.max(0,Math.min(sw,sw*board.stakeoutTicks()/CareerManager.STAKEOUT_REQUIRED_TICKS));
-        if(sf>0)g.fill(sx,sy,sx+sf,sy+4,board.stakeoutComplete()?0xFF9EBB87:GOLD);
+        if(!board.extractionActive()){
+            g.drawString(font,Component.translatable("gui.huhumn.contracts.active_hint"),left+24,y+55,0xFFBEC5CE,false);
+            g.drawString(font,Component.translatable("gui.huhumn.contracts.active_cancel_hint"),left+24,y+73,MUTED,false);
+        }
+        if(board.extractionActive()){
+            g.drawString(font,Component.translatable("gui.huhumn.contracts.extraction_header"),
+                    left+24,y+55,0xFFFFC58C,false);
+            g.drawString(font,Component.translatable("gui.huhumn.contracts.extraction_hint"),
+                    left+24,y+73,0xFFBEC5CE,false);
+            int seconds=(board.extractionTicksRemaining()+19)/20;
+            String extraction=Component.translatable("gui.huhumn.contracts.extraction_progress",seconds).getString();
+            g.drawString(font,font.plainSubstrByWidth(extraction,right-left-54),
+                    left+24,y+87,0xFFFFC58C,false);
+            int sx=left+24,sy=y+103,sw=Math.max(1,right-left-48);
+            g.fill(sx,sy,sx+sw,sy+4,0xFF11161B);
+            int elapsed=Math.max(0,CareerManager.EXTRACTION_TIME_LIMIT_TICKS-board.extractionTicksRemaining());
+            int sf=Math.max(0,Math.min(sw,sw*elapsed/CareerManager.EXTRACTION_TIME_LIMIT_TICKS));
+            if(sf>0)g.fill(sx,sy,sx+sf,sy+4,0xFFC17A4A);
+        }else{
+            String stakeout=board.stakeoutComplete()
+                    ? Component.translatable("gui.huhumn.contracts.stakeout_ready").getString()
+                    : Component.translatable("gui.huhumn.contracts.stakeout_progress",
+                            board.stakeoutTicks()*100/CareerManager.STAKEOUT_REQUIRED_TICKS).getString();
+            g.drawString(font,font.plainSubstrByWidth(stakeout,right-left-54),
+                    left+24,y+87,board.stakeoutComplete()?0xFF9EBB87:0xFFD5C19A,false);
+            int sx=left+24,sy=y+103,sw=Math.max(1,right-left-48);
+            g.fill(sx,sy,sx+sw,sy+4,0xFF11161B);
+            int sf=Math.max(0,Math.min(sw,sw*board.stakeoutTicks()/CareerManager.STAKEOUT_REQUIRED_TICKS));
+            if(sf>0)g.fill(sx,sy,sx+sf,sy+4,board.stakeoutComplete()?0xFF9EBB87:GOLD);
+        }
     }
     private void renderOffers(GuiGraphics g,int mx,int my,int left,int right,int top,int ph){
         int first=top+104,end=top+ph-82;
@@ -132,7 +151,8 @@ public final class ContractBoardScreen extends Screen {
             Component gender=Component.translatable(o.female()?"career.huhumn.gender.female":"career.huhumn.gender.male");
             Component body=Component.translatable("career.huhumn.body."+bodyKey(o.bodyType()));
             Component personality=Component.translatable("career.huhumn.personality."+personalityKey(o.personality()));
-            String detail=Component.translatable("gui.huhumn.contracts.profile",gender,body,personality,o.distance()).getString();
+            String detail=Component.translatable("gui.huhumn.contracts.profile",gender,body,
+                    personality,o.distance(),Component.translatable(o.routine().hoursTranslationKey())).getString();
             g.drawString(font,font.plainSubstrByWidth(detail,Math.max(1,right-left-244)),left+43,y+17,MUTED,false);
             int dx=right-190,ax=right-104;
             g.fill(dx,y+6,dx+78,y+26,mx>=dx&&mx<=dx+78&&my>=y+6&&my<=y+26?0xFF465361:0xFF343D47);

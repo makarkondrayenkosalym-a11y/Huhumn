@@ -76,20 +76,20 @@ public final class UrbanPopulationManager {
                 .comment("Allow active City Population Hub blocks to gradually create temporary passers-by.")
                 .define("anchor_blocks_enabled", true);
         SPAWN_DENSITY = builder
-                .comment("Ambient population multiplier: 1=normal, 2=busy city, 3=dense city. Scales the existing base values below, including in older config files.")
-                .defineInRange("spawn_density", 2, 1, 3);
+                .comment("Ambient population multiplier: 1=normal, 2=busy city, 3=dense city (new default). Scales the existing base values below.")
+                .defineInRange("spawn_density", 3, 1, 3);
         SPAWN_RADIUS = builder
                 .comment("Maximum horizontal spawn distance from a City Population Hub.")
                 .defineInRange("spawn_radius", 40, 16, 96);
         MAX_LOCAL_POPULATION = builder
                 .comment("Maximum living Huhumn NPCs in one hub's district, including manually placed NPCs.")
-                .defineInRange("max_npcs_per_anchor", 12, 1, 32);
+                .defineInRange("max_npcs_per_anchor", 14, 1, 32);
         SPAWN_INTERVAL_TICKS = builder
                 .comment("Minimum interval between checks for each loaded hub. Initial checks are staggered.")
                 .defineInRange("spawn_interval_ticks", 240, 40, 1200);
         ATTEMPTS_PER_CHECK = builder
                 .comment("Maximum candidate street positions checked by one hub during one interval.")
-                .defineInRange("attempts_per_check", 5, 1, 12);
+                .defineInRange("attempts_per_check", 6, 1, 12);
         MINIMUM_BUILT_BLOCKS = builder
                 .comment("Minimum count of constructed blocks near a candidate position.")
                 .defineInRange("minimum_built_blocks", 48, 12, 180);

@@ -46,6 +46,13 @@ public final class CareerManager {
     public static final int STAKEOUT_REQUIRED_TICKS = 100;
     public static final int STAKEOUT_REWARD_CREDITS = 35;
     public static final int STAKEOUT_REWARD_XP = 10;
+    public static final int EXTRACTION_RADIUS_BLOCKS = 64;
+    public static final int EXTRACTION_TIME_LIMIT_TICKS = 2_400;
+    public static final int EXTRACTION_REWARD_CREDITS = 35;
+    public static final int EXTRACTION_REWARD_XP = 15;
+    public static final int CLEAN_STREAK_MILESTONE = 3;
+    public static final int CLEAN_STREAK_REWARD_CREDITS = 75;
+    public static final int CLEAN_STREAK_REWARD_XP = 25;
 
     private CareerManager() {}
 
@@ -63,7 +70,9 @@ public final class CareerManager {
     public record Board(List<Offer> offers, UUID activeTarget, String activeName,
                         int experience, int credits, int completed, int ghost,
                         int clean, int exposed, int failed, int abandoned,
-                        int stakeoutTicks, boolean stakeoutComplete) {}
+                        int stakeoutTicks, boolean stakeoutComplete,
+                        boolean extractionActive, int extractionTicksRemaining,
+                        int currentStreak) {}
 
     public static Board createBoard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
@@ -85,13 +94,19 @@ public final class CareerManager {
             offers.add(createOffer(player, npc));
         }
 
+        boolean extractionActive = data.getBoolean("ExtractionActive");
+        long extractionRemaining = extractionActive
+                ? data.getLong("ExtractionDeadline") - level.getGameTime() : 0L;
+        int extractionTicksRemaining = (int) Math.max(0L,
+                Math.min(EXTRACTION_TIME_LIMIT_TICKS, extractionRemaining));
         return new Board(List.copyOf(offers), activeTarget, safeName(data.getString(ACTIVE_NAME)),
                 nonNegative(data, "Experience"), nonNegative(data, "Credits"),
                 nonNegative(data, "Completed"), nonNegative(data, "Ghost"),
                 nonNegative(data, "Clean"), nonNegative(data, "Exposed"),
                 nonNegative(data, "Failed"), nonNegative(data, "Abandoned"),
                 Math.min(STAKEOUT_REQUIRED_TICKS, nonNegative(data, "StakeoutTicks")),
-                data.getBoolean("StakeoutComplete"));
+                data.getBoolean("StakeoutComplete"), extractionActive, extractionTicksRemaining,
+                nonNegative(data, "CurrentStreak"));
     }
 
     private static boolean isContractTarget(HumanNpcEntity npc) {
@@ -137,6 +152,7 @@ public final class CareerManager {
         data.putInt("StakeoutTicks", 0);
         data.putBoolean("StakeoutComplete", false);
         data.putLong("AcceptedAt", player.serverLevel().getGameTime());
+        data.putBoolean("ExtractionActive", false);
         player.sendSystemMessage(Component.translatable(
                 "career.huhumn.accepted", safeName(target.getNpcName()), postedOffer.reward()));
         return true;
@@ -151,6 +167,7 @@ public final class CareerManager {
         }
 
         increment(data, "Abandoned");
+        data.putInt("CurrentStreak", 0);
         String targetName = safeName(data.getString(ACTIVE_NAME));
         clearActive(data);
         player.sendSystemMessage(Component.translatable("career.huhumn.abandoned", targetName));
@@ -168,7 +185,123 @@ public final class CareerManager {
                 || player.level().isClientSide) {
             return;
         }
+        tickExtraction(player);
         tickStakeout(player);
+    }
+
+    private static void tickExtraction(ServerPlayer player) {
+        CompoundTag root = player.getPersistentData();
+        if (!root.contains(ROOT_KEY, Tag.TAG_COMPOUND)) return;
+        CompoundTag data = root.getCompound(ROOT_KEY);
+        if (!data.getBoolean("ExtractionActive")) return;
+
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+        if (!player.isAlive()
+                || !data.hasUUID(ACTIVE_TARGET)
+                || !level.dimension().location().toString().equals(data.getString("ExtractionDimension"))) {
+            failExtraction(player, data);
+            return;
+        }
+        if (now >= data.getLong("ExtractionDeadline")) {
+            failExtraction(player, data);
+            return;
+        }
+
+        double dx = player.getX() - data.getDouble("ExtractionX");
+        double dy = player.getY() - data.getDouble("ExtractionY");
+        double dz = player.getZ() - data.getDouble("ExtractionZ");
+        double radiusSquared = (double) EXTRACTION_RADIUS_BLOCKS * EXTRACTION_RADIUS_BLOCKS;
+        if (dx * dx + dy * dy + dz * dz >= radiusSquared && !hasNearbyPolice(player)) {
+            completeExtraction(player, data);
+        } else if (now % 20L == 0L) {
+            syncBoard(player);
+        }
+    }
+
+    private static boolean hasNearbyPolice(ServerPlayer player) {
+        return !player.serverLevel().getEntitiesOfClass(HumanNpcEntity.class,
+                player.getBoundingBox().inflate(24.0D, 12.0D, 24.0D),
+                npc -> npc.isAlive() && npc.isPoliceOfficer()).isEmpty();
+    }
+
+    private static void failExtraction(ServerPlayer player, CompoundTag data) {
+        String targetName = safeName(data.getString(ACTIVE_NAME));
+        increment(data, "Failed");
+        data.putInt("CurrentStreak", 0);
+        clearActive(data);
+        player.sendSystemMessage(Component.translatable("career.huhumn.extraction_failed", targetName));
+        syncBoard(player);
+    }
+
+    private static void completeExtraction(ServerPlayer player, CompoundTag data) {
+        String grade = data.getString("PendingGrade");
+        if (!"ghost".equals(grade) && !"clean".equals(grade) && !"exposed".equals(grade)) {
+            failExtraction(player, data);
+            return;
+        }
+        String targetName = safeName(data.getString(ACTIVE_NAME));
+        int reward = Math.min(100_000,
+                nonNegative(data, "PendingReward") + EXTRACTION_REWARD_CREDITS);
+        int xp = Math.min(100_000,
+                nonNegative(data, "PendingXp") + EXTRACTION_REWARD_XP);
+        boolean routineBonusEarned = data.getBoolean("PendingRoutineBonus");
+        boolean stakeoutBonusEarned = data.getBoolean("PendingStakeoutBonus");
+
+        int streakReward = 0;
+        int streakXp = 0;
+        int streak = nonNegative(data, "CurrentStreak");
+        if ("ghost".equals(grade) || "clean".equals(grade)) {
+            streak = Math.min(999, streak + 1);
+            if (streak % CLEAN_STREAK_MILESTONE == 0) {
+                streakReward = CLEAN_STREAK_REWARD_CREDITS;
+                streakXp = CLEAN_STREAK_REWARD_XP;
+                reward = Math.min(100_000, reward + streakReward);
+                xp = Math.min(100_000, xp + streakXp);
+            }
+        } else {
+            streak = 0;
+        }
+        data.putInt("CurrentStreak", streak);
+        data.putInt("BestStreak", Math.max(nonNegative(data, "BestStreak"), streak));
+
+        int careerBonusPercent = CareerProgression.contractBonusPercent(nonNegative(data, "Experience"));
+        int careerBonus = (int) Math.floor(reward * careerBonusPercent / 100.0D);
+        reward = Math.min(100_000, reward + careerBonus);
+
+        int oldRank = CareerProgression.rankIndex(nonNegative(data, "Experience"));
+        increment(data, "Completed");
+        increment(data, grade.equals("ghost") ? "Ghost" : grade.equals("clean") ? "Clean" : "Exposed");
+        add(data, "Credits", reward);
+        add(data, "Experience", xp);
+        int newExperience = nonNegative(data, "Experience");
+        int newRank = CareerProgression.rankIndex(newExperience);
+        clearActive(data);
+
+        player.sendSystemMessage(Component.translatable(
+                "career.huhumn.completed." + grade, targetName, reward, xp));
+        player.sendSystemMessage(Component.translatable("career.huhumn.extraction_bonus",
+                EXTRACTION_REWARD_CREDITS, EXTRACTION_REWARD_XP));
+        if (routineBonusEarned) {
+            player.sendSystemMessage(Component.translatable(
+                    "career.huhumn.routine_bonus", ROUTINE_CONTRACT_BONUS));
+        }
+        if (stakeoutBonusEarned) {
+            player.sendSystemMessage(Component.translatable(
+                    "career.huhumn.stakeout.reward", STAKEOUT_REWARD_CREDITS, STAKEOUT_REWARD_XP));
+        }
+        if (careerBonus > 0) {
+            player.sendSystemMessage(Component.translatable("career.huhumn.perk_reward", careerBonus));
+        }
+        if (streakReward > 0) {
+            player.sendSystemMessage(Component.translatable(
+                    "career.huhumn.streak_bonus", streak, streakReward, streakXp));
+        }
+        if (newRank > oldRank) {
+            player.sendSystemMessage(Component.translatable("career.huhumn.rank_up",
+                    Component.translatable(CareerProgression.rankTranslationKey(newExperience))));
+        }
+        syncBoard(player);
     }
 
     private static void tickStakeout(ServerPlayer player) {
@@ -230,6 +363,7 @@ public final class CareerManager {
             String targetName = safeName(deceased.getNpcName());
             if (attacker == null || !attacker.getUUID().equals(player.getUUID())) {
                 increment(data, "Failed");
+                data.putInt("CurrentStreak", 0);
                 clearActive(data);
                 player.sendSystemMessage(Component.translatable("career.huhumn.failed", targetName));
                 syncBoard(player);
@@ -283,27 +417,21 @@ public final class CareerManager {
                 reward = Math.min(100_000, reward + STAKEOUT_REWARD_CREDITS);
                 xp = Math.min(100_000, xp + STAKEOUT_REWARD_XP);
             }
-            int careerBonusPercent = CareerProgression.contractBonusPercent(nonNegative(data, "Experience"));
-            int careerBonus = (int) Math.floor(reward * careerBonusPercent / 100.0D);
-            reward = Math.min(100_000, reward + careerBonus);
-
-            increment(data, "Completed");
-            add(data, "Credits", reward);
-            add(data, "Experience", xp);
-            clearActive(data);
+            // Complete the contract only after the player leaves the scene.
+            data.putBoolean("ExtractionActive", true);
+            data.putInt("PendingReward", reward);
+            data.putInt("PendingXp", xp);
+            data.putString("PendingGrade", grade);
+            data.putBoolean("PendingRoutineBonus", routineBonusEarned);
+            data.putBoolean("PendingStakeoutBonus", stakeoutBonusEarned);
+            data.putString("ExtractionDimension", level.dimension().location().toString());
+            data.putDouble("ExtractionX", deceased.getX());
+            data.putDouble("ExtractionY", deceased.getY());
+            data.putDouble("ExtractionZ", deceased.getZ());
+            data.putLong("ExtractionDeadline", level.getGameTime() + EXTRACTION_TIME_LIMIT_TICKS);
             player.sendSystemMessage(Component.translatable(
-                    "career.huhumn.completed." + grade, targetName, reward, xp));
-            if (routineBonusEarned) {
-                player.sendSystemMessage(Component.translatable(
-                        "career.huhumn.routine_bonus", ROUTINE_CONTRACT_BONUS));
-            }
-            if (stakeoutBonusEarned) {
-                player.sendSystemMessage(Component.translatable(
-                        "career.huhumn.stakeout.reward", STAKEOUT_REWARD_CREDITS, STAKEOUT_REWARD_XP));
-            }
-            if (careerBonus > 0) {
-                player.sendSystemMessage(Component.translatable("career.huhumn.perk_reward", careerBonus));
-            }
+                    "career.huhumn.extraction_started", targetName,
+                    EXTRACTION_RADIUS_BLOCKS, EXTRACTION_TIME_LIMIT_TICKS / 20));
             syncBoard(player);
         }
     }
@@ -454,10 +582,19 @@ public final class CareerManager {
     }
 
     /** Copies career progress to the replacement player after death/respawn. */
-    public static void copyOnClone(Player original, Player replacement) {
+    public static void copyOnClone(Player original, Player replacement, boolean wasDeath) {
         CompoundTag oldRoot = original.getPersistentData();
         if (oldRoot.contains(ROOT_KEY, Tag.TAG_COMPOUND)) {
-            replacement.getPersistentData().put(ROOT_KEY, oldRoot.getCompound(ROOT_KEY).copy());
+            CompoundTag career = oldRoot.getCompound(ROOT_KEY).copy();
+            if (wasDeath && career.getBoolean("ExtractionActive")) {
+                increment(career, "Failed");
+                career.putInt("CurrentStreak", 0);
+                clearActive(career);
+                if (replacement instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.sendSystemMessage(Component.translatable("career.huhumn.extraction_death"));
+                }
+            }
+            replacement.getPersistentData().put(ROOT_KEY, career);
         }
     }
 
@@ -497,5 +634,16 @@ public final class CareerManager {
         data.remove("StakeoutTicks");
         data.remove("StakeoutComplete");
         data.remove("AcceptedAt");
+        data.remove("ExtractionActive");
+        data.remove("PendingReward");
+        data.remove("PendingXp");
+        data.remove("PendingGrade");
+        data.remove("PendingRoutineBonus");
+        data.remove("PendingStakeoutBonus");
+        data.remove("ExtractionDimension");
+        data.remove("ExtractionX");
+        data.remove("ExtractionY");
+        data.remove("ExtractionZ");
+        data.remove("ExtractionDeadline");
     }
 }
