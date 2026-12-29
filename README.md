@@ -1,4 +1,22 @@
-## Current release: 0.68.0
+## Current release: 0.70.0
+
+Huhumn 0.70.0 adds short, localized speech bubbles above residents when the player talks to them. The full response is still sent to the interacting player's chat with the resident's name. Bubbles are synchronized as translated chat components, shown for **70 game ticks (3.5 seconds)**, and cleared by the server; they are transient and are not written to resident NBT.
+
+Greetings and comments use the existing resident memory and personality systems: first meeting vs. return visit, trust, fear, suspicion, distrust, remembered grief and recent witness information. Six personalities have separate short greeting variants. Residents can also comment on the player's weapon, urban mask/disguise set, gambler hat and city cap. Police and surrender interactions have their own brief lines. The chat message remains the full localized dialogue, while the overhead line is intentionally shorter.
+
+The synchronized entity data schema changed, so the network protocol is now **9**. Both client and server must use the same release. The update adds no required dependencies, new network packet types or persistent speech-bubble save fields.
+
+**Verified:** [GitHub Actions run #565](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52465130178), tested source commit `e48d3015f2d712cc5c33fbd5173a9de5e46f2392` — **success**. All seven resource/regression validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+
+**Artifact:** `18120623667`, `huhumn-0.70.0.jar`, **416,011 bytes**, SHA-256 `98ba3e3173c201a85f8b68dd63a3a8a22e938edce793aab6f02559d9d7a39e1b`. JAR metadata confirms Minecraft **1.20.1**, Forge **47.3.10**, mod version **0.70.0**. Artifact ZIP SHA-256: `e0106b9295f6fead2dfad084fd2e597e4d7c225ab85b68324171864061ff9155`.
+
+**Manual client review still required:** check speech-bubble placement and clipping at different GUI scales and camera distances; test classic/slim residents, hats and hair; check first/repeat greetings and all memory priorities; test RU/EN text and a two-player session (only the talking player should get the chat line, while nearby clients see the synchronized bubble); confirm bubbles expire and do not return after save/reload. CI verifies dedicated-server startup, not the actual client renderer.
+
+### Previous verified release: 0.69.0
+
+The 0.69.0 city-life and wardrobe update added four seed-stable civilian outfit styles, more detailed 3D scarf/tie/bracelet accessories, the undercover jacket and cargo trousers, and the witness-envelope interaction for second-hand murder rumours. The envelope cannot erase a resident's first-hand identification. **Verified:** [GitHub Actions run #561](https://github.com/makarkondrayenkosalym-a11y/Huhumn/actions/runs/52463884139) — success, including Java 17 build and dedicated Forge server startup.
+
+### Previous verified release: 0.68.0
 
 The 0.68.0 city-population update makes the **City Population Hub** fill player-built districts more actively. A new `urban_population.spawn_density` setting defaults to **2 (busy city)** and scales the existing saved base-config values. Existing worlds receive the increase even when an older `huhumn-common.toml` still contains the previous limits. Density can be set to 1 (normal), 2 (busy) or 3 (dense).
 

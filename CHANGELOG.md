@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.70.0 — Context-aware NPC speech bubbles
+
+- Added a short, localized speech line above a resident when the player interacts with them. The full dialogue is still sent to the interacting player's chat, prefixed with the NPC's name.
+- Speech text is synchronized as an entity-data `Component`, so clients render it using their own language. The server keeps a transient 70-tick timer; the bubble clears automatically and is not saved to NPC NBT.
+- Added personality-specific short greetings for six resident personalities, with separate first-meeting and returning-player variants.
+- Bubble and chat dialogue reuse the existing player-memory priorities: recent murder/witness information, heard or witnessed crimes, suspicion stages, fear, distrust, grief, weapon state and trust.
+- Residents can comment on the urban disguise set, mask, gambler hat and city cap. Police-officer and surrender interactions have short overhead lines as well.
+- Updated network protocol from **8** to **9** for the synchronized speech-bubble entity data. Client and server must use the same release. No new packet type or required mod dependency was introduced.
+- Added **49** matching Russian/English speech and outfit-dialogue localization keys and expanded the social-life regression validator.
+- **Verified:** GitHub Actions run **#565** (`52465130178`), source commit `e48d3015f2d712cc5c33fbd5173a9de5e46f2392` — **success**. Translation, PNG, career, crime-case, visual, population and social-life validators passed; Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload passed.
+- Artifact `18120623667`: `huhumn-0.70.0.jar`, **416,011 bytes**, SHA-256 `98ba3e3173c201a85f8b68dd63a3a8a22e938edce793aab6f02559d9d7a39e1b`. Minecraft 1.20.1 / Forge 47.3.10; artifact ZIP SHA-256 `e0106b9295f6fead2dfad084fd2e597e4d7c225ab85b68324171864061ff9155`.
+- **Manual client review still required:** overhead text positioning, clipping, view distance and GUI scale; all personality/memory branches; Russian/English display; two-player synchronization; and no bubble persistence after save/reload. CI does not perform graphical client testing.
+
+## 0.69.0 — Undercover gear and richer civilian wardrobes
+
+- Added four seed-stable civilian clothing styles, matching skin/dossier details and raised 3D clothing geometry.
+- Added scarf, necktie and bracelet appearance variants and corrected visibility reset of shared wrist model parts so one resident's watch or bracelet does not leak onto the next resident.
+- Completed the undercover jacket, cargo trousers and witness-envelope assets/material classes. The envelope works through NPC interaction and can soften a second-hand murder rumour without deleting first-hand recognition.
+- **Verified:** GitHub Actions run **#561** (`52463884139`) — successful validators, Java 17 Gradle build, dedicated Forge server startup smoke-test and JAR upload.
+
 ## 0.68.0 — Busier City Population Hub spawning
 
 - Added `urban_population.spawn_density` (default **2**, supported values 1–3) as a multiplier over the existing base population settings. The added key works for existing `huhumn-common.toml` files too: previously saved values remain the base, while the new default density scales their effective limits and rate.
