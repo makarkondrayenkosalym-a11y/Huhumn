@@ -86,6 +86,9 @@ public record NpcAppearance(BodyType bodyType, int hairStyle, int faceVariant,
             if (lateAccessoryRoll < 4) bodyAccessory = 3;       // resident ID lanyard
             else if (lateAccessoryRoll < 8) bodyAccessory = 4;  // wristwatch
             else if (lateAccessoryRoll < 11) bodyAccessory = 5; // pendant necklace
+            else if (lateAccessoryRoll < 14) bodyAccessory = 6; // layered street scarf
+            else if (lateAccessoryRoll < 17) bodyAccessory = 7; // casual necktie
+            else if (lateAccessoryRoll < 20) bodyAccessory = 8; // bracelet
         }
         // Sanitation staff are rare, seed-stable and wear the existing reflective work vest.
         if (Math.floorMod(seed >>> 7, 100) < 3) outfit = 23;

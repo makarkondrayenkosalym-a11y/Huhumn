@@ -420,6 +420,12 @@ public final class CareerManager {
             case "gambler_hat" -> new GearSpec(Huhumn.GAMBLER_HAT.get(), 1, 65, 0);
             case "urban_mask" -> new GearSpec(Huhumn.URBAN_MASK.get(), 1, 75, 0);
             case "urban_hoodie" -> new GearSpec(Huhumn.URBAN_HOODIE.get(), 1, 125, 0);
+            case "undercover_jacket" -> new GearSpec(Huhumn.UNDERCOVER_JACKET.get(), 1, 155,
+                    CareerProgression.thresholdForRank(2));
+            case "cargo_trousers" -> new GearSpec(Huhumn.URBAN_CARGO_TROUSERS.get(), 1, 95,
+                    CareerProgression.thresholdForRank(1));
+            case "witness_envelope" -> new GearSpec(Huhumn.WITNESS_ENVELOPE.get(), 1, 65,
+                    CareerProgression.thresholdForRank(2));
             case "combat_boots" -> new GearSpec(Huhumn.COMBAT_BOOTS.get(), 1, 110,
                     CareerProgression.thresholdForRank(1));
             case "field_trousers" -> new GearSpec(Huhumn.FIELD_TROUSERS.get(), 1, 150,

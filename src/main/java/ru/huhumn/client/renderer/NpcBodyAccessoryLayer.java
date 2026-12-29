@@ -28,6 +28,8 @@ public final class NpcBodyAccessoryLayer
     private final ModelPart body;
     private final ModelPart lanyard;
     private final ModelPart necklace;
+    private final ModelPart scarf;
+    private final ModelPart necktie;
     private final ModelPart rightArm;
     private final ModelPart leftArm;
 
@@ -39,6 +41,8 @@ public final class NpcBodyAccessoryLayer
         this.body = this.accessories.getChild("body");
         this.lanyard = this.body.getChild("lanyard");
         this.necklace = this.body.getChild("necklace");
+        this.scarf = this.body.getChild("scarf");
+        this.necktie = this.body.getChild("necktie");
         this.rightArm = this.accessories.getChild("right_arm");
         this.leftArm = this.accessories.getChild("left_arm");
     }
@@ -101,14 +105,59 @@ public final class NpcBodyAccessoryLayer
                                 CubeDeformation.NONE),
                 PartPose.ZERO);
 
+        PartDefinition scarf = body.addOrReplaceChild("scarf",
+                CubeListBuilder.create(), PartPose.ZERO);
+        scarf.addOrReplaceChild("scarf_wrap",
+                CubeListBuilder.create().texOffs(20, 20)
+                        .addBox(-2.34F, 0.14F, -2.34F, 4.68F, 0.88F, 0.50F,
+                                new CubeDeformation(0.045F)), PartPose.ZERO);
+        scarf.addOrReplaceChild("scarf_tail_left",
+                CubeListBuilder.create().texOffs(24, 20)
+                        .addBox(-1.28F, 0.78F, -2.38F, 0.92F, 3.15F, 0.30F,
+                                new CubeDeformation(0.025F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0, 0, -0.07F));
+        scarf.addOrReplaceChild("scarf_tail_right",
+                CubeListBuilder.create().texOffs(24, 20)
+                        .addBox(0.36F, 0.88F, -2.39F, 0.92F, 2.85F, 0.30F,
+                                new CubeDeformation(0.025F)),
+                PartPose.offsetAndRotation(0, 0, 0, 0, 0, 0.09F));
+
+        PartDefinition necktie = body.addOrReplaceChild("necktie",
+                CubeListBuilder.create(), PartPose.ZERO);
+        necktie.addOrReplaceChild("tie_knot",
+                CubeListBuilder.create().texOffs(28, 20)
+                        .addBox(-0.47F, 0.55F, -2.40F, 0.94F, 0.86F, 0.30F,
+                                CubeDeformation.NONE), PartPose.ZERO);
+        necktie.addOrReplaceChild("tie_body",
+                CubeListBuilder.create().texOffs(24, 23)
+                        .addBox(-0.45F, 1.28F, -2.39F, 0.90F, 4.55F, 0.30F,
+                                CubeDeformation.NONE), PartPose.ZERO);
+        necktie.addOrReplaceChild("tie_clip",
+                CubeListBuilder.create().texOffs(28, 24)
+                        .addBox(-0.12F, 3.25F, -2.54F, 0.24F, 0.55F, 0.10F,
+                                CubeDeformation.NONE), PartPose.ZERO);
+
         PartDefinition rightArm = root.addOrReplaceChild("right_arm",
                 CubeListBuilder.create(), PartPose.ZERO);
         addWatch(rightArm, 44, 27);
+        addBracelet(rightArm, 48, 27);
         PartDefinition leftArm = root.addOrReplaceChild("left_arm",
                 CubeListBuilder.create(), PartPose.ZERO);
         addWatch(leftArm, 36, 59);
+        addBracelet(leftArm, 40, 59);
 
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    private static void addBracelet(PartDefinition arm, int u, int v) {
+        arm.addOrReplaceChild("bracelet_band",
+                CubeListBuilder.create().texOffs(u, v)
+                        .addBox(-1.94F, 7.60F, -2.11F, 3.88F, 0.62F, 4.22F,
+                                new CubeDeformation(0.05F)), PartPose.ZERO);
+        arm.addOrReplaceChild("bracelet_charm",
+                CubeListBuilder.create().texOffs(u + 4, v)
+                        .addBox(-0.28F, 7.52F, -2.28F, 0.56F, 0.48F, 0.18F,
+                                CubeDeformation.NONE), PartPose.ZERO);
     }
 
     private static void addWatch(PartDefinition arm, int u, int v) {
@@ -143,14 +192,19 @@ public final class NpcBodyAccessoryLayer
         boolean showLanyard = !entity.isPoliceOfficer() && accessory == 3;
         boolean showWatch = !entity.isPoliceOfficer() && accessory == 4;
         boolean showNecklace = !entity.isPoliceOfficer() && accessory == 5;
+        boolean showScarf = !entity.isPoliceOfficer() && accessory == 6;
+        boolean showTie = !entity.isPoliceOfficer() && accessory == 7;
+        boolean showBracelet = !entity.isPoliceOfficer() && accessory == 8;
         boolean rightWrist = (entity.getAppearanceSeed() & 1) == 0;
 
         // RenderLayer instances are shared by all civilians; reset every switchable part.
-        this.body.visible = showLanyard || showNecklace;
+        this.body.visible = showLanyard || showNecklace || showScarf || showTie;
         this.lanyard.visible = showLanyard;
         this.necklace.visible = showNecklace;
-        this.rightArm.visible = showWatch && rightWrist;
-        this.leftArm.visible = showWatch && !rightWrist;
+        this.scarf.visible = showScarf;
+        this.necktie.visible = showTie;
+        this.rightArm.visible = (showWatch || showBracelet) && rightWrist;
+        this.leftArm.visible = (showWatch || showBracelet) && !rightWrist;
 
         if (this.body.visible) {
             this.body.copyFrom(getParentModel().body);
@@ -162,7 +216,14 @@ public final class NpcBodyAccessoryLayer
             this.leftArm.copyFrom(getParentModel().leftArm);
         }
 
-        if (showWatch || showLanyard || showNecklace) {
+        if (showBracelet) {
+            ModelPart wrist = rightWrist ? this.rightArm : this.leftArm;
+            wrist.getChild("watch_band").visible = false;
+            wrist.getChild("watch_face").visible = false;
+            wrist.getChild("watch_dial").visible = false;
+            wrist.getChild("watch_crown").visible = false;
+        }
+        if (showWatch || showLanyard || showNecklace || showScarf || showTie || showBracelet) {
             this.accessories.render(poseStack,
                     buffer.getBuffer(RenderType.entityCutoutNoCull(NpcSkinTexture.getTexture(entity))),
                     packedLight, OverlayTexture.NO_OVERLAY);

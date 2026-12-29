@@ -1803,6 +1803,38 @@ public class HumanNpcEntity extends PathfinderMob {
         return SuspicionStage.UNAWARE;
     }
 
+    /**
+     * A discreet envelope can soften a civilian's second-hand murder rumour.
+     * It never changes a first-hand identification: a face the resident recognized
+     * remains remembered permanently, even when the player offers money.
+     */
+    public boolean acceptWitnessEnvelope(Player player) {
+        if (level().isClientSide || player == null || !player.isAlive()
+                || player.level() != level() || !isAlive() || isPoliceOfficer()
+                || !player.isCrouching() || player.distanceToSqr(this) > 16.0D
+                || getTarget() != null || isSurrendering() || isKnockedDown()) {
+            return false;
+        }
+        PlayerMemory memory = playerMemories.get(player.getUUID());
+        if (memory == null || memory.recognizedPlayer || !memory.lastWitnessedCrimeWasRumor
+                || !"murder".equals(memory.lastWitnessedCrimeType)
+                || memory.lastWitnessedCrimeGameTime == Long.MIN_VALUE) return false;
+        long now = level().getGameTime();
+        long elapsed = now - memory.lastWitnessedCrimeGameTime;
+        if (elapsed < 0L || elapsed > 24_000L) return false;
+        int currentSuspicion = getDecayedSuspicion(memory, now);
+        if (currentSuspicion < 4) return false;
+        memory.suspicion = Math.max(0, currentSuspicion - 22);
+        memory.lastSuspicionUpdateTick = now;
+        memory.lastWitnessedCrimeWasRumor = false;
+        memory.lastWitnessedCrimeType = "";
+        memory.lastWitnessedCrimeGameTime = Long.MIN_VALUE;
+        memory.lastRumoredMurderNpcName = "";
+        memory.trust = clamp(memory.trust + 10, -100, 100);
+        memory.fear = clamp(memory.fear - 8, 0, 100);
+        return true;
+    }
+
     public boolean hasIdentifiedPlayerSince(Player player, long sinceGameTime) {
         if (player == null || player.level() != level()) return false;
         PlayerMemory memory = playerMemories.get(player.getUUID());

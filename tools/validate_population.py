@@ -32,8 +32,8 @@ def main() -> int:
         ru = json.loads(read("src/main/resources/assets/huhumn/lang/ru_ru.json"))
         en = json.loads(read("src/main/resources/assets/huhumn/lang/en_us.json"))
 
-        if "mod_version=0.68.0" not in gradle:
-            raise ValueError("Population hub update must be version 0.68.0")
+        if "mod_version=0.69.0" not in gradle:
+            raise ValueError("Population hub update must be version 0.69.0")
         if "TickEvent.PlayerTickEvent" in manager or "onPlayerTick" in manager:
             raise ValueError("Player-centred spawn scanner must stay removed")
         if "getChunkAt(" in manager or "getChunk(" in manager:

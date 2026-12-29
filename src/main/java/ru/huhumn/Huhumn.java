@@ -57,6 +57,8 @@ import ru.huhumn.item.CityCapArmorItem;
 import ru.huhumn.item.GamblerHatArmorItem;
 import ru.huhumn.item.GamblerHatArmorMaterial;
 import ru.huhumn.item.StreetwearArmorMaterial;
+import ru.huhumn.item.StreetGearArmorMaterial;
+import ru.huhumn.item.WitnessEnvelopeItem;
 import ru.huhumn.item.CigaretteItem;
 import ru.huhumn.item.FirstAidKitItem;
 import ru.huhumn.item.AdrenalineInjectorItem;
@@ -145,6 +147,15 @@ public class Huhumn {
     public static final RegistryObject<net.minecraft.world.item.Item> URBAN_HOODIE =
             ITEMS.register("urban_hoodie", () -> new ArmorItem(StreetwearArmorMaterial.INSTANCE,
                     ArmorItem.Type.CHESTPLATE, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> UNDERCOVER_JACKET =
+            ITEMS.register("undercover_jacket", () -> new ArmorItem(StreetGearArmorMaterial.UNDERCOVER_COAT,
+                    ArmorItem.Type.CHESTPLATE, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> URBAN_CARGO_TROUSERS =
+            ITEMS.register("cargo_trousers", () -> new ArmorItem(StreetGearArmorMaterial.URBAN_CARGO,
+                    ArmorItem.Type.LEGGINGS, new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    public static final RegistryObject<net.minecraft.world.item.Item> WITNESS_ENVELOPE =
+            ITEMS.register("witness_envelope", () -> new WitnessEnvelopeItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(8)));
     public static final RegistryObject<net.minecraft.world.item.Item> CIGARETTE =
             ITEMS.register("cigarette", () -> new CigaretteItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(32)));
@@ -198,6 +209,9 @@ public class Huhumn {
                         output.accept(GAMBLER_HAT.get());
                         output.accept(URBAN_MASK.get());
                         output.accept(URBAN_HOODIE.get());
+                        output.accept(UNDERCOVER_JACKET.get());
+                        output.accept(URBAN_CARGO_TROUSERS.get());
+                        output.accept(WITNESS_ENVELOPE.get());
                         output.accept(TACTICAL_HELMET.get());
                         output.accept(BALLISTIC_VEST.get());
                         output.accept(FIELD_TROUSERS.get());
@@ -444,7 +458,8 @@ public class Huhumn {
     private boolean isWearingStreetDisguise(Player player) {
         return player != null
                 && player.getItemBySlot(EquipmentSlot.HEAD).is(URBAN_MASK.get())
-                && player.getItemBySlot(EquipmentSlot.CHEST).is(URBAN_HOODIE.get());
+                && (player.getItemBySlot(EquipmentSlot.CHEST).is(URBAN_HOODIE.get())
+                    || player.getItemBySlot(EquipmentSlot.CHEST).is(UNDERCOVER_JACKET.get()));
     }
 
     private float calculateIdentificationChance(HumanNpcEntity witness, Player attacker,
@@ -467,11 +482,13 @@ public class Huhumn {
         if (attackerToVictim > 19.0D) chance *= 0.12F;
         boolean mask = attacker.getItemBySlot(EquipmentSlot.HEAD).is(URBAN_MASK.get());
         boolean hood = attacker.getItemBySlot(EquipmentSlot.CHEST).is(URBAN_HOODIE.get());
+        boolean coat = attacker.getItemBySlot(EquipmentSlot.CHEST).is(UNDERCOVER_JACKET.get());
         boolean distinctiveHeadwear = attacker.getItemBySlot(EquipmentSlot.HEAD).is(GAMBLER_HAT.get())
                 || attacker.getItemBySlot(EquipmentSlot.HEAD).is(CITY_CAP.get());
-        if (mask && hood) chance *= 0.035F;
+        if (isWearingStreetDisguise(attacker)) chance *= hood ? 0.035F : 0.05F;
         else if (mask) chance *= 0.16F;
-        else if (hood) chance *= 0.76F;
+        else if (hood || coat) chance *= 0.76F;
+        if (attacker.isCrouching()) chance *= 0.62F;
         // A distinctive hat is memorable, but it never makes identification certain.
         if (distinctiveHeadwear) chance = Math.min(0.10F, chance);
         return Math.max(0.0F, Math.min(0.98F, chance));
