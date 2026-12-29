@@ -312,8 +312,8 @@ def main() -> int:
             (line for line in main_class.splitlines()
              if "PROTOCOL_VERSION" in line and "=" in line), "")
         protocol_parts = protocol_line.split('"')
-        if len(protocol_parts) < 2 or protocol_parts[1] != "8":
-            raise ValueError("Network protocol must be 8 after transmitting the target appearance seed")
+        if len(protocol_parts) < 2 or protocol_parts[1] != "9":
+            raise ValueError("Network protocol must be 9 after adding synchronized resident speech bubbles")
 
         career_key_line = next(
             (line for line in client_keys.splitlines()
@@ -321,15 +321,15 @@ def main() -> int:
         if "GLFW_KEY_P" not in career_key_line:
             raise ValueError("Career key must remain P (vanilla Advancements uses L)")
 
-        if "mod_version=0.69.0" not in gradle:
-            raise ValueError("gradle.properties must declare mod_version=0.69.0")
+        if "mod_version=0.70.0" not in gradle:
+            raise ValueError("gradle.properties must declare mod_version=0.70.0")
         if "minecraft_version_range=[1.20.1,1.20.2)" not in gradle:
             raise ValueError("Huhumn must only claim support for Minecraft 1.20.1")
         if "forge_version_range=[47.3.10,48)" not in gradle:
             raise ValueError("Huhumn must only claim supported Forge 47.x releases")
 
         require(main_class, (
-            'private static final String PROTOCOL_VERSION = "8";',
+            'private static final String PROTOCOL_VERSION = "9";',
             "GearPurchasePacket.class, 5, NetworkDirection.PLAY_TO_SERVER",
             "TACTICAL_HELMET", "BALLISTIC_VEST", "FIELD_TROUSERS", "COMBAT_BOOTS", "CITY_CAP",
             "CityCapArmorMaterial", "CityCapArmorItem", "GAMBLER_HAT", "GamblerHatArmorItem",
@@ -752,7 +752,7 @@ def main() -> int:
             "int appearanceSeed = buffer.readInt()",
             "headwearVariant, appearanceSeed",
         ), "Contract packet serializes the portrait identity seed")
-        require(main_class, ('private static final String PROTOCOL_VERSION = "8";',),
+        require(main_class, ('private static final String PROTOCOL_VERSION = "9";',),
                 "Portrait packet protocol compatibility")
         require(dossier, (
             "NpcPortraitTexture.getTexture(offer.appearanceSeed(), offer.female())",
@@ -977,7 +977,7 @@ def main() -> int:
             "64 civilian wardrobe styles, 27 headwear IDs, richer material grain, eight urban props and daily recycling, "
             "surrender reactions, rank perks, medical kit and adrenaline injector, "
             "server-authoritative gear purchases, responsive dossier scroll, "
-            f"{len(packet_ids)} unique network IDs (protocol 8), "
+            f"{len(packet_ids)} unique network IDs (protocol 9), "
             f"{len(ru)} matching RU/EN translations; independent 128x128 hair and headwear atlases, "
             "plus one shared eight-profile facial-hair renderer for live skins and dossier portraits."
         )

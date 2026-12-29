@@ -121,6 +121,10 @@ public class HumanNpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SOCIAL_TALKING =
             SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Component> TALK_BUBBLE_TEXT =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.COMPONENT);
+    private static final EntityDataAccessor<Boolean> TALK_BUBBLE_VISIBLE =
+            SynchedEntityData.defineId(HumanNpcEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int MAX_KNOCKDOWN_TICKS = 70;
     private static final int MAX_SURRENDER_TICKS = 160;
@@ -137,6 +141,8 @@ public class HumanNpcEntity extends PathfinderMob {
     // A conversation is a short-lived pair link, never part of the NPC's saved identity.
     private HumanNpcEntity socialConversationPartner;
     private long socialConversationUntilGameTime = Long.MIN_VALUE;
+    // A speech bubble is transient: its text is synchronized, but its expiry is not saved to NBT.
+    private long talkBubbleUntilGameTime = Long.MIN_VALUE;
     private long nextSocialConversationParticleGameTime = Long.MIN_VALUE;
     // Routine POI navigation is transient: destinations are rediscovered safely after a reload.
     private BlockPos lastVisitedRoutinePoi;
@@ -350,6 +356,7 @@ public class HumanNpcEntity extends PathfinderMob {
             return;
         }
 
+        tickTalkBubble();
         tickSocialConversation();
 
         // Ambient passers-by are temporary population, not permanent world entities. Keep them
@@ -1315,11 +1322,14 @@ public class HumanNpcEntity extends PathfinderMob {
         }
 
         if (isPoliceOfficer()) {
-            player.sendSystemMessage(Component.translatable("dialogue.huhumn.police_officer"));
+            showTalkBubble(Component.translatable("bubble.huhumn.police"));
+            player.sendSystemMessage(Component.literal(getNpcName() + ": ")
+                    .append(Component.translatable("dialogue.huhumn.police_officer")));
             return InteractionResult.CONSUME;
         }
 
         if (isSurrendering()) {
+            showTalkBubble(Component.translatable("bubble.huhumn.surrender"));
             player.sendSystemMessage(Component.literal(getNpcName() + ": ")
                     .append(Component.translatable("dialogue.huhumn.npc_surrender")));
             return InteractionResult.CONSUME;
@@ -1350,7 +1360,9 @@ public class HumanNpcEntity extends PathfinderMob {
         }
 
         String npcName = getNpcName();
-        player.sendSystemMessage(Component.literal(npcName + ": ").append(dialogueFor(memory, firstMeeting, armed)));
+        Component dialogue = dialogueFor(player, memory, firstMeeting, armed);
+        showTalkBubble(talkBubbleFor(player, memory, firstMeeting, armed));
+        player.sendSystemMessage(Component.literal(npcName + ": ").append(dialogue));
         return InteractionResult.CONSUME;
     }
 
@@ -1659,7 +1671,7 @@ public class HumanNpcEntity extends PathfinderMob {
         };
     }
 
-    private Component dialogueFor(PlayerMemory memory, boolean firstMeeting, boolean armed) {
+    private Component dialogueFor(Player player, PlayerMemory memory, boolean firstMeeting, boolean armed) {
         long now = level().getGameTime();
         if (!memory.lastMurderedNpcName.isBlank()
                 && memory.lastMurderWitnessedGameTime != Long.MIN_VALUE
@@ -1723,10 +1735,119 @@ public class HumanNpcEntity extends PathfinderMob {
         if (memory.trust >= 35) {
             return Component.translatable("dialogue.huhumn.trust." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
+        if (isWearingStreetDisguise(player)) {
+            return Component.translatable("dialogue.huhumn.outfit_disguise");
+        }
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.URBAN_MASK.get())) {
+            return Component.translatable("dialogue.huhumn.outfit_mask");
+        }
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.GAMBLER_HAT.get())) {
+            return Component.translatable("dialogue.huhumn.outfit_gambler_hat");
+        }
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.CITY_CAP.get())) {
+            return Component.translatable("dialogue.huhumn.outfit_city_cap");
+        }
         if (firstMeeting) {
             return Component.translatable("dialogue.huhumn.first." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
         return Component.translatable("dialogue.huhumn.repeat." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private Component talkBubbleFor(Player player, PlayerMemory memory,
+                                    boolean firstMeeting, boolean armed) {
+        long now = level().getGameTime();
+        if (!memory.lastMurderedNpcName.isBlank()
+                && memory.lastMurderWitnessedGameTime != Long.MIN_VALUE
+                && now >= memory.lastMurderWitnessedGameTime
+                && now - memory.lastMurderWitnessedGameTime <= 72000L) {
+            return Component.translatable("bubble.huhumn.murder_witness");
+        }
+        if (memory.lastWitnessedCrimeGameTime != Long.MIN_VALUE
+                && now >= memory.lastWitnessedCrimeGameTime
+                && now - memory.lastWitnessedCrimeGameTime <= 72000L
+                && !memory.lastWitnessedCrimeType.isBlank()) {
+            String prefix = memory.lastWitnessedCrimeWasRumor
+                    ? "bubble.huhumn.heard_" : "bubble.huhumn.witnessed_";
+            String key = switch (memory.lastWitnessedCrimeType) {
+                case "assault" -> prefix + "assault";
+                case "robbery" -> prefix + "robbery";
+                case "threat" -> prefix + "threat";
+                case "murder" -> memory.lastWitnessedCrimeWasRumor
+                        ? "bubble.huhumn.heard_murder" : "";
+                default -> "";
+            };
+            if (!key.isBlank()) return Component.translatable(key);
+        }
+
+        int suspicion = getDecayedSuspicion(memory, now);
+        if (!memory.recognizedPlayer) {
+            if (suspicion >= 70) return Component.translatable("bubble.huhumn.suspicion_alarmed");
+            if (suspicion >= 40) return Component.translatable("bubble.huhumn.suspicion_suspicious");
+            if (suspicion >= 15) return Component.translatable("bubble.huhumn.suspicion_watchful");
+        }
+        if (memory.fear >= 65) {
+            return Component.translatable(armed
+                    ? "bubble.huhumn.fear_armed" : "bubble.huhumn.fear_memory");
+        }
+        if (memory.trust <= -35) return Component.translatable("bubble.huhumn.distrust");
+
+        SocialMemory rememberedLoss = socialMemories.values().stream()
+                .filter(loss -> loss.grief >= 25 && !loss.lastDeathName.isBlank())
+                .max(Comparator.comparingInt(loss -> loss.grief))
+                .orElse(null);
+        if (rememberedLoss != null) return Component.translatable("bubble.huhumn.grief");
+        if (armed) {
+            return Component.translatable("bubble.huhumn.armed."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (memory.trust >= 35) {
+            return Component.translatable("bubble.huhumn.trust."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (isWearingStreetDisguise(player)) return Component.translatable("bubble.huhumn.outfit_disguise");
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.URBAN_MASK.get())) {
+            return Component.translatable("bubble.huhumn.outfit_mask");
+        }
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.GAMBLER_HAT.get())) {
+            return Component.translatable("bubble.huhumn.outfit_gambler_hat");
+        }
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.CITY_CAP.get())) {
+            return Component.translatable("bubble.huhumn.outfit_city_cap");
+        }
+        String group = firstMeeting ? "first" : "repeat";
+        return Component.translatable("bubble.huhumn." + group + "."
+                + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private boolean isWearingStreetDisguise(Player player) {
+        return player != null
+                && player.getItemBySlot(EquipmentSlot.HEAD).is(Huhumn.URBAN_MASK.get())
+                && (player.getItemBySlot(EquipmentSlot.CHEST).is(Huhumn.URBAN_HOODIE.get())
+                    || player.getItemBySlot(EquipmentSlot.CHEST).is(Huhumn.UNDERCOVER_JACKET.get()));
+    }
+
+    private void showTalkBubble(Component text) {
+        if (level().isClientSide || text == null) return;
+        entityData.set(TALK_BUBBLE_TEXT, text);
+        entityData.set(TALK_BUBBLE_VISIBLE, true);
+        talkBubbleUntilGameTime = level().getGameTime() + 70L;
+    }
+
+    private void tickTalkBubble() {
+        if (talkBubbleUntilGameTime != Long.MIN_VALUE
+                && level().getGameTime() >= talkBubbleUntilGameTime) {
+            entityData.set(TALK_BUBBLE_VISIBLE, false);
+            entityData.set(TALK_BUBBLE_TEXT, Component.empty());
+            talkBubbleUntilGameTime = Long.MIN_VALUE;
+        }
+    }
+
+    public boolean hasTalkBubble() {
+        return entityData.get(TALK_BUBBLE_VISIBLE);
+    }
+
+    public Component getTalkBubbleText() {
+        return entityData.get(TALK_BUBBLE_TEXT);
     }
 
     private PlayerMemory memoryFor(UUID playerId) {
@@ -1899,6 +2020,8 @@ public class HumanNpcEntity extends PathfinderMob {
         this.entityData.define(SURRENDER_TICKS, 0);
         this.entityData.define(BENCH_RESTING, false);
         this.entityData.define(SOCIAL_TALKING, false);
+        this.entityData.define(TALK_BUBBLE_TEXT, Component.empty());
+        this.entityData.define(TALK_BUBBLE_VISIBLE, false);
     }
 
     private void generateIdentity() {

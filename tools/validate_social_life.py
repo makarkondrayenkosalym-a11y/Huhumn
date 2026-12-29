@@ -28,9 +28,10 @@ def main() -> int:
         props = read("src/main/java/ru/huhumn/block/CityPropBlock.java")
         model = read("src/main/java/ru/huhumn/client/renderer/HumanNpcModel.java")
         personality = read("src/main/java/ru/huhumn/entity/NpcPersonality.java")
+        renderer = read("src/main/java/ru/huhumn/client/renderer/HumanNpcRenderer.java")
 
-        if "mod_version=0.69.0" not in gradle:
-            raise ValueError("Resident conversation update must be version 0.69.0")
+        if "mod_version=0.70.0" not in gradle:
+            raise ValueError("Resident speech-bubble update must be version 0.70.0")
 
         require(npc, (
             "private final class BenchRestGoal extends Goal",
@@ -80,6 +81,35 @@ def main() -> int:
             "ParticleTypes.SMOKE",
             "ParticleTypes.ENCHANT",
         ), "Personality-driven conversation frequency, acceptance, length and particles")
+        require(npc, (
+            "private static final EntityDataAccessor<Component> TALK_BUBBLE_TEXT",
+            "EntityDataSerializers.COMPONENT",
+            "private static final EntityDataAccessor<Boolean> TALK_BUBBLE_VISIBLE",
+            "private long talkBubbleUntilGameTime = Long.MIN_VALUE",
+            "tickTalkBubble();",
+            "showTalkBubble(Component text)",
+            "talkBubbleUntilGameTime = level().getGameTime() + 70L",
+            "entityData.set(TALK_BUBBLE_VISIBLE, false)",
+            "Component.empty()",
+            "public boolean hasTalkBubble()",
+            "public Component getTalkBubbleText()",
+            "private Component talkBubbleFor(Player player, PlayerMemory memory",
+            "dialogueFor(Player player, PlayerMemory memory, boolean firstMeeting, boolean armed)",
+            "bubble.huhumn.outfit_disguise",
+            "bubble.huhumn.suspicion_alarmed",
+            "bubble.huhumn.first.",
+            "bubble.huhumn.repeat.",
+            "dialogue.huhumn.outfit_mask",
+            "dialogue.huhumn.outfit_gambler_hat",
+            "WitnessEnvelopeItem.interactWithResident(heldItem, player, this)",
+        ), "Localized transient overhead speech, context-aware greetings and chat dialogue")
+        require(renderer, (
+            "protected boolean shouldShowName(HumanNpcEntity entity)",
+            "entity.hasTalkBubble()",
+            "protected void renderNameTag(HumanNpcEntity entity, Component displayName",
+            "entity.getTalkBubbleText()",
+            "super.renderNameTag(entity, line, poseStack, buffer, packedLight)",
+        ), "Temporary world-space speech nameplate rendering")
         require(personality, (
             "CALM(0.205D, false, 0.48D, 12)",
             "FRIENDLY(0.235D, true, 0.82D, 52)",

@@ -2,6 +2,7 @@ package ru.huhumn.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -43,6 +44,18 @@ public class HumanNpcRenderer extends HumanoidMobRenderer<HumanNpcEntity, Player
         // Renderer instances are shared by all civilians, so select the saved model type per render.
         this.model = entity.isSlimArms() ? slimModel : classicModel;
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+    }
+
+    @Override
+    protected boolean shouldShowName(HumanNpcEntity entity) {
+        return entity.hasTalkBubble() || super.shouldShowName(entity);
+    }
+
+    @Override
+    protected void renderNameTag(HumanNpcEntity entity, Component displayName,
+                                 PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        Component line = entity.hasTalkBubble() ? entity.getTalkBubbleText() : displayName;
+        super.renderNameTag(entity, line, poseStack, buffer, packedLight);
     }
 
     @Override
