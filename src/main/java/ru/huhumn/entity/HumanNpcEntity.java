@@ -186,6 +186,8 @@ public class HumanNpcEntity extends PathfinderMob {
     private record BenchCandidate(BlockPos bench, BlockPos approach, Direction facing,
                                   double distanceSqr) {}
 
+    private record ConversationContext(String topic, String value) {}
+
     public HumanNpcEntity(EntityType<? extends HumanNpcEntity> type, Level level) {
         super(type, level);
         if (!level.isClientSide) {
@@ -1344,10 +1346,13 @@ public class HumanNpcEntity extends PathfinderMob {
         boolean firstMeeting = memory.encounters == 0;
         boolean armed = isPlayerArmed(player);
         long now = level().getGameTime();
+        boolean rapidRepeat = memory.lastInteractionTick != Long.MIN_VALUE
+                && now >= memory.lastInteractionTick
+                && now - memory.lastInteractionTick < 100L;
 
-        // Relationship changes are throttled to one update every five seconds per player.
-        // Dialogue itself remains responsive, but repeated clicks cannot instantly farm trust.
-        if (memory.lastInteractionTick == Long.MIN_VALUE || now - memory.lastInteractionTick >= 100L) {
+        // Relationship changes and new small-talk topics are throttled to one interaction per five seconds.
+        if (memory.lastInteractionTick == Long.MIN_VALUE || now < memory.lastInteractionTick
+                || now - memory.lastInteractionTick >= 100L) {
             memory.encounters = Math.min(999, memory.encounters + 1);
             if (armed) {
                 memory.fear = clamp(memory.fear + 10, 0, 100);
@@ -1360,8 +1365,8 @@ public class HumanNpcEntity extends PathfinderMob {
         }
 
         String npcName = getNpcName();
-        Component dialogue = dialogueFor(player, memory, firstMeeting, armed);
-        showTalkBubble(talkBubbleFor(player, memory, firstMeeting, armed));
+        Component dialogue = dialogueFor(player, memory, firstMeeting, armed, rapidRepeat);
+        showTalkBubble(talkBubbleFor(player, memory, firstMeeting, armed, rapidRepeat));
         player.sendSystemMessage(Component.literal(npcName + ": ").append(dialogue));
         return InteractionResult.CONSUME;
     }
@@ -1671,7 +1676,110 @@ public class HumanNpcEntity extends PathfinderMob {
         };
     }
 
-    private Component dialogueFor(Player player, PlayerMemory memory, boolean firstMeeting, boolean armed) {
+    private boolean hasPendingConversationFollowup(PlayerMemory memory, long now) {
+        return !memory.lastConversationTopic.isBlank()
+                && memory.lastConversationGameTime != Long.MIN_VALUE
+                && now >= memory.lastConversationGameTime
+                && now - memory.lastConversationGameTime >= 100L
+                && now - memory.lastConversationGameTime <= 72_000L
+                && memory.lastConversationFollowupGameTime <= memory.lastConversationGameTime;
+    }
+
+    private static boolean isRememberableContextTopic(String topic) {
+        return "weather".equals(topic) || "time".equals(topic)
+                || "routine".equals(topic) || "street".equals(topic);
+    }
+
+    private static boolean isValidConversationContext(String topic, String value) {
+        return switch (topic) {
+            case "weather" -> "rain".equals(value) || "storm".equals(value) || "clear".equals(value);
+            case "time" -> "morning".equals(value) || "afternoon".equals(value)
+                    || "evening".equals(value) || "night".equals(value);
+            case "routine" -> "work".equals(value) || "home".equals(value) || "meeting".equals(value);
+            case "street" -> "busy".equals(value) || "quiet".equals(value);
+            case "relationship" -> "friendly".equals(value);
+            default -> false;
+        };
+    }
+
+    private Component conversationTopicLabel(PlayerMemory memory) {
+        String key = switch (memory.lastConversationTopic) {
+            case "weather" -> switch (memory.lastConversationContext) {
+                case "rain" -> "dialogue.huhumn.topic.weather.rain";
+                case "storm" -> "dialogue.huhumn.topic.weather.storm";
+                case "clear" -> "dialogue.huhumn.topic.weather.clear";
+                default -> "dialogue.huhumn.topic.relationship.friendly";
+            };
+            case "time" -> switch (memory.lastConversationContext) {
+                case "morning" -> "dialogue.huhumn.topic.time.morning";
+                case "afternoon" -> "dialogue.huhumn.topic.time.afternoon";
+                case "evening" -> "dialogue.huhumn.topic.time.evening";
+                case "night" -> "dialogue.huhumn.topic.time.night";
+                default -> "dialogue.huhumn.topic.relationship.friendly";
+            };
+            case "routine" -> switch (memory.lastConversationContext) {
+                case "work" -> "dialogue.huhumn.topic.routine.work";
+                case "home" -> "dialogue.huhumn.topic.routine.home";
+                case "meeting" -> "dialogue.huhumn.topic.routine.meeting";
+                default -> "dialogue.huhumn.topic.relationship.friendly";
+            };
+            case "street" -> switch (memory.lastConversationContext) {
+                case "busy" -> "dialogue.huhumn.topic.street.busy";
+                case "quiet" -> "dialogue.huhumn.topic.street.quiet";
+                default -> "dialogue.huhumn.topic.relationship.friendly";
+            };
+            case "relationship" -> "dialogue.huhumn.topic.relationship.friendly";
+            default -> "dialogue.huhumn.topic.relationship.friendly";
+        };
+        return Component.translatable(key);
+    }
+
+    private ConversationContext chooseConversationContext(PlayerMemory memory) {
+        List<ConversationContext> choices = new ArrayList<>();
+        String weather = level().isThundering() ? "storm"
+                : level().isRaining() ? "rain" : "clear";
+        choices.add(new ConversationContext("weather", weather));
+
+        long dayTime = Math.floorMod(level().getDayTime(), 24_000L);
+        String time = dayTime < 6_000L ? "morning"
+                : dayTime < 12_000L ? "afternoon"
+                : dayTime < 13_000L ? "evening" : "night";
+        choices.add(new ConversationContext("time", time));
+
+        String routine = switch (getRoutine().destinationAt(level().getDayTime())) {
+            case HOME -> "home";
+            case WORK -> "work";
+            case MEETING -> "meeting";
+        };
+        choices.add(new ConversationContext("routine", routine));
+
+        // This bounded query runs only when a player starts a conversation, never in the NPC tick loop.
+        int nearbyResidents = level().getEntitiesOfClass(HumanNpcEntity.class,
+                getBoundingBox().inflate(12.0D, 4.0D, 12.0D),
+                other -> other != this && other.isAlive()
+                        && !other.isAmbientPopulation() && !other.isPoliceOfficer()).size();
+        choices.add(new ConversationContext("street", nearbyResidents >= 4 ? "busy" : "quiet"));
+
+        choices.removeIf(choice -> choice.topic().equals(memory.lastConversationTopic));
+        if (choices.isEmpty()) {
+            choices.add(new ConversationContext("weather", weather));
+            choices.add(new ConversationContext("time", time));
+            choices.add(new ConversationContext("routine", routine));
+            choices.add(new ConversationContext("street", nearbyResidents >= 4 ? "busy" : "quiet"));
+        }
+        return choices.get(random.nextInt(choices.size()));
+    }
+
+    private void rememberConversationContext(PlayerMemory memory, String topic, String value, long now) {
+        if (!isValidConversationContext(topic, value)) return;
+        memory.lastConversationTopic = topic;
+        memory.lastConversationContext = value;
+        memory.lastConversationGameTime = now;
+        memory.lastConversationFollowupGameTime = Long.MIN_VALUE;
+    }
+
+    private Component dialogueFor(Player player, PlayerMemory memory, boolean firstMeeting,
+                                  boolean armed, boolean rapidRepeat) {
         long now = level().getGameTime();
         if (!memory.lastMurderedNpcName.isBlank()
                 && memory.lastMurderWitnessedGameTime != Long.MIN_VALUE
@@ -1732,8 +1840,24 @@ public class HumanNpcEntity extends PathfinderMob {
         if (armed) {
             return Component.translatable("dialogue.huhumn.armed." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
-        if (memory.trust >= 35) {
-            return Component.translatable("dialogue.huhumn.trust." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+        if (armed) {
+            return Component.translatable("dialogue.huhumn.armed."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (rapidRepeat) {
+            return Component.translatable("dialogue.huhumn.repeat."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (hasPendingConversationFollowup(memory, now)) {
+            memory.lastConversationFollowupGameTime = now;
+            return Component.translatable("dialogue.huhumn.followup."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT),
+                    conversationTopicLabel(memory));
+        }
+        if (memory.trust >= 35 && memory.lastConversationTopic.isBlank()) {
+            rememberConversationContext(memory, "relationship", "friendly", now);
+            return Component.translatable("dialogue.huhumn.trust."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
         if (isWearingStreetDisguise(player)) {
             return Component.translatable("dialogue.huhumn.outfit_disguise");
@@ -1748,13 +1872,20 @@ public class HumanNpcEntity extends PathfinderMob {
             return Component.translatable("dialogue.huhumn.outfit_city_cap");
         }
         if (firstMeeting) {
-            return Component.translatable("dialogue.huhumn.first." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+            memory.lastConversationGameTime = now;
+            return Component.translatable("dialogue.huhumn.first."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
-        return Component.translatable("dialogue.huhumn.repeat." + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+        ConversationContext selected = chooseConversationContext(memory);
+        rememberConversationContext(memory, selected.topic(), selected.value(), now);
+        return Component.translatable("dialogue.huhumn.context."
+                + selected.topic() + "."
+                + getPersonality().name().toLowerCase(java.util.Locale.ROOT),
+                conversationTopicLabel(memory));
     }
 
     private Component talkBubbleFor(Player player, PlayerMemory memory,
-                                    boolean firstMeeting, boolean armed) {
+                                    boolean firstMeeting, boolean armed, boolean rapidRepeat) {
         long now = level().getGameTime();
         if (!memory.lastMurderedNpcName.isBlank()
                 && memory.lastMurderWitnessedGameTime != Long.MIN_VALUE
@@ -1805,7 +1936,18 @@ public class HumanNpcEntity extends PathfinderMob {
             return Component.translatable("bubble.huhumn.armed."
                     + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
-        if (memory.trust >= 35) {
+        if (rapidRepeat) {
+            return Component.translatable("bubble.huhumn.repeat."
+                    + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (memory.lastConversationFollowupGameTime == now) {
+            return Component.translatable("bubble.huhumn.followup");
+        }
+        if (memory.lastConversationGameTime == now
+                && isRememberableContextTopic(memory.lastConversationTopic)) {
+            return Component.translatable("bubble.huhumn.context." + memory.lastConversationTopic);
+        }
+        if (memory.trust >= 35 && "relationship".equals(memory.lastConversationTopic)) {
             return Component.translatable("bubble.huhumn.trust."
                     + getPersonality().name().toLowerCase(java.util.Locale.ROOT));
         }
@@ -2500,6 +2642,11 @@ public class HumanNpcEntity extends PathfinderMob {
             memoryTag.putLong("LastSuspicionEventTick", entry.getValue().lastSuspicionEventTick);
             memoryTag.putLong("LastIdentifiedTick", entry.getValue().lastIdentifiedTick);
             memoryTag.putBoolean("RecognizedPlayer", entry.getValue().recognizedPlayer);
+            memoryTag.putString("LastConversationTopic", entry.getValue().lastConversationTopic);
+            memoryTag.putString("LastConversationContext", entry.getValue().lastConversationContext);
+            memoryTag.putLong("LastConversationGameTime", entry.getValue().lastConversationGameTime);
+            memoryTag.putLong("LastConversationFollowupGameTime",
+                    entry.getValue().lastConversationFollowupGameTime);
             memories.add(memoryTag);
         }
         tag.put("PlayerMemories", memories);
@@ -2644,6 +2791,17 @@ public class HumanNpcEntity extends PathfinderMob {
                 memory.lastIdentifiedTick = memoryTag.contains("LastIdentifiedTick")
                         ? memoryTag.getLong("LastIdentifiedTick") : Long.MIN_VALUE;
                 memory.recognizedPlayer = memoryTag.getBoolean("RecognizedPlayer");
+                String savedConversationTopic = memoryTag.getString("LastConversationTopic");
+                String savedConversationContext = memoryTag.getString("LastConversationContext");
+                if (isValidConversationContext(savedConversationTopic, savedConversationContext)) {
+                    memory.lastConversationTopic = savedConversationTopic;
+                    memory.lastConversationContext = savedConversationContext;
+                    memory.lastConversationGameTime = memoryTag.contains("LastConversationGameTime")
+                            ? memoryTag.getLong("LastConversationGameTime") : Long.MIN_VALUE;
+                    memory.lastConversationFollowupGameTime =
+                            memoryTag.contains("LastConversationFollowupGameTime")
+                                    ? memoryTag.getLong("LastConversationFollowupGameTime") : Long.MIN_VALUE;
+                }
                 this.playerMemories.put(memoryTag.getUUID("Player"), memory);
                 if (this.playerMemories.size() > MAX_REMEMBERED_PLAYERS) {
                     Iterator<UUID> iterator = this.playerMemories.keySet().iterator();
@@ -3609,5 +3767,9 @@ public class HumanNpcEntity extends PathfinderMob {
         private long lastSuspicionEventTick = Long.MIN_VALUE;
         private long lastIdentifiedTick = Long.MIN_VALUE;
         private boolean recognizedPlayer;
+        private String lastConversationTopic = "";
+        private String lastConversationContext = "";
+        private long lastConversationGameTime = Long.MIN_VALUE;
+        private long lastConversationFollowupGameTime = Long.MIN_VALUE;
     }
 }
